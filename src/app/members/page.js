@@ -1,0 +1,1070 @@
+"use client";
+
+import { useState, useMemo, useEffect } from "react";
+import { demoMembers, demoPackages } from "@/lib/demoData";
+import { Select } from "antd";
+import MemberModal from "./modal";
+import ConfirmModal from "@/components/ConfirmModal";
+import RenewModal from "./renewModal";
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
+
+const TODAY = new Date("2026-06-22T00:00:00Z"); // pinned to demo date
+
+function daysLeft(endDate) {
+  const diff = new Date(endDate) - TODAY;
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+}
+
+function formatDate(date) {
+  return new Date(date).toLocaleDateString("ar-IQ", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function getInitials(name) {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("");
+}
+
+// ─── Status Config ───────────────────────────────────────────────────────────
+
+const STATUS_CONFIG = {
+  ACTIVE: {
+    label: "نشط",
+    dot: "var(--accent-emerald)",
+    style: {
+      background: "rgba(16,185,129,0.1)",
+      color: "var(--accent-emerald)",
+      border: "1px solid rgba(16,185,129,0.2)",
+    },
+  },
+  SUSPENDED: {
+    label: "مجمد",
+    dot: "var(--accent-amber)",
+    style: {
+      background: "rgba(245,158,11,0.1)",
+      color: "var(--accent-amber)",
+      border: "1px solid rgba(245,158,11,0.2)",
+    },
+  },
+  EXPIRED: {
+    label: "منتهي",
+    dot: "#ef4444",
+    style: {
+      background: "rgba(239,68,68,0.1)",
+      color: "#ef4444",
+      border: "1px solid rgba(239,68,68,0.2)",
+    },
+  },
+};
+
+const STATUS_OPTIONS = [
+  { value: "ALL", label: "جميع الحالات" },
+  { value: "ACTIVE", label: "نشط" },
+  { value: "SUSPENDED", label: "مجمد" },
+  { value: "EXPIRED", label: "منتهي" },
+];
+
+// ─── Icons ───────────────────────────────────────────────────────────────────
+
+const SearchIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+    />
+  </svg>
+);
+
+const PlusIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 4.5v15m7.5-7.5h-15"
+    />
+  </svg>
+);
+const ChevronDownIcon = ({ style }) => (
+  <svg
+    style={style}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M18 9s-4.419 6-6 6s-6-6-6-6"
+    />
+  </svg>
+);
+const EditIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"
+    />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+    />
+  </svg>
+);
+
+const RenewIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+    />
+  </svg>
+);
+
+const AlertIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"
+    />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+    />
+  </svg>
+);
+
+const UsersIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      d="M2.018 20.305c1.129 1.615 6.041 2.882 8.362-.14c2.51 1.2 6.649.828 10.02-1.052c.468-.26.911-.59 1.183-1.054c.613-1.045.627-2.495-.491-4.634c-1.865-4.654-5.218-8.74-6.572-10.383c-.278-.253-2.051-.613-3.133-.96c-.478-.147-1.367-.245-2.43 1.157c-.505.664-2.796 2.297.11 3.394c.451.115.782.326 2.837-.049c.267-.046.935 0 1.406.826l.984 1.407a.96.96 0 0 1 .169.44c.172 1.499.166 3.375 1.002 4.326c-1.29-.934-4.664-2.042-7.206 1.112M2.002 12.94a6.714 6.714 0 0 1 8.416-.418"
+    />
+  </svg>
+);
+
+// ─── Sub-components ──────────────────────────────────────────────────────────
+
+/** Days-left badge with color coding */
+function DaysLeftBadge({ days }) {
+  let color, bg, border, text;
+
+  if (days < 0) {
+    color = "#ef4444";
+    bg = "rgba(239,68,68,0.1)";
+    border = "rgba(239,68,68,0.2)";
+    text = `منتهي منذ ${Math.abs(days)} يوم`;
+  } else if (days <= 7) {
+    color = "var(--accent-amber)";
+    bg = "rgba(251,146,60,0.1)";
+    border = "rgba(251,146,60,0.2)";
+    text = `${days} أيام`;
+  } else if (days <= 30) {
+    color = "var(--accent-amber)";
+    bg = "rgba(245,158,11,0.1)";
+    border = "rgba(245,158,11,0.2)";
+    text = `${days} يوم`;
+  } else {
+    color = "var(--accent-emerald)";
+    bg = "rgba(16,185,129,0.08)";
+    border = "rgba(16,185,129,0.15)";
+    text = `${days} يوم`;
+  }
+
+  return (
+    <span
+      style={{
+        color,
+        background: bg,
+        border: `1px solid ${border}`,
+        borderRadius: "8px",
+        padding: "3px 9px",
+        fontSize: "11px",
+        fontWeight: "700",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {text}
+    </span>
+  );
+}
+
+/** Status pill with glowing dot */
+function StatusPill({ status }) {
+  const cfg = STATUS_CONFIG[status];
+  return (
+    <span
+      style={{
+        ...cfg.style,
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "5px",
+        padding: "4px 10px",
+        borderRadius: "8px",
+        fontSize: "11px",
+        fontWeight: "700",
+      }}
+    >
+      <span
+        style={{
+          width: "5px",
+          height: "5px",
+          borderRadius: "50%",
+          background: cfg.dot,
+          boxShadow: `0 0 5px ${cfg.dot}99`,
+          flexShrink: 0,
+        }}
+      />
+      {cfg.label}
+    </span>
+  );
+}
+
+/** Member avatar / initials box */
+function MemberAvatar({ name }) {
+  return (
+    <div
+      style={{
+        background: "var(--avatar-bg)",
+        border: "1px solid var(--avatar-border)",
+        color: "var(--avatar-text)",
+        width: "36px",
+        height: "36px",
+        borderRadius: "10px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: "11px",
+        fontWeight: "800",
+        flexShrink: 0,
+      }}
+    >
+      {getInitials(name)}
+    </div>
+  );
+}
+
+/** Alert card used for "expiring soon" and "recently expired" */
+function AlertCard({ title, subtitle, members, accentColor, icon }) {
+  return (
+    <div
+      style={{
+        background: "var(--bg-card)",
+        border: `1px solid ${accentColor}22`,
+        borderRadius: "20px",
+        overflow: "hidden",
+      }}
+      // جعلنا الارتفاع ثابت هنا لكي يشتغل السكرول بالداخل بشكل صحيح
+      className="h-[320px] flex flex-col"
+    >
+      {/* Header */}
+      <div
+        style={{
+          borderBottom: `1px solid ${accentColor}18`,
+          padding: "16px 20px",
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+        }}
+      >
+        <span style={{ color: accentColor, display: "flex" }}>{icon}</span>
+        <div>
+          <h3
+            style={{
+              color: "var(--text-primary)",
+              fontSize: "15px",
+              fontWeight: "800",
+              margin: 0,
+            }}
+          >
+            {title}
+          </h3>
+          <p style={{ color: "var(--text-secondary)", fontSize: "13px", margin: 0 }}>
+            {subtitle}
+          </p>
+        </div>
+      </div>
+
+      {/* List - هنا تم نقل كلاس السكرول وتحديد الـ flex-1 ليأخذ باقي المساحة */}
+      <div
+        style={{
+          padding: "12px 16px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+        }}
+        className="flex-1 overflow-y-auto custom-scroll"
+      >
+        {members.length === 0 ? (
+          <p
+            style={{
+              color: "var(--text-secondary)",
+              fontSize: "12px",
+              textAlign: "center",
+              padding: "12px 0",
+            }}
+          >
+            لا يوجد
+          </p>
+        ) : (
+          members.map((m) => {
+            const days = daysLeft(m.endDate);
+            return (
+              <div
+                key={m.id}
+                style={{
+                  background: `${accentColor}08`,
+                  border: `1px solid ${accentColor}15`,
+                  borderRadius: "12px",
+                  padding: "10px 12px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    minWidth: 0,
+                  }}
+                >
+                  <MemberAvatar name={m.name} />
+                  <div style={{ minWidth: 0 }}>
+                    <p
+                      style={{
+                        color: "var(--text-primary)",
+                        fontSize: "15px",
+                        fontWeight: "700",
+                        margin: 0,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {m.name}
+                    </p>
+                    <p
+                      style={{ color: "var(--text-secondary)", fontSize: "13px", margin: 0 }}
+                    >
+                      {m.package?.name || "—"}
+                    </p>
+                  </div>
+                </div>
+                <DaysLeftBadge days={days} />
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Page ───────────────────────────────────────────────────────────────
+
+export default function MembersPage() {
+  const [members, setMembers] = useState(demoMembers);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 8;
+
+  // Modal states
+  const [modalOpen, setModalOpen] = useState(false);
+  const [memberToEdit, setMemberToEdit] = useState(null);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [memberToDelete, setMemberToDelete] = useState(null);
+
+  const [renewOpen, setRenewOpen] = useState(false);
+  const [memberToRenew, setMemberToRenew] = useState(null);
+
+  // Reset pagination when search or filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter]);
+
+  // Filtered + searched members
+  const filtered = useMemo(() => {
+    return members.filter((m) => {
+      const matchSearch = m.name.includes(search) || m.phone.includes(search);
+      const matchStatus = statusFilter === "ALL" || m.status === statusFilter;
+      return matchSearch && matchStatus;
+    });
+  }, [members, search, statusFilter]);
+
+  // Paginated members for display in the table
+  const paginatedMembers = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, currentPage, pageSize]);
+
+  const totalPages = Math.ceil(filtered.length / pageSize);
+
+  // Recently expired (expired in last 30 days)
+  const recentlyExpired = useMemo(
+    () =>
+      members
+        .filter((m) => {
+          const days = daysLeft(m.endDate);
+          return days >= -30 && days < 0;
+        })
+        .sort((a, b) => new Date(b.endDate) - new Date(a.endDate))
+        .slice(0, 5),
+    [members],
+  );
+
+  // Expiring within 14 days (active only)
+  const expiringSoon = useMemo(
+    () =>
+      members
+        .filter((m) => {
+          const days = daysLeft(m.endDate);
+          return m.status === "ACTIVE" && days >= 0 && days <= 14;
+        })
+        .sort((a, b) => new Date(a.endDate) - new Date(b.endDate))
+        .slice(0, 5),
+    [members],
+  );
+
+  const handleSaveMember = (data) => {
+    if (memberToEdit) {
+      // Edit mode
+      setMembers((prev) =>
+        prev.map((m) => (m.id === memberToEdit.id ? { ...m, ...data } : m))
+      );
+      setMemberToEdit(null);
+    } else {
+      // Add mode
+      setMembers((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          ...data,
+          lastSuspendedAt: null,
+        },
+      ]);
+    }
+  };
+
+  const handleEditClick = (member) => {
+    setMemberToEdit(member);
+    setModalOpen(true);
+  };
+
+  const handleDeleteClick = (member) => {
+    setMemberToDelete(member);
+    setDeleteOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (memberToDelete) {
+      setMembers((prev) => prev.filter((m) => m.id !== memberToDelete.id));
+      setMemberToDelete(null);
+      setDeleteOpen(false);
+    }
+  };
+
+  const handleRenewClick = (member) => {
+    setMemberToRenew(member);
+    setRenewOpen(true);
+  };
+
+  const handleRenewConfirm = (memberId, renewData) => {
+    setMembers((prev) =>
+      prev.map((m) => (m.id === memberId ? { ...m, ...renewData } : m))
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-7 w-full max-w-7xl mx-auto pb-16">
+      {/* ── Page Header ─────────────────────────────────────────────── */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h1 style={{ color: "var(--text-primary)" }} className="text-2xl font-black">
+            اللاعبون
+          </h1>
+          <p style={{ color: "var(--text-secondary)" }} className="text-sm mt-0.5">
+            إجمالي {members.length} لاعب مسجل في النظام
+          </p>
+        </div>
+
+        {/* Add button */}
+        <button
+          onClick={() => {
+            setMemberToEdit(null);
+            setModalOpen(true);
+          }}
+          style={{
+            background: "linear-gradient(135deg, #7c3aed, #a855f7)",
+            color: "white",
+            border: "none",
+            boxShadow: "0 4px 20px rgba(124,58,237,0.4)",
+            padding: "10px 20px",
+            borderRadius: "14px",
+            fontSize: "13px",
+            fontWeight: "700",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            transition: "opacity 0.2s",
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.88")}
+          onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+        >
+          <PlusIcon />
+          إضافة لاعب جديد
+        </button>
+      </div>
+
+      {/* ── Alert Cards Row ──────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <AlertCard
+          title="انتهى اشتراكهم مؤخراً"
+          subtitle={`${recentlyExpired.length} لاعب خلال آخر 30 يوم`}
+          members={recentlyExpired}
+          accentColor="#ef4444"
+          icon={<AlertIcon />}
+        />
+        <AlertCard
+          title="اشتراكات على وشك الانتهاء"
+          subtitle={`${expiringSoon.length} لاعب خلال 14 يوم القادمة`}
+          members={expiringSoon}
+          accentColor="#f59e0b"
+          icon={<ClockIcon />}
+        />
+      </div>
+
+      {/* ── Filters Row ──────────────────────────────────────────────── */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        {/* Search */}
+        <div className="relative flex-1">
+          <span
+            style={{
+              color: "var(--text-muted)",
+              position: "absolute",
+              top: "50%",
+              right: "14px",
+              transform: "translateY(-50%)",
+              pointerEvents: "none",
+            }}
+          >
+            <SearchIcon />
+          </span>
+          <input
+            type="text"
+            placeholder="البحث بالاسم أو رقم الهاتف..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{
+              background: "var(--bg-glass)",
+              border: "1px solid var(--border-color)",
+              color: "var(--text-primary)",
+              width: "100%",
+              padding: "11px 42px 11px 16px",
+              borderRadius: "14px",
+              fontSize: "13px",
+              outline: "none",
+              transition: "border-color 0.2s",
+            }}
+            onFocus={(e) =>
+              (e.target.style.borderColor = "var(--border-bright)")
+            }
+            onBlur={(e) =>
+              (e.target.style.borderColor = "var(--border-color)")
+            }
+          />
+        </div>
+
+        {/* Status filter */}
+        <div className="relative">
+          <Select
+            value={statusFilter}
+            onChange={(value) => setStatusFilter(value)}
+            suffixIcon={<ChevronDownIcon style={{ color: "var(--text-secondary)" }} />}
+            style={{
+              minWidth: "160px",
+              fontWeight: "600",
+            }}
+            className="custom-antd-select"
+          >
+            {STATUS_OPTIONS.map((opt) => (
+              <Select.Option
+                key={opt.value}
+                value={opt.value}
+                className="custom-option"
+              >
+                <span>{opt.label}</span>
+              </Select.Option>
+            ))}
+          </Select>
+        </div>
+
+        {/* Result count */}
+        <div
+          style={{
+            background: "var(--bg-glass)",
+            border: "1px solid var(--border-color)",
+            color: "var(--text-secondary)",
+            padding: "11px 16px",
+            borderRadius: "14px",
+            fontSize: "12px",
+            fontWeight: "600",
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <UsersIcon />
+          {filtered.length} لاعب
+        </div>
+      </div>
+
+      {/* ── Members Table ─────────────────────────────────────────────── */}
+      <div
+        style={{
+          background: "var(--bg-glass)",
+          border: "1px solid var(--border-color)",
+          borderRadius: "22px",
+          overflow: "hidden",
+        }}
+      >
+        {/* Table head */}
+        <div
+          style={{
+            background: "var(--bg-elevated)",
+            borderBottom: "1px solid var(--border-color)",
+            display: "grid",
+            gridTemplateColumns: "2.4fr 1.6fr 1.2fr 1.1fr 1fr 120px",
+            padding: "14px 20px",
+            gap: "8px",
+          }}
+        >
+          {[
+            "اللاعب",
+            "الباقة",
+            "تاريخ الانتهاء",
+            "الأيام المتبقية",
+            "الحالة",
+            "إجراءات",
+          ].map((col) => (
+            <span
+              key={col}
+              style={{
+                color: "var(--text-secondary)",
+                fontSize: "15px",
+                fontWeight: "800",
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+              }}
+            >
+              {col}
+            </span>
+          ))}
+        </div>
+
+        {/* Table rows */}
+        <div>
+          {filtered.length === 0 ? (
+            <div style={{ padding: "48px 0", textAlign: "center" }}>
+              <p style={{ color: "var(--text-secondary)", fontSize: "13px" }}>
+                لا توجد نتائج تطابق البحث
+              </p>
+            </div>
+          ) : (
+            paginatedMembers.map((member, idx) => {
+              const days = daysLeft(member.endDate);
+              return (
+                <div
+                  key={member.id}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "2.4fr 1.6fr 1.2fr 1.1fr 1fr 120px",
+                    padding: "14px 20px",
+                    gap: "8px",
+                    alignItems: "center",
+                    borderBottom:
+                      idx < paginatedMembers.length - 1
+                        ? "1px solid rgba(139,92,246,0.06)"
+                        : "none",
+                    transition: "background 0.15s",
+                    cursor: "default",
+                  }}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.background = "rgba(139,92,246,0.04)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.background = "transparent")
+                  }
+                >
+                  {/* Name */}
+                  <div
+                    style={{
+                      display: "flex",
+                      fontSize: "16px",
+                      alignItems: "center",
+                      gap: "12px",
+                      minWidth: 0,
+                    }}
+                  >
+                    <MemberAvatar name={member.name} />
+                    <div style={{ minWidth: 0 }}>
+                      <p
+                        style={{
+                          color: "var(--text-primary)",
+                          fontSize: "15px",
+                          fontWeight: "700",
+                          margin: 0,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {member.name}
+                      </p>
+                      <p
+                        style={{
+                          color: "var(--text-secondary)",
+                          fontSize: "14px",
+                          margin: 0,
+                        }}
+                      >
+                        {member.phone}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Package */}
+                  <p
+                    style={{
+                      color: "var(--text-secondary)",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      margin: 0,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {member.package?.name || "—"}
+                  </p>
+
+                  {/* End date */}
+                  <p style={{ color: "var(--text-muted)", fontSize: "14px", margin: 0 }}>
+                    {formatDate(member.endDate)}
+                  </p>
+
+                  {/* Days left */}
+                  <div>
+                    <DaysLeftBadge days={days} />
+                  </div>
+
+                  {/* Status */}
+                  <div>
+                    <StatusPill status={member.status} />
+                  </div>
+
+                  {/* Actions */}
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <button
+                      onClick={() => handleRenewClick(member)}
+                      title="تجديد الاشتراك"
+                      style={{
+                        background: "rgba(16,185,129,0.08)",
+                        border: "1px solid rgba(16,185,129,0.15)",
+                        color: "var(--accent-emerald)",
+                        width: "32px",
+                        height: "32px",
+                        borderRadius: "9px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        transition: "all 0.2s",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background =
+                          "rgba(16,185,129,0.15)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(16,185,129,0.3)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background =
+                          "rgba(16,185,129,0.08)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(16,185,129,0.15)";
+                      }}
+                    >
+                      <RenewIcon />
+                    </button>
+                    <button
+                      onClick={() => handleEditClick(member)}
+                      title="تعديل"
+                      style={{
+                        background: "rgba(124,58,237,0.1)",
+                        border: "1px solid rgba(124,58,237,0.2)",
+                        color: "#a78bfa",
+                        width: "32px",
+                        height: "32px",
+                        borderRadius: "9px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        transition: "all 0.2s",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background =
+                          "rgba(124,58,237,0.2)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(124,58,237,0.4)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background =
+                          "rgba(124,58,237,0.1)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(124,58,237,0.2)";
+                      }}
+                    >
+                      <EditIcon />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClick(member)}
+                      title="حذف"
+                      style={{
+                        background: "rgba(239,68,68,0.08)",
+                        border: "1px solid rgba(239,68,68,0.15)",
+                        color: "#f87171",
+                        width: "32px",
+                        height: "32px",
+                        borderRadius: "9px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        transition: "all 0.2s",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background =
+                          "rgba(239,68,68,0.15)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(239,68,68,0.3)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background =
+                          "rgba(239,68,68,0.08)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(239,68,68,0.15)";
+                      }}
+                    >
+                      <TrashIcon />
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Footer count with Pagination */}
+        {filtered.length > 0 && (
+          <div
+            style={{
+              borderTop: "1px solid var(--border-color)",
+              padding: "16px 20px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "12px",
+            }}
+          >
+            {/* Info */}
+            <p style={{ color: "var(--text-secondary)", fontSize: "12px", margin: 0, fontWeight: "600" }}>
+              عرض {(currentPage - 1) * pageSize + 1} - {Math.min(currentPage * pageSize, filtered.length)} من أصل {filtered.length} لاعب
+            </p>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <button
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                  style={{
+                    background: "transparent",
+                    border: "1px solid var(--border-color)",
+                    color: "var(--text-secondary)",
+                  }}
+                  className="px-3 py-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer hover:bg-[var(--border-bright)]"
+                >
+                  السابق
+                </button>
+                
+                <span className="text-xs text-[var(--text-secondary)] font-bold px-2">
+                  صفحة {currentPage} من {totalPages}
+                </span>
+
+                <button
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                  style={{
+                    background: "transparent",
+                    border: "1px solid var(--border-color)",
+                    color: "var(--text-secondary)",
+                  }}
+                  className="px-3 py-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer hover:bg-[var(--border-bright)]"
+                >
+                  التالي
+                </button>
+              </div>
+            )}
+
+            {/* Status Counts */}
+            <div style={{ display: "flex", gap: "6px" }}>
+              {Object.entries(STATUS_CONFIG).map(([key, cfg]) => {
+                const count = members.filter((m) => m.status === key).length;
+                return (
+                  <span
+                    key={key}
+                    style={{
+                      ...cfg.style,
+                      padding: "3px 8px",
+                      borderRadius: "6px",
+                      fontSize: "10px",
+                      fontWeight: "700",
+                    }}
+                  >
+                    {cfg.label}: {count}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Member modals */}
+      <MemberModal
+        open={modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+          setMemberToEdit(null);
+        }}
+        onSave={handleSaveMember}
+        memberToEdit={memberToEdit}
+        packages={demoPackages}
+      />
+
+      <ConfirmModal
+        open={deleteOpen}
+        onClose={() => {
+          setDeleteOpen(false);
+          setMemberToDelete(null);
+        }}
+        onConfirm={handleDeleteConfirm}
+        title="حذف لاعب"
+        description={memberToDelete ? `هل أنت متأكد من رغبتك في حذف اللاعب "${memberToDelete.name}"؟ لا يمكن التراجع عن هذا الإجراء.` : ""}
+      />
+
+      <RenewModal
+        open={renewOpen}
+        onClose={() => {
+          setRenewOpen(false);
+          setMemberToRenew(null);
+        }}
+        onRenew={handleRenewConfirm}
+        member={memberToRenew}
+        packages={demoPackages}
+      />
+    </div>
+  );
+}

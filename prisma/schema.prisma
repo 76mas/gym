@@ -1,0 +1,123 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SuperAdmin {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  phone     String   @unique
+  password  String
+}
+
+model Gym {
+  id              String   @id @default(uuid())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  name            String
+  managerName     String?
+  uniqueName      String   @unique // هذا اللي راح تعتمد عليه بالـ Subdomain (مثلاً: goldgym.app.com)
+  address         String?
+  password        String
+  phone           String   @unique
+  logoUrl         String?  // camelCase أفضل للاتساق
+  expiresAt       DateTime? // تاريخ انتهاء اشتراك الجم نفسه بالـ SaaS
+  courseCoverUrl  String?  // صورة غلاف الكورسات بشكل عام
+  
+  // العلاقات (Relations)
+  packages        Package[]
+  members         Member[]
+  workoutPlans    WorkoutPlan[]
+}
+
+// 1. تيبل باقات الاشتراكات الخاصة بكل جم
+model Package {
+  id          String   @id @default(uuid())
+  gymId       String
+  gym         Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name        String   // مثلاً: اشتراك شهري، اشتراك 3 أشهر، VIP
+  price       Float    // سعر الباقة
+  durationDays Int     // عدد الأيام (مثلاً: 30 يوم)
+  createdAt   DateTime @default(now())
+
+  members     Member[]
+}
+
+// 2. تيبل اللاعبين (المشتركين بالجم)
+model Member {
+  id              String         @id @default(uuid())
+  gymId           String
+  gym             Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name            String
+  phone           String?
+  status          MemberStatus   @default(ACTIVE) 
+  
+  // الاشتراك الحالي
+  packageId       String?
+  package         Package?       @relation(fields: [packageId], references: [id])
+  startDate       DateTime       @default(now())
+  endDate         DateTime       // التاريخ الحالي لانتهاء الاشتراك
+
+  // حقل جديد: لتسجيل تاريخ آخر إيقاف مؤقت (يساعدنا بالحسبة فوراً)
+  lastSuspendedAt DateTime? 
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  // العلاقات
+  workoutPlans    WorkoutPlan[]
+  freezeLogs      FreezeLog[]    // سجل التجميد الخاص باللاعب
+}
+
+model FreezeLog {
+  id          String    @id @default(uuid())
+  memberId    String
+  member      Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  freezeStart DateTime  @default(now()) // شوكت جمد الاشتراك
+  freezeEnd   DateTime? // شوكت رجع فك التجميد (يكون Null مادام متوقف)
+  durationDays Int?     // عدد الأيام اللي توقفها (نحسبها ونخزنها من يرجع)
+}
+
+
+
+// 3. تيبل مناهج التدريب
+model WorkoutPlan {
+  id         String   @id @default(uuid())
+  gymId      String
+  gym        Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  title      String   // مثلاً: كورس تضخيم، كورس تنشيف
+  notes      String?  // ملاحظات الكابتن (مثلاً: شرب مي هواية، التزام بالدايت)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+
+  days       WorkoutDay[] // أيام التمرين بداخل المنهج
+}
+
+// 4. تفاصيل أيام التمرين بداخل المنهج (السبت، الأحد...)
+model WorkoutDay {
+  id            String      @id @default(uuid())
+  workoutPlanId String
+  workoutPlan   WorkoutPlan @relation(fields: [workoutPlanId], references: [id], onDelete: Cascade)
+  dayName       String      // مثلاً: السبت (بنش وباي)، الأحد (ظهر وتراي)
+  
+  exercises     Json        // هنا تكدر تخزن التمارين كـ JSON (اسم التمرين، الجولات، التكرارات) لسهولة التعامل والسرعة بالطباعة
+}
+
+enum MemberStatus {
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+}

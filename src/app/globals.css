@@ -1,0 +1,398 @@
+@import "tailwindcss";
+
+:root {
+  /* Light Mode default colors */
+  --bg-primary: #f6f5fa;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-elevated: #f1f0f5;
+  --border-color: rgba(124, 58, 237, 0.08);
+  --border-bright: rgba(124, 58, 237, 0.20);
+  --accent-violet: #7c3aed;
+  --accent-violet-light: #a855f7;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --text-primary: #12121e;
+  --text-secondary: #5e5a7e;
+  --text-muted: #9490b5;
+
+  --bg-glass: rgba(255, 255, 255, 0.7);
+  --bg-glass-bright: rgba(255, 255, 255, 0.85);
+  --shadow-main: 0 8px 32px rgba(124, 58, 237, 0.06);
+
+  --modal-bg: rgba(255, 255, 255, 0.95);
+  --modal-shadow: 0 24px 64px rgba(124, 58, 237, 0.06), 0 4px 20px rgba(0, 0, 0, 0.04);
+  --modal-input-bg: #ffffff;
+  --modal-btn-default-bg: #ffffff;
+  --modal-btn-default-hover-bg: rgba(124, 58, 237, 0.04);
+  
+  --avatar-bg: rgba(124, 58, 237, 0.08);
+  --avatar-border: rgba(124, 58, 237, 0.15);
+  --avatar-text: #7c3aed;
+}
+
+.dark {
+  /* Dark Mode colors */
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #0f0f1a;
+  --bg-card: #12121e;
+  --bg-elevated: #16162a;
+  --border-color: rgba(139, 92, 246, 0.12);
+  --border-bright: rgba(139, 92, 246, 0.25);
+  --text-primary: #f1f0f8;
+  --text-secondary: #9490b5;
+  --text-muted: #5e5a7e;
+
+  --bg-glass: rgba(22, 22, 42, 0.7);
+  --bg-glass-bright: rgba(22, 22, 42, 0.85);
+  --shadow-main: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+  --modal-bg: rgba(12, 12, 22, 0.92);
+  --modal-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 40px rgba(124, 58, 237, 0.08);
+  --modal-input-bg: rgba(22, 22, 42, 0.6);
+  --modal-btn-default-bg: rgba(22, 22, 42, 0.6);
+  --modal-btn-default-hover-bg: rgba(22, 22, 42, 0.8);
+
+  --avatar-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(168, 85, 247, 0.15));
+  --avatar-border: rgba(124, 58, 237, 0.25);
+  --avatar-text: #c4b5fd;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-cairo);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  transition: color-scheme 0.3s ease;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Beiruti", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 100px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.5);
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-color);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.glass-bright {
+  background: var(--bg-glass-bright);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-bright);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+/* Glow effects */
+.glow-violet {
+  box-shadow: 0 0 24px rgba(124, 58, 237, 0.25);
+}
+
+.glow-emerald {
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.2);
+}
+
+/* Animated gradient for hero banner */
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hero-gradient {
+  background: linear-gradient(-45deg, #0a0a0f, #16082e, #0a1a1a, #0f0f1a);
+  background-size: 400% 400%;
+  animation: gradientShift 12s ease infinite;
+}
+
+/* Shimmer effect for cards on hover */
+@keyframes shimmer {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* Pulse dot animation */
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+}
+
+.pulse-dot {
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+/* Stat card gradient borders */
+.stat-card {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: 20px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.05) 0%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+.stat-card:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(124, 58, 237, 0.12);
+}
+
+/* Nav item hover */
+.nav-item {
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover {
+  background: rgba(124, 58, 237, 0.08);
+}
+
+.nav-item.active {
+  background: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.35) 0%,
+    rgba(168, 85, 247, 0.2) 100%
+  );
+  border: 1px solid rgba(124, 58, 237, 0.4);
+  box-shadow:
+    0 0 16px rgba(124, 58, 237, 0.2),
+    inset 0 0 12px rgba(124, 58, 237, 0.05);
+}
+
+/* Table rows */
+.table-row-hover {
+  transition: background 0.15s ease;
+}
+
+.table-row-hover:hover {
+  background: rgba(139, 92, 246, 0.05);
+}
+
+/* Ant Design — Gym dark modal */
+.gym-modal .ant-modal-mask {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.gym-modal .ant-modal-content {
+  background: var(--modal-bg) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-color);
+  border-radius: 20px !important;
+  box-shadow: var(--modal-shadow) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.gym-modal .ant-modal-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.06) 0%,
+    transparent 55%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.gym-modal .ant-modal-header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  padding: 20px 24px 16px !important;
+  margin-bottom: 0 !important;
+  position: relative;
+  z-index: 1;
+}
+
+.gym-modal .ant-modal-body {
+  padding: 20px 24px !important;
+  position: relative;
+  z-index: 1;
+}
+
+.gym-modal .ant-modal-footer {
+  background: transparent !important;
+  border-top: 1px solid var(--border-color) !important;
+  padding: 16px 24px 20px !important;
+  margin-top: 0 !important;
+  position: relative;
+  z-index: 1;
+}
+
+.gym-modal .ant-modal-close {
+  color: var(--text-muted) !important;
+  top: 18px !important;
+  inset-inline-end: 18px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  transition: all 0.2s ease;
+}
+
+.gym-modal .ant-modal-close:hover {
+  color: var(--text-primary) !important;
+  background: rgba(124, 58, 237, 0.12) !important;
+}
+
+.gym-modal .ant-form-item-label > label {
+  color: var(--text-secondary) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  }
+
+.gym-modal .ant-form-item-explain-error {
+  color: #f87171 !important;
+  font-size: 12px !important;
+}
+
+.gym-modal .ant-input,
+.gym-modal .ant-input-number {
+  background: var(--modal-input-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 14px !important;
+  color: var(--text-primary) !important;
+  font-size: 13px !important;
+  height: 44px !important;
+}
+
+.gym-modal .ant-input-number {
+  width: 100% !important;
+}
+
+.gym-modal .ant-input-number-input {
+  color: var(--text-primary) !important;
+  height: 42px !important;
+}
+
+.gym-modal .ant-input::placeholder,
+.gym-modal .ant-input-number-input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+.gym-modal .ant-input:hover,
+.gym-modal .ant-input-number:hover {
+  border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+.gym-modal .ant-input:focus,
+.gym-modal .ant-input-focused,
+.gym-modal .ant-input-number:focus,
+.gym-modal .ant-input-number-focused {
+  border-color: rgba(139, 92, 246, 0.45) !important;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important;
+}
+
+.gym-modal .ant-btn-primary {
+  background: linear-gradient(
+    135deg,
+    var(--accent-violet),
+    var(--accent-violet-light)
+  ) !important;
+  border: none !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  height: 44px !important;
+  padding-inline: 22px !important;
+  box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4) !important;
+}
+
+.gym-modal .ant-btn-primary:hover {
+  opacity: 0.9 !important;
+  background: linear-gradient(
+    135deg,
+    var(--accent-violet),
+    var(--accent-violet-light)
+  ) !important;
+}
+
+.gym-modal .ant-btn-default {
+  background: var(--modal-btn-default-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-secondary) !important;
+  border-radius: 14px !important;
+  font-weight: 600 !important;
+  height: 44px !important;
+}
+
+.gym-modal .ant-btn-default:hover {
+  color: var(--text-primary) !important;
+  border-color: var(--border-bright) !important;
+  background: var(--modal-btn-default-hover-bg) !important;
+}
