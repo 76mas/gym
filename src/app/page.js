@@ -357,7 +357,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Stats Grid ────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
         <StatCard
           icon={<UsersGroupIcon />}
           label="إجمالي اللاعبين"
@@ -431,48 +431,9 @@ export default function Dashboard() {
             </button>
           </div>
 
-          {/* Search */}
-          <div className="relative">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              className="absolute top-1/2 -translate-y-1/2 right-3.5 w-4 h-4"
-              style={{ color: "var(--text-muted)" }}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-              />
-            </svg>
-            <input
-              type="text"
-              placeholder="البحث عن لاعب..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              style={{
-                background: "var(--bg-glass)",
-                border: "1px solid var(--border-color)",
-                color: "var(--text-primary)",
-                width: "100%",
-                padding: "10px 36px 10px 40px",
-                borderRadius: "14px",
-                fontSize: "13px",
-                outline: "none",
-              }}
-              onFocus={(e) =>
-                (e.target.style.borderColor = "var(--border-bright)")
-              }
-              onBlur={(e) =>
-                (e.target.style.borderColor = "var(--border-color)")
-              }
-            />
-          </div>
-
-          {/* Table */}
+          {/* Table (Desktop Only) */}
           <div
+            className="hidden md:block"
             style={{
               background: "var(--bg-glass)",
               border: "1px solid var(--border-color)",
@@ -609,6 +570,124 @@ export default function Dashboard() {
                   style={{ color: "var(--text-secondary)" }}
                   className="text-sm"
                 >
+                  لا توجد نتائج
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Mobile Player Cards (Mobile Only) */}
+          <div className="flex flex-col gap-3 md:hidden">
+            {filteredMembers.slice(0, 6).map((member) => {
+              const cfg = statusConfig[member.status];
+              const initials = member.name
+                .split(" ")
+                .slice(0, 2)
+                .map((w) => w[0])
+                .join("");
+              return (
+                <div
+                  key={member.id}
+                  style={{
+                    background: "var(--bg-glass)",
+                    border: "1px solid var(--border-color)",
+                    borderRadius: "20px",
+                  }}
+                  className="p-4 flex flex-col gap-3"
+                >
+                  {/* Top: Avatar + Name + Status */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        style={{
+                          background: "var(--avatar-bg)",
+                          border: "1px solid var(--avatar-border)",
+                          color: "var(--avatar-text)",
+                          width: "38px",
+                          height: "38px",
+                          borderRadius: "11px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: "12px",
+                          fontWeight: "800",
+                          flexShrink: 0,
+                        }}
+                      >
+                        {initials}
+                      </div>
+                      <div className="flex flex-col">
+                        <span style={{ color: "var(--text-primary)" }} className="text-[14px] font-bold leading-tight">
+                          {member.name}
+                        </span>
+                        <span style={{ color: "var(--text-muted)" }} className="text-[12px] font-medium mt-0.5" dir="ltr">
+                          {member.phone}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Status Badge */}
+                    <span
+                      style={{
+                        ...cfg.style,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px",
+                        padding: "4px 10px",
+                        borderRadius: "8px",
+                        fontSize: "11px",
+                        fontWeight: "700",
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: "5px",
+                          height: "5px",
+                          borderRadius: "50%",
+                          background: cfg.dot,
+                          boxShadow: `0 0 4px ${cfg.dot}80`,
+                        }}
+                      />
+                      {cfg.label}
+                    </span>
+                  </div>
+
+                  {/* Horizontal Divider */}
+                  <div style={{ height: "1px", background: "var(--border-color)" }} />
+
+                  {/* Bottom: Package details & End date */}
+                  <div className="grid grid-cols-2 gap-3 text-right">
+                    <div>
+                      <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-wider mb-0.5">
+                        الباقة المشترك بها
+                      </p>
+                      <p style={{ color: "var(--text-secondary)" }} className="text-[13px] font-semibold leading-tight line-clamp-1">
+                        {member.package?.name || "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-wider mb-0.5">
+                        تاريخ انتهاء الاشتراك
+                      </p>
+                      <p style={{ color: "var(--text-secondary)" }} className="text-[13px] font-semibold leading-tight">
+                        {formatDate(member.endDate)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {filteredMembers.length === 0 && (
+              <div
+                style={{
+                  background: "var(--bg-glass)",
+                  border: "1px solid var(--border-color)",
+                  borderRadius: "20px",
+                }}
+                className="py-12 text-center"
+              >
+                <p style={{ color: "var(--text-secondary)" }} className="text-sm">
                   لا توجد نتائج
                 </p>
               </div>

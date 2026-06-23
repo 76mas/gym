@@ -371,7 +371,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                   }}
                 >
                   {/* Day Header Row */}
-                  <div className="flex gap-4 items-center justify-between mb-4 flex-wrap">
+                  <div className="flex gap-4 items-end justify-between mb-4 flex-wrap">
                     <div className="flex-1 min-w-[240px]">
                       <label className="text-[11.5px] font-bold text-[var(--text-secondary)] block mb-1.5">
                         اسم اليوم وتفصيل العضلات المستهدفة
@@ -400,7 +400,6 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                           gap: "5px",
                           fontSize: "12px",
                           fontWeight: "700",
-                          marginTop: "20px",
                         }}
                       >
                         <TrashIcon />
@@ -411,7 +410,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
 
                   {/* Exercises Table/Grid */}
                   <div className="flex flex-col gap-3 mt-4">
-                    <div className="grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-center text-[12px] font-bold text-[var(--text-secondary)] px-1">
+                    <div className="hidden md:grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-center text-[12px] font-bold text-[var(--text-secondary)] px-1">
                       <span>اسم التمرين</span>
                       <span>الجولات</span>
                       <span>التكرار / الوزن</span>
@@ -419,48 +418,117 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                     </div>
 
                     {day.exercises.map((exercise) => (
-                      <div
-                        key={exercise.id}
-                        className="grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-center"
-                      >
-                        <Input
-                          placeholder="اسم التمرين (مثال: بنش بريس مستوي)"
-                          value={exercise.name}
-                          onChange={(e) =>
-                            updateExercise(day.id, exercise.id, "name", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="مثال: 4"
-                          value={exercise.sets}
-                          onChange={(e) =>
-                            updateExercise(day.id, exercise.id, "sets", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="مثال: 12, 10, 8, 6"
-                          value={exercise.reps}
-                          onChange={(e) =>
-                            updateExercise(day.id, exercise.id, "reps", e.target.value)
-                          }
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeExercise(day.id, exercise.id)}
-                          disabled={day.exercises.length <= 1}
+                      <div key={exercise.id} className="w-full">
+                        {/* Desktop Grid Layout */}
+                        <div className="hidden md:grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-center">
+                          <Input
+                            placeholder="اسم التمرين (مثال: بنش بريس مستوي)"
+                            value={exercise.name}
+                            onChange={(e) =>
+                              updateExercise(day.id, exercise.id, "name", e.target.value)
+                            }
+                          />
+                          <Input
+                            placeholder="مثال: 4"
+                            value={exercise.sets}
+                            onChange={(e) =>
+                              updateExercise(day.id, exercise.id, "sets", e.target.value)
+                            }
+                          />
+                          <Input
+                            placeholder="مثال: 12, 10, 8, 6"
+                            value={exercise.reps}
+                            onChange={(e) =>
+                              updateExercise(day.id, exercise.id, "reps", e.target.value)
+                            }
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeExercise(day.id, exercise.id)}
+                            disabled={day.exercises.length <= 1}
+                            style={{
+                              background: "transparent",
+                              border: "none",
+                              color: day.exercises.length <= 1 ? "var(--text-muted)" : "#ef4444",
+                              cursor: day.exercises.length <= 1 ? "not-allowed" : "pointer",
+                              opacity: day.exercises.length <= 1 ? 0.3 : 1,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+
+                        {/* Mobile Stacked Layout */}
+                        <div
                           style={{
-                            background: "transparent",
-                            border: "none",
-                            color: day.exercises.length <= 1 ? "var(--text-muted)" : "#ef4444",
-                            cursor: day.exercises.length <= 1 ? "not-allowed" : "pointer",
-                            opacity: day.exercises.length <= 1 ? 0.3 : 1,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
+                            background: "rgba(255, 255, 255, 0.015)",
+                            border: "1px solid var(--border-color)",
+                            borderRadius: "14px",
+                            padding: "12px",
                           }}
+                          className="flex md:hidden flex-col gap-3"
                         >
-                          <TrashIcon />
-                        </button>
+                          {/* Exercise Name & Trash Icon */}
+                          <div className="flex gap-2 items-end">
+                            <div className="flex-1 flex flex-col gap-1.5">
+                              <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">اسم التمرين</span>
+                              <Input
+                                placeholder="مثال: بنش بريس مستوي"
+                                value={exercise.name}
+                                onChange={(e) =>
+                                  updateExercise(day.id, exercise.id, "name", e.target.value)
+                                }
+                              />
+                            </div>
+                            {day.exercises.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => removeExercise(day.id, exercise.id)}
+                                style={{
+                                  background: "rgba(239, 68, 68, 0.08)",
+                                  border: "1px solid rgba(239, 68, 68, 0.15)",
+                                  color: "#f87171",
+                                  width: "38px",
+                                  height: "38px",
+                                  borderRadius: "10px",
+                                  cursor: "pointer",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                }}
+                              >
+                                <TrashIcon />
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Sets & Reps */}
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="flex flex-col gap-1.5">
+                              <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">الجولات</span>
+                              <Input
+                                placeholder="مثال: 4"
+                                value={exercise.sets}
+                                onChange={(e) =>
+                                  updateExercise(day.id, exercise.id, "sets", e.target.value)
+                                }
+                              />
+                            </div>
+                            <div className="flex flex-col gap-1.5">
+                              <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">التكرار والوزن</span>
+                              <Input
+                                placeholder="مثال: 12, 10, 8, 6"
+                                value={exercise.reps}
+                                onChange={(e) =>
+                                  updateExercise(day.id, exercise.id, "reps", e.target.value)
+                                }
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     ))}
 

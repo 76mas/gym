@@ -106,11 +106,14 @@ function countMembersForPackage(packageId) {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-function StatMini({ icon, label, value, accent }) {
+function StatMini({ icon, label, value, accent, className, style }) {
   return (
     <div
-      className="stat-card p-5 flex items-center gap-4"
-      style={{ borderColor: `${accent}22` }}
+      className={`stat-card p-5 flex items-center gap-4 ${className || ""}`}
+      style={{
+        borderColor: `${accent}22`,
+        ...style,
+      }}
     >
       <div
         style={{
@@ -148,24 +151,24 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
         boxShadow: "var(--shadow-main)",
       }}
     >
-      <div className="p-6 flex flex-col gap-5 flex-1">
+      <div className="p-4 sm:p-6 flex flex-col gap-4 sm:gap-5 flex-1">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
             <div
               style={{
                 background: "var(--avatar-bg)",
                 border: "1px solid var(--avatar-border)",
                 color: "var(--avatar-text)",
               }}
-              className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
+              className="w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0"
             >
               <PackageIcon />
             </div>
             <div>
               <h3
                 style={{ color: "var(--text-primary)" }}
-                className="text-[17px] font-black leading-tight"
+                className="text-[14px] sm:text-[17px] font-black leading-tight line-clamp-1"
               >
                 {pkg.name}
               </h3>
@@ -177,52 +180,53 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
               background: "var(--bg-glass)",
               border: "1px solid var(--border-color)",
               color: "var(--text-muted)",
-              fontSize: "11px",
+              fontSize: "10px",
               fontWeight: 700,
-              padding: "4px 10px",
-              borderRadius: "8px",
+              padding: "3px 8px",
+              borderRadius: "6px",
             }}
+            className="sm:px-2.5 sm:py-1 sm:text-[11px] sm:rounded-lg"
           >
             #{index + 1}
           </span>
         </div>
 
         {/* Large Prominent Price Tag at the Top */}
-        <div className="flex flex-col gap-1 py-1">
-          <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">سعر الاشتراك</span>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-[32px] font-black text-[var(--text-primary)] leading-none">
+        <div className="flex flex-col gap-0.5 py-0.5">
+          <span className="text-[9.5px] sm:text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">سعر الاشتراك</span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-[22px] sm:text-[32px] font-black text-[var(--text-primary)] leading-none">
               {pkg.price.toLocaleString("ar-IQ")}
             </span>
-            <span className="text-[14px] font-bold text-[var(--text-secondary)]">د.ع</span>
+            <span className="text-[11px] sm:text-[14px] font-bold text-[var(--text-secondary)]">د.ع</span>
           </div>
         </div>
 
         {/* Detail Rows (Duration and Members count) */}
-        <div className="flex flex-col gap-3.5 pt-4 border-t border-[var(--border-color)] mt-auto">
+        <div className="flex flex-col gap-2.5 sm:gap-3.5 pt-3 sm:pt-4 border-t border-[var(--border-color)] mt-auto">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+            <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
               <CalendarIcon />
-              <span className="text-[13px] font-bold">المدة</span>
+              <span className="text-[11px] sm:text-[13px] font-bold">المدة</span>
             </div>
-            <span className="text-[13.5px] font-black text-[var(--text-primary)]">
-              {formatDuration(pkg.durationDays)} ({pkg.durationDays} يوم)
+            <span className="text-[11.5px] sm:text-[13.5px] font-black text-[var(--text-primary)]">
+              {formatDuration(pkg.durationDays)} <span className="hidden sm:inline">({pkg.durationDays} يوم)</span>
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+            <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
               <UsersIcon />
-              <span className="text-[13px] font-bold">اللاعبون المشتركون</span>
+              <span className="text-[11px] sm:text-[13px] font-bold">المشتركون</span>
             </div>
-            <span className="text-[13.5px] font-black text-[var(--text-primary)]">
+            <span className="text-[11.5px] sm:text-[13.5px] font-black text-[var(--text-primary)]">
               {memberCount} لاعب
             </span>
           </div>
         </div>
 
         {/* Actions buttons inside the card */}
-        <div className="flex gap-2.5 mt-4 border-t border-[var(--border-color)] pt-4">
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-2.5 mt-3 sm:mt-4 border-t border-[var(--border-color)] pt-3 sm:pt-4">
           <button
             onClick={() => onEdit(pkg)}
             style={{
@@ -231,7 +235,7 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
               color: "var(--accent-violet)",
               boxShadow: "0 0 14px rgba(124, 58, 237, 0.12)",
             }}
-            className="flex-1 py-2.5 rounded-full text-[13px] font-extrabold cursor-pointer hover:bg-[var(--accent-violet)] hover:text-white transition-all active:scale-[0.98] text-center"
+            className="w-full sm:flex-1 py-2 sm:py-2.5 rounded-full text-[11.5px] sm:text-[13px] font-extrabold cursor-pointer hover:bg-[var(--accent-violet)] hover:text-white transition-all active:scale-[0.98] text-center"
           >
             تعديل الباقة
           </button>
@@ -243,7 +247,7 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
               border: "1px solid rgba(239, 68, 68, 0.25)",
               color: "#f87171",
             }}
-            className="px-5 py-2.5 rounded-full text-[13px] font-bold cursor-pointer hover:bg-red-500 hover:text-white transition-all active:scale-[0.98] text-center"
+            className="w-full sm:w-auto sm:px-5 py-2 sm:py-2.5 rounded-full text-[11.5px] sm:text-[13px] font-bold cursor-pointer hover:bg-red-500 hover:text-white transition-all active:scale-[0.98] text-center"
           >
             حذف
           </button>
@@ -350,7 +354,7 @@ export default function PackagesPage() {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <StatMini
           icon={<PackageIcon />}
           label="إجمالي الباقات"
@@ -372,6 +376,12 @@ export default function PackagesPage() {
               : "—"
           }
           accent="#f59e0b"
+          className="col-span-2"
+          style={{
+            background: "linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, var(--bg-glass) 100%)",
+            border: "1px solid rgba(245, 158, 11, 0.3)",
+            boxShadow: "0 8px 32px rgba(245, 158, 11, 0.08)",
+          }}
         />
       </div>
 
@@ -418,7 +428,7 @@ export default function PackagesPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
           {packages.map((pkg, i) => (
             <PackageCard
               key={pkg.id}

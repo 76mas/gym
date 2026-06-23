@@ -321,41 +321,59 @@ function MemberAvatar({ name }) {
 }
 
 /** Alert card used for "expiring soon" and "recently expired" */
-function AlertCard({ title, subtitle, members, accentColor, icon }) {
+function AlertCard({ title, subtitle, members, accentColor, icon, onRenew }) {
   return (
     <div
       style={{
-        background: "var(--bg-card)",
-        border: `1px solid ${accentColor}22`,
-        borderRadius: "20px",
+        background: "var(--bg-glass)",
+        backdropFilter: "blur(12px)",
+        WebkitBackdropFilter: "blur(12px)",
+        border: `1px solid var(--border-color)`,
+        borderRadius: "24px",
         overflow: "hidden",
+        boxShadow: "var(--shadow-main)",
       }}
       // جعلنا الارتفاع ثابت هنا لكي يشتغل السكرول بالداخل بشكل صحيح
-      className="h-[320px] flex flex-col"
+      className="h-[320px] flex flex-col transition-all duration-300"
     >
       {/* Header */}
       <div
         style={{
-          borderBottom: `1px solid ${accentColor}18`,
+          borderBottom: `1px solid var(--border-color)`,
           padding: "16px 20px",
           display: "flex",
           alignItems: "center",
-          gap: "10px",
+          gap: "12px",
         }}
       >
-        <span style={{ color: accentColor, display: "flex" }}>{icon}</span>
+        <div
+          style={{
+            background: `${accentColor}15`,
+            color: accentColor,
+            border: `1px solid ${accentColor}25`,
+            width: "36px",
+            height: "36px",
+            borderRadius: "10px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+          }}
+        >
+          {icon}
+        </div>
         <div>
           <h3
             style={{
               color: "var(--text-primary)",
-              fontSize: "15px",
-              fontWeight: "800",
+              fontSize: "14px",
+              fontWeight: "900",
               margin: 0,
             }}
           >
             {title}
           </h3>
-          <p style={{ color: "var(--text-secondary)", fontSize: "13px", margin: 0 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: "11px", margin: 0, marginTop: "2px" }}>
             {subtitle}
           </p>
         </div>
@@ -372,16 +390,18 @@ function AlertCard({ title, subtitle, members, accentColor, icon }) {
         className="flex-1 overflow-y-auto custom-scroll"
       >
         {members.length === 0 ? (
-          <p
-            style={{
-              color: "var(--text-secondary)",
-              fontSize: "12px",
-              textAlign: "center",
-              padding: "12px 0",
-            }}
-          >
-            لا يوجد
-          </p>
+          <div className="flex flex-col items-center justify-center flex-1 py-8">
+            <p
+              style={{
+                color: "var(--text-muted)",
+                fontSize: "12px",
+                textAlign: "center",
+                fontWeight: "600",
+              }}
+            >
+              لا يوجد لاعبون حالياً
+            </p>
+          </div>
         ) : (
           members.map((m) => {
             const days = daysLeft(m.endDate);
@@ -389,15 +409,17 @@ function AlertCard({ title, subtitle, members, accentColor, icon }) {
               <div
                 key={m.id}
                 style={{
-                  background: `${accentColor}08`,
-                  border: `1px solid ${accentColor}15`,
-                  borderRadius: "12px",
+                  background: "var(--bg-glass-bright)",
+                  border: `1px solid var(--border-color)`,
+                  borderRadius: "14px",
                   padding: "10px 12px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: "8px",
+                  // transition: "transform 1s",
                 }}
+                className="hover:scale-101  transition-all duration-300"
               >
                 <div
                   style={{
@@ -405,15 +427,16 @@ function AlertCard({ title, subtitle, members, accentColor, icon }) {
                     alignItems: "center",
                     gap: "10px",
                     minWidth: 0,
+                    flex: 1,
                   }}
                 >
                   <MemberAvatar name={m.name} />
-                  <div style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
                     <p
                       style={{
                         color: "var(--text-primary)",
-                        fontSize: "15px",
-                        fontWeight: "700",
+                        fontSize: "13.5px",
+                        fontWeight: "800",
                         margin: 0,
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -423,13 +446,46 @@ function AlertCard({ title, subtitle, members, accentColor, icon }) {
                       {m.name}
                     </p>
                     <p
-                      style={{ color: "var(--text-secondary)", fontSize: "13px", margin: 0 }}
+                      style={{ color: "var(--text-muted)", fontSize: "11.5px", margin: 0, marginTop: "1px" }}
                     >
                       {m.package?.name || "—"}
                     </p>
                   </div>
                 </div>
-                <DaysLeftBadge days={days} />
+                
+                {/* Days Left Badge & Renew Action button */}
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                  <DaysLeftBadge days={days} />
+                  {onRenew && (
+                    <button
+                      onClick={() => onRenew(m)}
+                      title="تجديد الاشتراك"
+                      style={{
+                        background: "rgba(16,185,129,0.08)",
+                        border: "1px solid rgba(16,185,129,0.15)",
+                        color: "var(--accent-emerald)",
+                        width: "28px",
+                        height: "28px",
+                        borderRadius: "8px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        transition: "all 0.2s",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = "rgba(16,185,129,0.15)";
+                        e.currentTarget.style.borderColor = "rgba(16,185,129,0.3)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = "rgba(16,185,129,0.08)";
+                        e.currentTarget.style.borderColor = "rgba(16,185,129,0.15)";
+                      }}
+                    >
+                      <RenewIcon />
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })
@@ -607,6 +663,7 @@ export default function MembersPage() {
           members={recentlyExpired}
           accentColor="#ef4444"
           icon={<AlertIcon />}
+          onRenew={handleRenewClick}
         />
         <AlertCard
           title="اشتراكات على وشك الانتهاء"
@@ -614,13 +671,14 @@ export default function MembersPage() {
           members={expiringSoon}
           accentColor="#f59e0b"
           icon={<ClockIcon />}
+          onRenew={handleRenewClick}
         />
       </div>
 
       {/* ── Filters Row ──────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-3 w-full items-stretch">
         {/* Search */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 w-full">
           <span
             style={{
               color: "var(--text-muted)",
@@ -647,69 +705,79 @@ export default function MembersPage() {
               borderRadius: "14px",
               fontSize: "13px",
               outline: "none",
-              transition: "border-color 0.2s",
+              transition: "all 0.2s",
             }}
-            onFocus={(e) =>
-              (e.target.style.borderColor = "var(--border-bright)")
-            }
-            onBlur={(e) =>
-              (e.target.style.borderColor = "var(--border-color)")
-            }
+            onFocus={(e) => {
+              e.target.style.borderColor = "var(--border-bright)";
+              e.target.style.boxShadow = "0 0 0 2px rgba(124,58,237,0.1)";
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = "var(--border-color)";
+              e.target.style.boxShadow = "none";
+            }}
           />
         </div>
 
-        {/* Status filter */}
-        <div className="relative">
-          <Select
-            value={statusFilter}
-            onChange={(value) => setStatusFilter(value)}
-            suffixIcon={<ChevronDownIcon style={{ color: "var(--text-secondary)" }} />}
-            style={{
-              minWidth: "160px",
-              fontWeight: "600",
-            }}
-            className="custom-antd-select"
-          >
-            {STATUS_OPTIONS.map((opt) => (
-              <Select.Option
-                key={opt.value}
-                value={opt.value}
-                className="custom-option"
-              >
-                <span>{opt.label}</span>
-              </Select.Option>
-            ))}
-          </Select>
-        </div>
+        {/* Status filter & Result Count (Side-by-side on mobile, in-line on desktop) */}
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          {/* Status filter */}
+          <div className="relative flex-1 sm:flex-initial sm:w-[170px]">
+            <Select
+              value={statusFilter}
+              onChange={(value) => setStatusFilter(value)}
+              suffixIcon={<ChevronDownIcon style={{ color: "var(--text-secondary)" }} />}
+              style={{
+                width: "100%",
+                fontWeight: "600",
+              }}
+              className="custom-antd-select"
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <Select.Option
+                  key={opt.value}
+                  value={opt.value}
+                  className="custom-option"
+                >
+                  <span>{opt.label}</span>
+                </Select.Option>
+              ))}
+            </Select>
+          </div>
 
-        {/* Result count */}
-        <div
-          style={{
-            background: "var(--bg-glass)",
-            border: "1px solid var(--border-color)",
-            color: "var(--text-secondary)",
-            padding: "11px 16px",
-            borderRadius: "14px",
-            fontSize: "12px",
-            fontWeight: "600",
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            whiteSpace: "nowrap",
-          }}
-        >
-          <UsersIcon />
-          {filtered.length} لاعب
+          {/* Result count */}
+          <div
+            style={{
+              background: "var(--bg-glass)",
+              border: "1px solid var(--border-color)",
+              color: "var(--text-secondary)",
+              padding: "11px 16px",
+              borderRadius: "14px",
+              fontSize: "12px",
+              fontWeight: "600",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "6px",
+              whiteSpace: "nowrap",
+              flex: "1 1 auto",
+            }}
+            className="sm:flex-initial"
+          >
+            <UsersIcon />
+            {filtered.length} لاعب
+          </div>
         </div>
       </div>
 
-      {/* ── Members Table ─────────────────────────────────────────────── */}
+      {/* ── Members Table (Desktop Only) ─────────────────────────────────────────────── */}
       <div
+        className="hidden md:block"
         style={{
           background: "var(--bg-glass)",
           border: "1px solid var(--border-color)",
           borderRadius: "22px",
           overflow: "hidden",
+          boxShadow: "var(--shadow-main)",
         }}
       >
         {/* Table head */}
@@ -954,83 +1022,270 @@ export default function MembersPage() {
             })
           )}
         </div>
+      </div>
 
-        {/* Footer count with Pagination */}
-        {filtered.length > 0 && (
+      {/* ── Members Cards (Mobile Only) ──────────────────────────────────────────────── */}
+      <div className="flex flex-col gap-4 md:hidden">
+        {filtered.length === 0 ? (
           <div
             style={{
-              borderTop: "1px solid var(--border-color)",
-              padding: "16px 20px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "12px",
+              background: "var(--bg-glass)",
+              border: "1px solid var(--border-color)",
+              borderRadius: "22px",
+              padding: "48px 24px",
+              textAlign: "center",
             }}
           >
-            {/* Info */}
-            <p style={{ color: "var(--text-secondary)", fontSize: "12px", margin: 0, fontWeight: "600" }}>
-              عرض {(currentPage - 1) * pageSize + 1} - {Math.min(currentPage * pageSize, filtered.length)} من أصل {filtered.length} لاعب
+            <p style={{ color: "var(--text-secondary)", fontSize: "13px", margin: 0 }}>
+              لا توجد نتائج تطابق البحث
             </p>
+          </div>
+        ) : (
+          paginatedMembers.map((member) => {
+            const days = daysLeft(member.endDate);
+            return (
+              <div
+                key={member.id}
+                style={{
+                  background: "var(--bg-glass)",
+                  border: "1px solid var(--border-color)",
+                  borderRadius: "20px",
+                  boxShadow: "var(--shadow-main)",
+                }}
+                className="p-4 flex flex-col gap-3.5"
+              >
+                {/* Top: Avatar, Name, Phone & Status Badge */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <MemberAvatar name={member.name} />
+                    <div className="flex flex-col min-w-0">
+                      <span style={{ color: "var(--text-primary)" }} className="text-[14px] font-bold leading-tight truncate max-w-[170px]">
+                        {member.name}
+                      </span>
+                      <span style={{ color: "var(--text-muted)" }} className="text-[12px] font-medium mt-0.5" dir="ltr">
+                        {member.phone}
+                      </span>
+                    </div>
+                  </div>
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <button
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                  style={{
-                    background: "transparent",
-                    border: "1px solid var(--border-color)",
-                    color: "var(--text-secondary)",
-                  }}
-                  className="px-3 py-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer hover:bg-[var(--border-bright)]"
-                >
-                  السابق
-                </button>
-                
-                <span className="text-xs text-[var(--text-secondary)] font-bold px-2">
-                  صفحة {currentPage} من {totalPages}
-                </span>
+                  {/* Status Pill */}
+                  <StatusPill status={member.status} />
+                </div>
 
-                <button
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                  style={{
-                    background: "transparent",
-                    border: "1px solid var(--border-color)",
-                    color: "var(--text-secondary)",
-                  }}
-                  className="px-3 py-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer hover:bg-[var(--border-bright)]"
-                >
-                  التالي
-                </button>
-              </div>
-            )}
+                {/* Divider */}
+                <div style={{ height: "1px", background: "var(--border-color)" }} />
 
-            {/* Status Counts */}
-            <div style={{ display: "flex", gap: "6px" }}>
-              {Object.entries(STATUS_CONFIG).map(([key, cfg]) => {
-                const count = members.filter((m) => m.status === key).length;
-                return (
-                  <span
-                    key={key}
+                {/* Middle: Package & Expiration info */}
+                <div className="grid grid-cols-2 gap-3 text-right">
+                  <div>
+                    <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-wider mb-0.5">
+                      الباقة المشترك بها
+                    </p>
+                    <p style={{ color: "var(--text-secondary)" }} className="text-[13px] font-bold leading-tight line-clamp-1">
+                      {member.package?.name || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-wider mb-0.5">
+                      تاريخ انتهاء الاشتراك
+                    </p>
+                    <p style={{ color: "var(--text-secondary)" }} className="text-[13px] font-bold leading-tight">
+                      {formatDate(member.endDate)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Row for Days Left Badge */}
+                <div className="flex items-center justify-between mt-0.5">
+                  <span style={{ color: "var(--text-muted)" }} className="text-[11px] font-bold">
+                    الوقت المتبقي:
+                  </span>
+                  <DaysLeftBadge days={days} />
+                </div>
+
+                {/* Divider for Actions */}
+                <div style={{ height: "1px", background: "var(--border-color)" }} />
+
+                {/* Bottom: Action Buttons */}
+                <div className="flex items-center gap-2 mt-1">
+                  <button
+                    onClick={() => handleRenewClick(member)}
                     style={{
-                      ...cfg.style,
-                      padding: "3px 8px",
-                      borderRadius: "6px",
-                      fontSize: "10px",
+                      background: "rgba(16,185,129,0.08)",
+                      border: "1px solid rgba(16,185,129,0.15)",
+                      color: "var(--accent-emerald)",
+                      borderRadius: "12px",
+                      padding: "8px 12px",
+                      fontSize: "12px",
                       fontWeight: "700",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "6px",
+                      flex: 1,
+                      transition: "all 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "rgba(16,185,129,0.15)";
+                      e.currentTarget.style.borderColor = "rgba(16,185,129,0.3)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "rgba(16,185,129,0.08)";
+                      e.currentTarget.style.borderColor = "rgba(16,185,129,0.15)";
                     }}
                   >
-                    {cfg.label}: {count}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
+                    <RenewIcon />
+                    <span>تجديد</span>
+                  </button>
+
+                  <button
+                    onClick={() => handleEditClick(member)}
+                    style={{
+                      background: "rgba(124,58,237,0.08)",
+                      border: "1px solid rgba(124,58,237,0.15)",
+                      color: "#a78bfa",
+                      borderRadius: "12px",
+                      padding: "8px 12px",
+                      fontSize: "12px",
+                      fontWeight: "700",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "6px",
+                      flex: 1,
+                      transition: "all 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "rgba(124,58,237,0.15)";
+                      e.currentTarget.style.borderColor = "rgba(124,58,237,0.3)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "rgba(124,58,237,0.08)";
+                      e.currentTarget.style.borderColor = "rgba(124,58,237,0.15)";
+                    }}
+                  >
+                    <EditIcon />
+                    <span>تعديل</span>
+                  </button>
+
+                  <button
+                    onClick={() => handleDeleteClick(member)}
+                    style={{
+                      background: "rgba(239,68,68,0.08)",
+                      border: "1px solid rgba(239,68,68,0.15)",
+                      color: "#f87171",
+                      borderRadius: "12px",
+                      padding: "8px 12px",
+                      fontSize: "12px",
+                      fontWeight: "700",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "6px",
+                      flexShrink: 0,
+                      width: "40px",
+                      height: "38px",
+                      transition: "all 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "rgba(239,68,68,0.15)";
+                      e.currentTarget.style.borderColor = "rgba(239,68,68,0.3)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "rgba(239,68,68,0.08)";
+                      e.currentTarget.style.borderColor = "rgba(239,68,68,0.15)";
+                    }}
+                  >
+                    <TrashIcon />
+                  </button>
+                </div>
+              </div>
+            );
+          })
         )}
       </div>
+
+      {/* ── Standalone Pagination Footer ─────────────────────────────────────────────── */}
+      {filtered.length > 0 && (
+        <div
+          style={{
+            background: "var(--bg-glass)",
+            border: "1px solid var(--border-color)",
+            borderRadius: "22px",
+            padding: "16px 20px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "12px",
+            boxShadow: "var(--shadow-main)",
+          }}
+        >
+          {/* Info */}
+          <p style={{ color: "var(--text-secondary)", fontSize: "12px", margin: 0, fontWeight: "600" }}>
+            عرض {(currentPage - 1) * pageSize + 1} - {Math.min(currentPage * pageSize, filtered.length)} من أصل {filtered.length} لاعب
+          </p>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <button
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                style={{
+                  background: "transparent",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--text-secondary)",
+                }}
+                className="px-3 py-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer hover:bg-[var(--border-bright)]"
+              >
+                السابق
+              </button>
+              
+              <span className="text-xs text-[var(--text-secondary)] font-bold px-2">
+                صفحة {currentPage} من {totalPages}
+              </span>
+
+              <button
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                style={{
+                  background: "transparent",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--text-secondary)",
+                }}
+                className="px-3 py-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer hover:bg-[var(--border-bright)]"
+              >
+                التالي
+              </button>
+            </div>
+          )}
+
+          {/* Status Counts */}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+            {Object.entries(STATUS_CONFIG).map(([key, cfg]) => {
+              const count = members.filter((m) => m.status === key).length;
+              return (
+                <span
+                  key={key}
+                  style={{
+                    ...cfg.style,
+                    padding: "3px 8px",
+                    borderRadius: "6px",
+                    fontSize: "10px",
+                    fontWeight: "700",
+                  }}
+                >
+                  {cfg.label}: {count}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Member modals */}
       <MemberModal

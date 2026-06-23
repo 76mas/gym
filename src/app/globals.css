@@ -331,19 +331,24 @@ body {
   background: rgba(124, 58, 237, 0.12) !important;
 }
 
-.gym-modal .ant-form-item-label > label {
+.gym-modal .ant-form-item-label > label,
+.gym-dark-form .ant-form-item-label > label {
   color: var(--text-secondary) !important;
   font-weight: 600 !important;
   font-size: 13px !important;
-  }
+}
 
-.gym-modal .ant-form-item-explain-error {
+.gym-modal .ant-form-item-explain-error,
+.gym-dark-form .ant-form-item-explain-error {
   color: #f87171 !important;
   font-size: 12px !important;
 }
 
 .gym-modal .ant-input,
-.gym-modal .ant-input-number {
+.gym-modal .ant-input-number,
+.gym-dark-form .ant-input,
+.gym-dark-form .ant-input-number,
+.gym-dark-form textarea.ant-input {
   background: var(--modal-input-bg) !important;
   border: 1px solid var(--border-color) !important;
   border-radius: 14px !important;
@@ -352,32 +357,115 @@ body {
   height: 44px !important;
 }
 
-.gym-modal .ant-input-number {
+.gym-dark-form textarea.ant-input {
+  height: auto !important;
+}
+
+.gym-modal .ant-input-number,
+.gym-dark-form .ant-input-number {
   width: 100% !important;
 }
 
-.gym-modal .ant-input-number-input {
+.gym-modal .ant-input-number-input,
+.gym-dark-form .ant-input-number-input {
   color: var(--text-primary) !important;
   height: 42px !important;
 }
 
 .gym-modal .ant-input::placeholder,
-.gym-modal .ant-input-number-input::placeholder {
+.gym-modal .ant-input-number-input::placeholder,
+.gym-dark-form .ant-input::placeholder,
+.gym-dark-form .ant-input-number-input::placeholder {
   color: var(--text-muted) !important;
 }
 
 .gym-modal .ant-input:hover,
-.gym-modal .ant-input-number:hover {
+.gym-modal .ant-input-number:hover,
+.gym-dark-form .ant-input:hover,
+.gym-dark-form .ant-input-number:hover {
   border-color: rgba(139, 92, 246, 0.3) !important;
 }
 
 .gym-modal .ant-input:focus,
 .gym-modal .ant-input-focused,
 .gym-modal .ant-input-number:focus,
-.gym-modal .ant-input-number-focused {
+.gym-modal .ant-input-number-focused,
+.gym-dark-form .ant-input:focus,
+.gym-dark-form .ant-input-focused,
+.gym-dark-form .ant-input-number:focus,
+.gym-dark-form .ant-input-number-focused {
   border-color: rgba(139, 92, 246, 0.45) !important;
   box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important;
 }
+
+/* Antd Select Dropdowns & Inputs */
+.gym-modal .ant-select-selector,
+.gym-dark-form .ant-select-selector {
+  background: var(--modal-input-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 14px !important;
+  color: var(--text-primary) !important;
+  height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.gym-modal .ant-select-selection-placeholder,
+.gym-dark-form .ant-select-selection-placeholder {
+  color: var(--text-muted) !important;
+  line-height: 42px !important;
+}
+
+.gym-modal .ant-select-selection-item,
+.gym-dark-form .ant-select-selection-item {
+  color: var(--text-primary) !important;
+  line-height: 42px !important;
+  font-weight: 700 !important;
+}
+
+.gym-modal .ant-select:hover .ant-select-selector,
+.gym-dark-form .ant-select:hover .ant-select-selector {
+  border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+.gym-modal .ant-select-focused .ant-select-selector,
+.gym-dark-form .ant-select-focused .ant-select-selector {
+  border-color: rgba(139, 92, 246, 0.45) !important;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important;
+}
+
+/* Antd Picker (DatePicker) overrides */
+.gym-modal .ant-picker,
+.gym-dark-form .ant-picker {
+  background: var(--modal-input-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 14px !important;
+  color: var(--text-primary) !important;
+  height: 44px !important;
+  width: 100% !important;
+}
+
+.gym-modal .ant-picker-input > input,
+.gym-dark-form .ant-picker-input > input {
+  color: var(--text-primary) !important;
+}
+
+.gym-modal .ant-picker-input > input::placeholder,
+.gym-dark-form .ant-picker-input > input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+.gym-modal .ant-picker:hover,
+.gym-dark-form .ant-picker:hover {
+  border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+.gym-modal .ant-picker-focused,
+.gym-dark-form .ant-picker-focused {
+  border-color: rgba(139, 92, 246, 0.45) !important;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important;
+}
+
 
 .gym-modal .ant-btn-primary {
   background: linear-gradient(
