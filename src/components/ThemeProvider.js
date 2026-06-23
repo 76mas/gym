@@ -30,14 +30,20 @@ export function ThemeProvider({ children }) {
   };
 
   const isDarkMode = theme === "dark";
-  const modalBg = isDarkMode ? "rgba(12, 12, 22, 0.92)" : "#ffffff";
-  const textColor = isDarkMode ? "#f1f0f8" : "#12121e";
-  const inputBg = isDarkMode ? "rgba(22, 22, 42, 0.6)" : "#ffffff";
-  const border = isDarkMode ? "rgba(139, 92, 246, 0.15)" : "rgba(124, 58, 237, 0.15)";
-  const primaryColor = "#7c3aed";
+  const modalBg = isDarkMode ? "#111827" : "#ffffff";
+  const textColor = isDarkMode ? "#f9fafb" : "#0f172a";
+  const inputBg = isDarkMode ? "rgba(9, 13, 22, 0.6)" : "#f8fafc";
+  const border = isDarkMode ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.08)";
+  const primaryColor = "#4f46e5";
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => !prev);
+  };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, isDarkMode }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme, isDarkMode, sidebarCollapsed, toggleSidebar }}>
       <ConfigProvider
         direction="rtl"
         theme={{

@@ -11,38 +11,98 @@ import MemberModal from "./members/modal";
 
 // ─── Icon Components ───────────────────────────────────────────────────────────
 const UsersGroupIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="w-6 h-6">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"/>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.6}
+    className="w-6 h-6"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"
+    />
   </svg>
 );
 const UserCheckIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="w-6 h-6">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"/>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.6}
+    className="w-6 h-6"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"
+    />
   </svg>
 );
 const SnowflakeIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="w-6 h-6">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m0-18 3 3m-3-3-3 3m3 12 3-3m-3 3-3-3M3 12h18M3 12l3 3m-3-3 3-3m12 6 3-3m-3 3 3 3"/>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.6}
+    className="w-6 h-6"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 3v18m0-18 3 3m-3-3-3 3m3 12 3-3m-3 3-3-3M3 12h18M3 12l3 3m-3-3 3-3m12 6 3-3m-3 3 3 3"
+    />
   </svg>
 );
 const ExclamationIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="w-6 h-6">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.6}
+    className="w-6 h-6"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+    />
   </svg>
 );
 const PlusIcon = () => (
-<svg xmlns="http://www.w3.org/2000/svg" width="1.6em" height="1.6em" viewBox="0 0 24 24">
-  <path d="M0 0h24v24H0z" fill="none" />
-  <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5">
-    <path d="M14 8.5a5 5 0 1 0-10 0a5 5 0 0 0 10 0" />
-    <path d="M16 20.5a7 7 0 1 0-14 0M19 9v6m3-3h-6" />
-  </g>
-</svg>
-
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.6em"
+    height="1.6em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+    >
+      <path d="M14 8.5a5 5 0 1 0-10 0a5 5 0 0 0 10 0" />
+      <path d="M16 20.5a7 7 0 1 0-14 0M19 9v6m3-3h-6" />
+    </g>
+  </svg>
 );
 const TrendUpIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-3.5 h-3.5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941"/>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-3.5 h-3.5"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941"
+    />
   </svg>
 );
 
@@ -85,11 +145,17 @@ const formatDate = (date) =>
   });
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
-function StatCard({ icon, label, value, iconBg, iconColor, trend, trendColor }) {
+function StatCard({
+  icon,
+  label,
+  value,
+  iconBg,
+  iconColor,
+  trend,
+  trendColor,
+}) {
   return (
-    <div
-      className="stat-card p-5 flex flex-col gap-4"
-    >
+    <div className="stat-card p-5 flex flex-col gap-4">
       {/* Top row */}
       <div className="flex items-start justify-between">
         <div
@@ -103,7 +169,11 @@ function StatCard({ icon, label, value, iconBg, iconColor, trend, trendColor }) 
           {icon}
         </div>
         <div
-          style={{ color: trendColor, background: `${trendColor}15`, border: `1px solid ${trendColor}25` }}
+          style={{
+            color: trendColor,
+            background: `${trendColor}15`,
+            border: `1px solid ${trendColor}25`,
+          }}
           className="flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg"
         >
           <TrendUpIcon />
@@ -112,17 +182,34 @@ function StatCard({ icon, label, value, iconBg, iconColor, trend, trendColor }) 
       </div>
       {/* Bottom */}
       <div>
-        <p style={{ color: "var(--text-muted)" }} className="text-[11px] font-semibold uppercase tracking-wider mb-1">{label}</p>
-        <h3 style={{ color: "var(--text-primary)" }} className="text-3xl font-black">{value}</h3>
+        <p
+          style={{ color: "var(--text-muted)" }}
+          className="text-[11px] font-semibold uppercase tracking-wider mb-1"
+        >
+          {label}
+        </p>
+        <h3
+          style={{ color: "var(--text-primary)" }}
+          className="text-3xl font-black"
+        >
+          {value}
+        </h3>
       </div>
     </div>
   );
 }
 
 // ─── Mini Sparkline (fake) ────────────────────────────────────────────────────
-function MiniBar({ percent, color,theme }) {
+function MiniBar({ percent, color, theme }) {
   return (
-    <div style={{ backgroundColor:"#f5f5f5" ,borderRadius: "4px", height: "6px", width: "100%" }}>
+    <div
+      style={{
+        backgroundColor: "#f5f5f5",
+        borderRadius: "4px",
+        height: "6px",
+        width: "100%",
+      }}
+    >
       <div
         style={{
           width: `${percent}%`,
@@ -142,22 +229,19 @@ export default function Dashboard() {
   const [editOpen, setEditOpen] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const filteredMembers = demoMembers.filter(
-    (m) =>
-      m.name.includes(search) ||
-      m.phone.includes(search)
+    (m) => m.name.includes(search) || m.phone.includes(search),
   );
 
   const activePercent = Math.round((demoStats.active / demoStats.total) * 100);
 
   return (
     <div className="flex flex-col gap-8 w-full max-w-7xl mx-auto pb-16">
-
       {/* ── Hero Banner ───────────────────────────────────────────────── */}
       <div
         className="hero-gradient relative overflow-hidden rounded-3xl p-8 md:p-10"
         style={{
-          border: "1px solid rgba(124,58,237,0.2)",
-          boxShadow: "0 0 60px rgba(124,58,237,0.08)",
+          border: "1px solid var(--hero-border)",
+          boxShadow: "var(--hero-shadow)",
         }}
       >
         {/* Decorative orbs */}
@@ -169,7 +253,7 @@ export default function Dashboard() {
             width: "200px",
             height: "200px",
             borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%)",
+            background: "var(--hero-orb-1)",
             pointerEvents: "none",
           }}
         />
@@ -181,7 +265,7 @@ export default function Dashboard() {
             width: "300px",
             height: "300px",
             borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 70%)",
+            background: "var(--hero-orb-2)",
             pointerEvents: "none",
           }}
         />
@@ -191,20 +275,30 @@ export default function Dashboard() {
             <div className="flex items-center gap-2 mb-3">
               <span
                 className="pulse-dot w-2 h-2 rounded-full inline-block"
-                style={{ background: "#10b981", boxShadow: "0 0 6px rgba(16,185,129,0.7)" }}
+                style={{
+                  background: "#10b981",
+                  boxShadow: "0 0 6px rgba(16,185,129,0.7)",
+                }}
               />
-              <span style={{ color: "var(--accent-violet-light)" }} className="text-md font-bold uppercase tracking-widest">
+              <span
+                style={{ color: "var(--hero-text-secondary)" }}
+                className="text-md font-bold uppercase tracking-widest"
+              >
                 {demoGym.name} • {demoGym.address}
               </span>
             </div>
             <h1
-              style={{ color: "#ffffff" }}
+              style={{ color: "var(--hero-text-title)" }}
               className="text-2xl md:text-5xl font-black leading-tight mb-3"
             >
               مرحباً، الكابتن محمود 👋
             </h1>
-            <p style={{ color: "var(--text-secondary)" }} className="text-md md:text-xl font-medium max-w-lg leading-relaxed">
-              لديك {demoStats.active} مشترك نشط اليوم و {demoStats.expired} اشتراك منتهٍ يحتاج للمتابعة.
+            <p
+              style={{ color: "var(--text-secondary)" }}
+              className="text-md md:text-xl font-medium max-w-lg leading-relaxed"
+            >
+              لديك {demoStats.active} مشترك نشط اليوم و {demoStats.expired}{" "}
+              اشتراك منتهٍ يحتاج للمتابعة.
             </p>
           </div>
 
@@ -218,10 +312,18 @@ export default function Dashboard() {
               }}
               className="rounded-2xl p-4 text-center"
             >
-              <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-widest mb-1">
+              <p
+                style={{ color: "var(--text-muted)" }}
+                className="text-[10px] font-bold uppercase tracking-widest mb-1"
+              >
                 تاريخ اليوم
               </p>
-              <p style={{ color: "var(--accent-violet-light)" }} className="font-bold text-sm">{formatDate(new Date())}</p>
+              <p
+                style={{ color: "var(--hero-text-secondary)" }}
+                className="font-bold text-sm"
+              >
+                {formatDate(new Date())}
+              </p>
             </div>
             <div
               style={{
@@ -231,13 +333,24 @@ export default function Dashboard() {
               }}
               className="rounded-2xl p-4 "
             >
-              <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-widest mb-2">
+              <p
+                style={{ color: "var(--text-muted)" }}
+                className="text-[10px] font-bold uppercase tracking-widest mb-2"
+              >
                 نسبة الاشتراكات النشطة
               </p>
               <div className="flex items-center gap-2 mb-2">
-                <span style={{ color: "#34d399" }} className="text-lg font-black">{activePercent}%</span>
+                <span
+                  style={{ color: "var(--accent-emerald)" }}
+                  className="text-lg font-black"
+                >
+                  {activePercent}%
+                </span>
               </div>
-              <MiniBar percent={activePercent} color="linear-gradient(90deg, #10b981, #34d399)" />
+              <MiniBar
+                percent={activePercent}
+                color="linear-gradient(90deg, #10b981, #34d399)"
+              />
             </div>
           </div>
         </div>
@@ -285,17 +398,26 @@ export default function Dashboard() {
 
       {/* ── Main Content Grid ─────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
         {/* Members Table (2/3) */}
         <div className="lg:col-span-2 flex flex-col gap-4">
           {/* Header */}
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 style={{ color: "var(--text-primary)" }} className="text-xl font-extrabold">قائمة المشتركين</h2>
-              <p style={{ color: "var(--text-muted)" }} className="text-md mt-0.5">أحدث {demoMembers.length} لاعب مسجل</p>
+              <h2
+                style={{ color: "var(--text-primary)" }}
+                className="text-xl font-extrabold"
+              >
+                قائمة المشتركين
+              </h2>
+              <p
+                style={{ color: "var(--text-muted)" }}
+                className="text-md mt-0.5"
+              >
+                أحدث {demoMembers.length} لاعب مسجل
+              </p>
             </div>
             <button
-            onClick={() => setEditOpen(true)}
+              onClick={() => setEditOpen(true)}
               style={{
                 background: "linear-gradient(135deg, #7c3aed, #a855f7)",
                 color: "white",
@@ -312,11 +434,18 @@ export default function Dashboard() {
           {/* Search */}
           <div className="relative">
             <svg
-              viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
               className="absolute top-1/2 -translate-y-1/2 right-3.5 w-4 h-4"
               style={{ color: "var(--text-muted)" }}
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+              />
             </svg>
             <input
               type="text"
@@ -332,10 +461,13 @@ export default function Dashboard() {
                 borderRadius: "14px",
                 fontSize: "13px",
                 outline: "none",
-                
               }}
-              onFocus={(e) => e.target.style.borderColor = "var(--border-bright)"}
-              onBlur={(e) => e.target.style.borderColor = "var(--border-color)"}
+              onFocus={(e) =>
+                (e.target.style.borderColor = "var(--border-bright)")
+              }
+              onBlur={(e) =>
+                (e.target.style.borderColor = "var(--border-color)")
+              }
             />
           </div>
 
@@ -357,17 +489,28 @@ export default function Dashboard() {
               className="grid grid-cols-4 px-5 py-3.5"
             >
               {["الاسم", "الباقة", "تاريخ الانتهاء", "الحالة"].map((col) => (
-                <span key={col} style={{ color: "var(--text-muted)" }} className="text-[15px] font-bold uppercase tracking-wider">
+                <span
+                  key={col}
+                  style={{ color: "var(--text-muted)" }}
+                  className="text-[15px] font-bold uppercase tracking-wider"
+                >
                   {col}
                 </span>
               ))}
             </div>
 
             {/* Table Rows */}
-            <div className="divide-y" style={{ borderColor: "var(--border-color)" }}>
+            <div
+              className="divide-y"
+              style={{ borderColor: "var(--border-color)" }}
+            >
               {filteredMembers.slice(0, 6).map((member) => {
                 const cfg = statusConfig[member.status];
-                const initials = member.name.split(" ").slice(0, 2).map(w => w[0]).join("");
+                const initials = member.name
+                  .split(" ")
+                  .slice(0, 2)
+                  .map((w) => w[0])
+                  .join("");
                 return (
                   <div
                     key={member.id}
@@ -394,21 +537,37 @@ export default function Dashboard() {
                         {initials}
                       </div>
                       <div>
-                        <p style={{ color: "var(--text-primary)" }} className="text-[14px] font-bold leading-tight">{member.name}</p>
-                        <p style={{ color: "var(--text-muted)" }} className="text-[13px] font-medium">{member.phone}</p>
+                        <p
+                          style={{ color: "var(--text-primary)" }}
+                          className="text-[14px] font-bold leading-tight"
+                        >
+                          {member.name}
+                        </p>
+                        <p
+                          style={{ color: "var(--text-muted)" }}
+                          className="text-[13px] font-medium"
+                        >
+                          {member.phone}
+                        </p>
                       </div>
                     </div>
 
                     {/* Package */}
                     <div>
-                      <p style={{ color: "var(--text-secondary)" }} className="text-[14px] font-medium leading-tight line-clamp-2">
+                      <p
+                        style={{ color: "var(--text-secondary)" }}
+                        className="text-[14px] font-medium leading-tight line-clamp-2"
+                      >
                         {member.package?.name || "—"}
                       </p>
                     </div>
 
                     {/* End Date */}
                     <div>
-                      <p style={{ color: "var(--text-secondary)" }} className="text-[14px] font-medium">
+                      <p
+                        style={{ color: "var(--text-secondary)" }}
+                        className="text-[14px] font-medium"
+                      >
                         {formatDate(member.endDate)}
                       </p>
                     </div>
@@ -446,7 +605,12 @@ export default function Dashboard() {
 
             {filteredMembers.length === 0 && (
               <div className="py-16 text-center">
-                <p style={{ color: "var(--text-secondary)" }} className="text-sm">لا توجد نتائج</p>
+                <p
+                  style={{ color: "var(--text-secondary)" }}
+                  className="text-sm"
+                >
+                  لا توجد نتائج
+                </p>
               </div>
             )}
           </div>
@@ -454,7 +618,6 @@ export default function Dashboard() {
 
         {/* Side Panel (1/3) */}
         <div className="flex flex-col gap-5">
-
           {/* Packages Card */}
           <div
             style={{
@@ -465,16 +628,41 @@ export default function Dashboard() {
             }}
           >
             <div
-              style={{ borderBottom: "1px solid var(--border-color)", padding: "16px 20px" }}
+              style={{
+                borderBottom: "1px solid var(--border-color)",
+                padding: "16px 20px",
+              }}
             >
-              <h3 style={{ color: "var(--text-primary)" }} className="font-extrabold text-[16px]">باقات الصالة</h3>
-              <p style={{ color: "var(--text-muted)" }} className="text-[13px] mt-0.5">الاشتراكات المتوفرة</p>
+              <h3
+                style={{ color: "var(--text-primary)" }}
+                className="font-extrabold text-[16px]"
+              >
+                باقات الصالة
+              </h3>
+              <p
+                style={{ color: "var(--text-muted)" }}
+                className="text-[13px] mt-0.5"
+              >
+                الاشتراكات المتوفرة
+              </p>
             </div>
             <div className="p-4 flex flex-col gap-3">
               {demoPackages.map((pkg, i) => {
-                const colors = ["var(--accent-violet)", "var(--accent-emerald)", "var(--accent-amber)"];
-                const bgColors = ["rgba(124,58,237,0.08)", "rgba(16,185,129,0.08)", "rgba(245,158,11,0.08)"];
-                const borderColors = ["rgba(124,58,237,0.15)", "rgba(16,185,129,0.15)", "rgba(245,158,11,0.15)"];
+                const colors = [
+                  "var(--accent-violet)",
+                  "var(--accent-emerald)",
+                  "var(--accent-amber)",
+                ];
+                const bgColors = [
+                  "rgba(124,58,237,0.08)",
+                  "rgba(16,185,129,0.08)",
+                  "rgba(245,158,11,0.08)",
+                ];
+                const borderColors = [
+                  "rgba(124,58,237,0.15)",
+                  "rgba(16,185,129,0.15)",
+                  "rgba(245,158,11,0.15)",
+                ];
                 return (
                   <div
                     key={pkg.id}
@@ -487,12 +675,32 @@ export default function Dashboard() {
                     className="flex items-center justify-between"
                   >
                     <div>
-                      <p style={{ color: "var(--text-primary)" }} className="font-bold text-[14px] leading-tight">{pkg.name}</p>
-                      <p style={{ color: "var(--text-muted)" }} className="text-[14px] mt-0.5">{pkg.durationDays} يوم</p>
+                      <p
+                        style={{ color: "var(--text-primary)" }}
+                        className="font-bold text-[14px] leading-tight"
+                      >
+                        {pkg.name}
+                      </p>
+                      <p
+                        style={{ color: "var(--text-muted)" }}
+                        className="text-[14px] mt-0.5"
+                      >
+                        {pkg.durationDays} يوم
+                      </p>
                     </div>
                     <div className="text-left flex gap-2 ">
-                      <p style={{ color: colors[i] }} className="font-black text-[19px]">{pkg.price.toLocaleString("ar-IQ")}</p>
-                      <p style={{ color: "var(--text-muted)" }} className="text-[14px]">د.ع</p>
+                      <p
+                        style={{ color: colors[i] }}
+                        className="font-black text-[19px]"
+                      >
+                        {pkg.price.toLocaleString("ar-IQ")}
+                      </p>
+                      <p
+                        style={{ color: "var(--text-muted)" }}
+                        className="text-[14px]"
+                      >
+                        د.ع
+                      </p>
                     </div>
                   </div>
                 );
@@ -601,15 +809,18 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <MemberModal 
-      open={editOpen} onClose={() => setEditOpen(false)} 
-      // onSave={(member) => {
-      //   setDemoMembers((prev) =>
-      //     prev.map((m) => (m.id === member.id ? member : m))
-      //   );
-      // }}
-      
-      memberToEdit={editingMember} packages={demoPackages} />
+      <MemberModal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        // onSave={(member) => {
+        //   setDemoMembers((prev) =>
+        //     prev.map((m) => (m.id === member.id ? member : m))
+        //   );
+        // }}
+
+        memberToEdit={editingMember}
+        packages={demoPackages}
+      />
     </div>
   );
 }

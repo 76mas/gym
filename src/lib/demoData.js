@@ -1,10 +1,10 @@
 export const demoGym = {
   id: "gym-1",
-  name: "نادي سعدون الرياضي",
+  name: "مركز FLEX الرياضي",
   uniqueName: "saadoon-gym",
   address: "بغداد، الكرادة، قرب ساحة التحريات",
   phone: "07701234567",
-  imageUrl: "/gym-logo.png",
+  imageUrl: "/images/logo1.jpg",
 };
 
 export const demoPackages = [

@@ -1,61 +1,81 @@
 @import "tailwindcss";
 
 :root {
-  /* Light Mode default colors */
-  --bg-primary: #f6f5fa;
+  /* Light Mode default colors - Slate & Premium Royal Indigo */
+  --bg-primary: #f1f5f9; /* Slate 100 - clean and has high contrast with white cards */
   --bg-secondary: #ffffff;
   --bg-card: #ffffff;
-  --bg-elevated: #f1f0f5;
-  --border-color: rgba(124, 58, 237, 0.08);
-  --border-bright: rgba(124, 58, 237, 0.20);
-  --accent-violet: #7c3aed;
-  --accent-violet-light: #a855f7;
+  --bg-elevated: #e2e8f0; /* Slate 200 */
+  --border-color: rgba(15, 23, 42, 0.08); /* Slate 900 at 8% opacity - highly visible and clean */
+  --border-bright: rgba(99, 102, 241, 0.25); /* Indigo 500 at 25% */
+  --accent-violet: #4f46e5; /* Indigo 600 - extremely eye-friendly and premium royal shade */
+  --accent-violet-light: #6366f1; /* Indigo 500 */
   --accent-emerald: #10b981;
   --accent-amber: #f59e0b;
-  --text-primary: #12121e;
-  --text-secondary: #5e5a7e;
-  --text-muted: #9490b5;
+  --text-primary: #0f172a; /* Slate 900 */
+  --text-secondary: #475569; /* Slate 600 */
+  --text-muted: #64748b; /* Slate 500 */
 
-  --bg-glass: rgba(255, 255, 255, 0.7);
-  --bg-glass-bright: rgba(255, 255, 255, 0.85);
-  --shadow-main: 0 8px 32px rgba(124, 58, 237, 0.06);
+  --bg-glass: rgba(255, 255, 255, 0.75);
+  --bg-glass-bright: rgba(255, 255, 255, 0.9);
+  --shadow-main: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 10px -1px rgba(15, 23, 42, 0.04);
 
-  --modal-bg: rgba(255, 255, 255, 0.95);
-  --modal-shadow: 0 24px 64px rgba(124, 58, 237, 0.06), 0 4px 20px rgba(0, 0, 0, 0.04);
-  --modal-input-bg: #ffffff;
+  --modal-bg: rgba(255, 255, 255, 0.98);
+  --modal-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --modal-input-bg: #f8fafc; /* Slate 50 */
   --modal-btn-default-bg: #ffffff;
-  --modal-btn-default-hover-bg: rgba(124, 58, 237, 0.04);
+  --modal-btn-default-hover-bg: #f1f5f9;
   
-  --avatar-bg: rgba(124, 58, 237, 0.08);
-  --avatar-border: rgba(124, 58, 237, 0.15);
-  --avatar-text: #7c3aed;
+  --avatar-bg: rgba(99, 102, 241, 0.08);
+  --avatar-border: rgba(99, 102, 241, 0.15);
+  --avatar-text: #4f46e5;
+
+  /* Hero Banner Theme variables */
+  --hero-bg: linear-gradient(135deg, #e0e7ff 0%, #e8f5e9 100%);
+  --hero-border: rgba(99, 102, 241, 0.15);
+  --hero-shadow: 0 10px 30px rgba(99, 102, 241, 0.05);
+  --hero-text-title: #1e1b4b;
+  --hero-text-secondary: #4f46e5;
+  --hero-orb-1: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+  --hero-orb-2: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
 }
 
 .dark {
-  /* Dark Mode colors */
-  --bg-primary: #0a0a0f;
-  --bg-secondary: #0f0f1a;
-  --bg-card: #12121e;
-  --bg-elevated: #16162a;
-  --border-color: rgba(139, 92, 246, 0.12);
-  --border-bright: rgba(139, 92, 246, 0.25);
-  --text-primary: #f1f0f8;
-  --text-secondary: #9490b5;
-  --text-muted: #5e5a7e;
+  /* Dark Mode colors - Deep Charcoal Navy & Royal Indigo */
+  --bg-primary: #090d16; /* A very deep slate navy - highly professional, not pitch black */
+  --bg-secondary: #111827; /* Slate 900 - card background */
+  --bg-card: #111827;
+  --bg-elevated: #1f2937; /* Slate 800 */
+  --border-color: rgba(255, 255, 255, 0.07); /* Crisp border for cards */
+  --border-bright: rgba(99, 102, 241, 0.35); /* Indigo 500 outline */
+  --accent-violet: #5f55fa; /* Indigo 500 - brighter and readable in dark mode */
+  --accent-violet-light: #818cf8; /* Indigo 400 */
+  --text-primary: #f9fafb; /* Slate 50 */
+  --text-secondary: #9ca3af; /* Slate 400 */
+  --text-muted: #6b7280; /* Slate 500 */
 
-  --bg-glass: rgba(22, 22, 42, 0.7);
-  --bg-glass-bright: rgba(22, 22, 42, 0.85);
-  --shadow-main: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --bg-glass: rgba(17, 24, 39, 0.75);
+  --bg-glass-bright: rgba(17, 24, 39, 0.9);
+  --shadow-main: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
 
-  --modal-bg: rgba(12, 12, 22, 0.92);
-  --modal-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 40px rgba(124, 58, 237, 0.08);
-  --modal-input-bg: rgba(22, 22, 42, 0.6);
-  --modal-btn-default-bg: rgba(22, 22, 42, 0.6);
-  --modal-btn-default-hover-bg: rgba(22, 22, 42, 0.8);
+  --modal-bg: rgba(17, 24, 39, 0.96);
+  --modal-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  --modal-input-bg: rgba(9, 13, 22, 0.6);
+  --modal-btn-default-bg: rgba(31, 41, 55, 0.5);
+  --modal-btn-default-hover-bg: rgba(31, 41, 55, 0.8);
 
-  --avatar-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(168, 85, 247, 0.15));
-  --avatar-border: rgba(124, 58, 237, 0.25);
-  --avatar-text: #c4b5fd;
+  --avatar-bg: rgba(99, 102, 241, 0.15);
+  --avatar-border: rgba(99, 102, 241, 0.25);
+  --avatar-text: #a5b4fc;
+
+  /* Hero Banner Theme variables (Dark) */
+  --hero-bg: linear-gradient(135deg, #090d16 0%, #15162a 100%);
+  --hero-border: rgba(99, 102, 241, 0.2);
+  --hero-shadow: 0 0 40px rgba(99, 102, 241, 0.05);
+  --hero-text-title: #ffffff;
+  --hero-text-secondary: #818cf8;
+  --hero-orb-1: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+  --hero-orb-2: radial-gradient(circle, rgba(16, 185, 129, 0.04) 0%, transparent 70%);
 }
 
 @theme inline {
@@ -147,7 +167,7 @@ body {
 }
 
 .hero-gradient {
-  background: linear-gradient(-45deg, #0a0a0f, #16082e, #0a1a1a, #0f0f1a);
+  background: var(--hero-bg);
   background-size: 400% 400%;
   animation: gradientShift 12s ease infinite;
 }
@@ -395,4 +415,31 @@ body {
   color: var(--text-primary) !important;
   border-color: var(--border-bright) !important;
   background: var(--modal-btn-default-hover-bg) !important;
+}
+
+/* Mobile Navigation Tabs styling */
+.mobile-nav-tabs .ant-tabs-nav {
+  margin-bottom: 0 !important;
+  border-bottom: none !important;
+}
+
+.mobile-nav-tabs .ant-tabs-tab {
+  padding: 8px 10px !important;
+  color: var(--text-secondary) !important;
+  transition: all 0.2s ease !important;
+}
+
+.mobile-nav-tabs .ant-tabs-tab-active {
+  color: var(--accent-violet) !important;
+}
+
+.mobile-nav-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--accent-violet) !important;
+  font-weight: 800 !important;
+}
+
+.mobile-nav-tabs .ant-tabs-ink-bar {
+  background: var(--accent-violet) !important;
+  height: 3px !important;
+  border-radius: 100px !important;
 }

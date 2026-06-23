@@ -1,6 +1,6 @@
 import { Cairo } from "next/font/google";
 import "./globals.css";
-import Sidebar from "@/components/Sidebar";
+import LayoutWrapper from "@/components/LayoutWrapper";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 const cairo = Cairo({
@@ -40,18 +40,7 @@ export default function RootLayout({ children }) {
         className="font-sans"
       >
         <ThemeProvider>
-          <div className="min-h-screen flex flex-col lg:flex-row relative">
-            {/* Right floating sidebar */}
-            <Sidebar />
-
-            {/* Left main content */}
-            <main
-              className="flex-1 lg:mr-[284px] p-4 md:p-6 lg:p-8 pt-20 lg:pt-8 transition-all duration-300"
-              style={{ minHeight: "100vh" }}
-            >
-              {children}
-            </main>
-          </div>
+          <LayoutWrapper>{children}</LayoutWrapper>
         </ThemeProvider>
       </body>
     </html>

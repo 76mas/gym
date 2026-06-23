@@ -187,7 +187,7 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
             <Select placeholder="الحالة">
               <Select.Option value="ACTIVE">نشط</Select.Option>
               <Select.Option value="SUSPENDED">مجمد</Select.Option>
-              <Select.Option value="EXPIRED">منتهي</Select.Option>
+              {/* <Select.Option value="EXPIRED">منتهي</Select.Option> */}
             </Select>
           </Form.Item>
         </div>

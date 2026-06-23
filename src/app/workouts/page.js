@@ -29,7 +29,7 @@ const initialWorkoutPlans = [
         id: "d2",
         dayName: "الأحد (ظهر وتراي)",
         exercises: [
-          { id: "e6", name: "سحب عالي للظهر (Wide Lat Pulldown)", sets: "4", reps: "12, 10, 10, 8" },
+          { id: "e6", name: "سحب عالي للظهر (Wide Lat Pulldown)", sets: "4", reps: "12, 10, 10, 8",notes: "hdhdhdhddhh" },
           { id: "e7", name: "سحب ظهر دمبل منشار (Dumbbell Row)", sets: "4", reps: "10, 10, 8, 8" },
           { id: "e8", name: "سحب أرضي ضيق (Seated Cable Row)", sets: "3", reps: "12, 12, 10" },
           { id: "e9", name: "دفع تراي سيبس حبل (Cable Pushdowns)", sets: "4", reps: "12, 12, 10, 10" },
@@ -836,7 +836,7 @@ export default function WorkoutsPage() {
                       <th style={{ padding: "8px 6px", fontSize: "11px", color: "#6b7280", fontWeight: "800" }}>التمرين</th>
                       <th style={{ padding: "8px 6px", fontSize: "11px", color: "#6b7280", fontWeight: "800", width: "70px", textAlign: "center" }}>الجولات</th>
                       <th style={{ padding: "8px 6px", fontSize: "11px", color: "#6b7280", fontWeight: "800", width: "130px", textAlign: "center" }}>التكرار والوزن</th>
-                      <th style={{ padding: "8px 6px", fontSize: "11px", color: "#6b7280", fontWeight: "800", width: "110px", textAlign: "center" }}>ملاحظات الأداء</th>
+                      {/* <th style={{ padding: "8px 6px", fontSize: "11px", color: "#6b7280", fontWeight: "800", width: "110px", textAlign: "center" }}>ملاحظات الأداء</th> */}
                     </tr>
                   </thead>
                   <tbody>
@@ -866,7 +866,7 @@ export default function WorkoutsPage() {
                         <td style={{ padding: "10px 6px", fontSize: "12px", color: "#111827", fontWeight: "700", textAlign: "center", direction: "ltr" }}>
                           {ex.reps}
                         </td>
-                        <td style={{ padding: "10px 6px", fontSize: "11px", color: "#9ca3af", textAlign: "center" }}>
+                        {/* <td style={{ padding: "10px 6px", fontSize: "11px", color: "#9ca3af", textAlign: "center" }}>
                           <span style={{
                             borderBottom: "1px dashed #ddd",
                             display: "block",
@@ -874,7 +874,7 @@ export default function WorkoutsPage() {
                             width: "70px",
                             margin: "0 auto"
                           }}></span>
-                        </td>
+                        </td> */}
                       </tr>
                     ))}
                   </tbody>
