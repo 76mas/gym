@@ -238,9 +238,9 @@ export default function SettingsPage() {
           onClick={handleSave}
           disabled={isSaving}
           style={{
-            background: "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
+            background: "var(--accent-violet)",
             color: "white",
-            boxShadow: "0 6px 20px rgba(124, 58, 237, 0.35)",
+            // boxShadow: "0 6px 20px rgba(124, 58, 237, 0.35)",
             opacity: isSaving ? 0.7 : 1,
           }}
           className="px-8 py-3 rounded-2xl text-[14px] font-black cursor-pointer hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 select-none"

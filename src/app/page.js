@@ -419,10 +419,10 @@ export default function Dashboard() {
             <button
               onClick={() => setEditOpen(true)}
               style={{
-                background: "linear-gradient(135deg, #7c3aed, #a855f7)",
+                background: "var(--accent-violet)",
                 color: "white",
                 border: "none",
-                boxShadow: "0 4px 16px rgba(124,58,237,0.35)",
+                // boxShadow: "0 4px 16px rgba(124,58,237,0.35)",
               }}
               className="flex items-center cursor-pointer active:scale-95  transition-all duration-300 ease-linear gap-2 px-4 py-2 rounded-2xl text-md font-bold hover:opacity-90 hover:bg-[#685778]"
             >

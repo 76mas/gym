@@ -1,7 +1,8 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Avatar, Tooltip } from "antd";
+import { useRouter } from "next/navigation";
+import { Avatar, Tooltip, message } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
 
 // === Icons ===
@@ -72,8 +73,15 @@ export const menuItems = [
 ];
 
 export default function Sidebar() {
+  const router = useRouter();
   const [activeItem, setActiveItem] = useState(null);
   const { toggleTheme, isDarkMode, sidebarCollapsed } = useTheme();
+
+  const handleLogout = () => {
+    message.success("تم تسجيل الخروج بنجاح.");
+    router.replace("/login");
+  };
+
   const [gymInfo, setGymInfo] = useState({
     name: "نادي سعدون",
     managerName: "الكابتن محمود",
@@ -180,18 +188,19 @@ export default function Sidebar() {
             const linkContent = (
               <Link
                 href={item.href}
+                key={item.id}
                 onClick={() => setActiveItem(item.id)}
                 style={
                   isActive
                     ? {
                         background: "linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%)",
-                        border: "1px solid var(--border-bright)",
+                        border: "0.5px solid var(--border-bright)",
                         color: "var(--accent-violet-light)",
                         boxShadow: "0 2px 16px rgba(99, 102, 241, 0.1)",
                       }
                     : {
                         background: "transparent",
-                        border: "1px solid transparent",
+                        border: "0.5px solid transparent",
                         color: "var(--text-secondary)",
                         cursor: "pointer",
                       }
@@ -228,10 +237,59 @@ export default function Sidebar() {
 
       {/* ── Sidebar Footer ── */}
       <div className="px-4 pb-4">
-        {/* ── Theme Toggle ── */}
+        {/* ── Theme Toggle & Logout ── */}
         <div className="mb-3">
           {sidebarCollapsed ? (
-            <Tooltip title="تبديل المظهر" placement="left">
+            <div className="flex flex-col gap-2 w-full">
+              <Tooltip title="تبديل المظهر" placement="left">
+                <button
+                  onClick={toggleTheme}
+                  style={{
+                    background: "rgba(139, 92, 246, 0.06)",
+                    border: "1px solid var(--border-color)",
+                    color: "var(--text-secondary)",
+                    borderRadius: "14px",
+                    width: "100%",
+                    padding: "10px 0",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                    transition: "all 0.2s ease",
+                  }}
+                  className="hover:bg-white/5 active:scale-98"
+                >
+                  <span style={{ color: "var(--accent-violet-light)" }} className="flex items-center">
+                    {isDarkMode ? <SunIcon /> : <MoonIcon />}
+                  </span>
+                </button>
+              </Tooltip>
+              <Tooltip title="تسجيل الخروج" placement="left">
+                <button
+                  onClick={handleLogout}
+                  style={{
+                    background: "rgba(239, 68, 68, 0.06)",
+                    border: "1px solid rgba(239, 68, 68, 0.15)",
+                    color: "rgba(239, 68, 68, 0.8)",
+                    borderRadius: "14px",
+                    width: "100%",
+                    padding: "10px 0",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                    transition: "all 0.2s ease",
+                  }}
+                  className="hover:bg-red-500/5 active:scale-98"
+                >
+                  <span className="flex items-center">
+                    <LogoutIcon />
+                  </span>
+                </button>
+              </Tooltip>
+            </div>
+          ) : (
+            <div className="flex gap-2 w-full">
               <button
                 onClick={toggleTheme}
                 style={{
@@ -239,44 +297,43 @@ export default function Sidebar() {
                   border: "1px solid var(--border-color)",
                   color: "var(--text-secondary)",
                   borderRadius: "14px",
-                  width: "100%",
-                  padding: "10px 0",
+                  flex: 1,
+                  padding: "10px 14px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  cursor: "pointer",
+                  transition: "all 0.2s ease",
+                }}
+                className="hover:bg-white/5 active:scale-98"
+              >
+                <span className="text-[13px] font-bold">المظهر {isDarkMode ? "المضيء" : "المظلم"}</span>
+                <span style={{ color: "var(--accent-violet-light)" }} className="flex items-center">
+                  {isDarkMode ? <SunIcon /> : <MoonIcon />}
+                </span>
+              </button>
+              <button
+                onClick={handleLogout}
+                style={{
+                  background: "rgba(239, 68, 68, 0.06)",
+                  border: "1px solid rgba(239, 68, 68, 0.15)",
+                  color: "rgba(239, 68, 68, 0.8)",
+                  borderRadius: "14px",
+                  padding: "10px 12px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   cursor: "pointer",
                   transition: "all 0.2s ease",
                 }}
-                className="hover:bg-white/5 active:scale-98"
+                className="hover:bg-red-500/5 active:scale-98"
+                title="تسجيل الخروج"
               >
-                <span style={{ color: "var(--accent-violet-light)" }} className="flex items-center">
-                  {isDarkMode ? <SunIcon /> : <MoonIcon />}
+                <span className="flex items-center">
+                  <LogoutIcon />
                 </span>
               </button>
-            </Tooltip>
-          ) : (
-            <button
-              onClick={toggleTheme}
-              style={{
-                background: "rgba(139, 92, 246, 0.06)",
-                border: "1px solid var(--border-color)",
-                color: "var(--text-secondary)",
-                borderRadius: "14px",
-                width: "100%",
-                padding: "10px 14px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                cursor: "pointer",
-                transition: "all 0.2s ease",
-              }}
-              className="hover:bg-white/5 active:scale-98"
-            >
-              <span className="text-[14px] font-bold">المظهر {isDarkMode ? "المضيء" : "المظلم"}</span>
-              <span style={{ color: "var(--accent-violet-light)" }} className="flex items-center">
-                {isDarkMode ? <SunIcon /> : <MoonIcon />}
-              </span>
-            </button>
+            </div>
           )}
         </div>
 
