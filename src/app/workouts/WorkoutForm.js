@@ -1,0 +1,498 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Form, Input, Select } from "antd";
+
+const BackIcon = () => (
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+	<path d="M0 0h24v24H0z" fill="none" />
+	<path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M18.5 12H5m8 6s6-4.419 6-6s-6-6-6-6" />
+</svg>
+
+);
+
+const TrashIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+    />
+  </svg>
+);
+
+const PlusIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2.2}
+    className="w-4 h-4"
+  >
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+  </svg>
+);
+
+const SaveIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M4.5 12.75l6 6 9-13.5"
+    />
+  </svg>
+);
+
+export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
+  const [form] = Form.useForm();
+  const isEdit = !!planToEdit;
+  const [days, setDays] = useState([]);
+
+  useEffect(() => {
+    if (planToEdit) {
+      form.setFieldsValue({
+        memberId: planToEdit.member?.id || planToEdit.memberId,
+        title: planToEdit.title,
+        notes: planToEdit.notes,
+      });
+      
+      const restoredDays = (planToEdit.days || []).map((d) => ({
+        id: d.id || crypto.randomUUID(),
+        dayName: d.dayName,
+        exercises: (d.exercises || []).map((e) => ({
+          id: e.id || crypto.randomUUID(),
+          name: e.name,
+          sets: e.sets,
+          reps: e.reps,
+        })),
+      }));
+      setDays(restoredDays);
+    } else {
+      form.resetFields();
+      setDays([
+        {
+          id: crypto.randomUUID(),
+          dayName: "السبت (صدر وباي)",
+          exercises: [
+            { id: crypto.randomUUID(), name: "", sets: "", reps: "" }
+          ]
+        }
+      ]);
+    }
+  }, [planToEdit, form]);
+
+  const addDay = () => {
+    setDays([
+      ...days,
+      {
+        id: crypto.randomUUID(),
+        dayName: "",
+        exercises: [{ id: crypto.randomUUID(), name: "", sets: "", reps: "" }],
+      },
+    ]);
+  };
+
+  const removeDay = (dayId) => {
+    setDays(days.filter((d) => d.id !== dayId));
+  };
+
+  const updateDayName = (dayId, value) => {
+    setDays(
+      days.map((d) => (d.id === dayId ? { ...d, dayName: value } : d))
+    );
+  };
+
+  const addExercise = (dayId) => {
+    setDays(
+      days.map((d) =>
+        d.id === dayId
+          ? {
+              ...d,
+              exercises: [
+                ...d.exercises,
+                { id: crypto.randomUUID(), name: "", sets: "", reps: "" },
+              ],
+            }
+          : d
+      )
+    );
+  };
+
+  const removeExercise = (dayId, exerciseId) => {
+    setDays(
+      days.map((d) =>
+        d.id === dayId
+          ? {
+              ...d,
+              exercises: d.exercises.filter((e) => e.id !== exerciseId),
+            }
+          : d
+      )
+    );
+  };
+
+  const updateExercise = (dayId, exerciseId, field, value) => {
+    setDays(
+      days.map((d) =>
+        d.id === dayId
+          ? {
+              ...d,
+              exercises: d.exercises.map((e) =>
+                e.id === exerciseId ? { ...e, [field]: value } : e
+              ),
+            }
+          : d
+      )
+    );
+  };
+
+  const handleSubmit = async () => {
+    try {
+      const values = await form.validateFields();
+      const selectedMember = members.find((m) => m.id === values.memberId);
+
+      onSave({
+        ...planToEdit,
+        member: selectedMember || { id: values.memberId, name: "لاعب غير معروف" },
+        title: values.title.trim(),
+        notes: values.notes?.trim() || "",
+        days: days.map((d) => ({
+          id: d.id,
+          dayName: d.dayName.trim(),
+          exercises: d.exercises.map((e) => ({
+            id: e.id,
+            name: e.name.trim(),
+            sets: e.sets,
+            reps: e.reps,
+          })).filter(e => e.name),
+        })).filter(d => d.dayName),
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-12">
+      {/* ── Top Control Bar ────────────────────────────────────────── */}
+      <div className="flex items-center justify-between gap-4 flex-wrap pb-4 border-b border-[var(--border-color)]">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onCancel}
+            style={{
+              background: "var(--bg-glass)",
+              border: "1px solid var(--border-color)",
+              color: "var(--text-primary)",
+              padding: "10px",
+              borderRadius: "12px",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            title="رجوع"
+          >
+            <BackIcon />
+          </button>
+          <div>
+            <h1 style={{ color: "var(--text-primary)" }} className="text-xl font-black m-0">
+              {isEdit ? "تعديل منهاج التدريب" : "إنشاء منهاج تدريب جديد"}
+            </h1>
+            <p style={{ color: "var(--text-secondary)" }} className="text-xs m-0 mt-0.5">
+              قم بملء تفاصيل الأيام والتمارين المخصصة للاعب
+            </p>
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            onClick={onCancel}
+            style={{
+              background: "transparent",
+              border: "1px solid var(--border-color)",
+              color: "var(--text-secondary)",
+              padding: "10px 20px",
+              borderRadius: "14px",
+              fontSize: "13px",
+              fontWeight: "700",
+              cursor: "pointer",
+            }}
+          >
+            إلغاء
+          </button>
+
+          <button
+            onClick={handleSubmit}
+            style={{
+              background: "linear-gradient(135deg, #7c3aed, #a855f7)",
+              color: "white",
+              border: "none",
+              boxShadow: "0 4px 20px rgba(124,58,237,0.3)",
+              padding: "10px 22px",
+              borderRadius: "14px",
+              fontSize: "13px",
+              fontWeight: "700",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
+            <SaveIcon />
+            حفظ الكورس
+          </button>
+        </div>
+      </div>
+
+      {/* ── Main Upsert Layout ──────────────────────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        
+        {/* Left Side: General Info Card */}
+        <div
+          style={{
+            background: "var(--bg-glass)",
+            border: "1px solid var(--border-color)",
+            borderRadius: "22px",
+            padding: "24px",
+          }}
+          className="lg:col-span-1 flex flex-col gap-4"
+        >
+          <h3 className="text-[15px] font-black text-[var(--text-primary)] mb-2 pb-2 border-b border-[var(--border-color)]">
+            بيانات المنهاج الأساسية
+          </h3>
+
+          <Form form={form} layout="vertical" requiredMark={false} className="gym-dark-form">
+            <Form.Item
+              label="اللاعب المستهدف"
+              name="memberId"
+              rules={[{ required: true, message: "يرجى اختيار اللاعب" }]}
+            >
+              <Select
+                placeholder="ابحث عن لاعب..."
+                showSearch
+                optionFilterProp="children"
+                filterOption={(input, option) =>
+                  (option?.children || "").toLowerCase().includes(input.toLowerCase())
+                }
+                style={{ width: "100%" }}
+              >
+                {members.map((m) => (
+                  <Select.Option key={m.id} value={m.id}>
+                    {m.name} ({m.phone})
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+
+            <Form.Item
+              label="عنوان المنهاج"
+              name="title"
+              rules={[{ required: true, message: "يرجى إدخال عنوان المنهاج" }]}
+            >
+              <Input placeholder="مثال: كورس تضخيم عضلات الصدر وباي" />
+            </Form.Item>
+
+            <Form.Item label="ملاحظات وتوصيات الكابتن" name="notes">
+              <Input.TextArea
+                placeholder="أضف أي توصيات أو ملاحظات عامة حول الكارديو، التغذية أو النوم..."
+                rows={5}
+              />
+            </Form.Item>
+          </Form>
+        </div>
+
+        {/* Right Side: Training Days & Exercises Block */}
+        <div className="lg:col-span-2 flex flex-col gap-6">
+          <div
+            style={{
+              background: "var(--bg-glass)",
+              border: "1px solid var(--border-color)",
+              borderRadius: "22px",
+              padding: "24px",
+            }}
+          >
+            <div className="flex items-center justify-between mb-6 pb-2 border-b border-[var(--border-color)]">
+              <div>
+                <h3 className="text-[15px] font-black text-[var(--text-primary)] m-0">
+                  تفاصيل أيام التمارين
+                </h3>
+                <p className="text-[11.5px] text-[var(--text-secondary)] m-0 mt-0.5">
+                  قم بإضافة أيام الأسبوع والتمارين المخصصة لكل يوم
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={addDay}
+                style={{
+                  background: "rgba(168,85,247,0.1)",
+                  border: "1px solid rgba(168,85,247,0.2)",
+                  color: "#a855f7",
+                  padding: "8px 16px",
+                  borderRadius: "12px",
+                  fontSize: "12.5px",
+                  fontWeight: "700",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  transition: "opacity 0.2s",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = 0.85)}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = 1)}
+              >
+                <PlusIcon />
+                إضافة يوم جديد
+              </button>
+            </div>
+
+            {/* Days list */}
+            <div className="flex flex-col gap-6">
+              {days.map((day, dayIndex) => (
+                <div
+                  key={day.id}
+                  style={{
+                    background: "var(--bg-elevated)",
+                    border: "1px solid var(--border-color)",
+                    borderRadius: "18px",
+                    padding: "20px",
+                  }}
+                >
+                  {/* Day Header Row */}
+                  <div className="flex gap-4 items-center justify-between mb-4 flex-wrap">
+                    <div className="flex-1 min-w-[240px]">
+                      <label className="text-[11.5px] font-bold text-[var(--text-secondary)] block mb-1.5">
+                        اسم اليوم وتفصيل العضلات المستهدفة
+                      </label>
+                      <Input
+                        placeholder="مثال: السبت (بنش وباي)"
+                        value={day.dayName}
+                        onChange={(e) => updateDayName(day.id, e.target.value)}
+                        style={{ fontWeight: "700", fontSize: "14px" }}
+                      />
+                    </div>
+
+                    {days.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeDay(day.id)}
+                        style={{
+                          background: "rgba(239,68,68,0.08)",
+                          border: "1px solid rgba(239,68,68,0.15)",
+                          color: "#f87171",
+                          padding: "9px 14px",
+                          borderRadius: "12px",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          fontSize: "12px",
+                          fontWeight: "700",
+                          marginTop: "20px",
+                        }}
+                      >
+                        <TrashIcon />
+                        حذف اليوم
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Exercises Table/Grid */}
+                  <div className="flex flex-col gap-3 mt-4">
+                    <div className="grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-center text-[12px] font-bold text-[var(--text-secondary)] px-1">
+                      <span>اسم التمرين</span>
+                      <span>الجولات</span>
+                      <span>التكرار / الوزن</span>
+                      <span></span>
+                    </div>
+
+                    {day.exercises.map((exercise) => (
+                      <div
+                        key={exercise.id}
+                        className="grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-center"
+                      >
+                        <Input
+                          placeholder="اسم التمرين (مثال: بنش بريس مستوي)"
+                          value={exercise.name}
+                          onChange={(e) =>
+                            updateExercise(day.id, exercise.id, "name", e.target.value)
+                          }
+                        />
+                        <Input
+                          placeholder="مثال: 4"
+                          value={exercise.sets}
+                          onChange={(e) =>
+                            updateExercise(day.id, exercise.id, "sets", e.target.value)
+                          }
+                        />
+                        <Input
+                          placeholder="مثال: 12, 10, 8, 6"
+                          value={exercise.reps}
+                          onChange={(e) =>
+                            updateExercise(day.id, exercise.id, "reps", e.target.value)
+                          }
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeExercise(day.id, exercise.id)}
+                          disabled={day.exercises.length <= 1}
+                          style={{
+                            background: "transparent",
+                            border: "none",
+                            color: day.exercises.length <= 1 ? "var(--text-muted)" : "#ef4444",
+                            cursor: day.exercises.length <= 1 ? "not-allowed" : "pointer",
+                            opacity: day.exercises.length <= 1 ? 0.3 : 1,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    ))}
+
+                    <button
+                      type="button"
+                      onClick={() => addExercise(day.id)}
+                      style={{
+                        background: "transparent",
+                        border: "1px dashed var(--border-color)",
+                        color: "var(--text-secondary)",
+                        padding: "10px",
+                        borderRadius: "12px",
+                        fontSize: "12px",
+                        fontWeight: "700",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "6px",
+                        marginTop: "6px",
+                      }}
+                    >
+                      <PlusIcon />
+                      إضافة تمرين إلى اليوم
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
