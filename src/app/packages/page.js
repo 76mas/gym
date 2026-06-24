@@ -331,10 +331,10 @@ export default function PackagesPage() {
             setModalOpen(true);
           }}
           style={{
-            background: "linear-gradient(135deg, #7c3aed, #a855f7)",
+            background: "var(--accent-violet)",
             color: "white",
             border: "none",
-            boxShadow: "0 4px 20px rgba(124,58,237,0.4)",
+            // boxShadow: "0 4px 20px rgba(124,58,237,0.4)",
             padding: "10px 20px",
             borderRadius: "14px",
             fontSize: "13px",

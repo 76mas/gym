@@ -140,7 +140,7 @@ export default function Sidebar() {
           <div
             style={{
               background: "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
-              boxShadow: "0 0 24px rgba(99, 102, 241, 0.4)",
+              // boxShadow: "0 0 24px rgba(99, 102, 241, 0.4)",
             }}
             className="w-10 h-10 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0"
           >
@@ -194,13 +194,13 @@ export default function Sidebar() {
                   isActive
                     ? {
                         background: "linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%)",
-                        border: "0.5px solid var(--border-bright)",
+                        // border: "0.5px solid var(--border-bright)",
                         color: "var(--accent-violet-light)",
-                        boxShadow: "0 2px 16px rgba(99, 102, 241, 0.1)",
+                        // boxShadow: "0 2px 16px rgba(99, 102, 241, 0.1)",
                       }
                     : {
                         background: "transparent",
-                        border: "0.5px solid transparent",
+                        // border: "0.5px solid transparent",
                         color: "var(--text-secondary)",
                         cursor: "pointer",
                       }
@@ -213,12 +213,12 @@ export default function Sidebar() {
                   {item.icon}
                 </span>
                 {!sidebarCollapsed && <span className="flex-1 text-[17px] text-right animate-fadeIn truncate">{item.label}</span>}
-                {isActive && !sidebarCollapsed && (
+                {/* {isActive && !sidebarCollapsed && (
                   <span
                     style={{ background: "var(--accent-violet)", boxShadow: "0 0 8px rgba(124,58,237,0.6)" }}
                     className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                   />
-                )}
+                )} */}
               </Link>
             );
 

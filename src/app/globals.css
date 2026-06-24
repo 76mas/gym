@@ -146,11 +146,11 @@ body {
 
 /* Glow effects */
 .glow-violet {
-  box-shadow: 0 0 24px rgba(124, 58, 237, 0.25);
+  /* box-shadow: 0 0 24px rgba(124, 58, 237, 0.25); */
 }
 
 .glow-emerald {
-  box-shadow: 0 0 24px rgba(16, 185, 129, 0.2);
+  /* box-shadow: 0 0 24px rgba(16, 185, 129, 0.2); */
 }
 
 /* Animated gradient for hero banner */
@@ -229,7 +229,7 @@ body {
 .stat-card:hover {
   border-color: var(--border-bright);
   /* transform: translateY(-2px); */
-  /* box-shadow: 0 8px 32px rgba(124, 58, 237, 0.12); */
+  box-shadow: 0 8px 32px rgba(124, 58, 237, 0.12);
 }
 
 /* Nav item hover */
@@ -248,9 +248,9 @@ body {
     rgba(168, 85, 247, 0.2) 100%
   );
   border: 1px solid rgba(124, 58, 237, 0.4);
-  box-shadow:
+  /* box-shadow:
     0 0 16px rgba(124, 58, 237, 0.2),
-    inset 0 0 12px rgba(124, 58, 237, 0.05);
+    inset 0 0 12px rgba(124, 58, 237, 0.05); */
 }
 
 /* Table rows */
@@ -274,7 +274,7 @@ body {
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--border-color);
   border-radius: 20px !important;
-  box-shadow: var(--modal-shadow) !important;
+  /* box-shadow: var(--modal-shadow) !important; */
   padding: 0 !important;
   overflow: hidden;
 }
@@ -431,7 +431,7 @@ body {
 .gym-modal .ant-select-focused .ant-select-selector,
 .gym-dark-form .ant-select-focused .ant-select-selector {
   border-color: rgba(139, 92, 246, 0.45) !important;
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important;
+  /* box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important; */
 }
 
 /* Antd Picker (DatePicker) overrides */
@@ -463,7 +463,7 @@ body {
 .gym-modal .ant-picker-focused,
 .gym-dark-form .ant-picker-focused {
   border-color: rgba(139, 92, 246, 0.45) !important;
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important;
+  /* box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important; */
 }
 
 
@@ -478,7 +478,7 @@ body {
   font-weight: 700 !important;
   height: 44px !important;
   padding-inline: 22px !important;
-  box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4) !important;
+  /* box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4) !important; */
 }
 
 .gym-modal .ant-btn-primary:hover {

@@ -31,21 +31,16 @@ export default function LayoutWrapper({ children }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row relative">
+    <div className="min-h-screen w-full  flex flex-col lg:flex-row relative">
       {/* Right floating sidebar */}
       <Sidebar />
 
       {/* Left main content area */}
       <div
-        className="flex-1 flex flex-col transition-all duration-300 ease-in-out relative"
-        style={{
-          marginRight: "0px",
-          minHeight: "100vh",
-        }}
-      >
+        className="flex-1 flex flex-col w-full transition-all duration-300 ease-in-out relative" >
         <div
           className={`
-            flex-1 p-4 md:p-6 pt-18 md:pt-0 lg:p-8 transition-all duration-300 relative ease-in-out
+            flex-1 p-4 md:p-6 pt-18 md:pt-0 lg:p-8 transition-all  duration-300 relative ease-in-out
             pb-28 lg:pt-0 lg:pb-8
             ${sidebarCollapsed ? "lg:mr-[54px]" : "lg:mr-[284px]"}
           `}
