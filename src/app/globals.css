@@ -229,7 +229,7 @@ body {
 .stat-card:hover {
   border-color: var(--border-bright);
   /* transform: translateY(-2px); */
-  box-shadow: 0 8px 32px rgba(124, 58, 237, 0.12);
+  /* box-shadow: 0 8px 32px rgba(124, 58, 237, 0.12); */
 }
 
 /* Nav item hover */
@@ -395,7 +395,7 @@ body {
 .gym-dark-form .ant-input-number:focus,
 .gym-dark-form .ant-input-number-focused {
   border-color: rgba(139, 92, 246, 0.45) !important;
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important;
+  /* box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important; */
 }
 
 /* Antd Select Dropdowns & Inputs */
@@ -530,4 +530,9 @@ body {
   background: var(--accent-violet) !important;
   height: 3px !important;
   border-radius: 100px !important;
+}
+
+
+.no-scroll-bar::-webkit-scrollbar{
+    display: none;
 }

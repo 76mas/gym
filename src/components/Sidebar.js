@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Avatar, Tooltip, message } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
+import ConfirmModal from "@/components/ConfirmModal";
+import { Logout } from "@/app/login/action";
 
 // === Icons ===
 const SunIcon = () => (
@@ -76,10 +78,30 @@ export default function Sidebar() {
   const router = useRouter();
   const [activeItem, setActiveItem] = useState(null);
   const { toggleTheme, isDarkMode, sidebarCollapsed } = useTheme();
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [logoutLoading, setLogoutLoading] = useState(false);
 
   const handleLogout = () => {
-    message.success("تم تسجيل الخروج بنجاح.");
-    router.replace("/login");
+    setLogoutConfirmOpen(true);
+  };
+
+  const handleLogoutConfirm = async () => {
+    setLogoutLoading(true);
+    try {
+      const res = await Logout();
+      if (res.success) {
+        message.success("تم تسجيل الخروج بنجاح.");
+        router.replace("/login");
+      } else {
+        message.error(res.error || "حدث خطأ أثناء تسجيل الخروج");
+      }
+    } catch (err) {
+      console.error("Logout error:", err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLogoutLoading(false);
+      setLogoutConfirmOpen(false);
+    }
   };
 
   const [gymInfo, setGymInfo] = useState({
@@ -385,6 +407,17 @@ export default function Sidebar() {
           )}
         </div>
       </div>
+
+      <ConfirmModal
+        open={logoutConfirmOpen}
+        onClose={() => setLogoutConfirmOpen(false)}
+        onConfirm={handleLogoutConfirm}
+        title="تسجيل الخروج"
+        description="هل أنت متأكد من تسجيل الخروج؟"
+        confirmText="تسجيل الخروج"
+        cancelText="إلغاء"
+        loading={logoutLoading}
+      />
     </aside>
   );
 }

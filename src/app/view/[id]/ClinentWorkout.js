@@ -1,0 +1,463 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import FlotingTimerModalButton from "./flootingbt";
+import TrainEnd from "./trainEnd";
+
+const Musclus = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.8em"
+    height="1.8em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      d="M2.018 20.305c1.129 1.615 6.041 2.882 8.362-.14c2.51 1.2 6.649.828 10.02-1.052c.468-.26.911-.59 1.183-1.054c.613-1.045.627-2.495-.491-4.634c-1.865-4.654-5.218-8.74-6.572-10.383c-.278-.253-2.051-.613-3.133-.96c-.478-.147-1.367-.245-2.43 1.157c-.505.664-2.796 2.297.11 3.394c.451.115.782.326 2.837-.049c.267-.046.935 0 1.406.826l.984 1.407a.96.96 0 0 1 .169.44c.172 1.499.166 3.375 1.002 4.326c-1.29-.934-4.664-2.042-7.206 1.112M2.002 12.94a6.714 6.714 0 0 1 8.416-.418"
+    />
+  </svg>
+);
+
+export const AlarmClockICon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 21 21"
+  >
+    <path d="M0 0h21v21H0z" fill="none" />
+    <g
+      fill="none"
+      fillRule="evenodd"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M11.5 4.565h-2a6 6 0 0 0-6 6V12.5a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-1.935a6 6 0 0 0-6-6m3.032-1.068c.884-.639 2.089-.71 2.968.003c.906.734 1.258 1.96.822 2.969M6.532 3.544C5.642 2.862 4.4 2.77 3.5 3.5c-.906.734-1.258 1.96-.822 2.97" />
+      <path d="M10.5 7.5v4H14M5 17l-2 2m13-2l2 2" />
+    </g>
+  </svg>
+);
+
+const Constainer = ({ children }) => {
+  return (
+    <div className="w-full h-full flex-col flex items-center  gap-3 max-w-[500px] mx-auto px-4">
+      {children}
+    </div>
+  );
+};
+
+const CallToClickIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="2.3em"
+    height="2.3em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,20a9,9,0,1,1,9-9A9,9,0,0,1,12,21Z"
+      transform="matrix(0 0 0 0 12 12)"
+    >
+      <animateTransform
+        id="SVGBGG9rcpE"
+        attributeName="transform"
+        begin="0;SVGryjChH5y.end"
+        calcMode="spline"
+        dur="1.2s"
+        keySplines=".52,.6,.25,.99"
+        type="translate"
+        values="12 12;0 0"
+      />
+      <animateTransform
+        additive="sum"
+        attributeName="transform"
+        begin="0;SVGryjChH5y.end"
+        calcMode="spline"
+        dur="1.2s"
+        keySplines=".52,.6,.25,.99"
+        type="scale"
+        values="0;1"
+      />
+      <animate
+        attributeName="opacity"
+        begin="0;SVGryjChH5y.end"
+        calcMode="spline"
+        dur="1.2s"
+        keySplines=".52,.6,.25,.99"
+        values="1;0"
+      />
+    </path>
+    <path
+      fill="currentColor"
+      d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,20a9,9,0,1,1,9-9A9,9,0,0,1,12,21Z"
+      transform="matrix(0 0 0 0 12 12)"
+    >
+      <animateTransform
+        id="SVG0KQtjdtU"
+        attributeName="transform"
+        begin="SVGBGG9rcpE.begin+0.2s"
+        calcMode="spline"
+        dur="1.2s"
+        keySplines=".52,.6,.25,.99"
+        type="translate"
+        values="12 12;0 0"
+      />
+      <animateTransform
+        additive="sum"
+        attributeName="transform"
+        begin="SVGBGG9rcpE.begin+0.2s"
+        calcMode="spline"
+        dur="1.2s"
+        keySplines=".52,.6,.25,.99"
+        type="scale"
+        values="0;1"
+      />
+      <animate
+        attributeName="opacity"
+        begin="SVGBGG9rcpE.begin+0.2s"
+        calcMode="spline"
+        dur="1.2s"
+        keySplines=".52,.6,.25,.99"
+        values="1;0"
+      />
+    </path>
+    <path
+      fill="currentColor"
+      d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,20a9,9,0,1,1,9-9A9,9,0,0,1,12,21Z"
+      transform="matrix(0 0 0 0 12 12)"
+    >
+      <animateTransform
+        id="SVGryjChH5y"
+        attributeName="transform"
+        begin="SVGBGG9rcpE.begin+0.4s"
+        calcMode="spline"
+        dur="1.2s"
+        keySplines=".52,.6,.25,.99"
+        type="translate"
+        values="12 12;0 0"
+      />
+      <animateTransform
+        additive="sum"
+        attributeName="transform"
+        begin="SVGBGG9rcpE.begin+0.4s"
+        calcMode="spline"
+        dur="1.2s"
+        keySplines=".52,.6,.25,.99"
+        type="scale"
+        values="0;1"
+      />
+      <animate
+        attributeName="opacity"
+        begin="SVGBGG9rcpE.begin+0.4s"
+        calcMode="spline"
+        dur="1.2s"
+        keySplines=".52,.6,.25,.99"
+        values="1;0"
+      />
+    </path>
+  </svg>
+);
+const DoneIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="2.3em"
+    height="2.3em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+    >
+      <path d="M13 20.303a2.64 2.64 0 0 1-2.59-.335C7.59 17.858 2 13.035 2 8.694C2 5.826 4.105 3.5 7 3.5c1.5 0 3 .5 5 2.5c2-2 3.5-2.5 5-2.5c2.895 0 5 2.326 5 5.194q-.002.648-.157 1.306" />
+      <path d="M14 17s1 0 2 2c0 0 3.177-5 6-6" />
+    </g>
+  </svg>
+);
+const TrainCard = ({
+  name,
+  sets,
+  reps,
+  rest,
+  onRestClick,
+  done,
+  onToggle,
+  cardNumber,
+  elRef,
+}) => {
+  return (
+    <div
+      ref={elRef}
+      className="flex w-full flex-col gap-4 justify-center bg-[#161717] p-4 w-full rounded-4xl"
+      style={{
+        opacity: done ? 0.55 : 1,
+        transition: "opacity 0.35s ease, border-color 0.35s ease",
+        border: `1px solid ${done ? "#00f5d444" : "#323535"}`,
+        height: "194px",
+      }}
+    >
+      <div className="flex w-full justify-between items-center">
+        <div className="flex flex-col items-start gap-2">
+          {/* Number badge */}
+          <span
+            className="text-xs font-bold px-2 py-[2px] rounded-full"
+            style={{
+              background: done ? "#00f5d422" : "#00f5d415",
+              color: done ? "#00f5d4" : "#00f5d488",
+              border: "1px solid #00f5d430",
+              letterSpacing: "0.05em",
+            }}
+          >
+            #{String(cardNumber).padStart(2, "0")}
+          </span>
+          <h1 className="text-xl font-semibold text-[#fff]">{name}</h1>
+          <div className="text-sm flex gap-3">
+            <p className="text-[#00f5d4] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
+              سيتات : {sets}
+            </p>
+            <p className="text-[#00f5d4] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
+              تكرار : {reps}
+            </p>
+          </div>
+        </div>
+
+        {/* Checkbox */}
+        <div
+          onClick={onToggle}
+          className="cursor-pointer border-2 rounded-xl w-[50px] h-[50px] flex items-center justify-center transition-all duration-300"
+          style={{
+            background: done ? "#00f5d4" : "#161717",
+            borderColor: done ? "#00f5d4" : "#323535",
+            color: done ? "#0b0b0b" : "#323535",
+          }}
+        >
+          {done ? <DoneIcon /> : <CallToClickIcon />}
+        </div>
+      </div>
+
+      <div
+        onClick={() => onRestClick && onRestClick(rest)}
+        className="flex w-full text-xl cursor-pointer active:opacity-70 bg-[#202222] text-[#00f5d4] h-[50px] rounded-2xl items-center justify-center gap-1"
+      >
+        <AlarmClockICon />
+        راحة {rest} ثانية
+      </div>
+    </div>
+  );
+};
+
+export default function ClientWorkoutView({ plan }) {
+  // console.log(plan);
+  const timerRef = useRef(null);
+  const itemRefs = useRef({});
+  const [selectedDayIndex, setSelectedDayIndex] = useState(0);
+  const [doneSet, setDoneSet] = useState(new Set());
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [dismissedDays, setDismissedDays] = useState(new Set());
+
+  const handleRestClick = (seconds) => {
+    timerRef.current?.openWithDuration(seconds);
+  };
+
+  // FLIP animation: record positions → update state → invert → play
+  const handleToggleDone = (key) => {
+    // Step 1 — First: snapshot every card's Y position
+    const snapshots = {};
+    Object.entries(itemRefs.current).forEach(([k, el]) => {
+      if (el) snapshots[k] = el.getBoundingClientRect().top;
+    });
+
+    // Step 2 — Last: update state (triggers reorder)
+    setDoneSet((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
+    // Steps 3 & 4 — Invert + Play: after React rerenders new order
+    requestAnimationFrame(() => {
+      Object.entries(itemRefs.current).forEach(([k, el]) => {
+        if (!el || snapshots[k] === undefined) return;
+        const delta = snapshots[k] - el.getBoundingClientRect().top;
+        if (Math.abs(delta) < 1) return;
+        // Invert: move el back to where it was visually
+        el.style.transition = "none";
+        el.style.transform = `translateY(${delta}px)`;
+        // Play: glide to new position
+        requestAnimationFrame(() => {
+          el.style.transition =
+            "transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+          el.style.transform = "translateY(0)";
+        });
+      });
+    });
+  };
+
+  const currentDay = plan.days[selectedDayIndex];
+
+  useEffect(() => {
+    if (!currentDay || !Array.isArray(currentDay.exercises) || currentDay.exercises.length === 0) return;
+    const isAllDone = currentDay.exercises.every((ex, i) => doneSet.has(`${selectedDayIndex}-${i}`));
+    
+    if (isAllDone) {
+      if (!dismissedDays.has(selectedDayIndex)) {
+        const t = setTimeout(() => {
+          setShowCelebration(true);
+        }, 1100);
+        return () => clearTimeout(t);
+      }
+    } else {
+      setDismissedDays((prev) => {
+        if (prev.has(selectedDayIndex)) {
+          const next = new Set(prev);
+          next.delete(selectedDayIndex);
+          return next;
+        }
+        return prev;
+      });
+      setShowCelebration(false);
+    }
+  }, [doneSet, selectedDayIndex, currentDay, dismissedDays]);
+
+  // Sort: undone first, done at bottom — animate reorder
+  const sortedExercises =
+    currentDay && Array.isArray(currentDay.exercises)
+      ? [
+          ...currentDay.exercises.map((ex, i) => ({
+            ...ex,
+            _key: `${selectedDayIndex}-${i}`,
+            _origIdx: i,
+          })),
+        ].sort((a, b) => {
+          const aDone = doneSet.has(a._key) ? 1 : 0;
+          const bDone = doneSet.has(b._key) ? 1 : 0;
+          return aDone - bDone;
+        })
+      : [];
+
+  return (
+    <>
+      <div className="w-full h-full bg-[#121414] min-h-screen relative pb-30">
+        <FlotingTimerModalButton ref={timerRef} />
+        <div className="flex flex-col w-full  ">
+          <div className="flex justify-between items-center bg-[#161717] px-4 py-4">
+            <h1 className="text-2xl font-semibold text-[#00f5d4]">
+              {plan.gym.name}
+            </h1>
+            <div className="flex w-10 h-10 rounded-full overflow-hidden">
+              <img src="/images/logo1.jpg" alt="logo" className="w-full " />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center gap-3 mt-10">
+          <Constainer>
+            <div className="flex flex-col w-full ">
+              <h4 className="text-xl font-semibold text-[#00f5d4] ">
+                المنهاج التدريبي
+              </h4>
+              <h1 className="text-4xl font-semibold text-white">
+                {" "}
+                أهلا البطل {plan.member?.name}
+              </h1>
+              <p className="text-[#757575] text-lg">
+                جاهز لبدأ حصة تدريبة قوية اليوم؟{" "}
+              </p>
+            </div>
+            <div className="flex w-full flex-col gap-4 bg-[#161717] border border-[#323535] p-4   h-[180px] w-full rounded-4xl">
+              <div className="flex w-full justify-between">
+                <h4 className="text-xl font-semibold text-white ">
+                  {plan.title}
+                </h4>
+                <p className="text-white">{plan.createdAt.slice(0, 10)}</p>
+              </div>
+              <div className=" w-full h-[100px] gap-4 border border-[#00f5d466] bg-[#00f5d408] rounded-xl flex  items-center  px-4">
+                <div className="w-[10%] text-[#00f5d4]">
+                  <Musclus />
+                </div>
+                <div className="w-full h-full text-start py-4">
+                  <p className="text-[#686b6b] text-2xl line-clamp-2">
+                    {plan.notes}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Constainer>
+
+          {/* Day Tabs */}
+          <div className="flex gap-3 items-center w-full h-[80px] px-4 overflow-x-auto no-scroll-bar scroll-smooth">
+            {plan.days.map((day, index) => {
+              const active = index === selectedDayIndex;
+              return (
+                <button
+                  key={day.id ?? index}
+                  onClick={() => setSelectedDayIndex(index)}
+                  className="flex shrink-0 min-w-max h-12 px-4 border rounded-2xl items-center justify-center transition-all duration-200"
+                  style={{
+                    background: active ? "#00f5d4" : "#161717",
+                    borderColor: active ? "#00f5d4" : "#323535",
+                    color: active ? "#0b0b0b" : "#ffffff",
+                  }}
+                >
+                  <p className="font-semibold text-xl">{day.dayName}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          <Constainer>
+            {sortedExercises.length > 0 ? (
+              sortedExercises.map((item) => (
+                <TrainCard
+                  key={item._key}
+                  elRef={(el) => {
+                    itemRefs.current[item._key] = el;
+                  }}
+                  name={item.name}
+                  sets={item.sets}
+                  reps={item.reps}
+                  time={item.time}
+                  rest={item.rest ?? 60}
+                  onRestClick={handleRestClick}
+                  done={doneSet.has(item._key)}
+                  onToggle={() => handleToggleDone(item._key)}
+                  cardNumber={item._origIdx + 1}
+                />
+              ))
+            ) : (
+              <p className="text-[#686b6b] text-center py-6">
+                لا توجد تمارين لهذا اليوم
+              </p>
+            )}
+          </Constainer>
+        </div>
+
+        {showCelebration && (
+          <TrainEnd
+            todayName={currentDay?.dayName}
+            nextDayName={plan.days[selectedDayIndex + 1]?.dayName}
+            onClose={() => {
+              setDismissedDays((prev) => {
+                const next = new Set(prev);
+                next.add(selectedDayIndex);
+                return next;
+              });
+              setShowCelebration(false);
+            }}
+          />
+        )}
+      </div>
+    </>
+  );
+}

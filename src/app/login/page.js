@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { message } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
+import { Login } from "./action";
+
 
 // === Icons ===
 const SunIcon = () => (
@@ -82,16 +84,45 @@ export default function LoginPage() {
     }
   }, []);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    if (!phone || !password) {
+      message.error("يرجى إدخال رقم الهاتف وكلمة المرور");
+      return;
+    }
     setIsLoading(true);
 
-    // Instant dashboard redirect for UI simulation
-    setTimeout(() => {
-      message.success("تم تسجيل الدخول بنجاح! جاري التوجيه...");
-      router.replace("/");
-    }, 800);
+    try {
+      const res = await Login(phone, password);
+      if (res.success) {
+        // Match settings page localStorage format for gym branding consistency
+        const newSettings = {
+          phone: res.gym.phone,
+          name: res.gym.name,
+          logoUrl: res.gym.logoUrl || "/images/logo1.jpg",
+          uniqueName: res.gym.uniqueName
+        };
+        localStorage.setItem("gym-settings", JSON.stringify(newSettings));
+        setSavedCredentials({
+          phone: newSettings.phone,
+          password: password,
+          gymName: newSettings.name,
+          logoUrl: newSettings.logoUrl
+        });
+
+        message.success("تم تسجيل الدخول بنجاح! جاري التوجيه...");
+        router.replace("/");
+      } else {
+        message.error(res.error || "فشل تسجيل الدخول");
+        setIsLoading(false);
+      }
+    } catch (err) {
+      console.error("Login component error:", err);
+      message.error("حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.");
+      setIsLoading(false);
+    }
   };
+
 
   return (
     <div className="relative min-h-screen w-full flex items-center justify-center p-4 md:p-8 select-none">

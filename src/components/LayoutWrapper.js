@@ -16,8 +16,8 @@ export default function LayoutWrapper({ children }) {
     setMounted(true);
   }, []);
 
-  // If path is /login, bypass sidebar/header layout completely for a clean fullscreen view
-  if (pathname === "/login") {
+  // If path is /login or a public workout view page, bypass sidebar/header layout completely for a clean fullscreen view
+  if (pathname === "/login" || pathname.startsWith("/view/")) {
     return (
       <div className="min-h-screen w-full overflow-hidden bg-[var(--bg-primary)] transition-colors duration-300">
         {children}

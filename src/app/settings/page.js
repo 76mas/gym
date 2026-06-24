@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { message } from "antd";
+import { getSettings, saveSettings } from "./action";
 
 // === Icons ===
 const GeneralIcon = () => (
@@ -100,22 +101,22 @@ export default function SettingsPage() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Load from localstorage on mount
+  // Load from database on mount
   useEffect(() => {
-    const saved = localStorage.getItem("gym-settings");
-    if (saved) {
+    async function loadSettings() {
       try {
-        const parsed = JSON.parse(saved);
-        setSettings({
-          ...INITIAL_SETTINGS,
-          ...parsed,
-        });
-      } catch (e) {
-        setSettings(INITIAL_SETTINGS);
+        const res = await getSettings();
+        if (res.success) {
+          setSettings(res.settings);
+          localStorage.setItem("gym-settings", JSON.stringify(res.settings));
+        } else {
+          message.error(res.error || "فشل تحميل الإعدادات من الخادم");
+        }
+      } catch (err) {
+        console.error("Settings load error:", err);
       }
-    } else {
-      setSettings(INITIAL_SETTINGS);
     }
+    loadSettings();
   }, []);
 
   if (!settings) {
@@ -165,18 +166,12 @@ export default function SettingsPage() {
     message.info("تمت استعادة الصورة الافتراضية.");
   };
 
-  const handleSave = () => {
-    // Validate password change if any field is filled
+  const handleSave = async () => {
     const { currentPassword, newPassword, confirmPassword } = passwordForm;
-    let updatedSettings = { ...settings };
 
     if (currentPassword || newPassword || confirmPassword) {
       if (!currentPassword || !newPassword || !confirmPassword) {
         message.error("لتغيير كلمة المرور، يرجى ملء كافة حقول كلمة المرور (الحالية، الجديدة، وتأكيدها).");
-        return;
-      }
-      if (currentPassword !== settings.password) {
-        message.error("كلمة المرور الحالية غير صحيحة.");
         return;
       }
       if (newPassword.length < 6) {
@@ -187,26 +182,38 @@ export default function SettingsPage() {
         message.error("كلمة المرور الجديدة وتأكيد كلمة المرور غير متطابقتين.");
         return;
       }
-      // Update password in the payload to be saved
-      updatedSettings.password = newPassword;
     }
 
     setIsSaving(true);
-    setTimeout(() => {
-      localStorage.setItem("gym-settings", JSON.stringify(updatedSettings));
-      setSettings(updatedSettings);
-      setPasswordForm({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
+    try {
+      const res = await saveSettings({
+        ...settings,
+        currentPassword,
+        newPassword,
       });
+
+      if (res.success) {
+        localStorage.setItem("gym-settings", JSON.stringify(res.settings));
+        setSettings(res.settings);
+        setPasswordForm({
+          currentPassword: "",
+          newPassword: "",
+          confirmPassword: "",
+        });
+        message.success("تم حفظ إعدادات الصالة بنجاح!");
+
+        // Dispatch custom event to notify Sidebar/Header branding
+        const event = new CustomEvent("gymSettingsUpdated");
+        window.dispatchEvent(event);
+      } else {
+        message.error(res.error || "فشل حفظ الإعدادات");
+      }
+    } catch (err) {
+      console.error("Save settings error:", err);
+      message.error("حدث خطأ أثناء الحفظ. يرجى المحاولة لاحقاً.");
+    } finally {
       setIsSaving(false);
-      message.success("تم حفظ إعدادات الصالة بنجاح!");
-      
-      // Dispatch custom event to notify Sidebar
-      const event = new CustomEvent("gymSettingsUpdated");
-      window.dispatchEvent(event);
-    }, 1200);
+    }
   };
 
   const handleCopySubdomain = () => {
@@ -547,7 +554,7 @@ export default function SettingsPage() {
               </div>
 
               {/* Subdomain (Read Only!) */}
-              <div className="flex flex-col gap-2">
+              {/* <div className="flex flex-col gap-2">
                 <label className="text-[13px] font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
                   <LockIcon />
                   <span>الاسم الفريد بالنظام (النطاق الفرعي)</span>
@@ -576,7 +583,7 @@ export default function SettingsPage() {
                     <CopyIcon />
                   </button>
                 </div>
-              </div>
+              </div> */}
 
               {/* Password Change Fields */}
               <div className="flex flex-col gap-4 mt-2 p-5 rounded-2xl" style={{ background: "var(--bg-primary)", border: "1px solid var(--border-color)" }}>

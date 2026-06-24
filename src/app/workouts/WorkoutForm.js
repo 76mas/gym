@@ -165,6 +165,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
 
       onSave({
         ...planToEdit,
+        memberId: values.memberId,
         member: selectedMember || { id: values.memberId, name: "لاعب غير معروف" },
         title: values.title.trim(),
         notes: values.notes?.trim() || "",

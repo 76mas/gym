@@ -1,12 +1,11 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  demoMembers,
-  demoStats,
-  demoPackages,
-  demoGym,
   demoWorkoutPlans,
 } from "../lib/demoData";
+import { getDashboard } from "./action";
+import { createMember } from "./members/action";
+import { message } from "antd";
 import MemberModal from "./members/modal";
 
 // ─── Icon Components ───────────────────────────────────────────────────────────
@@ -225,14 +224,79 @@ function MiniBar({ percent, color, theme }) {
 
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
 export default function Dashboard() {
+  const [gym, setGym] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [members, setMembers] = useState([]);
+  const [packages, setPackages] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [editOpen, setEditOpen] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
-  const filteredMembers = demoMembers.filter(
-    (m) => m.name.includes(search) || m.phone.includes(search),
+
+  async function loadData() {
+    try {
+      const res = await getDashboard();
+      if (res.success) {
+        setGym(res.gym);
+        setStats(res.stats);
+        setMembers(res.latestMembers);
+        setPackages(res.packages || []);
+      } else {
+        message.error(res.error || "فشل تحميل البيانات");
+      }
+    } catch (err) {
+      console.error("Dashboard mount fetch error:", err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleCreateMember = async (memberData) => {
+    setLoading(true);
+    try {
+      const res = await createMember(memberData);
+      if (res.success) {
+        message.success("تم إضافة اللاعب بنجاح.");
+        await loadData();
+      } else {
+        message.error(res.error || "فشل إضافة اللاعب");
+      }
+    } catch (err) {
+      console.error("Create member error:", err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredMembers = members.filter(
+    (m) =>
+      (m.name && m.name.includes(search)) ||
+      (m.phone && m.phone.includes(search))
   );
 
-  const activePercent = Math.round((demoStats.active / demoStats.total) * 100);
+  const activePercent =
+    stats && stats.total > 0
+      ? Math.round((stats.active / stats.total) * 100)
+      : 0;
+
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-16 justify-center items-center min-h-[60vh] select-none">
+        <div className="relative flex flex-col items-center">
+          <div className="w-16 h-16 rounded-full border-4 border-[var(--accent-violet)] border-t-transparent animate-spin mb-4" />
+          <p style={{ color: "var(--text-secondary)" }} className="text-[16px] font-bold animate-pulse text-center">
+            جاري تحميل لوحة التحكم لـ GymOS...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8 w-full max-w-7xl mx-auto pb-16">
@@ -284,20 +348,20 @@ export default function Dashboard() {
                 style={{ color: "var(--hero-text-secondary)" }}
                 className="text-md font-bold uppercase tracking-widest"
               >
-                {demoGym.name} • {demoGym.address}
+                {gym?.name} • {gym?.address}
               </span>
             </div>
             <h1
               style={{ color: "var(--hero-text-title)" }}
               className="text-2xl md:text-5xl font-black leading-tight mb-3"
             >
-              مرحباً، الكابتن محمود 👋
+              مرحباً، الكابتن {gym?.managerName || "المسؤول"} 👋
             </h1>
             <p
               style={{ color: "var(--text-secondary)" }}
               className="text-md md:text-xl font-medium max-w-lg leading-relaxed"
             >
-              لديك {demoStats.active} مشترك نشط اليوم و {demoStats.expired}{" "}
+              لديك {stats?.active} مشترك نشط اليوم و {stats?.expired}{" "}
               اشتراك منتهٍ يحتاج للمتابعة.
             </p>
           </div>
@@ -361,7 +425,7 @@ export default function Dashboard() {
         <StatCard
           icon={<UsersGroupIcon />}
           label="إجمالي اللاعبين"
-          value={demoStats.total}
+          value={stats?.total || 0}
           iconBg="rgba(124,58,237,0.12)"
           iconColor="#a855f7"
           trend="+12%"
@@ -370,7 +434,7 @@ export default function Dashboard() {
         <StatCard
           icon={<UserCheckIcon />}
           label="المشتركون النشطون"
-          value={demoStats.active}
+          value={stats?.active || 0}
           iconBg="rgba(16,185,129,0.1)"
           iconColor="#10b981"
           trend="+5%"
@@ -379,7 +443,7 @@ export default function Dashboard() {
         <StatCard
           icon={<SnowflakeIcon />}
           label="اشتراكات مجمدة"
-          value={demoStats.suspended}
+          value={stats?.suspended || 0}
           iconBg="rgba(245,158,11,0.1)"
           iconColor="#f59e0b"
           trend="-2%"
@@ -388,7 +452,7 @@ export default function Dashboard() {
         <StatCard
           icon={<ExclamationIcon />}
           label="اشتراكات منتهية"
-          value={demoStats.expired}
+          value={stats?.expired || 0}
           iconBg="rgba(239,68,68,0.1)"
           iconColor="#ef4444"
           trend="+3"
@@ -413,7 +477,7 @@ export default function Dashboard() {
                 style={{ color: "var(--text-muted)" }}
                 className="text-md mt-0.5"
               >
-                أحدث {demoMembers.length} لاعب مسجل
+                أحدث {members.length} لاعب مسجل
               </p>
             </div>
             <button
@@ -726,7 +790,7 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="p-4 flex flex-col gap-3">
-              {demoPackages.map((pkg, i) => {
+              {packages.map((pkg, i) => {
                 const colors = [
                   "var(--accent-violet)",
                   "var(--accent-emerald)",
@@ -742,12 +806,13 @@ export default function Dashboard() {
                   "rgba(16,185,129,0.15)",
                   "rgba(245,158,11,0.15)",
                 ];
+                const idx = i % colors.length;
                 return (
                   <div
                     key={pkg.id}
                     style={{
-                      background: bgColors[i],
-                      border: `1px solid ${borderColors[i]}`,
+                      background: bgColors[idx],
+                      border: `1px solid ${borderColors[idx]}`,
                       borderRadius: "14px",
                       padding: "12px 14px",
                     }}
@@ -769,7 +834,7 @@ export default function Dashboard() {
                     </div>
                     <div className="text-left flex gap-2 ">
                       <p
-                        style={{ color: colors[i] }}
+                        style={{ color: colors[idx] }}
                         className="font-black text-[19px]"
                       >
                         {pkg.price.toLocaleString("ar-IQ")}
@@ -784,6 +849,11 @@ export default function Dashboard() {
                   </div>
                 );
               })}
+              {packages.length === 0 && (
+                <p style={{ color: "var(--text-secondary)" }} className="text-sm text-center py-4">
+                  لا توجد باقات مضافة حالياً.
+                </p>
+              )}
             </div>
           </div>
 
@@ -891,14 +961,9 @@ export default function Dashboard() {
       <MemberModal
         open={editOpen}
         onClose={() => setEditOpen(false)}
-        // onSave={(member) => {
-        //   setDemoMembers((prev) =>
-        //     prev.map((m) => (m.id === member.id ? member : m))
-        //   );
-        // }}
-
+        onSave={handleCreateMember}
         memberToEdit={editingMember}
-        packages={demoPackages}
+        packages={packages}
       />
     </div>
   );

@@ -1,9 +1,15 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { demoPackages, demoMembers } from "@/lib/demoData";
+import { useState, useMemo, useEffect } from "react";
 import AddPackageModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
+import { message } from "antd";
+import {
+  getPackages,
+  createPackage,
+  updatePackage,
+  deletePackage,
+} from "./action";
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
 
@@ -98,10 +104,6 @@ function formatDuration(days) {
     return months === 1 ? "شهر واحد" : `${months} أشهر`;
   }
   return `${days} يوم`;
-}
-
-function countMembersForPackage(packageId) {
-  return demoMembers.filter((m) => m.package?.id === packageId).length;
 }
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -258,39 +260,73 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
 }
 
 export default function PackagesPage() {
-  const [packages, setPackages] = useState(demoPackages);
+  const [packages, setPackages] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [pkgToEdit, setPkgToEdit] = useState(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [pkgToDelete, setPkgToDelete] = useState(null);
 
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const res = await getPackages();
+        if (res.success) {
+          setPackages(res.packages);
+        } else {
+          message.error(res.error || "فشل تحميل الباقات");
+        }
+      } catch (err) {
+        console.error("Packages load error:", err);
+        message.error("حدث خطأ في الاتصال بالخادم");
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
+  }, []);
+
   const memberCounts = useMemo(() => {
     const counts = {};
     packages.forEach((pkg) => {
-      counts[pkg.id] = countMembersForPackage(pkg.id);
+      counts[pkg.id] = pkg.memberCount ?? 0;
     });
     return counts;
   }, [packages]);
 
   const totalSubscribers = useMemo(
-    () => Object.values(memberCounts).reduce((sum, n) => sum + n, 0),
-    [memberCounts],
+    () => packages.reduce((sum, pkg) => sum + (pkg.memberCount ?? 0), 0),
+    [packages],
   );
 
-  const handleSavePackage = (data) => {
-    if (pkgToEdit) {
-      setPackages((prev) =>
-        prev.map((p) => (p.id === pkgToEdit.id ? { ...p, ...data } : p))
-      );
-      setPkgToEdit(null);
-    } else {
-      setPackages((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          ...data,
-        },
-      ]);
+  const handleSavePackage = async (data) => {
+    setLoading(true);
+    try {
+      if (pkgToEdit) {
+        const res = await updatePackage(pkgToEdit.id, data);
+        if (res.success) {
+          setPackages((prev) =>
+            prev.map((p) => (p.id === pkgToEdit.id ? res.package : p))
+          );
+          message.success("تم تحديث الباقة بنجاح");
+        } else {
+          message.error(res.error || "فشل تحديث الباقة");
+        }
+        setPkgToEdit(null);
+      } else {
+        const res = await createPackage(data);
+        if (res.success) {
+          setPackages((prev) => [res.package, ...prev]);
+          message.success("تم إضافة الباقة بنجاح");
+        } else {
+          message.error(res.error || "فشل إضافة الباقة");
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -304,13 +340,40 @@ export default function PackagesPage() {
     setDeleteOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (pkgToDelete) {
-      setPackages((prev) => prev.filter((p) => p.id !== pkgToDelete.id));
-      setPkgToDelete(null);
-      setDeleteOpen(false);
+      setLoading(true);
+      try {
+        const res = await deletePackage(pkgToDelete.id);
+        if (res.success) {
+          setPackages((prev) => prev.filter((p) => p.id !== pkgToDelete.id));
+          message.success("تم حذف الباقة بنجاح");
+        } else {
+          message.error(res.error || "فشل حذف الباقة");
+        }
+      } catch (err) {
+        console.error(err);
+        message.error("حدث خطأ في الاتصال بالخادم");
+      } finally {
+        setPkgToDelete(null);
+        setDeleteOpen(false);
+        setLoading(false);
+      }
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-16 justify-center items-center min-h-[60vh] select-none">
+        <div className="relative flex flex-col items-center">
+          <div className="w-16 h-16 rounded-full border-4 border-[var(--accent-violet)] border-t-transparent animate-spin mb-4" />
+          <p style={{ color: "var(--text-secondary)" }} className="text-[16px] font-bold animate-pulse text-center">
+            جاري تحميل الباقات...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-7 w-full max-w-7xl mx-auto pb-16">

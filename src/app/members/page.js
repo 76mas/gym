@@ -1,15 +1,22 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { demoMembers, demoPackages } from "@/lib/demoData";
-import { Select } from "antd";
+import { Select, message } from "antd";
 import MemberModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
 import RenewModal from "./renewModal";
+import {
+  getMembers,
+  getPackages,
+  createMember,
+  updateMember,
+  deleteMember,
+  renewMember,
+} from "./action";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-const TODAY = new Date("2026-06-22T00:00:00Z"); // pinned to demo date
+const TODAY = new Date(); // dynamic real-time date
 
 function daysLeft(endDate) {
   const diff = new Date(endDate) - TODAY;
@@ -498,13 +505,64 @@ function AlertCard({ title, subtitle, members, accentColor, icon, onRenew }) {
 // ─── Main Page ───────────────────────────────────────────────────────────────
 
 export default function MembersPage() {
-  const [members, setMembers] = useState(demoMembers);
+  const [members, setMembers] = useState([]);
+  const [packages, setPackages] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [totalCount, setTotalCount] = useState(0);
+  const [recentlyExpired, setRecentlyExpired] = useState([]);
+  const [expiringSoon, setExpiringSoon] = useState([]);
 
   // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 8;
+  const pageSize = 10;
+
+  // Load packages once on mount
+  useEffect(() => {
+    async function loadPackages() {
+      try {
+        const resPackages = await getPackages();
+        if (resPackages.success) {
+          setPackages(resPackages.packages);
+        } else {
+          message.error(resPackages.error || "فشل تحميل الباقات");
+        }
+      } catch (err) {
+        console.error("Packages load error:", err);
+      }
+    }
+    loadPackages();
+  }, []);
+
+  // Load members dynamically when page, search, or statusFilter changes
+  useEffect(() => {
+    async function loadMembers() {
+      setLoading(true);
+      try {
+        const resMembers = await getMembers(currentPage, pageSize, search, statusFilter);
+        if (resMembers.success) {
+          setMembers(resMembers.members);
+          setTotalCount(resMembers.totalCount);
+          setRecentlyExpired(resMembers.recentlyExpired || []);
+          setExpiringSoon(resMembers.expiringSoon || []);
+        } else {
+          message.error(resMembers.error || "فشل تحميل المشتركين");
+        }
+      } catch (err) {
+        console.error("Members load error:", err);
+        message.error("حدث خطأ في الاتصال بالخادم");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    const debounceFetch = setTimeout(() => {
+      loadMembers();
+    }, search ? 400 : 0);
+
+    return () => clearTimeout(debounceFetch);
+  }, [currentPage, search, statusFilter]);
 
   // Modal states
   const [modalOpen, setModalOpen] = useState(false);
@@ -521,66 +579,41 @@ export default function MembersPage() {
     setCurrentPage(1);
   }, [search, statusFilter]);
 
-  // Filtered + searched members
-  const filtered = useMemo(() => {
-    return members.filter((m) => {
-      const matchSearch = m.name.includes(search) || m.phone.includes(search);
-      const matchStatus = statusFilter === "ALL" || m.status === statusFilter;
-      return matchSearch && matchStatus;
-    });
-  }, [members, search, statusFilter]);
+  // Pagination & mapping wrappers for database pagination compatibility
+  const paginatedMembers = members;
+  const totalPages = Math.ceil(totalCount / pageSize);
+  const filtered = { length: totalCount };
 
-  // Paginated members for display in the table
-  const paginatedMembers = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filtered.slice(start, start + pageSize);
-  }, [filtered, currentPage, pageSize]);
-
-  const totalPages = Math.ceil(filtered.length / pageSize);
-
-  // Recently expired (expired in last 30 days)
-  const recentlyExpired = useMemo(
-    () =>
-      members
-        .filter((m) => {
-          const days = daysLeft(m.endDate);
-          return days >= -30 && days < 0;
-        })
-        .sort((a, b) => new Date(b.endDate) - new Date(a.endDate))
-        .slice(0, 5),
-    [members],
-  );
-
-  // Expiring within 14 days (active only)
-  const expiringSoon = useMemo(
-    () =>
-      members
-        .filter((m) => {
-          const days = daysLeft(m.endDate);
-          return m.status === "ACTIVE" && days >= 0 && days <= 14;
-        })
-        .sort((a, b) => new Date(a.endDate) - new Date(b.endDate))
-        .slice(0, 5),
-    [members],
-  );
-
-  const handleSaveMember = (data) => {
-    if (memberToEdit) {
-      // Edit mode
-      setMembers((prev) =>
-        prev.map((m) => (m.id === memberToEdit.id ? { ...m, ...data } : m))
-      );
-      setMemberToEdit(null);
-    } else {
-      // Add mode
-      setMembers((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          ...data,
-          lastSuspendedAt: null,
-        },
-      ]);
+  const handleSaveMember = async (data) => {
+    setLoading(true);
+    try {
+      if (memberToEdit) {
+        // Edit mode
+        const res = await updateMember(memberToEdit.id, data);
+        if (res.success) {
+          setMembers((prev) =>
+            prev.map((m) => (m.id === memberToEdit.id ? res.member : m))
+          );
+          message.success("تم تحديث بيانات اللاعب بنجاح");
+        } else {
+          message.error(res.error || "فشل تحديث البيانات");
+        }
+        setMemberToEdit(null);
+      } else {
+        // Add mode
+        const res = await createMember(data);
+        if (res.success) {
+          setMembers((prev) => [res.member, ...prev]);
+          message.success("تم إضافة اللاعب بنجاح");
+        } else {
+          message.error(res.error || "فشل إضافة اللاعب");
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -594,11 +627,25 @@ export default function MembersPage() {
     setDeleteOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (memberToDelete) {
-      setMembers((prev) => prev.filter((m) => m.id !== memberToDelete.id));
-      setMemberToDelete(null);
-      setDeleteOpen(false);
+      setLoading(true);
+      try {
+        const res = await deleteMember(memberToDelete.id);
+        if (res.success) {
+          setMembers((prev) => prev.filter((m) => m.id !== memberToDelete.id));
+          message.success("تم حذف اللاعب بنجاح");
+        } else {
+          message.error(res.error || "فشل حذف اللاعب");
+        }
+      } catch (err) {
+        console.error(err);
+        message.error("حدث خطأ في الاتصال بالخادم");
+      } finally {
+        setMemberToDelete(null);
+        setDeleteOpen(false);
+        setLoading(false);
+      }
     }
   };
 
@@ -607,11 +654,38 @@ export default function MembersPage() {
     setRenewOpen(true);
   };
 
-  const handleRenewConfirm = (memberId, renewData) => {
-    setMembers((prev) =>
-      prev.map((m) => (m.id === memberId ? { ...m, ...renewData } : m))
-    );
+  const handleRenewConfirm = async (memberId, renewData) => {
+    setLoading(true);
+    try {
+      const res = await renewMember(memberId, renewData.package.id);
+      if (res.success) {
+        setMembers((prev) =>
+          prev.map((m) => (m.id === memberId ? res.member : m))
+        );
+        message.success("تم تجديد اشتراك اللاعب بنجاح");
+      } else {
+        message.error(res.error || "فشل تجديد الاشتراك");
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-16 justify-center items-center min-h-[60vh] select-none">
+        <div className="relative flex flex-col items-center">
+          <div className="w-16 h-16 rounded-full border-4 border-[var(--accent-violet)] border-t-transparent animate-spin mb-4" />
+          <p style={{ color: "var(--text-secondary)" }} className="text-[16px] font-bold animate-pulse text-center">
+            جاري تحميل المشتركين...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-7 w-full max-w-7xl mx-auto pb-16">
@@ -1296,7 +1370,7 @@ export default function MembersPage() {
         }}
         onSave={handleSaveMember}
         memberToEdit={memberToEdit}
-        packages={demoPackages}
+        packages={packages}
       />
 
       <ConfirmModal
@@ -1318,7 +1392,7 @@ export default function MembersPage() {
         }}
         onRenew={handleRenewConfirm}
         member={memberToRenew}
-        packages={demoPackages}
+        packages={packages}
       />
     </div>
   );

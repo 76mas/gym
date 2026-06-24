@@ -1,0 +1,215 @@
+"use server";
+
+import { prisma } from "@/lib/db";
+import { verifyAuth } from "@/lib/auth";
+
+/**
+ * جلب تفاصيل الصالة الرياضية وقائمة جميع اللاعبين لعرضهم في فورم المناهج
+ */
+export async function getGymAndMembers() {
+  try {
+    const admin = await verifyAuth();
+
+    const members = await prisma.member.findMany({
+      where: { gymId: admin.id },
+      orderBy: { name: "asc" },
+    });
+
+    return {
+      success: true,
+      gym: {
+        id: admin.id,
+        name: admin.name,
+        phone: admin.phone,
+        logoUrl: admin.logoUrl,
+        uniqueName: admin.uniqueName,
+        managerName: admin.managerName,
+        address: admin.address,
+      },
+      members: JSON.parse(JSON.stringify(members)),
+    };
+  } catch (error) {
+    console.error("getGymAndMembers error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء تحميل بيانات الصالة واللاعبين" };
+  }
+}
+
+/**
+ * جلب جميع المناهج التدريبية للجم الحالي مع دعم البحث
+ */
+export async function getWorkoutPlans(search = "") {
+  try {
+    const admin = await verifyAuth();
+
+    const where = {
+      gymId: admin.id,
+    };
+
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: "insensitive" } },
+        {
+          member: {
+            OR: [
+              { name: { contains: search, mode: "insensitive" } },
+              { phone: { contains: search, mode: "insensitive" } },
+            ],
+          },
+        },
+      ];
+    }
+
+    const plans = await prisma.workoutPlan.findMany({
+      where,
+      include: {
+        member: true,
+        days: {
+          orderBy: { id: "asc" }
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return {
+      success: true,
+      plans: JSON.parse(JSON.stringify(plans)),
+    };
+  } catch (error) {
+    console.error("getWorkoutPlans error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء جلب مناهج التدريب" };
+  }
+}
+
+/**
+ * إنشاء منهج تدريبي جديد
+ */
+export async function createWorkoutPlan(data) {
+  try {
+    const admin = await verifyAuth();
+
+    if (!data.memberId) {
+      return { success: false, error: "يرجى اختيار اللاعب المستهدف" };
+    }
+
+    if (!data.title) {
+      return { success: false, error: "يرجى إدخال عنوان المنهج" };
+    }
+
+    const newPlan = await prisma.workoutPlan.create({
+      data: {
+        gymId: admin.id,
+        memberId: data.memberId,
+        title: data.title,
+        notes: data.notes || "",
+        days: {
+          create: (data.days || []).map((d) => ({
+            dayName: d.dayName,
+            exercises: d.exercises || [], // يتم تخزين التمارين كـ JSON
+          })),
+        },
+      },
+      include: {
+        member: true,
+        days: true,
+      },
+    });
+
+    return {
+      success: true,
+      plan: JSON.parse(JSON.stringify(newPlan)),
+    };
+  } catch (error) {
+    console.error("createWorkoutPlan error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء إنشاء المنهج التدريبي" };
+  }
+}
+
+/**
+ * تحديث منهج تدريبي موجود
+ */
+export async function updateWorkoutPlan(id, data) {
+  try {
+    const admin = await verifyAuth();
+
+    // التحقق من الملكية
+    const existing = await prisma.workoutPlan.findFirst({
+      where: { id, gymId: admin.id },
+    });
+
+    if (!existing) {
+      return { success: false, error: "المنهج التدريبي غير موجود أو لا تملك صلاحية تعديله" };
+    }
+
+    // نستخدم transaction لحذف الأيام القديمة وإضافة الأيام الجديدة وتعديل تفاصيل الكورس
+    await prisma.$transaction([
+      prisma.workoutDay.deleteMany({
+        where: { workoutPlanId: id },
+      }),
+      prisma.workoutPlan.update({
+        where: { id },
+        data: {
+          title: data.title,
+          notes: data.notes || "",
+          memberId: data.memberId,
+          days: {
+            create: (data.days || []).map((d) => ({
+              dayName: d.dayName,
+              exercises: d.exercises || [],
+            })),
+          },
+        },
+      }),
+    ]);
+
+    // جلب الكورس المحدث بالكامل لإرجاعه للفرونت
+    const updatedPlan = await prisma.workoutPlan.findUnique({
+      where: { id },
+      include: {
+        member: true,
+        days: {
+          orderBy: { id: "asc" }
+        },
+      },
+    });
+
+    return {
+      success: true,
+      plan: JSON.parse(JSON.stringify(updatedPlan)),
+    };
+  } catch (error) {
+    console.error("updateWorkoutPlan error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء تعديل المنهج التدريبي" };
+  }
+}
+
+/**
+ * حذف منهج تدريبي
+ */
+export async function deleteWorkoutPlan(id) {
+  try {
+    const admin = await verifyAuth();
+
+    // التحقق من الملكية
+    const existing = await prisma.workoutPlan.findFirst({
+      where: { id, gymId: admin.id },
+    });
+
+    if (!existing) {
+      return { success: false, error: "المنهج التدريبي غير موجود أو لا تملك صلاحية حذفه" };
+    }
+
+    await prisma.workoutPlan.delete({
+      where: { id },
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("deleteWorkoutPlan error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء حذف المنهج التدريبي" };
+  }
+}
