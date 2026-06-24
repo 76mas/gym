@@ -134,6 +134,19 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
       timerRef.current = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     } else if (running && timeLeft === 0) {
       setRunning(false);
+
+      // Play success sound from public folder
+      try {
+        const audio = new Audio("/sound/success.mp3");
+        audio.play().catch((err) => console.log("Audio play failed:", err));
+      } catch (err) {
+        console.log("Audio creation error:", err);
+      }
+
+      // Vibration pattern: vibrate 200ms, pause 100ms, vibrate 200ms
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate([200, 100, 200]);
+      }
     }
     return () => clearTimeout(timerRef.current);
   }, [running, timeLeft]);
