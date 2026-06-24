@@ -24,7 +24,11 @@ export default function RootLayout({ children }) {
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
         <link
           href="https://fonts.googleapis.com/css2?family=Beiruti:wght@200..900&family=El+Messiri:wght@400..700&family=Mada:wght@200..900&family=Marhey:wght@300..700&family=Playpen+Sans+Arabic:wght@100..800&display=swap"
           rel="stylesheet"
@@ -37,7 +41,7 @@ export default function RootLayout({ children }) {
           minHeight: "100vh",
           transition: "background-color 0.3s ease, color 0.3s ease",
         }}
-        className="font-sans"
+        className="font-sans no-scroll-bar"
       >
         <ThemeProvider>
           <LayoutWrapper>{children}</LayoutWrapper>
