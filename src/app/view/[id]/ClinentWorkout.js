@@ -203,7 +203,7 @@ const TrainCard = ({
         opacity: done ? 0.55 : 1,
         transition: "opacity 0.35s ease, border-color 0.35s ease",
         border: `1px solid ${done ? "#00f5d444" : "#323535"}`,
-        height: "194px",
+        height: "224px",
       }}
     >
       <div className="flex w-full justify-between items-center">
@@ -307,9 +307,16 @@ export default function ClientWorkoutView({ plan }) {
   const currentDay = plan.days[selectedDayIndex];
 
   useEffect(() => {
-    if (!currentDay || !Array.isArray(currentDay.exercises) || currentDay.exercises.length === 0) return;
-    const isAllDone = currentDay.exercises.every((ex, i) => doneSet.has(`${selectedDayIndex}-${i}`));
-    
+    if (
+      !currentDay ||
+      !Array.isArray(currentDay.exercises) ||
+      currentDay.exercises.length === 0
+    )
+      return;
+    const isAllDone = currentDay.exercises.every((ex, i) =>
+      doneSet.has(`${selectedDayIndex}-${i}`)
+    );
+
     if (isAllDone) {
       if (!dismissedDays.has(selectedDayIndex)) {
         const t = setTimeout(() => {
