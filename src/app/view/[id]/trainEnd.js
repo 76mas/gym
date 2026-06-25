@@ -62,6 +62,9 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
       document.head.appendChild(el);
     }
     setMounted(true);
+
+    const audio = new Audio("/sound/short-crowd-cheer.mp3");
+    audio.play().catch(err => console.log("Audio play failed", err));
   }, []);
 
   if (!mounted) return null;

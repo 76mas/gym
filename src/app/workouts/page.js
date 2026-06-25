@@ -159,7 +159,7 @@ export default function WorkoutsPage() {
   const [themeColor, setThemeColor] = useState("#7c3aed"); // Violet default
   const [coverType, setCoverType] = useState("image"); // "image" | "gradient" | "logo"
   const [showQrCode, setShowQrCode] = useState(true);
-  const [showWeightsColumn, setShowWeightsColumn] = useState(true);
+  const [showWeightsColumn, setShowWeightsColumn] = useState(false);
   const [showCoachInfo, setShowCoachInfo] = useState(true);
   const [showNotes, setShowNotes] = useState(true);
 
