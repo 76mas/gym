@@ -357,8 +357,8 @@ export default function ClientWorkoutView({ plan }) {
     <>
       <div className="w-full h-full bg-[#121414] min-h-screen relative pb-30">
         <FlotingTimerModalButton ref={timerRef} />
-        <div className="flex flex-col w-full  ">
-          <div className="flex justify-between items-center bg-[#161717] px-4 py-4">
+        <div className=" w-full bg-[#161717]  ">
+          <div className="flex justify-between items-center max-w-[500px] mx-auto px-4 py-4">
             <h1 className="text-2xl font-semibold text-[#00f5d4]">
               {plan.gym.name}
             </h1>
@@ -403,7 +403,7 @@ export default function ClientWorkoutView({ plan }) {
           </Constainer>
 
           {/* Day Tabs */}
-          <div className="flex gap-3 items-center w-full h-[80px] px-4 overflow-x-auto no-scroll-bar scroll-smooth">
+          <div className="flex gap-3 items-center w-full max-w-[500px] h-[80px] px-4 overflow-x-auto no-scroll-bar scroll-smooth">
             {plan.days.map((day, index) => {
               const active = index === selectedDayIndex;
               return (
