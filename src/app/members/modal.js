@@ -21,7 +21,13 @@ const MemberIcon = () => (
   </svg>
 );
 
-export default function MemberModal({ open, onClose, onSave, memberToEdit, packages }) {
+export default function MemberModal({
+  open,
+  onClose,
+  onSave,
+  memberToEdit,
+  packages,
+}) {
   const [form] = Form.useForm();
   const isEdit = !!memberToEdit;
   const [customDates, setCustomDates] = useState(false);
@@ -34,7 +40,9 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
           phone: memberToEdit.phone,
           packageId: memberToEdit.package?.id || "",
           status: memberToEdit.status,
-          startDate: memberToEdit.startDate ? dayjs(memberToEdit.startDate) : null,
+          startDate: memberToEdit.startDate
+            ? dayjs(memberToEdit.startDate)
+            : null,
           endDate: memberToEdit.endDate ? dayjs(memberToEdit.endDate) : null,
         });
         setCustomDates(true);
@@ -88,8 +96,14 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
         phone: values.phone.trim(),
         status: values.status,
         package: selectedPkg || null,
-        startDate: (customDates || isEdit) && values.startDate ? values.startDate.toDate() : undefined,
-        endDate: (customDates || isEdit) && values.endDate ? values.endDate.toDate() : undefined,
+        startDate:
+          (customDates || isEdit) && values.startDate
+            ? values.startDate.toDate()
+            : undefined,
+        endDate:
+          (customDates || isEdit) && values.endDate
+            ? values.endDate.toDate()
+            : undefined,
         pricePaid: values.pricePaid ? parseFloat(values.pricePaid) : undefined,
       });
 
@@ -184,7 +198,10 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
               },
             ]}
           >
-            <Select placeholder="الحالة">
+            <Select
+              disabled={isEdit && memberToEdit?.status === "EXPIRED"}
+              placeholder="الحالة"
+            >
               <Select.Option value="ACTIVE">نشط</Select.Option>
               <Select.Option value="SUSPENDED">مجمد</Select.Option>
               {isEdit && memberToEdit?.status === "EXPIRED" && (
@@ -207,7 +224,9 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
           >
             <InputNumber
               style={{ width: "100%" }}
-              formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+              formatter={(value) =>
+                `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+              }
               parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
               placeholder="المبلغ الفعلي المستحصل من اللاعب"
             />
@@ -215,8 +234,15 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
         )}
 
         {!isEdit && (
-          <Form.Item name="customDates" valuePropName="checked" className="mb-4">
-            <Checkbox checked={customDates} onChange={(e) => setCustomDates(e.target.checked)}>
+          <Form.Item
+            name="customDates"
+            valuePropName="checked"
+            className="mb-4"
+          >
+            <Checkbox
+              checked={customDates}
+              onChange={(e) => setCustomDates(e.target.checked)}
+            >
               تحديد تواريخ الاشتراك يدوياً (لتسجيل اللاعبين القدامى)
             </Checkbox>
           </Form.Item>
@@ -234,7 +260,11 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
                 },
               ]}
             >
-              <DatePicker style={{ width: "100%" }} format="YYYY-MM-DD" onChange={handleStartDateChange} />
+              <DatePicker
+                style={{ width: "100%" }}
+                format="YYYY-MM-DD"
+                onChange={handleStartDateChange}
+              />
             </Form.Item>
 
             <Form.Item
