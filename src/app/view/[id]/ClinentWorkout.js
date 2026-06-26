@@ -195,15 +195,31 @@ const TrainCard = ({
   cardNumber,
   elRef,
 }) => {
+  const [completing, setCompleting] = React.useState(false);
+
+  const handleCheck = () => {
+    if (done) {
+      // unchecking — instant, no fanfare
+      onToggle();
+      return;
+    }
+    setCompleting(true);
+    setTimeout(() => {
+      setCompleting(false);
+      onToggle();
+    }, 480);
+  };
+
   return (
     <div
       ref={elRef}
       className="flex w-full flex-col gap-4 justify-center bg-[#161717] p-4 w-full rounded-4xl"
       style={{
         opacity: done ? 0.55 : 1,
-        transition: "opacity 0.35s ease, border-color 0.35s ease",
+        transition: "opacity 0.35s ease",
         border: `1px solid ${done ? "#00f5d444" : "#323535"}`,
         height: "224px",
+        animation: completing ? "cardFlash 0.48s ease forwards" : "none",
       }}
     >
       <div className="flex w-full justify-between items-center">
@@ -233,15 +249,18 @@ const TrainCard = ({
 
         {/* Checkbox */}
         <div
-          onClick={onToggle}
+          onClick={handleCheck}
           className="cursor-pointer border-2 rounded-xl w-[50px] h-[50px] flex items-center justify-center transition-all duration-300"
           style={{
-            background: done ? "#00f5d4" : "#161717",
-            borderColor: done ? "#00f5d4" : "#323535",
-            color: done ? "#0b0b0b" : "#323535",
+            background: done || completing ? "#00f5d4" : "#161717",
+            borderColor: done || completing ? "#00f5d4" : "#323535",
+            color: done || completing ? "#0b0b0b" : "#323535",
+            animation: completing
+              ? "checkPop 0.48s cubic-bezier(0.36,0.07,0.19,0.97) forwards"
+              : "none",
           }}
         >
-          {done ? <DoneIcon /> : <CallToClickIcon />}
+          {done || completing ? <DoneIcon /> : <CallToClickIcon />}
         </div>
       </div>
 
@@ -266,6 +285,19 @@ const slideUpStyle = `
       opacity: 1;
       transform: translateY(0) scale(1);
     }
+  }
+  @keyframes cardFlash {
+    0%   { box-shadow: 0 0 0 0 #00f5d400; border-color: #323535; }
+    30%  { box-shadow: 0 0 0 12px #00f5d430; border-color: #00f5d4; }
+    70%  { box-shadow: 0 0 0 6px #00f5d418; border-color: #00f5d488; }
+    100% { box-shadow: 0 0 0 0 #00f5d400; border-color: #00f5d444; }
+  }
+  @keyframes checkPop {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.35); }
+    60%  { transform: scale(0.88); }
+    80%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
   }
 `;
 
