@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
+import { autoExpireMembers } from "../members/action";
 
 /**
  * جلب تفاصيل الصالة الرياضية وقائمة جميع اللاعبين لعرضهم في فورم المناهج
@@ -9,6 +10,9 @@ import { verifyAuth } from "@/lib/auth";
 export async function getGymAndMembers() {
   try {
     const admin = await verifyAuth();
+
+    // Automatically check and update expired members
+    await autoExpireMembers(admin.id);
 
     const members = await prisma.member.findMany({
       where: { gymId: admin.id },

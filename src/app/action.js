@@ -2,10 +2,14 @@
 
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
+import { autoExpireMembers } from "./members/action";
 
 export async function getDashboard() {
   try {
     const admin = await verifyAuth();
+
+    // Automatically check and update expired members
+    await autoExpireMembers(admin.id);
 
     // 1. Fetch total counts by status
     const totalMembers = await prisma.member.count({

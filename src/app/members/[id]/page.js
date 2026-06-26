@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { verifyAuth } from "@/lib/auth";
 import ClientProfile from "./ClientProfile";
+import { autoExpireMembers } from "../action";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,9 @@ export default async function MemberProfilePage({ params }) {
   }
 
   const admin = await verifyAuth();
+
+  // Automatically check and update expired members
+  await autoExpireMembers(admin.id);
 
   // Fetch member with all relations
   const member = await prisma.member.findUnique({

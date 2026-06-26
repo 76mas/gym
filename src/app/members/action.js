@@ -3,6 +3,27 @@
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
 
+export async function autoExpireMembers(gymId) {
+  try {
+    const today = new Date();
+    await prisma.member.updateMany({
+      where: {
+        gymId,
+        status: "ACTIVE",
+        deletedAt: null,
+        endDate: {
+          lt: today,
+        },
+      },
+      data: {
+        status: "EXPIRED",
+      },
+    });
+  } catch (error) {
+    console.error("autoExpireMembers error:", error);
+  }
+}
+
 export async function getMembers(
   page = 1,
   limit = 10,
@@ -11,6 +32,9 @@ export async function getMembers(
 ) {
   try {
     const admin = await verifyAuth();
+
+    // Automatically check and update expired members
+    await autoExpireMembers(admin.id);
 
     // Build conditional query filters
     const where = {
@@ -174,15 +198,42 @@ export async function updateMember(memberId, data) {
       return { success: false, error: "المشترك غير موجود" };
     }
 
+    // Auto-expire member if they are ACTIVE but past their end date
+    const today = new Date();
+    if (currentMember.status === "ACTIVE" && currentMember.endDate < today) {
+      currentMember.status = "EXPIRED";
+      await prisma.member.update({
+        where: { id: memberId },
+        data: { status: "EXPIRED" },
+      });
+    }
+
+    const packageId = data.packageId || data.package?.id;
+    let startDate = data.startDate ? new Date(data.startDate) : null;
+    let endDate = data.endDate ? new Date(data.endDate) : null;
+
+    // Status transition rules:
+    // - Cannot change from EXPIRED to ACTIVE or SUSPENDED directly (only via renewal or correcting dates/package to future)
+    if (currentMember.status === "EXPIRED") {
+      const targetEndDate = endDate || currentMember.endDate;
+      const isNewPackage = packageId && packageId !== currentMember.packageId;
+      const isFutureDates = (startDate || endDate) && targetEndDate > today;
+
+      if (data.status && data.status !== "EXPIRED") {
+        if (!isNewPackage && !isFutureDates) {
+          return {
+            success: false,
+            error: "لا يمكن تغيير حالة اللاعب المنتهي اشتراكه إلى نشط أو مجمد إلا عن طريق تجديد الاشتراك أو تحديد تاريخ انتهاء في المستقبل.",
+          };
+        }
+      }
+    }
+
     const updateData = {
       name: data.name,
       phone: data.phone,
       status: data.status,
     };
-
-    const packageId = data.packageId || data.package?.id;
-    let startDate = data.startDate ? new Date(data.startDate) : null;
-    let endDate = data.endDate ? new Date(data.endDate) : null;
 
     // If packageId is changing, recalculate dates and log a subscription
     if (packageId && packageId !== currentMember.packageId) {
@@ -200,6 +251,9 @@ export async function updateMember(memberId, data) {
 
         updateData.startDate = resolvedStart;
         updateData.endDate = resolvedEnd;
+        // Since we are changing the package (which is a new subscription period),
+        // we can set the status to ACTIVE if the new end date is in the future
+        updateData.status = resolvedEnd > today ? "ACTIVE" : "EXPIRED";
 
         const updated = await prisma.$transaction(async (tx) => {
           const member = await tx.member.update({
