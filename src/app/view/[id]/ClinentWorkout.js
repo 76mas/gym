@@ -256,11 +256,25 @@ const TrainCard = ({
   );
 };
 
+const slideUpStyle = `
+  @keyframes slideUpIn {
+    from {
+      opacity: 0;
+      transform: translateY(60px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+`;
+
 export default function ClientWorkoutView({ plan }) {
   // console.log(plan);
   const timerRef = useRef(null);
   const itemRefs = useRef({});
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
+  const [animKey, setAnimKey] = useState(0);
   const [doneSet, setDoneSet] = useState(new Set());
   const [showCelebration, setShowCelebration] = useState(false);
   const [dismissedDays, setDismissedDays] = useState(new Set());
@@ -409,7 +423,12 @@ export default function ClientWorkoutView({ plan }) {
               return (
                 <button
                   key={day.id ?? index}
-                  onClick={() => setSelectedDayIndex(index)}
+                  onClick={() => {
+                    if (index !== selectedDayIndex) {
+                      setSelectedDayIndex(index);
+                      setAnimKey((k) => k + 1);
+                    }
+                  }}
                   className="flex shrink-0 min-w-max h-12 px-4 border rounded-2xl items-center justify-center transition-all duration-200"
                   style={{
                     background: active ? "#00f5d4" : "#161717",
@@ -423,24 +442,33 @@ export default function ClientWorkoutView({ plan }) {
             })}
           </div>
 
+          <style>{slideUpStyle}</style>
           <Constainer>
             {sortedExercises.length > 0 ? (
-              sortedExercises.map((item) => (
-                <TrainCard
-                  key={item._key}
-                  elRef={(el) => {
-                    itemRefs.current[item._key] = el;
+              sortedExercises.map((item, idx) => (
+                <div
+                  key={`${animKey}-${item._key}`}
+                  style={{
+                    animation: `slideUpIn 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both`,
+                    animationDelay: `${idx * 60}ms`,
+                    width: "100%",
                   }}
-                  name={item.name}
-                  sets={item.sets}
-                  reps={item.reps}
-                  time={item.time}
-                  rest={item.rest ?? 60}
-                  onRestClick={handleRestClick}
-                  done={doneSet.has(item._key)}
-                  onToggle={() => handleToggleDone(item._key)}
-                  cardNumber={item._origIdx + 1}
-                />
+                >
+                  <TrainCard
+                    elRef={(el) => {
+                      itemRefs.current[item._key] = el;
+                    }}
+                    name={item.name}
+                    sets={item.sets}
+                    reps={item.reps}
+                    time={item.time}
+                    rest={item.rest ?? 60}
+                    onRestClick={handleRestClick}
+                    done={doneSet.has(item._key)}
+                    onToggle={() => handleToggleDone(item._key)}
+                    cardNumber={item._origIdx + 1}
+                  />
+                </div>
               ))
             ) : (
               <p className="text-[#686b6b] text-center py-6">
