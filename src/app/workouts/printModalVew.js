@@ -1610,60 +1610,232 @@ const PrintModalVew = ({
               justifyContent: "center",
             }}
           >
-            <div className="preview-panel-inner" style={{ width: "100%", display: "flex", justifyContent: "center" }}>
-            {/* Paper sheet */}
             <div
+              className="preview-panel-inner"
               style={{
-                background: "#ffffff",
                 width: "100%",
-                maxWidth: "500px",
-                margin: "0 auto",
-                boxShadow: "0 10px 25px rgba(0,0,0,0.2)",
-                borderRadius: "4px",
-                padding: "22px 26px",
-                color: "#111827",
-                fontFamily: "Cairo, sans-serif",
-                fontSize: "12px",
-                lineHeight: "1.5",
-                boxSizing: "border-box",
+                display: "flex",
+                justifyContent: "center",
+                padding: "10px",
               }}
             >
-              {/* Preview Banner Cover */}
-              {coverType === "image" && (
-                <div
-                  style={{
-                    position: "relative",
-                    height: "55px",
-                    borderRadius: "6px",
-                    overflow: "hidden",
-                    marginBottom: "12px",
-                  }}
-                >
-                  <img
-                    src="/workout-cover.png"
-                    alt="Cover"
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      position: "absolute",
-                      zIndex: 1,
-                    }}
-                  />
+              {/* Paper sheet */}
+              <div
+                style={{
+                  background: "#ffffff",
+                  width: "100%",
+                  maxWidth: "500px",
+                  height: "700px",
+                  margin: "0 auto",
+                  boxShadow: "0 10px 25px rgba(0,0,0,0.2)",
+                  borderRadius: "4px",
+                  padding: "22px 26px",
+                  color: "#111827",
+                  fontFamily: "Cairo, sans-serif",
+                  fontSize: "12px",
+                  lineHeight: "1.5",
+                  boxSizing: "border-box",
+                }}
+              >
+                {/* Preview Banner Cover */}
+                {coverType === "image" && (
                   <div
                     style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      background: `linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(${getThemeColorRgb(themeColor)}, 0.7) 100%)`,
-                      zIndex: 2,
+                      position: "relative",
+                      height: "55px",
+                      borderRadius: "6px",
+                      overflow: "hidden",
+                      marginBottom: "12px",
+                    }}
+                  >
+                    <img
+                      src="/workout-cover.png"
+                      alt="Cover"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        position: "absolute",
+                        zIndex: 1,
+                      }}
+                    />
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        background: `linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(${getThemeColorRgb(themeColor)}, 0.7) 100%)`,
+                        zIndex: 2,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        padding: "0 12px",
+                        color: "white",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="white"
+                          strokeWidth={3}
+                          style={{ width: "16px", height: "16px" }}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
+                          />
+                        </svg>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            textAlign: "right",
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: "11px",
+                              fontWeight: "900",
+                              color: "white",
+                              lineHeight: 1.1,
+                            }}
+                          >
+                            {currentGymName.toUpperCase()}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: "6.5px",
+                              fontWeight: "700",
+                              color: "#cbd5e1",
+                            }}
+                          >
+                            WORKOUT ROUTINE PLANNER
+                          </span>
+                        </div>
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              textLeft: "left",
+                              textAlign: "left",
+                              fontSize: "6px",
+                              fontWeight: "800",
+                              lineHeight: 1.2,
+                            }}
+                          >
+                            <div style={{ color: "#38bdf8" }}>TRAIN HARD.</div>
+                            <div>STAY FOCUSED.</div>
+                          </div>
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            style={{
+                              width: "14px",
+                              height: "14px",
+                              color: "white",
+                            }}
+                          >
+                            <path d="M5 9h2v6H5V9zm12 0h2v6h-2V9zM2 11h3v2H2v-2zm17 0h3v2h-3v-2zM7 11h10v2H7v-2z" />
+                          </svg>
+                        </div>
+                        {showQrCode && !hasQrCard && (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "4px",
+                              background: "rgba(255, 255, 255, 0.15)",
+                              padding: "2px 4px",
+                              borderRadius: "4px",
+                              border: "1px solid rgba(255,255,255,0.2)",
+                            }}
+                          >
+                            <div
+                              style={{
+                                background: "white",
+                                padding: "1px",
+                                borderRadius: "2px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                width: "24px",
+                                height: "24px",
+                              }}
+                            >
+                              <span style={{ fontSize: "10px", lineHeight: 1 }}>
+                                📱
+                              </span>
+                            </div>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                textAlign: "right",
+                                color: "white",
+                                transform: "scale(0.8)",
+                                transformOrigin: "right center",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: "8px",
+                                  fontWeight: "900",
+                                  lineHeight: 1,
+                                }}
+                              >
+                                المنهج
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: "6px",
+                                  color: "#cbd5e1",
+                                  marginTop: "1px",
+                                }}
+                              >
+                                امسح الكود
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {coverType === "gradient" && (
+                  <div
+                    style={{
+                      height: "55px",
+                      borderRadius: "6px",
+                      background: `linear-gradient(135deg, ${themeColor} 0%, #1f2937 100%)`,
+                      marginBottom: "12px",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
                       padding: "0 12px",
-                      color: "white",
+                      color: "#ffffff",
                     }}
                   >
                     <div
@@ -1813,679 +1985,519 @@ const PrintModalVew = ({
                       )}
                     </div>
                   </div>
-                </div>
-              )}
-              {coverType === "gradient" && (
-                <div
-                  style={{
-                    height: "55px",
-                    borderRadius: "6px",
-                    background: `linear-gradient(135deg, ${themeColor} 0%, #1f2937 100%)`,
-                    marginBottom: "12px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "0 12px",
-                    color: "#ffffff",
-                  }}
-                >
+                )}
+                {coverType === "logo" && (
                   <div
                     style={{
                       display: "flex",
+                      justifyContent: "space-between",
                       alignItems: "center",
-                      gap: "6px",
-                    }}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="white"
-                      strokeWidth={3}
-                      style={{ width: "16px", height: "16px" }}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
-                      />
-                    </svg>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        textAlign: "right",
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: "11px",
-                          fontWeight: "900",
-                          color: "white",
-                          lineHeight: 1.1,
-                        }}
-                      >
-                        {currentGymName.toUpperCase()}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: "6.5px",
-                          fontWeight: "700",
-                          color: "#cbd5e1",
-                        }}
-                      >
-                        WORKOUT ROUTINE PLANNER
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
+                      borderBottom: `2px solid ${themeColor}`,
+                      paddingBottom: "6px",
+                      marginBottom: "12px",
                     }}
                   >
                     <div
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        gap: "4px",
+                        gap: "6px",
                       }}
                     >
-                      <div
-                        style={{
-                          textLeft: "left",
-                          textAlign: "left",
-                          fontSize: "6px",
-                          fontWeight: "800",
-                          lineHeight: 1.2,
-                        }}
-                      >
-                        <div style={{ color: "#38bdf8" }}>TRAIN HARD.</div>
-                        <div>STAY FOCUSED.</div>
-                      </div>
                       <svg
                         viewBox="0 0 24 24"
-                        fill="currentColor"
-                        style={{
-                          width: "14px",
-                          height: "14px",
-                          color: "white",
-                        }}
+                        fill="none"
+                        stroke={themeColor}
+                        strokeWidth={3}
+                        style={{ width: "20px", height: "20px" }}
                       >
-                        <path d="M5 9h2v6H5V9zm12 0h2v6h-2V9zM2 11h3v2H2v-2zm17 0h3v2h-3v-2zM7 11h10v2H7v-2z" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
+                        />
                       </svg>
-                    </div>
-                    {showQrCode && !hasQrCard && (
                       <div
                         style={{
                           display: "flex",
-                          alignItems: "center",
-                          gap: "4px",
-                          background: "rgba(255, 255, 255, 0.15)",
-                          padding: "2px 4px",
-                          borderRadius: "4px",
-                          border: "1px solid rgba(255,255,255,0.2)",
+                          flexDirection: "column",
+                          textAlign: "right",
                         }}
                       >
-                        <div
+                        <span
                           style={{
-                            background: "white",
-                            padding: "1px",
-                            borderRadius: "2px",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            width: "24px",
-                            height: "24px",
+                            fontSize: "12px",
+                            fontWeight: "900",
+                            color: themeColor,
+                            lineHeight: 1.1,
                           }}
                         >
-                          <span style={{ fontSize: "10px", lineHeight: 1 }}>
-                            📱
-                          </span>
-                        </div>
-                        <div
+                          {currentGymName.toUpperCase()}
+                        </span>
+                        <span
                           style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            textAlign: "right",
-                            color: "white",
-                            transform: "scale(0.8)",
-                            transformOrigin: "right center",
-                          }}
-                        >
-                          <span
-                            style={{
-                              fontSize: "8px",
-                              fontWeight: "900",
-                              lineHeight: 1,
-                            }}
-                          >
-                            المنهج
-                          </span>
-                          <span
-                            style={{
-                              fontSize: "6px",
-                              color: "#cbd5e1",
-                              marginTop: "1px",
-                            }}
-                          >
-                            امسح الكود
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              {coverType === "logo" && (
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    borderBottom: `2px solid ${themeColor}`,
-                    paddingBottom: "6px",
-                    marginBottom: "12px",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "6px",
-                    }}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke={themeColor}
-                      strokeWidth={3}
-                      style={{ width: "20px", height: "20px" }}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
-                      />
-                    </svg>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        textAlign: "right",
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: "12px",
-                          fontWeight: "900",
-                          color: themeColor,
-                          lineHeight: 1.1,
-                        }}
-                      >
-                        {currentGymName.toUpperCase()}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: "7px",
-                          fontWeight: "800",
-                          color: "#1e293b",
-                        }}
-                      >
-                        WORKOUT ROUTINE PLANNER
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                      color: "#475569",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "4px",
-                      }}
-                    >
-                      <div
-                        style={{
-                          textLeft: "left",
-                          textAlign: "left",
-                          fontSize: "6px",
-                          fontWeight: "800",
-                          lineHeight: 1.2,
-                        }}
-                      >
-                        <div style={{ color: themeColor }}>TRAIN HARD.</div>
-                        <div style={{ color: "#1e293b" }}>STAY FOCUSED.</div>
-                      </div>
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        style={{
-                          width: "14px",
-                          height: "14px",
-                          color: themeColor,
-                        }}
-                      >
-                        <path d="M5 9h2v6H5V9zm12 0h2v6h-2V9zM2 11h3v2H2v-2zm17 0h3v2h-3v-2zM7 11h10v2H7v-2z" />
-                      </svg>
-                    </div>
-                    {showQrCode && !hasQrCard && (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "4px",
-                          background: "#f8fafc",
-                          padding: "2px 4px",
-                          borderRadius: "4px",
-                          border: "1px solid #cbd5e1",
-                        }}
-                      >
-                        <div
-                          style={{
-                            background: "white",
-                            padding: "1px",
-                            borderRadius: "2px",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            width: "24px",
-                            height: "24px",
-                            border: "1px solid #e2e8f0",
-                          }}
-                        >
-                          <span style={{ fontSize: "10px", lineHeight: 1 }}>
-                            📱
-                          </span>
-                        </div>
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            textAlign: "right",
+                            fontSize: "7px",
+                            fontWeight: "800",
                             color: "#1e293b",
-                            transform: "scale(0.8)",
-                            transformOrigin: "right center",
                           }}
                         >
-                          <span
-                            style={{
-                              fontSize: "8px",
-                              fontWeight: "900",
-                              lineHeight: 1,
-                              color: themeColor,
-                            }}
-                          >
-                            المنهج
-                          </span>
-                          <span
-                            style={{
-                              fontSize: "6px",
-                              color: "#64748b",
-                              marginTop: "1px",
-                            }}
-                          >
-                            امسح الكود
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Profile Cards Row */}
-              <div
-                style={{ display: "flex", gap: "8px", marginBottom: "12px" }}
-              >
-                {/* Athlete Profile */}
-                <div
-                  style={{
-                    flex: 1,
-                    border: "1px solid #cbd5e1",
-                    borderRadius: "6px",
-                    background: "white",
-                    overflow: "hidden",
-                    display: "flex",
-                    flexDirection: "column",
-                    height: "85px",
-                  }}
-                >
-                  <div
-                    style={{
-                      background: "#1e293b",
-                      height: "18px",
-                      display: "flex",
-                      alignItems: "center",
-                      position: "relative",
-                    }}
-                  >
-                    <div
-                      style={{
-                        background: themeColor,
-                        color: "white",
-                        fontWeight: "bold",
-                        fontSize: "7.5px",
-                        padding: "0 8px",
-                        height: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        clipPath: "polygon(8px 0, 100% 0, 100% 100%, 0 100%)",
-                      }}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        style={{
-                          width: "8px",
-                          height: "8px",
-                          marginLeft: "3px",
-                        }}
-                      >
-                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                      </svg>
-                      ملف اللاعب
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      padding: "4px 6px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "2px",
-                      fontSize: "7.5px",
-                      color: "#334155",
-                    }}
-                  >
-                    <div
-                      style={{
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      الاسم:{" "}
-                      <span
-                        style={{
-                          fontWeight: "bold",
-                          borderBottom: "1px solid #94a3b8",
-                          display: "inline-block",
-                          width: "65%",
-                        }}
-                      >
-                        {customizerPlan.member?.name}
-                      </span>
-                    </div>
-                    <div style={{ display: "flex", gap: "4px" }}>
-                      <div style={{ flex: 1 }}>
-                        العمر:{" "}
-                        <span
-                          style={{
-                            borderBottom: "1px dashed #cbd5e1",
-                            display: "inline-block",
-                            width: "40%",
-                            height: "8px",
-                          }}
-                        ></span>
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        الجنس:{" "}
-                        <span
-                          style={{
-                            borderBottom: "1px dashed #cbd5e1",
-                            display: "inline-block",
-                            width: "40%",
-                            height: "8px",
-                          }}
-                        ></span>
+                          WORKOUT ROUTINE PLANNER
+                        </span>
                       </div>
                     </div>
-                    <div>
-                      الهدف:{" "}
-                      <span
-                        style={{
-                          borderBottom: "1px dashed #cbd5e1",
-                          display: "inline-block",
-                          width: "70%",
-                          height: "8px",
-                        }}
-                      ></span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Coach / Date Card */}
-                <div
-                  style={{
-                    flex: 1,
-                    border: "1px solid #cbd5e1",
-                    borderRadius: "6px",
-                    background: "white",
-                    overflow: "hidden",
-                    display: "flex",
-                    flexDirection: "column",
-                    height: "85px",
-                  }}
-                >
-                  <div
-                    style={{
-                      background: "#1e293b",
-                      height: "18px",
-                      display: "flex",
-                      alignItems: "center",
-                      position: "relative",
-                    }}
-                  >
                     <div
                       style={{
-                        background: themeColor,
-                        color: "white",
-                        fontWeight: "bold",
-                        fontSize: "7.5px",
-                        padding: "0 8px",
-                        height: "100%",
                         display: "flex",
                         alignItems: "center",
-                        clipPath: "polygon(8px 0, 100% 0, 100% 100%, 0 100%)",
+                        gap: "8px",
+                        color: "#475569",
                       }}
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        style={{
-                          width: "8px",
-                          height: "8px",
-                          marginLeft: "3px",
-                        }}
-                      >
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
-                      </svg>
-                      الكابتن والمنهاج
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      padding: "6px 8px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px",
-                      fontSize: "7.5px",
-                      color: "#334155",
-                    }}
-                  >
-                    <div>
-                      اسم الكابتن:{" "}
-                      <span style={{ fontWeight: "bold" }}>
-                        {gym?.managerName || "غير محدد"}
-                      </span>
-                    </div>
-                    <div>
-                      رقم الهاتف:{" "}
-                      <span
-                        style={{
-                          fontWeight: "bold",
-                          direction: "ltr",
-                          display: "inline-block",
-                        }}
-                      >
-                        {gym?.phone || "غير محدد"}
-                      </span>
-                    </div>
-                    <div>
-                      تاريخ المنهج:{" "}
-                      <span style={{ fontWeight: "bold" }}>
-                        {new Date(customizerPlan.createdAt).toLocaleDateString(
-                          "ar-IQ",
-                          { day: "numeric", month: "numeric", year: "numeric" }
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Trainer Notes */}
-                <div
-                  style={{
-                    flex: 1,
-                    border: "1px solid #cbd5e1",
-                    borderRadius: "6px",
-                    background: "white",
-                    overflow: "hidden",
-                    display: "flex",
-                    flexDirection: "column",
-                    height: "85px",
-                  }}
-                >
-                  <div
-                    style={{
-                      background: "#1e293b",
-                      height: "18px",
-                      display: "flex",
-                      alignItems: "center",
-                      position: "relative",
-                    }}
-                  >
-                    <div
-                      style={{
-                        background: themeColor,
-                        color: "white",
-                        fontWeight: "bold",
-                        fontSize: "7.5px",
-                        padding: "0 8px",
-                        height: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        clipPath: "polygon(8px 0, 100% 0, 100% 100%, 0 100%)",
-                      }}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        style={{
-                          width: "8px",
-                          height: "8px",
-                          marginLeft: "3px",
-                        }}
-                      >
-                        <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-                      </svg>
-                      توصيات الكابتن
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      padding: "4px 6px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "2px",
-                      fontSize: "7px",
-                      color: "#475569",
-                      overflow: "hidden",
-                      flex: 1,
-                    }}
-                  >
-                    {showNotes && customizerPlan.notes ? (
                       <div
                         style={{
-                          lineHeight: "1.2",
-                          fontSize: "6.5px",
-                          height: "55px",
-                          overflow: "hidden",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "4px",
                         }}
                       >
-                        {customizerPlan.notes}
+                        <div
+                          style={{
+                            textLeft: "left",
+                            textAlign: "left",
+                            fontSize: "6px",
+                            fontWeight: "800",
+                            lineHeight: 1.2,
+                          }}
+                        >
+                          <div style={{ color: themeColor }}>TRAIN HARD.</div>
+                          <div style={{ color: "#1e293b" }}>STAY FOCUSED.</div>
+                        </div>
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          style={{
+                            width: "14px",
+                            height: "14px",
+                            color: themeColor,
+                          }}
+                        >
+                          <path d="M5 9h2v6H5V9zm12 0h2v6h-2V9zM2 11h3v2H2v-2zm17 0h3v2h-3v-2zM7 11h10v2H7v-2z" />
+                        </svg>
                       </div>
-                    ) : (
-                      <>
+                      {showQrCode && !hasQrCard && (
                         <div
                           style={{
-                            borderBottom: "1px dashed #cbd5e1",
-                            height: "10px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            background: "#f8fafc",
+                            padding: "2px 4px",
+                            borderRadius: "4px",
+                            border: "1px solid #cbd5e1",
                           }}
-                        ></div>
-                        <div
+                        >
+                          <div
+                            style={{
+                              background: "white",
+                              padding: "1px",
+                              borderRadius: "2px",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              width: "24px",
+                              height: "24px",
+                              border: "1px solid #e2e8f0",
+                            }}
+                          >
+                            <span style={{ fontSize: "10px", lineHeight: 1 }}>
+                              📱
+                            </span>
+                          </div>
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              textAlign: "right",
+                              color: "#1e293b",
+                              transform: "scale(0.8)",
+                              transformOrigin: "right center",
+                            }}
+                          >
+                            <span
+                              style={{
+                                fontSize: "8px",
+                                fontWeight: "900",
+                                lineHeight: 1,
+                                color: themeColor,
+                              }}
+                            >
+                              المنهج
+                            </span>
+                            <span
+                              style={{
+                                fontSize: "6px",
+                                color: "#64748b",
+                                marginTop: "1px",
+                              }}
+                            >
+                              امسح الكود
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Profile Cards Row */}
+                <div
+                  style={{ display: "flex", gap: "8px", marginBottom: "12px" }}
+                >
+                  {/* Athlete Profile */}
+                  <div
+                    style={{
+                      flex: 1,
+                      border: "1px solid #cbd5e1",
+                      borderRadius: "6px",
+                      background: "white",
+                      overflow: "hidden",
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "85px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        background: "#1e293b",
+                        height: "18px",
+                        display: "flex",
+                        alignItems: "center",
+                        position: "relative",
+                      }}
+                    >
+                      <div
+                        style={{
+                          background: themeColor,
+                          color: "white",
+                          fontWeight: "bold",
+                          fontSize: "7.5px",
+                          padding: "0 8px",
+                          height: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          clipPath: "polygon(8px 0, 100% 0, 100% 100%, 0 100%)",
+                        }}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          style={{
+                            width: "8px",
+                            height: "8px",
+                            marginLeft: "3px",
+                          }}
+                        >
+                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                        </svg>
+                        ملف اللاعب
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        padding: "4px 6px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "2px",
+                        fontSize: "7.5px",
+                        color: "#334155",
+                      }}
+                    >
+                      <div
+                        style={{
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        الاسم:{" "}
+                        <span
+                          style={{
+                            fontWeight: "bold",
+                            borderBottom: "1px solid #94a3b8",
+                            display: "inline-block",
+                            width: "65%",
+                          }}
+                        >
+                          {customizerPlan.member?.name}
+                        </span>
+                      </div>
+                      <div style={{ display: "flex", gap: "4px" }}>
+                        <div style={{ flex: 1 }}>
+                          العمر:{" "}
+                          <span
+                            style={{
+                              borderBottom: "1px dashed #cbd5e1",
+                              display: "inline-block",
+                              width: "40%",
+                              height: "8px",
+                            }}
+                          ></span>
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          الجنس:{" "}
+                          <span
+                            style={{
+                              borderBottom: "1px dashed #cbd5e1",
+                              display: "inline-block",
+                              width: "40%",
+                              height: "8px",
+                            }}
+                          ></span>
+                        </div>
+                      </div>
+                      <div>
+                        الهدف:{" "}
+                        <span
                           style={{
                             borderBottom: "1px dashed #cbd5e1",
-                            height: "10px",
+                            display: "inline-block",
+                            width: "70%",
+                            height: "8px",
                           }}
-                        ></div>
+                        ></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Coach / Date Card */}
+                  <div
+                    style={{
+                      flex: 1,
+                      border: "1px solid #cbd5e1",
+                      borderRadius: "6px",
+                      background: "white",
+                      overflow: "hidden",
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "85px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        background: "#1e293b",
+                        height: "18px",
+                        display: "flex",
+                        alignItems: "center",
+                        position: "relative",
+                      }}
+                    >
+                      <div
+                        style={{
+                          background: themeColor,
+                          color: "white",
+                          fontWeight: "bold",
+                          fontSize: "7.5px",
+                          padding: "0 8px",
+                          height: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          clipPath: "polygon(8px 0, 100% 0, 100% 100%, 0 100%)",
+                        }}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          style={{
+                            width: "8px",
+                            height: "8px",
+                            marginLeft: "3px",
+                          }}
+                        >
+                          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
+                        </svg>
+                        الكابتن والمنهاج
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        padding: "6px 8px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "4px",
+                        fontSize: "7.5px",
+                        color: "#334155",
+                      }}
+                    >
+                      <div>
+                        اسم الكابتن:{" "}
+                        <span style={{ fontWeight: "bold" }}>
+                          {gym?.managerName || "غير محدد"}
+                        </span>
+                      </div>
+                      <div>
+                        رقم الهاتف:{" "}
+                        <span
+                          style={{
+                            fontWeight: "bold",
+                            direction: "ltr",
+                            display: "inline-block",
+                          }}
+                        >
+                          {gym?.phone || "غير محدد"}
+                        </span>
+                      </div>
+                      <div>
+                        تاريخ المنهج:{" "}
+                        <span style={{ fontWeight: "bold" }}>
+                          {new Date(
+                            customizerPlan.createdAt
+                          ).toLocaleDateString("ar-IQ", {
+                            day: "numeric",
+                            month: "numeric",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Trainer Notes */}
+                  <div
+                    style={{
+                      flex: 1,
+                      border: "1px solid #cbd5e1",
+                      borderRadius: "6px",
+                      background: "white",
+                      overflow: "hidden",
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "85px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        background: "#1e293b",
+                        height: "18px",
+                        display: "flex",
+                        alignItems: "center",
+                        position: "relative",
+                      }}
+                    >
+                      <div
+                        style={{
+                          background: themeColor,
+                          color: "white",
+                          fontWeight: "bold",
+                          fontSize: "7.5px",
+                          padding: "0 8px",
+                          height: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          clipPath: "polygon(8px 0, 100% 0, 100% 100%, 0 100%)",
+                        }}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          style={{
+                            width: "8px",
+                            height: "8px",
+                            marginLeft: "3px",
+                          }}
+                        >
+                          <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                        </svg>
+                        توصيات الكابتن
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        padding: "4px 6px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "2px",
+                        fontSize: "7px",
+                        color: "#475569",
+                        overflow: "hidden",
+                        flex: 1,
+                      }}
+                    >
+                      {showNotes && customizerPlan.notes ? (
                         <div
                           style={{
-                            borderBottom: "1px dashed #cbd5e1",
-                            height: "10px",
+                            lineHeight: "1.2",
+                            fontSize: "6.5px",
+                            height: "55px",
+                            overflow: "hidden",
                           }}
-                        ></div>
-                      </>
-                    )}
+                        >
+                          {customizerPlan.notes}
+                        </div>
+                      ) : (
+                        <>
+                          <div
+                            style={{
+                              borderBottom: "1px dashed #cbd5e1",
+                              height: "10px",
+                            }}
+                          ></div>
+                          <div
+                            style={{
+                              borderBottom: "1px dashed #cbd5e1",
+                              height: "10px",
+                            }}
+                          ></div>
+                          <div
+                            style={{
+                              borderBottom: "1px dashed #cbd5e1",
+                              height: "10px",
+                            }}
+                          ></div>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* 2x2 Workouts Grid Preview */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "10px",
-                  marginBottom: "12px",
-                }}
-              >
-                {/* Card 1 */}
-                {renderPreviewWorkoutCard(previewPageDays[0], "Workout A")}
-                {/* Card 2 */}
-                {renderPreviewWorkoutCard(previewPageDays[1], "Workout B")}
-                {/* Card 3 */}
-                {renderPreviewWorkoutCard(previewPageDays[2], "Workout C")}
-                {/* Card 4 (Notes / QR Code or Workout D) */}
-                {hasQrCard
-                  ? renderPreviewQrCard()
-                  : renderPreviewWorkoutCard(previewPageDays[3], "Workout D")}
-              </div>
+                {/* 2x2 Workouts Grid Preview */}
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "10px",
+                    marginBottom: "12px",
+                  }}
+                >
+                  {/* Card 1 */}
+                  {renderPreviewWorkoutCard(previewPageDays[0], "Workout A")}
+                  {/* Card 2 */}
+                  {renderPreviewWorkoutCard(previewPageDays[1], "Workout B")}
+                  {/* Card 3 */}
+                  {renderPreviewWorkoutCard(previewPageDays[2], "Workout C")}
+                  {/* Card 4 (Notes / QR Code or Workout D) */}
+                  {hasQrCard
+                    ? renderPreviewQrCard()
+                    : renderPreviewWorkoutCard(previewPageDays[3], "Workout D")}
+                </div>
 
-              {/* Footer Preview */}
-              <div
-                style={{
-                  borderTop: "1px solid #cbd5e1",
-                  paddingTop: "6px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  fontSize: "5.5px",
-                  color: "#475569",
-                  fontWeight: "800",
-                  direction: "rtl",
-                }}
-              >
-                <span>الاستمرارية تبني القوة 💪</span>
-                <span>الانضباط يصنع النتائج ⭐</span>
-                <span>كن أقوى من الأمس ⚡</span>
+                {/* Footer Preview */}
+                <div
+                  style={{
+                    borderTop: "1px solid #cbd5e1",
+                    paddingTop: "6px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontSize: "5.5px",
+                    color: "#475569",
+                    fontWeight: "800",
+                    direction: "rtl",
+                  }}
+                >
+                  {/* <span>الاستمرارية تبني القوة 💪</span>
+                  <span>الانضباط يصنع النتائج ⭐</span>
+                  <span>كن أقوى من الأمس ⚡</span> */}
+                </div>
               </div>
-            </div>
             </div>
           </div>
 
