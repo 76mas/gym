@@ -1478,9 +1478,51 @@ const PrintModalVew = ({
         padding: "20px",
         direction: "rtl",
       }}
-      className="no-print"
+      className="no-print print-modal-container"
     >
+      <style>{`
+        .customizer-grid {
+          display: grid;
+          grid-template-columns: 1.2fr 1fr;
+          overflow: hidden;
+        }
+        .options-panel, .preview-panel {
+          overflow-y: auto;
+        }
+        @media (max-width: 900px) {
+          .customizer-grid {
+            display: flex;
+            flex-direction: column-reverse;
+            overflow-y: auto;
+          }
+          .options-panel, .preview-panel {
+            overflow: visible !important;
+          }
+          .print-modal-content {
+            max-height: 98vh !important;
+            width: 100% !important;
+            border-radius: 16px !important;
+          }
+          .print-modal-container {
+            padding: 10px !important;
+          }
+        }
+        @media (max-width: 600px) {
+          .preview-panel-inner {
+            transform: scale(0.85);
+            transform-origin: top center;
+          }
+        }
+        @media (max-width: 450px) {
+          .preview-panel-inner {
+            transform: scale(0.65);
+            transform-origin: top center;
+            margin-bottom: -150px;
+          }
+        }
+      `}</style>
       <div
+        className="print-modal-content"
         style={{
           background: "var(--bg-glass-bright)",
           border: "1px solid var(--border-color)",
@@ -1553,22 +1595,22 @@ const PrintModalVew = ({
         {/* Modal Body */}
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "1.2fr 1fr",
-            overflow: "hidden",
             flex: 1,
           }}
           className="customizer-grid"
         >
           {/* Left Side: Live A4 Preview Page */}
           <div
+            className="preview-panel"
             style={{
               background: "rgba(0,0,0,0.15)",
               padding: "24px",
-              overflowY: "auto",
               borderLeft: "1px solid var(--border-color)",
+              display: "flex",
+              justifyContent: "center",
             }}
           >
+            <div className="preview-panel-inner" style={{ width: "100%", display: "flex", justifyContent: "center" }}>
             {/* Paper sheet */}
             <div
               style={{
@@ -2444,13 +2486,14 @@ const PrintModalVew = ({
                 <span>كن أقوى من الأمس ⚡</span>
               </div>
             </div>
+            </div>
           </div>
 
           {/* Right Side: Options Panel */}
           <div
+            className="options-panel"
             style={{
               padding: "24px",
-              overflowY: "auto",
               display: "flex",
               flexDirection: "column",
               gap: "24px",
