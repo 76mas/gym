@@ -9,41 +9,39 @@ export async function getDashboard() {
 
     // 1. Fetch total counts by status
     const totalMembers = await prisma.member.count({
-      where: { gymId: admin.id },
+      where: { gymId: admin.id, deletedAt: null },
     });
 
     const totalActiveMembers = await prisma.member.count({
-      where: { gymId: admin.id, status: "ACTIVE" },
+      where: { gymId: admin.id, status: "ACTIVE", deletedAt: null },
     });
 
     const totalSuspendedMembers = await prisma.member.count({
-      where: { gymId: admin.id, status: "SUSPENDED" },
+      where: { gymId: admin.id, status: "SUSPENDED", deletedAt: null },
     });
 
     const totalExpiredMembers = await prisma.member.count({
-      where: { gymId: admin.id, status: "EXPIRED" },
+      where: { gymId: admin.id, status: "EXPIRED", deletedAt: null },
     });
 
-    // 2. Calculate revenue from active members with packages
-    const activeMembers = await prisma.member.findMany({
+    // 2. Calculate revenue from all historical subscriptions and payments
+    const revenueSum = await prisma.subscription.aggregate({
+      _sum: {
+        pricePaid: true,
+      },
       where: {
-        gymId: admin.id,
-        status: "ACTIVE",
-        packageId: { not: null },
-      },
-      include: {
-        package: true,
+        member: {
+          gymId: admin.id,
+          deletedAt: null,
+        },
       },
     });
 
-    const revenue = activeMembers.reduce(
-      (sum, m) => sum + (m.package?.price || 0),
-      0
-    );
+    const revenue = revenueSum._sum.pricePaid || 0;
 
     // 3. Get the latest 6 members
     const latestMembers = await prisma.member.findMany({
-      where: { gymId: admin.id },
+      where: { gymId: admin.id, deletedAt: null },
       orderBy: { createdAt: "desc" },
       take: 6,
       include: {
@@ -53,11 +51,11 @@ export async function getDashboard() {
 
     // 4. Get total packages count & packages list
     const totalPackages = await prisma.package.count({
-      where: { gymId: admin.id },
+      where: { gymId: admin.id, deletedAt: null },
     });
 
     const dbPackages = await prisma.package.findMany({
-      where: { gymId: admin.id },
+      where: { gymId: admin.id, deletedAt: null },
       orderBy: { price: "asc" },
     });
 

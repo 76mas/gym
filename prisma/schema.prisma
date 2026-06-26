@@ -21,100 +21,116 @@ model SuperAdmin {
 }
 
 model Gym {
-  id              String   @id @default(uuid())
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  name            String
-  managerName     String?
-  uniqueName      String   @unique // هذا اللي راح تعتمد عليه بالـ Subdomain (مثلاً: goldgym.app.com)
-  address         String?
-  password        String
-  phone           String   @unique
-  logoUrl         String?  // camelCase أفضل للاتساق
-  expiresAt       DateTime? // تاريخ انتهاء اشتراك الجم نفسه بالـ SaaS
-  courseCoverUrl  String?  // صورة غلاف الكورسات بشكل عام
+  id             String        @id @default(uuid())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  name           String
+  managerName    String?
+  address        String?
+  password       String
+  phone          String        @unique
+  logoUrl        String?       
+  expiresAt      DateTime?     // تاريخ انتهاء اشتراك الجم نفسه بالـ SaaS
+  courseCoverUrl String?  
+  deletedAt     DateTime?   
   
   // العلاقات (Relations)
-  packages        Package[]
-  members         Member[]
-  workoutPlans    WorkoutPlan[]
+  packages     Package[]
+  members      Member[]
+  workoutPlans WorkoutPlan[]
 }
 
 // 1. تيبل باقات الاشتراكات الخاصة بكل جم
 model Package {
-  id          String   @id @default(uuid())
-  gymId       String
-  gym         Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  name        String   // مثلاً: اشتراك شهري، اشتراك 3 أشهر، VIP
-  price       Float    // سعر الباقة
-  durationDays Int     // عدد الأيام (مثلاً: 30 يوم)
-  createdAt   DateTime @default(now())
+  id           String   @id @default(uuid())
+  gymId        String
+  gym          Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name         String   // مثلاً: اشتراك شهري، اشتراك 3 أشهر، VIP
+  price        Float    // سعر الباقة الأصلي
+  durationDays Int      // عدد الأيام (مثلاً: 30 يوم)
+  createdAt    DateTime @default(now())
+  deletedAt     DateTime?
 
-  members     Member[]
+  members       Member[]
+  subscriptions Subscription[] // العلاقة مع سجل الاشتراكات
 }
 
 // 2. تيبل اللاعبين (المشتركين بالجم)
 model Member {
-  id              String         @id @default(uuid())
-  gymId           String
-  gym             Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  name            String
-  phone           String?
-  status          MemberStatus   @default(ACTIVE) 
+  id        String       @id @default(uuid())
+  gymId     String
+  gym       Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String?
+  status    MemberStatus @default(ACTIVE) 
+  deletedAt  DateTime?
   
-  // الاشتراك الحالي
-  packageId       String?
-  package         Package?       @relation(fields: [packageId], references: [id])
-  startDate       DateTime       @default(now())
-  endDate         DateTime       // التاريخ الحالي لانتهاء الاشتراك
+  // تفاصيل الاشتراك الحالي (للوصول السريع)
+  packageId String?
+  package   Package?     @relation(fields: [packageId], references: [id])
+  startDate DateTime     @default(now())
+  endDate   DateTime     // التاريخ الحالي لانتهاء الاشتراك الحالي
 
-  // حقل جديد: لتسجيل تاريخ آخر إيقاف مؤقت (يساعدنا بالحسبة فوراً)
+  // حقل تسجيل تاريخ آخر إيقاف مؤقت
   lastSuspendedAt DateTime? 
 
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // العلاقات
-  workoutPlans    WorkoutPlan[]
-  freezeLogs      FreezeLog[]    // سجل التجميد الخاص باللاعب
+  workoutPlans  WorkoutPlan[]
+  freezeLogs    FreezeLog[]    
+  subscriptions Subscription[] // الـ CV الخاص باشتراكات اللاعب ومدفوعاته
+}
+
+// تيبل سجل الاشتراكات والمدفوعات (الـ CV المالي والزمني للاعب)
+model Subscription {
+  id        String   @id @default(uuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  packageId String
+  package   Package  @relation(fields: [packageId], references: [id])
+  
+  pricePaid Float    // السعر الفعلي المستحصل من اللاعب (يفيد جداً بالتقارير والخصومات)
+  startDate DateTime @default(now())
+  endDate   DateTime // تاريخ انتهاء هذا الاشتراك
+  
+  createdAt DateTime @default(now())
 }
 
 model FreezeLog {
-  id          String    @id @default(uuid())
-  memberId    String
-  member      Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  freezeStart DateTime  @default(now()) // شوكت جمد الاشتراك
-  freezeEnd   DateTime? // شوكت رجع فك التجميد (يكون Null مادام متوقف)
-  durationDays Int?     // عدد الأيام اللي توقفها (نحسبها ونخزنها من يرجع)
+  id           String    @id @default(uuid())
+  memberId     String
+  member       Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  freezeStart  DateTime  @default(now()) 
+  freezeEnd    DateTime? 
+  durationDays Int?      
 }
-
-
 
 // 3. تيبل مناهج التدريب
 model WorkoutPlan {
-  id         String   @id @default(uuid())
-  gymId      String
-  gym        Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  memberId   String
-  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  title      String   // مثلاً: كورس تضخيم، كورس تنشيف
-  notes      String?  // ملاحظات الكابتن (مثلاً: شرب مي هواية، التزام بالدايت)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id        String   @id @default(uuid())
+  gymId     String
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  title     String   
+  notes     String?  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt  DateTime?
 
-
-  days       WorkoutDay[] // أيام التمرين بداخل المنهج
+  days WorkoutDay[] 
 }
 
-// 4. تفاصيل أيام التمرين بداخل المنهج (السبت، الأحد...)
+// 4. تفاصيل أيام التمرين
 model WorkoutDay {
   id            String      @id @default(uuid())
   workoutPlanId String
   workoutPlan   WorkoutPlan @relation(fields: [workoutPlanId], references: [id], onDelete: Cascade)
-  dayName       String      // مثلاً: السبت (بنش وباي)، الأحد (ظهر وتراي)
-  
-  exercises     Json        // هنا تكدر تخزن التمارين كـ JSON (اسم التمرين، الجولات، التكرارات) لسهولة التعامل والسرعة بالطباعة
-}
+  dayName       String      
+  exercises     Json        // تمارين اليوم مخزنة كـ JSON لمرونة أعلى
+} 
 
 enum MemberStatus {
   ACTIVE

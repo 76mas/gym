@@ -1,0 +1,843 @@
+"use client";
+
+import React, { useState, useEffect, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { message, Spin } from "antd";
+import MemberModal from "../modal";
+import RenewModal from "../renewModal";
+import ConfirmModal from "@/components/ConfirmModal";
+import {
+  updateMember,
+  deleteMember,
+  renewMember,
+  freezeMember,
+  unfreezeMember,
+} from "../action";
+
+const PlusIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      d="M12 4v16m8-8H4"
+    />
+  </svg>
+);
+
+// Icons
+const BackIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    className="w-4 h-4"
+  >
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+  </svg>
+);
+
+const UserIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-8 h-8 text-[var(--avatar-text)]"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+    />
+  </svg>
+);
+
+const PhoneIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.387a12.017 12.017 0 0 1-5.99-5.99c-.156-.441.01-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"
+    />
+  </svg>
+);
+
+const CalendarIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"
+    />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+    />
+  </svg>
+);
+
+const EditIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"
+    />
+  </svg>
+);
+
+const RenewIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+    />
+  </svg>
+);
+
+const FreezeIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 3v18m0-18 3 3m-3-3-3 3m3 12 3-3m-3 3-3-3M3 12h18M3 12l3 3m-3-3 3-3m12 6 3-3m-3 3 3 3"
+    />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+    />
+  </svg>
+);
+
+const PlanIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+    />
+  </svg>
+);
+
+// Helpers
+const TODAY = new Date();
+function daysLeft(endDate) {
+  const diff = new Date(endDate) - TODAY;
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+}
+
+function formatDate(date) {
+  if (!date) return "—";
+  return new Date(date).toLocaleDateString("ar-IQ", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+const STATUS_CONFIG = {
+  ACTIVE: {
+    label: "نشط",
+    dot: "var(--accent-emerald)",
+    style: {
+      background: "rgba(16,185,129,0.1)",
+      color: "var(--accent-emerald)",
+      border: "1px solid rgba(16,185,129,0.2)",
+    },
+  },
+  SUSPENDED: {
+    label: "مجمد",
+    dot: "var(--accent-amber)",
+    style: {
+      background: "rgba(245,158,11,0.1)",
+      color: "var(--accent-amber)",
+      border: "1px solid rgba(245,158,11,0.2)",
+    },
+  },
+  EXPIRED: {
+    label: "منتهي",
+    dot: "#ef4444",
+    style: {
+      background: "rgba(239,68,68,0.1)",
+      color: "#ef4444",
+      border: "1px solid rgba(239,68,68,0.2)",
+    },
+  },
+};
+
+export default function ClientProfile({ initialMember, packages }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const [member, setMember] = useState(initialMember);
+  const [activeTab, setActiveTab] = useState("finance"); // "finance" | "workouts" | "freeze"
+  const [loading, setLoading] = useState(false);
+
+  // Modals States
+  const [editOpen, setEditOpen] = useState(false);
+  const [renewOpen, setRenewOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  useEffect(() => {
+    setMember(initialMember);
+  }, [initialMember]);
+
+  const days = daysLeft(member.endDate);
+  const currentStatus =
+    days < 0 && member.status === "ACTIVE" ? "EXPIRED" : member.status;
+  const cfg = STATUS_CONFIG[currentStatus];
+
+  // Actions handlers
+  const handleEditSave = async (updatedData) => {
+    setLoading(true);
+    try {
+      const res = await updateMember(member.id, updatedData);
+      if (res.success) {
+        setMember(res.member);
+        message.success("تم تحديث بيانات اللاعب بنجاح");
+        startTransition(() => {
+          router.refresh();
+        });
+      } else {
+        message.error(res.error || "فشل تحديث البيانات");
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRenewConfirm = async (memberId, renewData) => {
+    setLoading(true);
+    try {
+      const res = await renewMember(
+        memberId,
+        renewData.package.id,
+        renewData.pricePaid
+      );
+      if (res.success) {
+        setMember(res.member);
+        message.success("تم تجديد اشتراك اللاعب بنجاح");
+        startTransition(() => {
+          router.refresh();
+        });
+      } else {
+        message.error(res.error || "فشل تجديد الاشتراك");
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    setLoading(true);
+    try {
+      const res = await deleteMember(member.id);
+      if (res.success) {
+        message.success("تم حذف اللاعب بنجاح");
+        router.push("/members");
+      } else {
+        message.error(res.error || "فشل حذف اللاعب");
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFreezeToggle = async () => {
+    setLoading(true);
+    try {
+      if (member.status === "SUSPENDED") {
+        const res = await unfreezeMember(member.id);
+        if (res.success) {
+          setMember(res.member);
+          message.success("تم إلغاء التجميد وتمديد فترة الاشتراك بنجاح");
+          startTransition(() => {
+            router.refresh();
+          });
+        } else {
+          message.error(res.error || "فشل إلغاء التجميد");
+        }
+      } else {
+        const res = await freezeMember(member.id);
+        if (res.success) {
+          setMember(res.member);
+          message.success("تم تجميد اشتراك اللاعب بنجاح");
+          startTransition(() => {
+            router.refresh();
+          });
+        } else {
+          message.error(res.error || "فشل تجميد الاشتراك");
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("حدث خطأ في الاتصال بالخادم");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const totalPayments =
+    member.subscriptions?.reduce((sum, sub) => sum + sub.pricePaid, 0) || 0;
+
+  return (
+    <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto">
+      {/* Back Header */}
+      <div className="flex items-center justify-between">
+        <Link
+          href="/members"
+          className="flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all font-bold text-sm"
+        >
+          <BackIcon />
+          <span>الرجوع لقائمة اللاعبين</span>
+        </Link>
+      </div>
+
+      {/* Main Profile Info Card */}
+      <div
+        style={{
+          background: "var(--bg-glass)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          border: "1px solid var(--border-color)",
+          borderRadius: "24px",
+          boxShadow: "var(--shadow-main)",
+        }}
+        className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden"
+      >
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 min-w-0 flex-1">
+          {/* Avatar */}
+          <div
+            style={{
+              background: "var(--avatar-bg)",
+              border: "1px solid var(--avatar-border)",
+              borderRadius: "20px",
+              width: "72px",
+              height: "72px",
+            }}
+            className="flex items-center justify-center flex-shrink-0"
+          >
+            <UserIcon />
+          </div>
+
+          {/* Name & Phone */}
+          <div className="flex-1 min-w-0 text-center sm:text-right">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mb-1.5">
+              <h2 className="text-xl md:text-2xl font-black text-[var(--text-primary)] margin-0">
+                {member.name}
+              </h2>
+              {cfg && (
+                <span
+                  style={{
+                    ...cfg.style,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    padding: "3px 9px",
+                    borderRadius: "6px",
+                    fontSize: "11px",
+                    fontWeight: "700",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: "4.5px",
+                      height: "4.5px",
+                      borderRadius: "50%",
+                      background: cfg.dot,
+                    }}
+                  />
+                  {cfg.label}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-xs font-semibold text-[var(--text-secondary)]">
+              <span className="flex items-center justify-center sm:justify-start gap-1.5">
+                <PhoneIcon />
+                <span dir="ltr">{member.phone || "—"}</span>
+              </span>
+              <span className="flex items-center justify-center sm:justify-start gap-1.5">
+                <CalendarIcon />
+                <span>
+                  الاشتراك الحالي: {member.package?.name || "بدون باقة"}
+                </span>
+              </span>
+              {member.status !== "SUSPENDED" && (
+                <span className="flex items-center justify-center sm:justify-start gap-1.5">
+                  <ClockIcon />
+                  <span
+                    className={
+                      days < 0
+                        ? "text-red-500 font-bold"
+                        : days <= 7
+                          ? "text-orange-500 font-bold"
+                          : "text-green-500 font-bold"
+                    }
+                  >
+                    {days < 0
+                      ? `منتهي منذ ${Math.abs(days)} يوم`
+                      : `${days} أيام متبقية`}
+                  </span>
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Current Subscription Dates Info Box */}
+        <div className="border-t sm:border-t-0 sm:border-r border-[var(--border-color)] pt-4 sm:pt-0 sm:pr-6 flex flex-col gap-2 text-right">
+          <div className="flex justify-between items-center gap-6 text-xs">
+            <span className="text-[var(--text-secondary)] font-semibold">
+              تاريخ البدء:
+            </span>
+            <span className="text-[var(--text-primary)] font-bold">
+              {formatDate(member.startDate)}
+            </span>
+          </div>
+          <div className="flex justify-between items-center gap-6 text-xs">
+            <span className="text-[var(--text-secondary)] font-semibold">
+              تاريخ الانتهاء:
+            </span>
+            <span className="text-[var(--text-primary)] font-bold">
+              {formatDate(member.endDate)}
+            </span>
+          </div>
+          {member.lastSuspendedAt && (
+            <div className="flex justify-between items-center gap-6 text-xs text-orange-400">
+              <span>تاريخ التجميد:</span>
+              <span className="font-bold">
+                {formatDate(member.lastSuspendedAt)}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Action Buttons Toolbar */}
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          onClick={() => setRenewOpen(true)}
+          style={{
+            background: "rgba(16,185,129,0.08)",
+            border: "1px solid rgba(16,185,129,0.15)",
+            color: "var(--accent-emerald)",
+          }}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer hover:bg-green-500/15 transition-all"
+        >
+          <RenewIcon />
+          <span>تجديد الاشتراك</span>
+        </button>
+
+        <button
+          onClick={handleFreezeToggle}
+          style={{
+            background:
+              member.status === "SUSPENDED"
+                ? "rgba(59,130,246,0.08)"
+                : "rgba(245,158,11,0.08)",
+            border:
+              member.status === "SUSPENDED"
+                ? "1px solid rgba(59,130,246,0.15)"
+                : "1px solid rgba(245,158,11,0.15)",
+            color:
+              member.status === "SUSPENDED" ? "#60a5fa" : "var(--accent-amber)",
+          }}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer hover:opacity-80 transition-all"
+        >
+          <FreezeIcon />
+          <span>
+            {member.status === "SUSPENDED" ? "إلغاء التجميد" : "تجميد الاشتراك"}
+          </span>
+        </button>
+
+        <button
+          onClick={() => setEditOpen(true)}
+          style={{
+            background: "rgba(124,58,237,0.08)",
+            border: "1px solid rgba(124,58,237,0.15)",
+            color: "#a78bfa",
+          }}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer hover:bg-[var(--accent-violet)]/15 transition-all"
+        >
+          <EditIcon />
+          <span>تعديل البيانات</span>
+        </button>
+
+        <button
+          onClick={() => setDeleteOpen(true)}
+          style={{
+            background: "rgba(239,68,68,0.08)",
+            border: "1px solid rgba(239,68,68,0.15)",
+            color: "#f87171",
+          }}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer hover:bg-red-500/15 transition-all marginRight-auto"
+        >
+          <TrashIcon />
+          <span>حذف المشترك</span>
+        </button>
+      </div>
+
+      {/* Tabs Selector */}
+      <div className="flex border-b border-[var(--border-color)] gap-6">
+        {[
+          { id: "finance", label: "سجل المدفوعات والاشتراكات" },
+          { id: "workouts", label: "الخطة التدريبية والمناهج" },
+          { id: "freeze", label: "سجل تجميد الاشتراكات" },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            style={{
+              borderColor:
+                activeTab === tab.id ? "var(--accent-violet)" : "transparent",
+              color:
+                activeTab === tab.id
+                  ? "var(--text-primary)"
+                  : "var(--text-secondary)",
+            }}
+            className="pb-3 border-b-2 font-extrabold text-sm px-1 transition-all cursor-pointer bg-transparent border-0 outline-none"
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Contents */}
+      {loading || isPending ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <Spin size="large" />
+          <span className="text-xs text-[var(--text-secondary)] font-bold animate-pulse">
+            جاري تحديث البيانات...
+          </span>
+        </div>
+      ) : (
+        <div className="min-h-[250px]">
+          {/* 1. Subscription & Finance Tab */}
+          {activeTab === "finance" && (
+            <div className="flex flex-col gap-6">
+              {/* Metrics */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div
+                  style={{
+                    background: "var(--bg-glass)",
+                    border: "1px solid var(--border-color)",
+                    borderRadius: "18px",
+                  }}
+                  className="p-5 flex flex-col gap-1 text-right"
+                >
+                  <span className="text-[11px] text-[var(--text-muted)] font-semibold uppercase tracking-wider">
+                    عدد الاشتراكات الإجمالي
+                  </span>
+                  <span className="text-2xl font-black text-blue-400">
+                    {(member.subscriptions || []).length}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    background: "var(--bg-glass)",
+                    border: "1px solid var(--border-color)",
+                    borderRadius: "18px",
+                  }}
+                  className="p-5 flex flex-col gap-1 text-right"
+                >
+                  <span className="text-[11px] text-[var(--text-muted)] font-semibold uppercase tracking-wider">
+                    إجمالي المبالغ المدفوعة
+                  </span>
+                  <span className="text-2xl font-black text-emerald-400">
+                    {totalPayments.toLocaleString("ar-IQ")}{" "}
+                    <span className="text-xs font-bold">د.ع</span>
+                  </span>
+                </div>
+              </div>
+
+              {/* History Table */}
+              <div
+                style={{
+                  background: "var(--bg-glass)",
+                  border: "1px solid var(--border-color)",
+                  borderRadius: "20px",
+                  overflow: "hidden",
+                }}
+              >
+                {/* Table Header */}
+                <div
+                  style={{
+                    background: "var(--bg-elevated)",
+                    borderBottom: "1px solid var(--border-color)",
+                  }}
+                  className="grid grid-cols-4 px-5 py-3 text-xs font-black text-[var(--text-muted)]"
+                >
+                  <span>اسم الباقة</span>
+                  <span>المبلغ المدفوع</span>
+                  <span>تاريخ الصلاحية</span>
+                  <span>تاريخ العملية</span>
+                </div>
+
+                {/* Table Body */}
+                <div className="divide-y divide-[var(--border-color)]">
+                  {!member.subscriptions ||
+                  member.subscriptions.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-[var(--text-muted)] font-bold">
+                      لا يوجد أي سجل اشتراكات سابق للاعب بعد.
+                    </div>
+                  ) : (
+                    member.subscriptions.map((sub) => (
+                      <div
+                        key={sub.id}
+                        className="grid grid-cols-4 px-5 py-4 text-xs font-bold items-center"
+                      >
+                        <span className="text-[var(--text-primary)] font-extrabold">
+                          {sub.package?.name || "باقة محذوفة"}
+                        </span>
+                        <span className="text-emerald-400 font-extrabold">
+                          {sub.pricePaid.toLocaleString("ar-IQ")} د.ع
+                        </span>
+                        <span className="text-[var(--text-secondary)]">
+                          {formatDate(sub.startDate)} -{" "}
+                          {formatDate(sub.endDate)}
+                        </span>
+                        <span className="text-[var(--text-muted)]">
+                          {formatDate(sub.createdAt)}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 2. Workout Plans Tab */}
+          {activeTab === "workouts" && (
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[var(--text-muted)]">
+                  مناهج التدريب الخاصة باللاعب
+                </span>
+                <Link
+                  href={`/workouts`}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-violet)] text-white hover:opacity-90 font-bold text-xs transition-all"
+                >
+                  <PlusIcon />
+                  <span>إنشاء منهج جديد</span>
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {!member.workoutPlans || member.workoutPlans.length === 0 ? (
+                  <div
+                    style={{
+                      background: "var(--bg-glass)",
+                      border: "1px solid var(--border-color)",
+                      borderRadius: "18px",
+                      gridColumn: "span 2",
+                    }}
+                    className="p-12 text-center text-xs text-[var(--text-muted)] font-bold"
+                  >
+                    لا يوجد أي منهج تدريبي مسجل لهذا اللاعب بعد.
+                  </div>
+                ) : (
+                  member.workoutPlans.map((plan) => (
+                    <div
+                      key={plan.id}
+                      style={{
+                        background: "var(--bg-glass)",
+                        border: "1px solid var(--border-color)",
+                        borderRadius: "18px",
+                      }}
+                      className="p-5 flex flex-col gap-4 text-right"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="p-2.5 bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] rounded-xl border border-[var(--accent-violet)]/20">
+                          <PlanIcon />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-extrabold text-[var(--text-primary)] truncate mb-0.5">
+                            {plan.title}
+                          </h4>
+                          <p className="text-[11px] text-[var(--text-muted)] font-semibold mb-0">
+                            أنشئ في: {formatDate(plan.createdAt)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 mt-1 border-t border-[var(--border-color)] pt-3">
+                        <Link
+                          href={`/view/${plan.id}`}
+                          className="flex-1 text-center py-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 hover:bg-blue-500/20 transition-all font-bold text-[11px]"
+                        >
+                          عرض المنهج والطباعة
+                        </Link>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* 3. Freeze Logs Tab */}
+          {activeTab === "freeze" && (
+            <div
+              style={{
+                background: "var(--bg-glass)",
+                border: "1px solid var(--border-color)",
+                borderRadius: "20px",
+                overflow: "hidden",
+              }}
+            >
+              {/* Table Header */}
+              <div
+                style={{
+                  background: "var(--bg-elevated)",
+                  borderBottom: "1px solid var(--border-color)",
+                }}
+                className="grid grid-cols-3 px-5 py-3 text-xs font-black text-[var(--text-muted)]"
+              >
+                <span>تاريخ التجميد</span>
+                <span>تاريخ العودة</span>
+                <span>المدة بالأيام</span>
+              </div>
+
+              {/* Table Body */}
+              <div className="divide-y divide-[var(--border-color)]">
+                {!member.freezeLogs || member.freezeLogs.length === 0 ? (
+                  <div className="p-8 text-center text-xs text-[var(--text-muted)] font-bold">
+                    لا يوجد أي سجل تجميد سابق للاعب.
+                  </div>
+                ) : (
+                  member.freezeLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="grid grid-cols-3 px-5 py-4 text-xs font-bold items-center"
+                    >
+                      <span className="text-[var(--text-primary)]">
+                        {formatDate(log.freezeStart)}
+                      </span>
+                      <span className="text-[var(--text-secondary)]">
+                        {log.freezeEnd
+                          ? formatDate(log.freezeEnd)
+                          : "ما زال مجمداً"}
+                      </span>
+                      <span className="font-extrabold text-[var(--text-primary)]">
+                        {log.durationDays !== null
+                          ? `${log.durationDays} يوم`
+                          : "—"}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Modals binding */}
+      <MemberModal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        onSave={handleEditSave}
+        memberToEdit={member}
+        packages={packages}
+      />
+
+      <RenewModal
+        open={renewOpen}
+        onClose={() => setRenewOpen(false)}
+        onRenew={handleRenewConfirm}
+        member={member}
+        packages={packages}
+      />
+
+      <ConfirmModal
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDeleteConfirm}
+        title="حذف لاعب"
+        description={`هل أنت متأكد من رغبتك في حذف اللاعب "${member.name}"؟ لا يمكن التراجع عن هذا الإجراء وسيتم مسح كافة سجلاته بشكل نهائي.`}
+      />
+    </div>
+  );
+}

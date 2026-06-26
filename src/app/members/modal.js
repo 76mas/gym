@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { Form, Input, Select,DatePicker } from "antd";
+import { useEffect, useState } from "react";
+import { Form, Input, Select, DatePicker, Checkbox, InputNumber } from "antd";
 import Modal from "@/components/Modal";
+import dayjs from "dayjs";
 
 const MemberIcon = () => (
   <svg
@@ -23,30 +24,26 @@ const MemberIcon = () => (
 export default function MemberModal({ open, onClose, onSave, memberToEdit, packages }) {
   const [form] = Form.useForm();
   const isEdit = !!memberToEdit;
+  const [customDates, setCustomDates] = useState(false);
 
   useEffect(() => {
     if (open) {
       if (memberToEdit) {
-        // Prefill values
-        const fmtDate = (d) => {
-          if (!d) return "";
-          const dateObj = new Date(d);
-          return isNaN(dateObj.getTime()) ? "" : dateObj.toISOString().split("T")[0];
-        };
-
         form.setFieldsValue({
           name: memberToEdit.name,
           phone: memberToEdit.phone,
           packageId: memberToEdit.package?.id || "",
           status: memberToEdit.status,
-          startDate: fmtDate(memberToEdit.startDate),
-          endDate: fmtDate(memberToEdit.endDate),
+          startDate: memberToEdit.startDate ? dayjs(memberToEdit.startDate) : null,
+          endDate: memberToEdit.endDate ? dayjs(memberToEdit.endDate) : null,
         });
+        setCustomDates(true);
       } else {
         form.resetFields();
+        setCustomDates(false);
         // Set default start date to today
         form.setFieldsValue({
-          startDate: new Date().toISOString().split("T")[0],
+          startDate: dayjs(),
           status: "ACTIVE",
         });
       }
@@ -56,24 +53,26 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
   const handlePackageChange = (packageId) => {
     const selectedPkg = packages.find((p) => p.id === packageId);
     const startDateVal = form.getFieldValue("startDate");
-    if (selectedPkg && startDateVal) {
-      const start = new Date(startDateVal);
-      const end = new Date(start.getTime() + selectedPkg.durationDays * 24 * 60 * 60 * 1000);
+    if (selectedPkg) {
       form.setFieldsValue({
-        endDate: end.toISOString().split("T")[0],
+        pricePaid: selectedPkg.price,
+      });
+    }
+    if (selectedPkg && startDateVal) {
+      const end = dayjs(startDateVal).add(selectedPkg.durationDays, "day");
+      form.setFieldsValue({
+        endDate: end,
       });
     }
   };
 
-  const handleStartDateChange = (e) => {
-    const startVal = e.target.value;
+  const handleStartDateChange = (date) => {
     const packageId = form.getFieldValue("packageId");
     const selectedPkg = packages.find((p) => p.id === packageId);
-    if (startVal && selectedPkg) {
-      const start = new Date(startVal);
-      const end = new Date(start.getTime() + selectedPkg.durationDays * 24 * 60 * 60 * 1000);
+    if (date && selectedPkg) {
+      const end = dayjs(date).add(selectedPkg.durationDays, "day");
       form.setFieldsValue({
-        endDate: end.toISOString().split("T")[0],
+        endDate: end,
       });
     }
   };
@@ -89,8 +88,9 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
         phone: values.phone.trim(),
         status: values.status,
         package: selectedPkg || null,
-        startDate: values.startDate ? new Date(values.startDate) : new Date(),
-        endDate: values.endDate ? new Date(values.endDate) : new Date(),
+        startDate: (customDates || isEdit) && values.startDate ? values.startDate.toDate() : undefined,
+        endDate: (customDates || isEdit) && values.endDate ? values.endDate.toDate() : undefined,
+        pricePaid: values.pricePaid ? parseFloat(values.pricePaid) : undefined,
       });
 
       form.resetFields();
@@ -192,33 +192,63 @@ export default function MemberModal({ open, onClose, onSave, memberToEdit, packa
           </Form.Item>
         </div>
 
-        {/* <div className="grid grid-cols-2 gap-4">
+        {!isEdit && (
           <Form.Item
-            label="تاريخ بدء الاشتراك"
-            name="startDate"
+            label="المبلغ المدفوع (د.ع)"
+            name="pricePaid"
             rules={[
               {
                 required: true,
-                message: "يرجى اختيار تاريخ البدء",
+                message: "يرجى إدخال المبلغ المدفوع",
               },
             ]}
           >
-            <Input type="date" onChange={handleStartDateChange} />
+            <InputNumber
+              style={{ width: "100%" }}
+              formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+              parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
+              placeholder="المبلغ الفعلي المستحصل من اللاعب"
+            />
           </Form.Item>
+        )}
 
-          <Form.Item
-            label="تاريخ انتهاء الاشتراك"
-            name="endDate"
-            rules={[
-              {
-                required: true,
-                message: "يرجى اختيار تاريخ الانتهاء",
-              },
-            ]}
-          >
-            <Input type="date" />
+        {!isEdit && (
+          <Form.Item name="customDates" valuePropName="checked" className="mb-4">
+            <Checkbox checked={customDates} onChange={(e) => setCustomDates(e.target.checked)}>
+              تحديد تواريخ الاشتراك يدوياً (لتسجيل اللاعبين القدامى)
+            </Checkbox>
           </Form.Item>
-        </div> */}
+        )}
+
+        {(customDates || isEdit) && (
+          <div className="grid grid-cols-2 gap-4">
+            <Form.Item
+              label="تاريخ بدء الاشتراك"
+              name="startDate"
+              rules={[
+                {
+                  required: true,
+                  message: "يرجى اختيار تاريخ البدء",
+                },
+              ]}
+            >
+              <DatePicker style={{ width: "100%" }} format="YYYY-MM-DD" onChange={handleStartDateChange} />
+            </Form.Item>
+
+            <Form.Item
+              label="تاريخ انتهاء الاشتراك"
+              name="endDate"
+              rules={[
+                {
+                  required: true,
+                  message: "يرجى اختيار تاريخ الانتهاء",
+                },
+              ]}
+            >
+              <DatePicker style={{ width: "100%" }} format="YYYY-MM-DD" />
+            </Form.Item>
+          </div>
+        )}
       </Form>
     </Modal>
   );

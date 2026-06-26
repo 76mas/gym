@@ -3,13 +3,19 @@
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
 
-export async function getMembers(page = 1, limit = 10, search = "", statusFilter = "ALL") {
+export async function getMembers(
+  page = 1,
+  limit = 10,
+  search = "",
+  statusFilter = "ALL"
+) {
   try {
     const admin = await verifyAuth();
 
     // Build conditional query filters
     const where = {
       gymId: admin.id,
+      deletedAt: null,
     };
 
     if (search) {
@@ -21,48 +27,54 @@ export async function getMembers(page = 1, limit = 10, search = "", statusFilter
 
     if (statusFilter !== "ALL") {
       where.status = statusFilter;
+      where.deletedAt = null;
     }
 
     const skip = (page - 1) * limit;
 
     const today = new Date();
     const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const fourteenDaysAhead = new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000);
+    const fourteenDaysAhead = new Date(
+      today.getTime() + 14 * 24 * 60 * 60 * 1000
+    );
 
     // Fetch members, total count, recently expired, and expiring soon inside a transaction
-    const [members, totalCount, recentlyExpired, expiringSoon] = await prisma.$transaction([
-      prisma.member.findMany({
-        where,
-        include: { package: true },
-        orderBy: { createdAt: "desc" },
-        skip,
-        take: limit,
-      }),
-      prisma.member.count({ where }),
-      prisma.member.findMany({
-        where: {
-          gymId: admin.id,
-          endDate: {
-            gte: thirtyDaysAgo,
-            lt: today,
+    const [members, totalCount, recentlyExpired, expiringSoon] =
+      await prisma.$transaction([
+        prisma.member.findMany({
+          where,
+          include: { package: true },
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: limit,
+        }),
+        prisma.member.count({ where }),
+        prisma.member.findMany({
+          where: {
+            gymId: admin.id,
+            deletedAt: null,
+            endDate: {
+              gte: thirtyDaysAgo,
+              lt: today,
+            },
           },
-        },
-        orderBy: { endDate: "desc" },
-        take: 5,
-      }),
-      prisma.member.findMany({
-        where: {
-          gymId: admin.id,
-          status: "ACTIVE",
-          endDate: {
-            gte: today,
-            lte: fourteenDaysAhead,
+          orderBy: { endDate: "desc" },
+          take: 5,
+        }),
+        prisma.member.findMany({
+          where: {
+            gymId: admin.id,
+            status: "ACTIVE",
+            deletedAt: null,
+            endDate: {
+              gte: today,
+              lte: fourteenDaysAhead,
+            },
           },
-        },
-        orderBy: { endDate: "asc" },
-        take: 5,
-      }),
-    ]);
+          orderBy: { endDate: "asc" },
+          take: 5,
+        }),
+      ]);
 
     return {
       success: true,
@@ -82,7 +94,7 @@ export async function getPackages() {
   try {
     const admin = await verifyAuth();
     const packages = await prisma.package.findMany({
-      where: { gymId: admin.id },
+      where: { gymId: admin.id, deletedAt: null },
     });
     return { success: true, packages: JSON.parse(JSON.stringify(packages)) };
   } catch (error) {
@@ -95,7 +107,7 @@ export async function getPackages() {
 export async function createMember(data) {
   try {
     const admin = await verifyAuth();
-    
+
     const packageId = data.packageId || data.package?.id;
 
     // Find the package to check duration
@@ -106,20 +118,40 @@ export async function createMember(data) {
       return { success: false, error: "الباقة المختارة غير موجودة" };
     }
 
-    const startDate = new Date();
-    const endDate = new Date(startDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000);
+    const startDate = data.startDate ? new Date(data.startDate) : new Date();
+    const endDate = data.endDate
+      ? new Date(data.endDate)
+      : new Date(startDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000);
+    const pricePaid =
+      data.pricePaid !== undefined && data.pricePaid !== null
+        ? parseFloat(data.pricePaid)
+        : pkg.price;
 
-    const newMember = await prisma.member.create({
-      data: {
-        gymId: admin.id,
-        name: data.name,
-        phone: data.phone,
-        packageId: packageId,
-        startDate,
-        endDate,
-        status: data.status || "ACTIVE",
-      },
-      include: { package: true },
+    const newMember = await prisma.$transaction(async (tx) => {
+      const member = await tx.member.create({
+        data: {
+          gymId: admin.id,
+          name: data.name,
+          phone: data.phone,
+          packageId: packageId,
+          startDate,
+          endDate,
+          status: data.status || "ACTIVE",
+        },
+        include: { package: true },
+      });
+
+      await tx.subscription.create({
+        data: {
+          memberId: member.id,
+          packageId: packageId,
+          pricePaid,
+          startDate,
+          endDate,
+        },
+      });
+
+      return member;
     });
 
     return { success: true, member: JSON.parse(JSON.stringify(newMember)) };
@@ -133,11 +165,11 @@ export async function createMember(data) {
 export async function updateMember(memberId, data) {
   try {
     const admin = await verifyAuth();
-    
+
     const currentMember = await prisma.member.findUnique({
       where: { id: memberId },
     });
-    
+
     if (!currentMember || currentMember.gymId !== admin.id) {
       return { success: false, error: "المشترك غير موجود" };
     }
@@ -150,7 +182,7 @@ export async function updateMember(memberId, data) {
 
     const packageId = data.packageId || data.package?.id;
 
-    // If packageId is changing, recalculate dates
+    // If packageId is changing, recalculate dates and log a subscription
     if (packageId && packageId !== currentMember.packageId) {
       const pkg = await prisma.package.findUnique({
         where: { id: packageId },
@@ -159,7 +191,31 @@ export async function updateMember(memberId, data) {
         updateData.packageId = packageId;
         const start = new Date();
         updateData.startDate = start;
-        updateData.endDate = new Date(start.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000);
+        updateData.endDate = new Date(
+          start.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
+        );
+
+        const updated = await prisma.$transaction(async (tx) => {
+          const member = await tx.member.update({
+            where: { id: memberId },
+            data: updateData,
+            include: { package: true },
+          });
+
+          await tx.subscription.create({
+            data: {
+              memberId,
+              packageId,
+              pricePaid: pkg.price,
+              startDate: start,
+              endDate: updateData.endDate,
+            },
+          });
+
+          return member;
+        });
+
+        return { success: true, member: JSON.parse(JSON.stringify(updated)) };
       }
     }
 
@@ -180,17 +236,20 @@ export async function updateMember(memberId, data) {
 export async function deleteMember(memberId) {
   try {
     const admin = await verifyAuth();
-    
+
     const member = await prisma.member.findUnique({
-      where: { id: memberId },
+      where: { id: memberId, deletedAt: null },
     });
 
     if (!member || member.gymId !== admin.id) {
       return { success: false, error: "المشترك غير موجود" };
     }
 
-    await prisma.member.delete({
+    await prisma.member.update({
       where: { id: memberId },
+      data: {
+        deletedAt: new Date(),
+      },
     });
 
     return { success: true };
@@ -201,14 +260,14 @@ export async function deleteMember(memberId) {
   }
 }
 
-export async function renewMember(memberId, packageId) {
+export async function renewMember(memberId, packageId, pricePaid) {
   try {
     const admin = await verifyAuth();
-    
+
     const member = await prisma.member.findUnique({
       where: { id: memberId },
     });
-    
+
     if (!member || member.gymId !== admin.id) {
       return { success: false, error: "المشترك غير موجود" };
     }
@@ -222,34 +281,57 @@ export async function renewMember(memberId, packageId) {
 
     const today = new Date();
     const previousEndDate = new Date(member.endDate);
-    
+
     let newStartDate;
     let newEndDate;
-    
+
     // Core calculation logic:
     // potentialEndDate = previousEndDate + durationDays
-    const potentialEndDate = new Date(previousEndDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000);
-    
+    const potentialEndDate = new Date(
+      previousEndDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
+    );
+
     if (potentialEndDate <= today) {
       // If the player expired longer than the new package duration, start from today
       newStartDate = today;
-      newEndDate = new Date(today.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000);
+      newEndDate = new Date(
+        today.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
+      );
     } else {
       // Standard renewal: start from previous end date, adding duration days
       newStartDate = previousEndDate;
       newEndDate = potentialEndDate;
     }
 
-    const updated = await prisma.member.update({
-      where: { id: memberId },
-      data: {
-        packageId: packageId,
-        startDate: newStartDate,
-        endDate: newEndDate,
-        status: "ACTIVE",
-        lastSuspendedAt: null, // Reset suspend date upon renewal
-      },
-      include: { package: true },
+    const resolvedPricePaid =
+      pricePaid !== undefined && pricePaid !== null
+        ? parseFloat(pricePaid)
+        : pkg.price;
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const memberUpdated = await tx.member.update({
+        where: { id: memberId },
+        data: {
+          packageId: packageId,
+          startDate: newStartDate,
+          endDate: newEndDate,
+          status: "ACTIVE",
+          lastSuspendedAt: null, // Reset suspend date upon renewal
+        },
+        include: { package: true },
+      });
+
+      await tx.subscription.create({
+        data: {
+          memberId: memberId,
+          packageId: packageId,
+          pricePaid: resolvedPricePaid,
+          startDate: newStartDate,
+          endDate: newEndDate,
+        },
+      });
+
+      return memberUpdated;
     });
 
     return { success: true, member: JSON.parse(JSON.stringify(updated)) };
@@ -257,5 +339,155 @@ export async function renewMember(memberId, packageId) {
     console.error("renewMember error:", error);
     if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
     return { success: false, error: "حدث خطأ أثناء تجديد الاشتراك" };
+  }
+}
+
+export async function getMemberSubscriptions(memberId) {
+  try {
+    const admin = await verifyAuth();
+
+    const member = await prisma.member.findUnique({
+      where: { id: memberId },
+    });
+
+    if (!member || member.gymId !== admin.id) {
+      return { success: false, error: "المشترك غير موجود" };
+    }
+
+    const subscriptions = await prisma.subscription.findMany({
+      where: { memberId },
+      include: { package: true },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const totalPaid = subscriptions.reduce(
+      (sum, sub) => sum + sub.pricePaid,
+      0
+    );
+
+    return {
+      success: true,
+      subscriptions: JSON.parse(JSON.stringify(subscriptions)),
+      totalPaid,
+    };
+  } catch (error) {
+    console.error("getMemberSubscriptions error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء جلب سجل الاشتراكات" };
+  }
+}
+
+export async function freezeMember(memberId) {
+  try {
+    const admin = await verifyAuth();
+
+    const member = await prisma.member.findUnique({
+      where: { id: memberId },
+    });
+
+    if (!member || member.gymId !== admin.id) {
+      return { success: false, error: "المشترك غير موجود" };
+    }
+
+    if (member.status === "SUSPENDED") {
+      return { success: false, error: "اللاعب مجمد بالفعل" };
+    }
+
+    const now = new Date();
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const memberUpdated = await tx.member.update({
+        where: { id: memberId },
+        data: {
+          status: "SUSPENDED",
+          lastSuspendedAt: now,
+        },
+        include: { package: true },
+      });
+
+      await tx.freezeLog.create({
+        data: {
+          memberId,
+          freezeStart: now,
+        },
+      });
+
+      return memberUpdated;
+    });
+
+    return { success: true, member: JSON.parse(JSON.stringify(updated)) };
+  } catch (error) {
+    console.error("freezeMember error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء تجميد المشترك" };
+  }
+}
+
+export async function unfreezeMember(memberId) {
+  try {
+    const admin = await verifyAuth();
+
+    const member = await prisma.member.findUnique({
+      where: { id: memberId },
+    });
+
+    if (!member || member.gymId !== admin.id) {
+      return { success: false, error: "المشترك غير موجود" };
+    }
+
+    if (member.status !== "SUSPENDED") {
+      return { success: false, error: "اللاعب ليس مجمداً" };
+    }
+
+    const now = new Date();
+    const freezeStart = member.lastSuspendedAt
+      ? new Date(member.lastSuspendedAt)
+      : new Date();
+
+    // Calculate duration in days
+    const diffTime = Math.abs(now - freezeStart);
+    const diffDays = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24))); // Minimum 1 day
+
+    // Extend endDate by diffDays
+    const currentEndDate = new Date(member.endDate);
+    const newEndDate = new Date(
+      currentEndDate.getTime() + diffDays * 24 * 60 * 60 * 1000
+    );
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const memberUpdated = await tx.member.update({
+        where: { id: memberId },
+        data: {
+          status: "ACTIVE",
+          lastSuspendedAt: null,
+          endDate: newEndDate,
+        },
+        include: { package: true },
+      });
+
+      // Find the latest active freeze log for this member
+      const activeLog = await tx.freezeLog.findFirst({
+        where: { memberId, freezeEnd: null },
+        orderBy: { freezeStart: "desc" },
+      });
+
+      if (activeLog) {
+        await tx.freezeLog.update({
+          where: { id: activeLog.id },
+          data: {
+            freezeEnd: now,
+            durationDays: diffDays,
+          },
+        });
+      }
+
+      return memberUpdated;
+    });
+
+    return { success: true, member: JSON.parse(JSON.stringify(updated)) };
+  } catch (error) {
+    console.error("unfreezeMember error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء إلغاء تجميد المشترك" };
   }
 }

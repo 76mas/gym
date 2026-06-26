@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   demoWorkoutPlans,
 } from "../lib/demoData";
@@ -562,12 +563,14 @@ export default function Dashboard() {
                         {initials}
                       </div>
                       <div>
-                        <p
-                          style={{ color: "var(--text-primary)" }}
-                          className="text-[14px] font-bold leading-tight"
-                        >
-                          {member.name}
-                        </p>
+                        <Link href={`/members/${member.id}`} className="hover:underline decoration-violet-500">
+                          <p
+                            style={{ color: "var(--text-primary)" }}
+                            className="text-[14px] font-bold leading-tight"
+                          >
+                            {member.name}
+                          </p>
+                        </Link>
                         <p
                           style={{ color: "var(--text-muted)" }}
                           className="text-[13px] font-medium"
@@ -681,9 +684,11 @@ export default function Dashboard() {
                         {initials}
                       </div>
                       <div className="flex flex-col">
-                        <span style={{ color: "var(--text-primary)" }} className="text-[14px] font-bold leading-tight">
-                          {member.name}
-                        </span>
+                        <Link href={`/members/${member.id}`} className="hover:underline decoration-violet-500">
+                          <span style={{ color: "var(--text-primary)" }} className="text-[14px] font-bold leading-tight">
+                            {member.name}
+                          </span>
+                        </Link>
                         <span style={{ color: "var(--text-muted)" }} className="text-[12px] font-medium mt-0.5" dir="ltr">
                           {member.phone}
                         </span>

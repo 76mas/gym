@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import Link from "next/link";
 import { Select, message } from "antd";
 import MemberModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
 import RenewModal from "./renewModal";
+import HistoryModal from "./historyModal";
 import {
   getMembers,
   getPackages,
@@ -172,6 +174,28 @@ const RenewIcon = () => (
       strokeLinejoin="round"
       d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
     />
+  </svg>
+);
+
+const EyeIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+    >
+      <path d="M12 17c4.227 0 6.334-3.491 6.913-4.64a.8.8 0 0 0 0-.722C18.334 10.49 16.227 7 12 7s-6.334 3.49-6.913 4.638a.8.8 0 0 0 0 .723C5.666 13.509 7.773 17 12 17" />
+      <circle cx="12" cy="11.999" r="2" />
+      <path d="M21.5 7.5c-.091-1.846-.365-2.997-1.184-3.816c-.819-.818-1.97-1.092-3.816-1.184m-14 5c.092-1.847.365-2.998 1.184-3.816c.819-.82 1.97-1.093 3.816-1.184m14 14c-.091 1.846-.365 2.997-1.184 3.816s-1.97 1.092-3.816 1.184m-14-5c.092 1.847.365 2.998 1.184 3.817c.819.818 1.97 1.092 3.816 1.184" />
+    </g>
   </svg>
 );
 
@@ -380,7 +404,14 @@ function AlertCard({ title, subtitle, members, accentColor, icon, onRenew }) {
           >
             {title}
           </h3>
-          <p style={{ color: "var(--text-muted)", fontSize: "11px", margin: 0, marginTop: "2px" }}>
+          <p
+            style={{
+              color: "var(--text-muted)",
+              fontSize: "11px",
+              margin: 0,
+              marginTop: "2px",
+            }}
+          >
             {subtitle}
           </p>
         </div>
@@ -453,15 +484,27 @@ function AlertCard({ title, subtitle, members, accentColor, icon, onRenew }) {
                       {m.name}
                     </p>
                     <p
-                      style={{ color: "var(--text-muted)", fontSize: "11.5px", margin: 0, marginTop: "1px" }}
+                      style={{
+                        color: "var(--text-muted)",
+                        fontSize: "11.5px",
+                        margin: 0,
+                        marginTop: "1px",
+                      }}
                     >
                       {m.package?.name || "—"}
                     </p>
                   </div>
                 </div>
-                
+
                 {/* Days Left Badge & Renew Action button */}
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    flexShrink: 0,
+                  }}
+                >
                   <DaysLeftBadge days={days} />
                   {onRenew && (
                     <button
@@ -481,12 +524,16 @@ function AlertCard({ title, subtitle, members, accentColor, icon, onRenew }) {
                         transition: "all 0.2s",
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.background = "rgba(16,185,129,0.15)";
-                        e.currentTarget.style.borderColor = "rgba(16,185,129,0.3)";
+                        e.currentTarget.style.background =
+                          "rgba(16,185,129,0.15)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(16,185,129,0.3)";
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.background = "rgba(16,185,129,0.08)";
-                        e.currentTarget.style.borderColor = "rgba(16,185,129,0.15)";
+                        e.currentTarget.style.background =
+                          "rgba(16,185,129,0.08)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(16,185,129,0.15)";
                       }}
                     >
                       <RenewIcon />
@@ -540,7 +587,12 @@ export default function MembersPage() {
     async function loadMembers() {
       setLoading(true);
       try {
-        const resMembers = await getMembers(currentPage, pageSize, search, statusFilter);
+        const resMembers = await getMembers(
+          currentPage,
+          pageSize,
+          search,
+          statusFilter
+        );
         if (resMembers.success) {
           setMembers(resMembers.members);
           setTotalCount(resMembers.totalCount);
@@ -557,9 +609,12 @@ export default function MembersPage() {
       }
     }
 
-    const debounceFetch = setTimeout(() => {
-      loadMembers();
-    }, search ? 400 : 0);
+    const debounceFetch = setTimeout(
+      () => {
+        loadMembers();
+      },
+      search ? 400 : 0
+    );
 
     return () => clearTimeout(debounceFetch);
   }, [currentPage, search, statusFilter]);
@@ -657,7 +712,11 @@ export default function MembersPage() {
   const handleRenewConfirm = async (memberId, renewData) => {
     setLoading(true);
     try {
-      const res = await renewMember(memberId, renewData.package.id);
+      const res = await renewMember(
+        memberId,
+        renewData.package.id,
+        renewData.pricePaid
+      );
       if (res.success) {
         setMembers((prev) =>
           prev.map((m) => (m.id === memberId ? res.member : m))
@@ -679,7 +738,10 @@ export default function MembersPage() {
       <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-16 justify-center items-center min-h-[60vh] select-none">
         <div className="relative flex flex-col items-center">
           <div className="w-16 h-16 rounded-full border-4 border-[var(--accent-violet)] border-t-transparent animate-spin mb-4" />
-          <p style={{ color: "var(--text-secondary)" }} className="text-[16px] font-bold animate-pulse text-center">
+          <p
+            style={{ color: "var(--text-secondary)" }}
+            className="text-[16px] font-bold animate-pulse text-center"
+          >
             جاري تحميل المشتركين...
           </p>
         </div>
@@ -692,10 +754,16 @@ export default function MembersPage() {
       {/* ── Page Header ─────────────────────────────────────────────── */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 style={{ color: "var(--text-primary)" }} className="text-2xl font-black">
+          <h1
+            style={{ color: "var(--text-primary)" }}
+            className="text-2xl font-black"
+          >
             اللاعبون
           </h1>
-          <p style={{ color: "var(--text-secondary)" }} className="text-sm mt-0.5">
+          <p
+            style={{ color: "var(--text-secondary)" }}
+            className="text-sm mt-0.5"
+          >
             إجمالي {members.length} لاعب مسجل في النظام
           </p>
         </div>
@@ -799,7 +867,9 @@ export default function MembersPage() {
             <Select
               value={statusFilter}
               onChange={(value) => setStatusFilter(value)}
-              suffixIcon={<ChevronDownIcon style={{ color: "var(--text-secondary)" }} />}
+              suffixIcon={
+                <ChevronDownIcon style={{ color: "var(--text-secondary)" }} />
+              }
               style={{
                 width: "100%",
                 fontWeight: "600",
@@ -860,7 +930,7 @@ export default function MembersPage() {
             background: "var(--bg-elevated)",
             borderBottom: "1px solid var(--border-color)",
             display: "grid",
-            gridTemplateColumns: "2.4fr 1.6fr 1.2fr 1.1fr 1fr 120px",
+            gridTemplateColumns: "2.3fr 1.5fr 1.2fr 1.1fr 1fr 150px",
             padding: "14px 20px",
             gap: "8px",
           }}
@@ -904,7 +974,7 @@ export default function MembersPage() {
                   key={member.id}
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "2.4fr 1.6fr 1.2fr 1.1fr 1fr 120px",
+                    gridTemplateColumns: "2.3fr 1.5fr 1.2fr 1.1fr 1fr 150px",
                     padding: "14px 20px",
                     gap: "8px",
                     alignItems: "center",
@@ -934,19 +1004,24 @@ export default function MembersPage() {
                   >
                     <MemberAvatar name={member.name} />
                     <div style={{ minWidth: 0 }}>
-                      <p
-                        style={{
-                          color: "var(--text-primary)",
-                          fontSize: "15px",
-                          fontWeight: "700",
-                          margin: 0,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
+                      <Link
+                        href={`/members/${member.id}`}
+                        className="hover:underline decoration-violet-500"
                       >
-                        {member.name}
-                      </p>
+                        <p
+                          style={{
+                            color: "var(--text-primary)",
+                            fontSize: "15px",
+                            fontWeight: "700",
+                            margin: 0,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {member.name}
+                        </p>
+                      </Link>
                       <p
                         style={{
                           color: "var(--text-secondary)",
@@ -975,7 +1050,13 @@ export default function MembersPage() {
                   </p>
 
                   {/* End date */}
-                  <p style={{ color: "var(--text-muted)", fontSize: "14px", margin: 0 }}>
+                  <p
+                    style={{
+                      color: "var(--text-muted)",
+                      fontSize: "14px",
+                      margin: 0,
+                    }}
+                  >
                     {formatDate(member.endDate)}
                   </p>
 
@@ -1028,6 +1109,38 @@ export default function MembersPage() {
                     >
                       <RenewIcon />
                     </button>
+
+                    <Link
+                      href={`/members/${member.id}`}
+                      title="سجل الاشتراكات والمدفوعات"
+                      style={{
+                        background: "rgba(59,130,246,0.08)",
+                        border: "1px solid rgba(59,130,246,0.15)",
+                        color: "#60a5fa",
+                        width: "32px",
+                        height: "32px",
+                        borderRadius: "9px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        transition: "all 0.2s",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background =
+                          "rgba(59,130,246,0.15)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(59,130,246,0.3)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background =
+                          "rgba(59,130,246,0.08)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(59,130,246,0.15)";
+                      }}
+                    >
+                      <EyeIcon />
+                    </Link>
                     <button
                       onClick={() => handleEditClick(member)}
                       title="تعديل"
@@ -1110,7 +1223,13 @@ export default function MembersPage() {
               textAlign: "center",
             }}
           >
-            <p style={{ color: "var(--text-secondary)", fontSize: "13px", margin: 0 }}>
+            <p
+              style={{
+                color: "var(--text-secondary)",
+                fontSize: "13px",
+                margin: 0,
+              }}
+            >
               لا توجد نتائج تطابق البحث
             </p>
           </div>
@@ -1133,10 +1252,22 @@ export default function MembersPage() {
                   <div className="flex items-center gap-3">
                     <MemberAvatar name={member.name} />
                     <div className="flex flex-col min-w-0">
-                      <span style={{ color: "var(--text-primary)" }} className="text-[14px] font-bold leading-tight truncate max-w-[170px]">
-                        {member.name}
-                      </span>
-                      <span style={{ color: "var(--text-muted)" }} className="text-[12px] font-medium mt-0.5" dir="ltr">
+                      <Link
+                        href={`/members/${member.id}`}
+                        className="hover:underline decoration-violet-500"
+                      >
+                        <span
+                          style={{ color: "var(--text-primary)" }}
+                          className="text-[14px] font-bold leading-tight truncate max-w-[170px]"
+                        >
+                          {member.name}
+                        </span>
+                      </Link>
+                      <span
+                        style={{ color: "var(--text-muted)" }}
+                        className="text-[12px] font-medium mt-0.5"
+                        dir="ltr"
+                      >
                         {member.phone}
                       </span>
                     </div>
@@ -1147,23 +1278,37 @@ export default function MembersPage() {
                 </div>
 
                 {/* Divider */}
-                <div style={{ height: "1px", background: "var(--border-color)" }} />
+                <div
+                  style={{ height: "1px", background: "var(--border-color)" }}
+                />
 
                 {/* Middle: Package & Expiration info */}
                 <div className="grid grid-cols-2 gap-3 text-right">
                   <div>
-                    <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-wider mb-0.5">
+                    <p
+                      style={{ color: "var(--text-muted)" }}
+                      className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
+                    >
                       الباقة المشترك بها
                     </p>
-                    <p style={{ color: "var(--text-secondary)" }} className="text-[13px] font-bold leading-tight line-clamp-1">
+                    <p
+                      style={{ color: "var(--text-secondary)" }}
+                      className="text-[13px] font-bold leading-tight line-clamp-1"
+                    >
                       {member.package?.name || "—"}
                     </p>
                   </div>
                   <div>
-                    <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-wider mb-0.5">
+                    <p
+                      style={{ color: "var(--text-muted)" }}
+                      className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
+                    >
                       تاريخ انتهاء الاشتراك
                     </p>
-                    <p style={{ color: "var(--text-secondary)" }} className="text-[13px] font-bold leading-tight">
+                    <p
+                      style={{ color: "var(--text-secondary)" }}
+                      className="text-[13px] font-bold leading-tight"
+                    >
                       {formatDate(member.endDate)}
                     </p>
                   </div>
@@ -1171,14 +1316,19 @@ export default function MembersPage() {
 
                 {/* Row for Days Left Badge */}
                 <div className="flex items-center justify-between mt-0.5">
-                  <span style={{ color: "var(--text-muted)" }} className="text-[11px] font-bold">
+                  <span
+                    style={{ color: "var(--text-muted)" }}
+                    className="text-[11px] font-bold"
+                  >
                     الوقت المتبقي:
                   </span>
                   <DaysLeftBadge days={days} />
                 </div>
 
                 {/* Divider for Actions */}
-                <div style={{ height: "1px", background: "var(--border-color)" }} />
+                <div
+                  style={{ height: "1px", background: "var(--border-color)" }}
+                />
 
                 {/* Bottom: Action Buttons */}
                 <div className="flex items-center gap-2 mt-1">
@@ -1189,29 +1339,68 @@ export default function MembersPage() {
                       border: "1px solid rgba(16,185,129,0.15)",
                       color: "var(--accent-emerald)",
                       borderRadius: "12px",
-                      padding: "8px 12px",
-                      fontSize: "12px",
+                      padding: "8px 10px",
+                      fontSize: "11px",
                       fontWeight: "700",
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      gap: "6px",
+                      gap: "4px",
                       flex: 1,
                       transition: "all 0.2s",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(16,185,129,0.15)";
-                      e.currentTarget.style.borderColor = "rgba(16,185,129,0.3)";
+                      e.currentTarget.style.background =
+                        "rgba(16,185,129,0.15)";
+                      e.currentTarget.style.borderColor =
+                        "rgba(16,185,129,0.3)";
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(16,185,129,0.08)";
-                      e.currentTarget.style.borderColor = "rgba(16,185,129,0.15)";
+                      e.currentTarget.style.background =
+                        "rgba(16,185,129,0.08)";
+                      e.currentTarget.style.borderColor =
+                        "rgba(16,185,129,0.15)";
                     }}
                   >
                     <RenewIcon />
                     <span>تجديد</span>
                   </button>
+
+                  <Link
+                    href={`/members/${member.id}`}
+                    style={{
+                      background: "rgba(59,130,246,0.08)",
+                      border: "1px solid rgba(59,130,246,0.15)",
+                      color: "#60a5fa",
+                      borderRadius: "12px",
+                      padding: "8px 10px",
+                      fontSize: "11px",
+                      fontWeight: "700",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "4px",
+                      flex: 1,
+                      transition: "all 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background =
+                        "rgba(59,130,246,0.15)";
+                      e.currentTarget.style.borderColor =
+                        "rgba(59,130,246,0.3)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background =
+                        "rgba(59,130,246,0.08)";
+                      e.currentTarget.style.borderColor =
+                        "rgba(59,130,246,0.15)";
+                    }}
+                  >
+                    <EyeIcon />
+                    <span>عرض</span>
+                  </Link>
 
                   <button
                     onClick={() => handleEditClick(member)}
@@ -1220,24 +1409,28 @@ export default function MembersPage() {
                       border: "1px solid rgba(124,58,237,0.15)",
                       color: "#a78bfa",
                       borderRadius: "12px",
-                      padding: "8px 12px",
-                      fontSize: "12px",
+                      padding: "8px 10px",
+                      fontSize: "11px",
                       fontWeight: "700",
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      gap: "6px",
+                      gap: "4px",
                       flex: 1,
                       transition: "all 0.2s",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(124,58,237,0.15)";
-                      e.currentTarget.style.borderColor = "rgba(124,58,237,0.3)";
+                      e.currentTarget.style.background =
+                        "rgba(124,58,237,0.15)";
+                      e.currentTarget.style.borderColor =
+                        "rgba(124,58,237,0.3)";
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(124,58,237,0.08)";
-                      e.currentTarget.style.borderColor = "rgba(124,58,237,0.15)";
+                      e.currentTarget.style.background =
+                        "rgba(124,58,237,0.08)";
+                      e.currentTarget.style.borderColor =
+                        "rgba(124,58,237,0.15)";
                     }}
                   >
                     <EditIcon />
@@ -1270,7 +1463,8 @@ export default function MembersPage() {
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = "rgba(239,68,68,0.08)";
-                      e.currentTarget.style.borderColor = "rgba(239,68,68,0.15)";
+                      e.currentTarget.style.borderColor =
+                        "rgba(239,68,68,0.15)";
                     }}
                   >
                     <TrashIcon />
@@ -1299,8 +1493,17 @@ export default function MembersPage() {
           }}
         >
           {/* Info */}
-          <p style={{ color: "var(--text-secondary)", fontSize: "12px", margin: 0, fontWeight: "600" }}>
-            عرض {(currentPage - 1) * pageSize + 1} - {Math.min(currentPage * pageSize, filtered.length)} من أصل {filtered.length} لاعب
+          <p
+            style={{
+              color: "var(--text-secondary)",
+              fontSize: "12px",
+              margin: 0,
+              fontWeight: "600",
+            }}
+          >
+            عرض {(currentPage - 1) * pageSize + 1} -{" "}
+            {Math.min(currentPage * pageSize, filtered.length)} من أصل{" "}
+            {filtered.length} لاعب
           </p>
 
           {/* Pagination Controls */}
@@ -1318,14 +1521,16 @@ export default function MembersPage() {
               >
                 السابق
               </button>
-              
+
               <span className="text-xs text-[var(--text-secondary)] font-bold px-2">
                 صفحة {currentPage} من {totalPages}
               </span>
 
               <button
                 disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
                 style={{
                   background: "transparent",
                   border: "1px solid var(--border-color)",
@@ -1381,7 +1586,11 @@ export default function MembersPage() {
         }}
         onConfirm={handleDeleteConfirm}
         title="حذف لاعب"
-        description={memberToDelete ? `هل أنت متأكد من رغبتك في حذف اللاعب "${memberToDelete.name}"؟ لا يمكن التراجع عن هذا الإجراء.` : ""}
+        description={
+          memberToDelete
+            ? `هل أنت متأكد من رغبتك في حذف اللاعب "${memberToDelete.name}"؟ لا يمكن التراجع عن هذا الإجراء.`
+            : ""
+        }
       />
 
       <RenewModal

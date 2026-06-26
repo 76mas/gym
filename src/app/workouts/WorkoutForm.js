@@ -4,11 +4,22 @@ import { useEffect, useState } from "react";
 import { Form, Input, Select } from "antd";
 
 const BackIcon = () => (
-<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-	<path d="M0 0h24v24H0z" fill="none" />
-	<path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M18.5 12H5m8 6s6-4.419 6-6s-6-6-6-6" />
-</svg>
-
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.8"
+      d="M18.5 12H5m8 6s6-4.419 6-6s-6-6-6-6"
+    />
+  </svg>
 );
 
 const TrashIcon = () => (
@@ -35,7 +46,11 @@ const PlusIcon = () => (
     strokeWidth={2.2}
     className="w-4 h-4"
   >
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 4.5v15m7.5-7.5h-15"
+    />
   </svg>
 );
 
@@ -67,7 +82,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
         title: planToEdit.title,
         notes: planToEdit.notes,
       });
-      
+
       const restoredDays = (planToEdit.days || []).map((d) => ({
         id: d.id || crypto.randomUUID(),
         dayName: d.dayName,
@@ -84,11 +99,11 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
       setDays([
         {
           id: crypto.randomUUID(),
-          dayName: "السبت (صدر وباي)",
+          dayName: " (صدر وباي)",
           exercises: [
-            { id: crypto.randomUUID(), name: "", sets: "", reps: "" }
-          ]
-        }
+            { id: crypto.randomUUID(), name: "", sets: "", reps: "" },
+          ],
+        },
       ]);
     }
   }, [planToEdit, form]);
@@ -109,9 +124,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
   };
 
   const updateDayName = (dayId, value) => {
-    setDays(
-      days.map((d) => (d.id === dayId ? { ...d, dayName: value } : d))
-    );
+    setDays(days.map((d) => (d.id === dayId ? { ...d, dayName: value } : d)));
   };
 
   const addExercise = (dayId) => {
@@ -166,19 +179,26 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
       onSave({
         ...planToEdit,
         memberId: values.memberId,
-        member: selectedMember || { id: values.memberId, name: "لاعب غير معروف" },
+        member: selectedMember || {
+          id: values.memberId,
+          name: "لاعب غير معروف",
+        },
         title: values.title.trim(),
         notes: values.notes?.trim() || "",
-        days: days.map((d) => ({
-          id: d.id,
-          dayName: d.dayName.trim(),
-          exercises: d.exercises.map((e) => ({
-            id: e.id,
-            name: e.name.trim(),
-            sets: e.sets,
-            reps: e.reps,
-          })).filter(e => e.name),
-        })).filter(d => d.dayName),
+        days: days
+          .map((d) => ({
+            id: d.id,
+            dayName: d.dayName.trim(),
+            exercises: d.exercises
+              .map((e) => ({
+                id: e.id,
+                name: e.name.trim(),
+                sets: e.sets,
+                reps: e.reps,
+              }))
+              .filter((e) => e.name),
+          }))
+          .filter((d) => d.dayName),
       });
     } catch (err) {
       console.error(err);
@@ -208,10 +228,16 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
             <BackIcon />
           </button>
           <div>
-            <h1 style={{ color: "var(--text-primary)" }} className="text-xl font-black m-0">
+            <h1
+              style={{ color: "var(--text-primary)" }}
+              className="text-xl font-black m-0"
+            >
               {isEdit ? "تعديل منهاج التدريب" : "إنشاء منهاج تدريب جديد"}
             </h1>
-            <p style={{ color: "var(--text-secondary)" }} className="text-xs m-0 mt-0.5">
+            <p
+              style={{ color: "var(--text-secondary)" }}
+              className="text-xs m-0 mt-0.5"
+            >
               قم بملء تفاصيل الأيام والتمارين المخصصة للاعب
             </p>
           </div>
@@ -259,7 +285,6 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
 
       {/* ── Main Upsert Layout ──────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        
         {/* Left Side: General Info Card */}
         <div
           style={{
@@ -268,13 +293,18 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
             borderRadius: "22px",
             padding: "24px",
           }}
-          className="lg:col-span-1 flex flex-col gap-4"
+          className="lg:col-span-1 sticky top-40 flex flex-col gap-4"
         >
           <h3 className="text-[15px] font-black text-[var(--text-primary)] mb-2 pb-2 border-b border-[var(--border-color)]">
             بيانات المنهاج الأساسية
           </h3>
 
-          <Form form={form} layout="vertical" requiredMark={false} className="gym-dark-form">
+          <Form
+            form={form}
+            layout="vertical"
+            requiredMark={false}
+            className="gym-dark-form"
+          >
             <Form.Item
               label="اللاعب المستهدف"
               name="memberId"
@@ -285,7 +315,9 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                 showSearch
                 optionFilterProp="children"
                 filterOption={(input, option) =>
-                  (option?.children || "").toLowerCase().includes(input.toLowerCase())
+                  (option?.children || "")
+                    .toLowerCase()
+                    .includes(input.toLowerCase())
                 }
                 style={{ width: "100%" }}
               >
@@ -426,21 +458,36 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                             placeholder="اسم التمرين (مثال: بنش بريس مستوي)"
                             value={exercise.name}
                             onChange={(e) =>
-                              updateExercise(day.id, exercise.id, "name", e.target.value)
+                              updateExercise(
+                                day.id,
+                                exercise.id,
+                                "name",
+                                e.target.value
+                              )
                             }
                           />
                           <Input
                             placeholder="مثال: 4"
                             value={exercise.sets}
                             onChange={(e) =>
-                              updateExercise(day.id, exercise.id, "sets", e.target.value)
+                              updateExercise(
+                                day.id,
+                                exercise.id,
+                                "sets",
+                                e.target.value
+                              )
                             }
                           />
                           <Input
                             placeholder="مثال: 12, 10, 8, 6"
                             value={exercise.reps}
                             onChange={(e) =>
-                              updateExercise(day.id, exercise.id, "reps", e.target.value)
+                              updateExercise(
+                                day.id,
+                                exercise.id,
+                                "reps",
+                                e.target.value
+                              )
                             }
                           />
                           <button
@@ -450,8 +497,14 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                             style={{
                               background: "transparent",
                               border: "none",
-                              color: day.exercises.length <= 1 ? "var(--text-muted)" : "#ef4444",
-                              cursor: day.exercises.length <= 1 ? "not-allowed" : "pointer",
+                              color:
+                                day.exercises.length <= 1
+                                  ? "var(--text-muted)"
+                                  : "#ef4444",
+                              cursor:
+                                day.exercises.length <= 1
+                                  ? "not-allowed"
+                                  : "pointer",
                               opacity: day.exercises.length <= 1 ? 0.3 : 1,
                               display: "flex",
                               alignItems: "center",
@@ -475,19 +528,28 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                           {/* Exercise Name & Trash Icon */}
                           <div className="flex gap-2 items-end">
                             <div className="flex-1 flex flex-col gap-1.5">
-                              <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">اسم التمرين</span>
+                              <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">
+                                اسم التمرين
+                              </span>
                               <Input
                                 placeholder="مثال: بنش بريس مستوي"
                                 value={exercise.name}
                                 onChange={(e) =>
-                                  updateExercise(day.id, exercise.id, "name", e.target.value)
+                                  updateExercise(
+                                    day.id,
+                                    exercise.id,
+                                    "name",
+                                    e.target.value
+                                  )
                                 }
                               />
                             </div>
                             {day.exercises.length > 1 && (
                               <button
                                 type="button"
-                                onClick={() => removeExercise(day.id, exercise.id)}
+                                onClick={() =>
+                                  removeExercise(day.id, exercise.id)
+                                }
                                 style={{
                                   background: "rgba(239, 68, 68, 0.08)",
                                   border: "1px solid rgba(239, 68, 68, 0.15)",
@@ -509,22 +571,36 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                           {/* Sets & Reps */}
                           <div className="grid grid-cols-2 gap-3">
                             <div className="flex flex-col gap-1.5">
-                              <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">الجولات</span>
+                              <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">
+                                الجولات
+                              </span>
                               <Input
                                 placeholder="مثال: 4"
                                 value={exercise.sets}
                                 onChange={(e) =>
-                                  updateExercise(day.id, exercise.id, "sets", e.target.value)
+                                  updateExercise(
+                                    day.id,
+                                    exercise.id,
+                                    "sets",
+                                    e.target.value
+                                  )
                                 }
                               />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                              <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">التكرار والوزن</span>
+                              <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">
+                                التكرار والوزن
+                              </span>
                               <Input
                                 placeholder="مثال: 12, 10, 8, 6"
                                 value={exercise.reps}
                                 onChange={(e) =>
-                                  updateExercise(day.id, exercise.id, "reps", e.target.value)
+                                  updateExercise(
+                                    day.id,
+                                    exercise.id,
+                                    "reps",
+                                    e.target.value
+                                  )
                                 }
                               />
                             </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Form, Select } from "antd";
+import { Form, Select, InputNumber } from "antd";
 import Modal from "@/components/Modal";
 
 const RenewIcon = () => (
@@ -56,6 +56,11 @@ export default function RenewModal({ open, onClose, onRenew, member, packages })
   const handlePackageChange = (packageId) => {
     const pkg = packages.find((p) => p.id === packageId);
     setSelectedPkg(pkg);
+    if (pkg) {
+      form.setFieldsValue({
+        pricePaid: pkg.price,
+      });
+    }
     if (pkg && newDates.start) {
       const end = new Date(newDates.start.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000);
       setNewDates((prev) => ({ ...prev, end }));
@@ -72,6 +77,7 @@ export default function RenewModal({ open, onClose, onRenew, member, packages })
           endDate: newDates.end,
           status: "ACTIVE", // renewed subscriptions become active
           lastSuspendedAt: null, // clear previous suspensions
+          pricePaid: values.pricePaid ? parseFloat(values.pricePaid) : selectedPkg.price,
         });
         onClose();
       }
@@ -136,6 +142,21 @@ export default function RenewModal({ open, onClose, onRenew, member, packages })
               ))}
             </Select>
           </Form.Item>
+
+          {selectedPkg && (
+            <Form.Item
+              label="المبلغ المدفوع (د.ع)"
+              name="pricePaid"
+              rules={[{ required: true, message: "يرجى إدخال المبلغ المدفوع" }]}
+            >
+              <InputNumber
+                style={{ width: "100%" }}
+                formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
+                placeholder="المبلغ الفعلي المستحصل من اللاعب"
+              />
+            </Form.Item>
+          )}
         </Form>
 
         {/* Calculated date info summary */}
