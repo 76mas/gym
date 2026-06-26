@@ -299,6 +299,10 @@ const slideUpStyle = `
     80%  { transform: scale(1.12); }
     100% { transform: scale(1); }
   }
+  @keyframes slideUpBar {
+    from { opacity: 0; transform: translateY(80px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 `;
 
 export default function ClientWorkoutView({ plan }) {
@@ -399,10 +403,14 @@ export default function ClientWorkoutView({ plan }) {
         })
       : [];
 
+  const isAllDone =
+    sortedExercises.length > 0 &&
+    sortedExercises.every((ex) => doneSet.has(ex._key));
+
   return (
     <>
       <div className="w-full h-full bg-[#121414] min-h-screen relative pb-30">
-        <FlotingTimerModalButton ref={timerRef} />
+        {!isAllDone && <FlotingTimerModalButton ref={timerRef} />}
         <div className=" w-full bg-[#161717]  ">
           <div className="flex justify-between items-center max-w-[500px] mx-auto px-4 py-4">
             <h1 className="text-2xl font-semibold text-[#00f5d4]">
@@ -523,6 +531,93 @@ export default function ClientWorkoutView({ plan }) {
               setShowCelebration(false);
             }}
           />
+        )}
+
+        {/* Floating action bar — stays visible while all exercises are done */}
+        {isAllDone && (
+          <div
+            style={{
+              position: "fixed",
+              bottom: "24px",
+              // left: "47%",
+              right: "10px",
+              transform: "translateX(-50%)",
+              zIndex: 300,
+              display: "flex",
+              gap: "10px",
+              padding: "10px 14px",
+              background: "#1a1c1c",
+              border: "1px solid #2d3030",
+              borderRadius: "24px",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px #00f5d420",
+              animation:
+                "slideUpBar 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both",
+              backdropFilter: "blur(12px)",
+            }}
+          >
+            {/* Reset */}
+            <button
+              onClick={() => {
+                setDoneSet((prev) => {
+                  const next = new Set(prev);
+                  if (currentDay && Array.isArray(currentDay.exercises)) {
+                    currentDay.exercises.forEach((_, i) => {
+                      next.delete(`${selectedDayIndex}-${i}`);
+                    });
+                  }
+                  return next;
+                });
+                setShowCelebration(false);
+                setDismissedDays((prev) => {
+                  const next = new Set(prev);
+                  next.delete(selectedDayIndex);
+                  return next;
+                });
+                setAnimKey((k) => k + 1);
+              }}
+              style={{
+                padding: "10px 18px",
+                background: "transparent",
+                color: "#8a8d90",
+                border: "1px solid #2d3030",
+                borderRadius: "16px",
+                fontSize: "14px",
+                fontWeight: 600,
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+                transition: "border-color 0.2s, color 0.2s",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = "#00f5d455";
+                e.currentTarget.style.color = "#00f5d4";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = "#2d3030";
+                e.currentTarget.style.color = "#8a8d90";
+              }}
+              className="flex justify-center items-center gap-3"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+              >
+                <path d="M0 0h24v24H0z" fill="none" />
+                <g
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                >
+                  <path d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2a9.98 9.98 0 0 1 7.6 3.5" />
+                  <path d="M20 2.5V6h-3.5m-.555 6.358c-.176.626-1.012 1.07-2.682 1.955c-1.615.856-2.422 1.284-3.073 1.112a1.66 1.66 0 0 1-.712-.392C9 14.583 9 13.709 9 11.963c0-1.747 0-2.62.478-3.07c.198-.186.443-.321.712-.393c.65-.172 1.458.256 3.073 1.113c1.67.886 2.506 1.328 2.682 1.955c.073.259.073.531 0 .79" />
+                </g>
+              </svg>
+              إعادة
+            </button>
+          </div>
         )}
       </div>
     </>
