@@ -181,6 +181,8 @@ export async function updateMember(memberId, data) {
     };
 
     const packageId = data.packageId || data.package?.id;
+    let startDate = data.startDate ? new Date(data.startDate) : null;
+    let endDate = data.endDate ? new Date(data.endDate) : null;
 
     // If packageId is changing, recalculate dates and log a subscription
     if (packageId && packageId !== currentMember.packageId) {
@@ -189,11 +191,15 @@ export async function updateMember(memberId, data) {
       });
       if (pkg) {
         updateData.packageId = packageId;
-        const start = new Date();
-        updateData.startDate = start;
-        updateData.endDate = new Date(
-          start.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
+        
+        // Use user-provided dates if present, otherwise calculate them
+        const resolvedStart = startDate || new Date();
+        const resolvedEnd = endDate || new Date(
+          resolvedStart.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
         );
+
+        updateData.startDate = resolvedStart;
+        updateData.endDate = resolvedEnd;
 
         const updated = await prisma.$transaction(async (tx) => {
           const member = await tx.member.update({
@@ -207,8 +213,8 @@ export async function updateMember(memberId, data) {
               memberId,
               packageId,
               pricePaid: pkg.price,
-              startDate: start,
-              endDate: updateData.endDate,
+              startDate: resolvedStart,
+              endDate: resolvedEnd,
             },
           });
 
@@ -217,6 +223,57 @@ export async function updateMember(memberId, data) {
 
         return { success: true, member: JSON.parse(JSON.stringify(updated)) };
       }
+    }
+
+    // If only startDate is updated but endDate is not explicitly sent, recalculate endDate based on the current package
+    if (startDate && !endDate && currentMember.packageId) {
+      const pkg = await prisma.package.findUnique({
+        where: { id: currentMember.packageId },
+      });
+      if (pkg) {
+        endDate = new Date(startDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000);
+      }
+    }
+
+    if (startDate) {
+      updateData.startDate = startDate;
+    }
+    if (endDate) {
+      updateData.endDate = endDate;
+    }
+
+    // If startDate or endDate changed, update member and latest subscription in a transaction
+    const datesChanged = 
+      (startDate && startDate.getTime() !== new Date(currentMember.startDate).getTime()) ||
+      (endDate && endDate.getTime() !== new Date(currentMember.endDate).getTime());
+
+    if (datesChanged) {
+      const updated = await prisma.$transaction(async (tx) => {
+        const member = await tx.member.update({
+          where: { id: memberId },
+          data: updateData,
+          include: { package: true },
+        });
+
+        const latestSub = await tx.subscription.findFirst({
+          where: { memberId },
+          orderBy: { createdAt: "desc" },
+        });
+
+        if (latestSub) {
+          await tx.subscription.update({
+            where: { id: latestSub.id },
+            data: {
+              startDate: updateData.startDate || undefined,
+              endDate: updateData.endDate || undefined,
+            },
+          });
+        }
+
+        return member;
+      });
+
+      return { success: true, member: JSON.parse(JSON.stringify(updated)) };
     }
 
     const updated = await prisma.member.update({
