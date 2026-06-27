@@ -249,6 +249,7 @@ export default function ClientProfile({ initialMember, packages }) {
   const [editOpen, setEditOpen] = useState(false);
   const [renewOpen, setRenewOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [freezeConfirmOpen, setFreezeConfirmOpen] = useState(false);
 
   useEffect(() => {
     setMember(initialMember);
@@ -511,20 +512,31 @@ export default function ClientProfile({ initialMember, packages }) {
         </button>
 
         <button
-          onClick={handleFreezeToggle}
+          onClick={() => setFreezeConfirmOpen(true)}
+          disabled={currentStatus === "EXPIRED"}
           style={{
             background:
               member.status === "SUSPENDED"
                 ? "rgba(59,130,246,0.08)"
+                : currentStatus === "EXPIRED"
+                ? "rgba(156,163,175,0.1)"
                 : "rgba(245,158,11,0.08)",
             border:
               member.status === "SUSPENDED"
                 ? "1px solid rgba(59,130,246,0.15)"
+                : currentStatus === "EXPIRED"
+                ? "1px solid rgba(156,163,175,0.2)"
                 : "1px solid rgba(245,158,11,0.15)",
             color:
-              member.status === "SUSPENDED" ? "#60a5fa" : "var(--accent-amber)",
+              member.status === "SUSPENDED" 
+                ? "#60a5fa" 
+                : currentStatus === "EXPIRED"
+                ? "var(--text-muted)"
+                : "var(--accent-amber)",
+            opacity: currentStatus === "EXPIRED" ? 0.6 : 1,
+            cursor: currentStatus === "EXPIRED" ? "not-allowed" : "pointer"
           }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer hover:opacity-80 transition-all"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all hover:opacity-80"
         >
           <FreezeIcon />
           <span>
@@ -837,6 +849,21 @@ export default function ClientProfile({ initialMember, packages }) {
         onConfirm={handleDeleteConfirm}
         title="حذف لاعب"
         description={`هل أنت متأكد من رغبتك في حذف اللاعب "${member.name}"؟ لا يمكن التراجع عن هذا الإجراء وسيتم مسح كافة سجلاته بشكل نهائي.`}
+      />
+
+      <ConfirmModal
+        open={freezeConfirmOpen}
+        onClose={() => setFreezeConfirmOpen(false)}
+        onConfirm={() => {
+          setFreezeConfirmOpen(false);
+          handleFreezeToggle();
+        }}
+        title={member.status === "SUSPENDED" ? "إلغاء تجميد الاشتراك" : "تجميد الاشتراك"}
+        description={
+          member.status === "SUSPENDED"
+            ? `هل أنت متأكد من إلغاء تجميد اشتراك اللاعب "${member.name}"؟ سيتم استئناف فترة اشتراكه وتمديد تاريخ الانتهاء بمقدار أيام التجميد.`
+            : `هل أنت متأكد من تجميد اشتراك اللاعب "${member.name}"؟ سيتوقف احتساب أيام الاشتراك حتى تقوم بإلغاء التجميد.`
+        }
       />
     </div>
   );
