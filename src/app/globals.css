@@ -536,3 +536,19 @@ body {
 .no-scroll-bar::-webkit-scrollbar{
     display: none;
 }
+
+
+@media (max-width: 540px) {
+  input,
+  textarea,
+  select,
+  .ant-input,
+  .ant-select-selector,
+  .ant-select-selection-item,
+  .ant-select-selection-placeholder,
+  .ant-select-selection-search-input,
+  .ant-picker-input input,
+  .ant-input-number-input {
+    font-size: 16px !important;
+  }
+}
