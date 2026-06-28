@@ -538,7 +538,7 @@ body {
 }
 
 
-@media (max-width: 540px) {
+@media (max-width: 768px) {
   input,
   textarea,
   select,
@@ -548,7 +548,19 @@ body {
   .ant-select-selection-placeholder,
   .ant-select-selection-search-input,
   .ant-picker-input input,
-  .ant-input-number-input {
+  .ant-input-number-input,
+  .gym-modal .ant-input,
+  .gym-dark-form .ant-input,
+  .gym-modal .ant-select-selector,
+  .gym-dark-form .ant-select-selector,
+  .gym-modal .ant-select-selection-item,
+  .gym-dark-form .ant-select-selection-item,
+  .gym-modal .ant-picker-input > input,
+  .gym-dark-form .ant-picker-input > input,
+  .gym-modal .ant-input-number-input,
+  .gym-dark-form .ant-input-number-input,
+  .gym-modal .ant-input-number,
+  .gym-dark-form .ant-input-number {
     font-size: 16px !important;
   }
 }

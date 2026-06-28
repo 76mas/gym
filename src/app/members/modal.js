@@ -152,7 +152,7 @@ export default function MemberModal({
             },
           ]}
         >
-          <Input placeholder="مثال: أحمد عبد الله الكناني" />
+          <Input placeholder="مثال: محمود عباس الجنابي" />
         </Form.Item>
 
         <Form.Item
