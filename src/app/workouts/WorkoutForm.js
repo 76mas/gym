@@ -293,7 +293,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
             borderRadius: "22px",
             padding: "24px",
           }}
-          className="lg:col-span-1 sticky top-40 flex flex-col gap-4"
+          className="lg:col-span-1 md:sticky top-40 flex flex-col gap-4"
         >
           <h3 className="text-[15px] font-black text-[var(--text-primary)] mb-2 pb-2 border-b border-[var(--border-color)]">
             بيانات المنهاج الأساسية

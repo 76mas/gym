@@ -560,7 +560,9 @@ body {
   .gym-modal .ant-input-number-input,
   .gym-dark-form .ant-input-number-input,
   .gym-modal .ant-input-number,
-  .gym-dark-form .ant-input-number {
+  .gym-dark-form .ant-input-number,
+  .gym-dark-form textarea.ant-input,
+  .gym-modal textarea.ant-input {
     font-size: 16px !important;
   }
 }
