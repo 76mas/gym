@@ -85,3 +85,32 @@ export async function saveSettings(data) {
     return { success: false, error: "حدث خطأ أثناء حفظ الإعدادات" };
   }
 }
+
+export async function saveGymImage(field, url) {
+  try {
+    const admin = await verifyAuth();
+
+    if (field !== "logoUrl" && field !== "courseCoverUrl") {
+      return { success: false, error: "الحقل غير صالح" };
+    }
+
+    const updatedGym = await prisma.gym.update({
+      where: { id: admin.id },
+      data: {
+        [field]: url,
+      },
+    });
+
+    return {
+      success: true,
+      settings: {
+        logoUrl: updatedGym.logoUrl,
+        courseCoverUrl: updatedGym.courseCoverUrl,
+      },
+    };
+  } catch (error) {
+    console.error("saveGymImage error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء حفظ الصورة" };
+  }
+}

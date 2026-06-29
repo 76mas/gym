@@ -26,6 +26,7 @@ export async function getGymAndMembers() {
         name: admin.name,
         phone: admin.phone,
         logoUrl: admin.logoUrl,
+        courseCoverUrl: admin.courseCoverUrl,
         uniqueName: admin.uniqueName,
         managerName: admin.managerName,
         address: admin.address,

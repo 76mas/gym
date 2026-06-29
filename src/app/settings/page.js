@@ -2,7 +2,46 @@
 
 import React, { useState, useEffect } from "react";
 import { message } from "antd";
-import { getSettings, saveSettings } from "./action";
+import { getSettings, saveSettings, saveGymImage } from "./action";
+
+const UPLOADCARE_PUB_KEY = process.env.NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY;
+const UPLOADCARE_CDN_BASE = process.env.NEXT_PUBLIC_UPLOADCARE_CDN_BASE ?? 'https://ucarecdn.com';
+
+// ─── Uploadcare thumbnail URL ─────────────────────────────
+function ucThumb(url, size = '200x200') {
+  if (!url) return url;
+  const uuidRe = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+  const m = url.match(uuidRe);
+  if (!m) return url;
+  const idx = url.indexOf(m[1]) + m[1].length;
+  return `${url.slice(0, idx)}/-/preview/${size}${url.slice(idx)}`;
+}
+
+// ─── Upload image to Uploadcare ────────────────────────
+async function uploadToUploadcare(file) {
+  const fd = new FormData();
+  fd.append('UPLOADCARE_PUB_KEY', UPLOADCARE_PUB_KEY);
+  fd.append('UPLOADCARE_STORE', '1');
+  fd.append('file', file);
+
+  const uploadRes = await fetch('https://upload.uploadcare.com/base/', {
+    method: 'POST',
+    body: fd,
+  });
+  const uploadJson = await uploadRes.json();
+  if (!uploadJson.file) throw new Error('فشل رفع الصورة');
+
+  const uuid = uploadJson.file;
+
+  const infoRes = await fetch(
+    `https://upload.uploadcare.com/info/?pub_key=${UPLOADCARE_PUB_KEY}&file_id=${uuid}`
+  );
+  const infoJson = await infoRes.json();
+  const filename = infoJson.filename ?? file.name ?? '';
+
+  const encodedName = encodeURIComponent(filename);
+  return `${UPLOADCARE_CDN_BASE}/${uuid}/${encodedName}`;
+}
 
 // === Icons ===
 const GeneralIcon = () => (
@@ -90,6 +129,8 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState(null);
   const [activeTab, setActiveTab] = useState("general");
   const [isSaving, setIsSaving] = useState(false);
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [coverUploading, setCoverUploading] = useState(false);
 
   // Password change states
   const [passwordForm, setPasswordForm] = useState({
@@ -140,30 +181,58 @@ export default function SettingsPage() {
     }));
   };
 
-  const handleFileUpload = (field, e) => {
+  const handleFileUpload = async (field, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Check size limit (e.g. 2MB)
-    if (file.size > 2 * 1024 * 1024) {
-      message.error("حجم الصورة كبير جداً. يجب أن يكون أقل من 2 ميغابايت.");
+    // Check size limit (e.g. 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      message.error("حجم الصورة كبير جداً. يجب أن يكون أقل من 10 ميغابايت.");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      if (event.target?.result) {
-        handleInputChange(field, event.target.result);
-        message.success("تم اختيار الصورة بنجاح المعاينة نشطة.");
+    const isLogo = field === "logoUrl";
+    if (isLogo) setLogoUploading(true);
+    else setCoverUploading(true);
+
+    try {
+      const url = await uploadToUploadcare(file);
+      const res = await saveGymImage(field, url);
+      if (res.success) {
+        handleInputChange(field, url);
+        message.success("تم رفع وحفظ الصورة بنجاح.");
+        // Dispatch custom event to notify Sidebar/Header branding
+        const event = new CustomEvent("gymSettingsUpdated");
+        window.dispatchEvent(event);
+      } else {
+        message.error(res.error || "فشل حفظ الصورة في قاعدة البيانات.");
       }
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      console.error("Upload error:", err);
+      message.error("فشل رفع الصورة. يرجى المحاولة مرة أخرى.");
+    } finally {
+      if (isLogo) setLogoUploading(false);
+      else setCoverUploading(false);
+    }
   };
 
-  const handleResetImage = (field) => {
+  const handleResetImage = async (field) => {
     const defaultValue = field === "logoUrl" ? "/images/logo1.jpg" : "/workout-cover.png";
-    handleInputChange(field, defaultValue);
-    message.info("تمت استعادة الصورة الافتراضية.");
+    try {
+      const res = await saveGymImage(field, defaultValue);
+      if (res.success) {
+        handleInputChange(field, defaultValue);
+        message.success("تمت استعادة الصورة الافتراضية وحفظها.");
+        // Dispatch custom event to notify Sidebar/Header branding
+        const event = new CustomEvent("gymSettingsUpdated");
+        window.dispatchEvent(event);
+      } else {
+        message.error(res.error || "فشل حفظ الصورة في قاعدة البيانات.");
+      }
+    } catch (err) {
+      console.error("Reset error:", err);
+      message.error("حدث خطأ أثناء استعادة الصورة.");
+    }
   };
 
   const handleSave = async () => {
@@ -243,12 +312,12 @@ export default function SettingsPage() {
 
         <button
           onClick={handleSave}
-          disabled={isSaving}
+          disabled={isSaving || logoUploading || coverUploading}
           style={{
             background: "var(--accent-violet)",
             color: "white",
             // boxShadow: "0 6px 20px rgba(124, 58, 237, 0.35)",
-            opacity: isSaving ? 0.7 : 1,
+            opacity: (isSaving || logoUploading || coverUploading) ? 0.7 : 1,
           }}
           className="w-full md:w-auto justify-center px-8 py-3 rounded-2xl text-[14px] font-black cursor-pointer hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 select-none"
         >
@@ -256,6 +325,11 @@ export default function SettingsPage() {
             <>
               <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin"></div>
               <span>جاري الحفظ...</span>
+            </>
+          ) : logoUploading || coverUploading ? (
+            <>
+              <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin"></div>
+              <span>جاري رفع الصور...</span>
             </>
           ) : (
             <span>حفظ التغييرات</span>
@@ -434,11 +508,19 @@ export default function SettingsPage() {
                     ) : (
                       <span className="text-[var(--text-muted)] text-[12px] font-bold">بلا شعار</span>
                     )}
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all cursor-pointer">
-                      <label htmlFor="logo-file" className="text-white text-[12px] font-black cursor-pointer w-full h-full flex items-center justify-center">
-                        تعديل الصورة
-                      </label>
-                    </div>
+                    {!logoUploading && (
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all cursor-pointer">
+                        <label htmlFor="logo-file" className="text-white text-[12px] font-black cursor-pointer w-full h-full flex items-center justify-center">
+                          تعديل الصورة
+                        </label>
+                      </div>
+                    )}
+                    {logoUploading && (
+                      <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center z-10">
+                        <div className="w-6 h-6 rounded-full border-2 border-white border-t-transparent animate-spin"></div>
+                        <span className="text-white text-[10px] mt-1 font-bold">جاري الرفع...</span>
+                      </div>
+                    )}
                   </div>
 
                   <input
@@ -446,6 +528,7 @@ export default function SettingsPage() {
                     id="logo-file"
                     accept="image/*"
                     onChange={(e) => handleFileUpload("logoUrl", e)}
+                    disabled={logoUploading}
                     className="hidden"
                   />
 
@@ -456,19 +539,24 @@ export default function SettingsPage() {
                         background: "var(--bg-glass-bright)",
                         border: "1px solid var(--border-color)",
                         color: "var(--text-primary)",
+                        pointerEvents: logoUploading ? "none" : "auto",
+                        opacity: logoUploading ? 0.6 : 1,
                       }}
                       className="flex-1 py-2.5 rounded-xl text-[12px] font-bold cursor-pointer text-center hover:bg-white/5 active:scale-95 transition-all select-none"
                     >
-                      رفع صورة جديدة
+                      {logoUploading ? "جاري الرفع..." : "رفع صورة جديدة"}
                     </label>
                     <button
                       onClick={() => handleResetImage("logoUrl")}
+                      disabled={logoUploading}
                       style={{
                         background: "rgba(239, 68, 68, 0.08)",
                         color: "#ef4444",
                         border: "1px solid rgba(239, 68, 68, 0.15)",
+                        opacity: logoUploading ? 0.5 : 1,
+                        cursor: logoUploading ? "not-allowed" : "pointer",
                       }}
-                      className="px-3 py-2.5 rounded-xl hover:bg-red-500 hover:text-white transition-all active:scale-95 flex items-center justify-center cursor-pointer"
+                      className="px-3 py-2.5 rounded-xl hover:bg-red-500 hover:text-white transition-all active:scale-95 flex items-center justify-center"
                       title="استعادة الافتراضي"
                     >
                       <RefreshIcon />
@@ -500,11 +588,19 @@ export default function SettingsPage() {
                     ) : (
                       <span className="text-[var(--text-muted)] text-[12px] font-bold">بلا غلاف</span>
                     )}
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all cursor-pointer">
-                      <label htmlFor="cover-file" className="text-white text-[12px] font-black cursor-pointer w-full h-full flex items-center justify-center">
-                        تعديل الغلاف
-                      </label>
-                    </div>
+                    {!coverUploading && (
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all cursor-pointer">
+                        <label htmlFor="cover-file" className="text-white text-[12px] font-black cursor-pointer w-full h-full flex items-center justify-center">
+                          تعديل الغلاف
+                        </label>
+                      </div>
+                    )}
+                    {coverUploading && (
+                      <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center z-10">
+                        <div className="w-6 h-6 rounded-full border-2 border-white border-t-transparent animate-spin"></div>
+                        <span className="text-white text-[10px] mt-1 font-bold">جاري الرفع...</span>
+                      </div>
+                    )}
                   </div>
 
                   <input
@@ -512,6 +608,7 @@ export default function SettingsPage() {
                     id="cover-file"
                     accept="image/*"
                     onChange={(e) => handleFileUpload("courseCoverUrl", e)}
+                    disabled={coverUploading}
                     className="hidden"
                   />
 
@@ -522,19 +619,24 @@ export default function SettingsPage() {
                         background: "var(--bg-glass-bright)",
                         border: "1px solid var(--border-color)",
                         color: "var(--text-primary)",
+                        pointerEvents: coverUploading ? "none" : "auto",
+                        opacity: coverUploading ? 0.6 : 1,
                       }}
                       className="flex-1 py-2.5 rounded-xl text-[12px] font-bold cursor-pointer text-center hover:bg-white/5 active:scale-95 transition-all select-none"
                     >
-                      رفع صورة جديدة
+                      {coverUploading ? "جاري الرفع..." : "رفع صورة جديدة"}
                     </label>
                     <button
                       onClick={() => handleResetImage("courseCoverUrl")}
+                      disabled={coverUploading}
                       style={{
                         background: "rgba(239, 68, 68, 0.08)",
                         color: "#ef4444",
                         border: "1px solid rgba(239, 68, 68, 0.15)",
+                        opacity: coverUploading ? 0.5 : 1,
+                        cursor: coverUploading ? "not-allowed" : "pointer",
                       }}
-                      className="px-3 py-2.5 rounded-xl hover:bg-red-500 hover:text-white transition-all active:scale-95 flex items-center justify-center cursor-pointer"
+                      className="px-3 py-2.5 rounded-xl hover:bg-red-500 hover:text-white transition-all active:scale-95 flex items-center justify-center"
                       title="استعادة الافتراضي"
                     >
                       <RefreshIcon />

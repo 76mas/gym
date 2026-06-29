@@ -895,7 +895,7 @@ break-after: avoid-page !important;
                 }}
               >
                 <img
-                  src="/workout-cover.png"
+                  src={gym?.courseCoverUrl || "/workout-cover.png"}
                   style={{
                     width: "100%",
                     height: "100%",
