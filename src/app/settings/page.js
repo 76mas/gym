@@ -200,6 +200,19 @@ export default function SettingsPage() {
       const res = await saveGymImage(field, url);
       if (res.success) {
         handleInputChange(field, url);
+
+        // Update localStorage to instantly reflect changes in Sidebar/Header
+        const saved = localStorage.getItem("gym-settings");
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            parsed[field] = url;
+            localStorage.setItem("gym-settings", JSON.stringify(parsed));
+          } catch (e) {
+            console.error(e);
+          }
+        }
+
         message.success("تم رفع وحفظ الصورة بنجاح.");
         // Dispatch custom event to notify Sidebar/Header branding
         const event = new CustomEvent("gymSettingsUpdated");
@@ -222,6 +235,19 @@ export default function SettingsPage() {
       const res = await saveGymImage(field, defaultValue);
       if (res.success) {
         handleInputChange(field, defaultValue);
+
+        // Update localStorage to instantly reflect changes in Sidebar/Header
+        const saved = localStorage.getItem("gym-settings");
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            parsed[field] = defaultValue;
+            localStorage.setItem("gym-settings", JSON.stringify(parsed));
+          } catch (e) {
+            console.error(e);
+          }
+        }
+
         message.success("تمت استعادة الصورة الافتراضية وحفظها.");
         // Dispatch custom event to notify Sidebar/Header branding
         const event = new CustomEvent("gymSettingsUpdated");

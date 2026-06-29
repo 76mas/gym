@@ -1,9 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  demoWorkoutPlans,
-} from "../lib/demoData";
+import { demoWorkoutPlans } from "../lib/demoData";
 import { getDashboard } from "./action";
 import { createMember } from "./members/action";
 import { message } from "antd";
@@ -291,7 +289,10 @@ export default function Dashboard() {
       <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-16 justify-center items-center min-h-[60vh] select-none">
         <div className="relative flex flex-col items-center">
           <div className="w-16 h-16 rounded-full border-4 border-[var(--accent-violet)] border-t-transparent animate-spin mb-4" />
-          <p style={{ color: "var(--text-secondary)" }} className="text-[16px] font-bold animate-pulse text-center">
+          <p
+            style={{ color: "var(--text-secondary)" }}
+            className="text-[16px] font-bold animate-pulse text-center"
+          >
             جاري تحميل لوحة التحكم لـ GymOS...
           </p>
         </div>
@@ -362,8 +363,8 @@ export default function Dashboard() {
               style={{ color: "var(--text-secondary)" }}
               className="text-md md:text-xl font-medium max-w-lg leading-relaxed"
             >
-              لديك {stats?.active} مشترك نشط اليوم و {stats?.expired}{" "}
-              اشتراك منتهٍ يحتاج للمتابعة.
+              لديك {stats?.active} مشترك نشط اليوم و {stats?.expired} اشتراك
+              منتهٍ يحتاج للمتابعة.
             </p>
           </div>
 
@@ -563,7 +564,10 @@ export default function Dashboard() {
                         {initials}
                       </div>
                       <div>
-                        <Link href={`/members/${member.id}`} className="hover:underline decoration-violet-500">
+                        <Link
+                          href={`/members/${member.id}`}
+                          className="hover:underline decoration-violet-500"
+                        >
                           <p
                             style={{ color: "var(--text-primary)" }}
                             className="text-[14px] font-bold leading-tight"
@@ -684,12 +688,22 @@ export default function Dashboard() {
                         {initials}
                       </div>
                       <div className="flex flex-col">
-                        <Link href={`/members/${member.id}`} className="hover:underline decoration-violet-500">
-                          <span style={{ color: "var(--text-primary)" }} className="text-[14px] font-bold leading-tight">
+                        <Link
+                          href={`/members/${member.id}`}
+                          className="hover:underline decoration-violet-500"
+                        >
+                          <span
+                            style={{ color: "var(--text-primary)" }}
+                            className="text-[14px] font-bold leading-tight"
+                          >
                             {member.name}
                           </span>
                         </Link>
-                        <span style={{ color: "var(--text-muted)" }} className="text-[12px] font-medium mt-0.5" dir="ltr">
+                        <span
+                          style={{ color: "var(--text-muted)" }}
+                          className="text-[12px] font-medium mt-0.5"
+                          dir="ltr"
+                        >
                           {member.phone}
                         </span>
                       </div>
@@ -722,23 +736,37 @@ export default function Dashboard() {
                   </div>
 
                   {/* Horizontal Divider */}
-                  <div style={{ height: "1px", background: "var(--border-color)" }} />
+                  <div
+                    style={{ height: "1px", background: "var(--border-color)" }}
+                  />
 
                   {/* Bottom: Package details & End date */}
                   <div className="grid grid-cols-2 gap-3 text-right">
                     <div>
-                      <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-wider mb-0.5">
+                      <p
+                        style={{ color: "var(--text-muted)" }}
+                        className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
+                      >
                         الباقة المشترك بها
                       </p>
-                      <p style={{ color: "var(--text-secondary)" }} className="text-[13px] font-semibold leading-tight line-clamp-1">
+                      <p
+                        style={{ color: "var(--text-secondary)" }}
+                        className="text-[13px] font-semibold leading-tight line-clamp-1"
+                      >
                         {member.package?.name || "—"}
                       </p>
                     </div>
                     <div>
-                      <p style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold uppercase tracking-wider mb-0.5">
+                      <p
+                        style={{ color: "var(--text-muted)" }}
+                        className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
+                      >
                         تاريخ انتهاء الاشتراك
                       </p>
-                      <p style={{ color: "var(--text-secondary)" }} className="text-[13px] font-semibold leading-tight">
+                      <p
+                        style={{ color: "var(--text-secondary)" }}
+                        className="text-[13px] font-semibold leading-tight"
+                      >
                         {formatDate(member.endDate)}
                       </p>
                     </div>
@@ -756,7 +784,10 @@ export default function Dashboard() {
                 }}
                 className="py-12 text-center"
               >
-                <p style={{ color: "var(--text-secondary)" }} className="text-sm">
+                <p
+                  style={{ color: "var(--text-secondary)" }}
+                  className="text-sm"
+                >
                   لا توجد نتائج
                 </p>
               </div>
@@ -855,7 +886,10 @@ export default function Dashboard() {
                 );
               })}
               {packages.length === 0 && (
-                <p style={{ color: "var(--text-secondary)" }} className="text-sm text-center py-4">
+                <p
+                  style={{ color: "var(--text-secondary)" }}
+                  className="text-sm text-center py-4"
+                >
                   لا توجد باقات مضافة حالياً.
                 </p>
               )}
