@@ -35,8 +35,8 @@ export default function Header({ mobileOnly, desktopOnly }) {
   const pathname = usePathname();
   const { toggleTheme, isDarkMode, sidebarCollapsed, toggleSidebar } = useTheme();
   const [gymInfo, setGymInfo] = useState({
-    name: "نادي سعدون",
-    logoUrl: "/images/logo1.jpg",
+    name: "الخشن",
+    logoUrl: "/images/logo1.png",
   });
 
   // Load gym info on mount / settings update
@@ -47,8 +47,8 @@ export default function Header({ mobileOnly, desktopOnly }) {
         try {
           const parsed = JSON.parse(saved);
           setGymInfo({
-            name: parsed.name || "نادي سعدون",
-            logoUrl: parsed.logoUrl || "/images/logo1.jpg",
+            name: parsed.name || "الخشن",
+            logoUrl: parsed.logoUrl || "/images/logo1.png",
           });
         } catch (e) {
           console.error(e);

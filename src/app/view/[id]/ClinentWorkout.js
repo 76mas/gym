@@ -417,7 +417,7 @@ export default function ClientWorkoutView({ plan }) {
               {plan.gym.name}
             </h1>
             <div className="flex w-10 h-10 rounded-full overflow-hidden">
-              <img src="/images/logo1.jpg" alt="logo" className="w-full " />
+              <img src="/images/logo1.png" alt="logo" className="w-full " />
             </div>
           </div>
         </div>

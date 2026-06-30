@@ -237,9 +237,9 @@ export default function Sidebar() {
   };
 
   const [gymInfo, setGymInfo] = useState({
-    name: "نادي سعدون",
+    name: "الخشن",
     managerName: "الكابتن محمود",
-    logoUrl: "/images/logo1.jpg",
+    logoUrl: "/images/logo1.png",
   });
 
   useEffect(() => {
@@ -249,9 +249,9 @@ export default function Sidebar() {
         try {
           const parsed = JSON.parse(saved);
           setGymInfo({
-            name: parsed.name || "نادي سعدون",
+            name: parsed.name || "الخشن",
             managerName: parsed.managerName || "الكابتن محمود",
-            logoUrl: parsed.logoUrl || "/images/logo1.jpg",
+            logoUrl: parsed.logoUrl || "/images/logo1.png",
           });
         } catch (e) {
           console.error(e);

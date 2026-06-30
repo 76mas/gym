@@ -293,7 +293,7 @@ export default function Dashboard() {
             style={{ color: "var(--text-secondary)" }}
             className="text-[16px] font-bold animate-pulse text-center"
           >
-            جاري تحميل لوحة التحكم لـ GymOS...
+            جاري تحميل لوحة التحكم لـ الخشن...
           </p>
         </div>
       </div>

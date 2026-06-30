@@ -114,12 +114,12 @@ const RefreshIcon = () => (
 
 // === Default initial configurations ===
 const INITIAL_SETTINGS = {
-  name: "نادي سعدون الرياضي",
+  name: "الخشن",
   managerName: "الكابتن محمود",
-  uniqueName: "saadoon-gym",
+  uniqueName: "alkhashen-gym",
   address: "بغداد، الكرادة، قرب ساحة التحريات",
   phone: "07701234567",
-  logoUrl: "/images/logo1.jpg",
+  logoUrl: "/images/logo1.png",
   courseCoverUrl: "/workout-cover.png",
   password: "adminpassword123",
   expiresAt: "2027-12-31T23:59:59.000Z",
@@ -230,7 +230,7 @@ export default function SettingsPage() {
   };
 
   const handleResetImage = async (field) => {
-    const defaultValue = field === "logoUrl" ? "/images/logo1.jpg" : "/workout-cover.png";
+    const defaultValue = field === "logoUrl" ? "/images/logo1.png" : "/workout-cover.png";
     try {
       const res = await saveGymImage(field, defaultValue);
       if (res.success) {
@@ -312,7 +312,7 @@ export default function SettingsPage() {
   };
 
   const handleCopySubdomain = () => {
-    const link = `${settings.uniqueName}.gymos.com`;
+    const link = `${settings.uniqueName}.alkhashen.com`;
     navigator.clipboard.writeText(link);
     message.success("تم نسخ رابط النادي إلى الحافظة!");
   };
@@ -696,7 +696,7 @@ export default function SettingsPage() {
                   className="flex items-center h-12 px-4 rounded-xl justify-between gap-3 text-[14px]"
                 >
                   <span style={{ color: "var(--text-muted)" }} className="font-mono font-bold select-all">
-                    {settings.uniqueName}.gymos.com
+                    {settings.uniqueName}.alkhashen.com
                   </span>
                   <button
                     onClick={handleCopySubdomain}

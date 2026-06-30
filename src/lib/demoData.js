@@ -1,10 +1,10 @@
 export const demoGym = {
   id: "gym-1",
-  name: "مركز FLEX الرياضي",
-  uniqueName: "saadoon-gym",
+  name: "الخشن",
+  uniqueName: "alkhashen-gym",
   address: "بغداد، الكرادة، قرب ساحة التحريات",
   phone: "07701234567",
-  imageUrl: "/images/logo1.jpg",
+  imageUrl: "/images/logo1.png",
 };
 
 export const demoPackages = [
