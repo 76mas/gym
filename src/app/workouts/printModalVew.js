@@ -149,7 +149,7 @@ function buildPageHTML({
     headerHTML = `
       <div style="position: relative; height: 80px; width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 16px; box-sizing: border-box;">
         <img src="${gym?.courseCoverUrl || "/workout-cover.png"}" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1;" crossorigin="anonymous"/>
-        <div style="position: absolute; top: 0; right: 0; left: 0; bottom: 0; background: linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(${rgb}, 0.7) 100%); z-index: 2; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; color: white;">
+        <div style="position: absolute; top: 0; right: 0; left: 0; bottom: 0; background: linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(${rgb}, 0.4) 100%); z-index: 2; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; color: white;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" style="width: 28px; height: 28px;">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
@@ -1666,7 +1666,7 @@ const PrintModalVew = ({
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        background: `linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(${getThemeColorRgb(themeColor)}, 0.7) 100%)`,
+                        background: `linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(${getThemeColorRgb(themeColor)}, 0.4) 100%)`,
                         zIndex: 2,
                         display: "flex",
                         alignItems: "center",

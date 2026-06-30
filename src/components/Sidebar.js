@@ -610,6 +610,15 @@ export default function Sidebar() {
             </>
           )}
         </div>
+
+        {/* ── بصمة النظام (System Identity) ── */}
+        {!sidebarCollapsed && (
+          <div className="text-center mt-4 opacity-40 hover:opacity-85 transition-opacity duration-200 select-none">
+            <span style={{ color: "var(--text-muted)" }} className="text-[10px] font-bold tracking-wide">
+              نظام الخشن © 2026
+            </span>
+          </div>
+        )}
       </div>
 
       <ConfirmModal

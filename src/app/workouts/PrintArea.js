@@ -233,7 +233,7 @@ const PrintArea = ({
                   {ex.sets ? (
                     <span
                       style={{
-                        background: `rgba(${rgb}, 0.08)`,
+                        background: `rgba(${rgb}, 0.04)`,
                         color: themeColor,
                         padding: "1px 5px",
                         borderRadius: "4px",
@@ -497,44 +497,6 @@ const PrintArea = ({
       </div>
     );
   };
-
-  // Helper to render the QR Card
-  // const renderQrCard = () => {
-  //   return (
-  //     <div style={{ border: "1px solid #cbd5e1", borderRadius: "8px", background: "white", overflow: "hidden", display: "flex", flexDirection: "column", height: "350px", boxSizing: "border-box" }}>
-
-  //       <div style={{ background: "#1e293b", height: "30px", display: "flex", alignItems: "center", justify: "flex-start", borderBottom: `2px solid ${themeColor}`, boxSizing: "border-box" }}>
-  //         <div style={{ background: themeColor, color: "white", fontWeight: "900", fontSize: "11px", padding: "0 16px 0 12px", height: "100%", display: "flex", alignItems: "center", clipPath: "polygon(16px 0, 100% 0, 100% 100%, 0 100%)" }}>
-  //           <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: "12px", height: "12px", marginLeft: "4px", display: "inline-block" }}>
-  //             <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-  //           </svg>
-  //           كود الـ QR / الملاحظات
-  //         </div>
-  //       </div>
-  //       <div style={{ padding: "12px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1 }}>
-  //         {showQrCode ? (
-  //           <div style={{ border: `1.5px dashed ${themeColor}`, borderRadius: "8px", padding: "12px", textAlign: "center", background: `rgba(${rgb}, 0.015)`, display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", width: "85%" }}>
-  //             <div style={{ background: "white", border: "1px solid #e2e8f0", padding: "6px", borderRadius: "6px", width: "100px", height: "100px", display: "flex", alignItems: "center", justify: "center", justifyContent: "center", boxSizing: "border-box" }}>
-  //               <img src={qrCodeImageUrl} alt="Curriculum QR" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-  //             </div>
-  //             <span style={{ fontSize: "9px", fontWeight: "900", color: themeColor }}>
-  //               امسح الرمز لعرض المنهج التفاعلي
-  //             </span>
-  //           </div>
-  //         ) : (
-  //           <div style={{ width: "85%", height: "130px", border: "1.5px dashed #cbd5e1", borderRadius: "8px", display: "flex", alignItems: "center", justify: "center", justifyContent: "center", color: "#94a3b8", fontSize: "11px" }}>
-  //             كود الـ QR غير مفعّل
-  //           </div>
-  //         )}
-  //       </div>
-  //       <div style={{ padding: "12px", borderTop: "1px solid #f1f5f9", display: "flex", flexDirection: "column", gap: "6px", marginTop: "auto", boxSizing: "border-box", height: "75px" }}>
-  //         <div style={{ border-bottom: "1px dashed #cbd5e1", height: "14px" }}></div>
-  //         <div style={{ border-bottom: "1px dashed #cbd5e1", height: "14px" }}></div>
-  //         <div style={{ border-bottom: "1px dashed #cbd5e1", height: "14px" }}></div>
-  //       </div>
-  //     </div>
-  //   );
-  // };
 
   const renderQrCard = () => {
     return (
@@ -913,7 +875,7 @@ break-after: avoid-page !important;
                     right: 0,
                     left: 0,
                     bottom: 0,
-                    background: `linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(${rgb}, 0.7) 100%)`,
+                    background: `linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(${getThemeColorRgb(themeColor)}, 0.4) 100%)`,
                     zIndex: 2,
                     padding: "12px 20px",
                     display: "flex",
@@ -1456,9 +1418,7 @@ break-after: avoid-page !important;
                   </div>
                   <div>
                     تاريخ المنهج:{" "}
-                    <span style={{ fontWeight: "bold" }}>
-                      {issueDate}
-                    </span>
+                    <span style={{ fontWeight: "bold" }}>{issueDate}</span>
                   </div>
                 </div>
               </div>

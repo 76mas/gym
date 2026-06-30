@@ -368,57 +368,43 @@ export default function Dashboard() {
             </p>
           </div>
 
-          {/* Date + Quick Stats */}
-          <div className="flex flex-col gap-3 min-w-[180px]">
-            <div
+          <div className="flex gap-4 max-h-[180px]">
+            <div 
               style={{
                 background: "var(--bg-glass-bright)",
                 border: "1px solid var(--border-bright)",
                 backdropFilter: "blur(12px)",
               }}
-              className="rounded-2xl p-4 text-center"
+              className="h-full flex items-center gap-4 px-5 py-4 rounded-3xl transition-all hover:scale-[1.02] duration-300"
             >
-              <p
-                style={{ color: "var(--text-muted)" }}
-                className="text-[10px] font-bold uppercase tracking-widest mb-1"
-              >
-                تاريخ اليوم
-              </p>
-              <p
-                style={{ color: "var(--hero-text-secondary)" }}
-                className="font-bold text-sm"
-              >
-                {formatDate(new Date())}
-              </p>
-            </div>
-            <div
-              style={{
-                background: "var(--bg-glass-bright)",
-                border: "1px solid var(--border-bright)",
-                backdropFilter: "blur(12px)",
-              }}
-              className="rounded-2xl p-4 "
-            >
-              <p
-                style={{ color: "var(--text-muted)" }}
-                className="text-[10px] font-bold uppercase tracking-widest mb-2"
-              >
-                نسبة الاشتراكات النشطة
-              </p>
-              <div className="flex items-center gap-2 mb-2">
-                <span
-                  style={{ color: "var(--accent-emerald)" }}
-                  className="text-lg font-black"
+              <img
+                src="/images/logo2.png"
+                alt="شعار النظام"
+                className="h-24 md:h-28 object-contain drop-shadow-[0_0_15px_rgba(99,102,241,0.2)]"
+              />
+              <div className="flex flex-col justify-center select-none text-right">
+                <span 
+                  style={{ color: "var(--accent-violet-light)" }}
+                  className="text-[10px] md:text-[11px] font-bold uppercase tracking-wider mb-1"
                 >
-                  {activePercent}%
+                  نظام الإدارة الرياضي
+                </span>
+                <h2 
+                  style={{ color: "var(--hero-text-title)" }}
+                  className="text-lg md:text-xl font-black leading-none"
+                >
+                  نظام الخشن
+                </h2>
+                <span 
+                  style={{ color: "var(--hero-text-secondary)", opacity: 0.6 }}
+                  className="text-[9px] mt-1.5 font-semibold"
+                >
+                  الإصدار 1.0.0
                 </span>
               </div>
-              <MiniBar
-                percent={activePercent}
-                color="linear-gradient(90deg, #10b981, #34d399)"
-              />
             </div>
           </div>
+          {/* Date + Quick Stats */}
         </div>
       </div>
 
@@ -893,6 +879,58 @@ export default function Dashboard() {
                   لا توجد باقات مضافة حالياً.
                 </p>
               )}
+            </div>
+          </div>
+
+          {/* Date + Active Subscription Percentage Card */}
+          <div className="flex flex-col gap-3">
+            <div
+              style={{
+                background: "var(--bg-glass)",
+                border: "1px solid var(--border-color)",
+                borderRadius: "20px",
+              }}
+              className="p-4 text-center"
+            >
+              <p
+                style={{ color: "var(--text-muted)" }}
+                className="text-[10px] font-bold uppercase tracking-widest mb-1"
+              >
+                تاريخ اليوم
+              </p>
+              <p
+                style={{ color: "var(--text-primary)" }}
+                className="font-bold text-sm"
+              >
+                {formatDate(new Date())}
+              </p>
+            </div>
+            <div
+              style={{
+                background: "var(--bg-glass)",
+                border: "1px solid var(--border-color)",
+                borderRadius: "20px",
+              }}
+              className="p-4"
+            >
+              <p
+                style={{ color: "var(--text-muted)" }}
+                className="text-[10px] font-bold uppercase tracking-widest mb-2"
+              >
+                نسبة الاشتراكات النشطة
+              </p>
+              <div className="flex items-center gap-2 mb-2">
+                <span
+                  style={{ color: "var(--accent-emerald)" }}
+                  className="text-lg font-black"
+                >
+                  {activePercent}%
+                </span>
+              </div>
+              <MiniBar
+                percent={activePercent}
+                color="linear-gradient(90deg, #10b981, #34d399)"
+              />
             </div>
           </div>
 
