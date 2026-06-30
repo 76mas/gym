@@ -300,7 +300,7 @@ export default function Sidebar() {
                 "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
               // boxShadow: "0 0 24px rgba(99, 102, 241, 0.4)",
             }}
-            className="w-10 h-10 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0"
+            className="w-10 h-10 border border-[var(--accent-violet)] rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0"
           >
             {gymInfo.logoUrl ? (
               <img
