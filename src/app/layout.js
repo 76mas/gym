@@ -14,8 +14,8 @@ export const metadata = {
   description:
     "نظام شامل لإدارة الاشتراكات واللاعبين والمناهج التدريبية للصالات الرياضية",
   icons: {
-    icon: "/images/logo1.png",
-    apple: "/images/logo1.png",
+    icon: "/images/logo2.png",
+    apple: "/images/logo2.png",
   },
 };
 
