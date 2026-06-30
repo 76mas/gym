@@ -13,6 +13,10 @@ export const metadata = {
   title: "الخشن | نظام الجيم المتكامل",
   description:
     "نظام شامل لإدارة الاشتراكات واللاعبين والمناهج التدريبية للصالات الرياضية",
+  icons: {
+    icon: "/images/logo1.png",
+    apple: "/images/logo1.png",
+  },
 };
 
 export default function RootLayout({ children }) {
