@@ -278,9 +278,9 @@ export default function LoginPage() {
             style={{ color: "var(--text-secondary)" }}
             className="text-[14px] font-semibold mt-2.5 max-w-[280px]"
           >
-            لوحة إدارة الاشتراكات واللاعبين لـ{" "}
+            لوحة إدارة الاشتراكات واللاعبين لنظام{" "}
             <span className="text-[var(--accent-violet-light)] font-bold">
-              {savedCredentials.gymName}
+              الخشن
             </span>
           </p>
         </div>
