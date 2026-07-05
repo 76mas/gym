@@ -73,6 +73,8 @@ model Member {
 
   // حقل تسجيل تاريخ آخر إيقاف مؤقت
   lastSuspendedAt DateTime? 
+  lastWarningSentAt      DateTime?
+  lastExpiredAlertSentAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

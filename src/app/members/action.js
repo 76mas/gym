@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
+import { sendWhatsAppMessage } from "@/lib/whatsapp";
 
 export async function autoExpireMembers(gymId) {
   try {
@@ -428,6 +429,8 @@ export async function renewMember(memberId, packageId, pricePaid) {
           endDate: newEndDate,
           status: "ACTIVE",
           lastSuspendedAt: null, // Reset suspend date upon renewal
+          lastWarningSentAt: null,
+          lastExpiredAlertSentAt: null,
         },
         include: { package: true },
       });
@@ -444,6 +447,35 @@ export async function renewMember(memberId, packageId, pricePaid) {
 
       return memberUpdated;
     });
+
+    if (updated && updated.phone) {
+      try {
+        const formatArabicDate = (date) => {
+          if (!date) return "";
+          const d = new Date(date);
+          const year = d.getFullYear();
+          const month = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${year}/${month}/${day}`;
+        };
+
+        const formattedStartDate = formatArabicDate(newStartDate);
+        const formattedEndDate = formatArabicDate(newEndDate);
+        const formattedPrice = resolvedPricePaid.toLocaleString("en-US");
+
+        const gymName = admin.name || "النادي الرياضي";
+        const packageName = updated.package?.name || "الاشتراك الجديد";
+
+        const messageText = `مرحباً ${updated.name}! 👋\n\nتم تجديد اشتراكك بنجاح في *${gymName}* 🎯\n\nتفاصيل الاشتراك:\n• فئة الاشتراك: ${packageName}\n• تاريخ البدء: ${formattedStartDate}\n• تاريخ الانتهاء: ${formattedEndDate}\n• المبلغ المدفوع: ${formattedPrice} د.ع\n\nشكراً لثقتك بنا! وبانتظار تمرينك 💪🔥`;
+
+        // Trigger message sending asynchronously
+        sendWhatsAppMessage(updated.phone, messageText).catch((err) => {
+          console.error("Async sendWhatsAppMessage error:", err);
+        });
+      } catch (waError) {
+        console.error("WhatsApp notification prepare error:", waError);
+      }
+    }
 
     return { success: true, member: JSON.parse(JSON.stringify(updated)) };
   } catch (error) {
@@ -600,5 +632,70 @@ export async function unfreezeMember(memberId) {
     console.error("unfreezeMember error:", error);
     if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
     return { success: false, error: "حدث خطأ أثناء إلغاء تجميد المشترك" };
+  }
+}
+
+export async function sendExpiryAlert(memberId, alertType) {
+  try {
+    const admin = await verifyAuth();
+
+    const member = await prisma.member.findUnique({
+      where: { id: memberId },
+      include: { package: true },
+    });
+
+    if (!member || member.gymId !== admin.id) {
+      return { success: false, error: "المشترك غير موجود" };
+    }
+
+    if (!member.phone) {
+      return { success: false, error: "اللاعب ليس لديه رقم هاتف مسجل" };
+    }
+
+    const formatArabicDate = (date) => {
+      if (!date) return "";
+      const d = new Date(date);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}/${month}/${day}`;
+    };
+
+    const formattedEndDate = formatArabicDate(member.endDate);
+    const gymName = admin.name || "النادي الرياضي";
+    const packageName = member.package?.name || "الاشتراك الحالي";
+
+    let messageText = "";
+    if (alertType === "EXPIRING_SOON") {
+      messageText = `مرحباً ${member.name}! 👋\n\nنود تذكيرك بأن اشتراكك الحالي في *${gymName}* (فئة: ${packageName}) ينتهي قريباً بتاريخ ${formattedEndDate}.\n\nنتمنى لك استمرار التوفيق في تمارينك! 💪🔥`;
+    } else if (alertType === "EXPIRED") {
+      messageText = `مرحباً ${member.name}! 👋\n\nنود إعلامك بأن اشتراكك في *${gymName}* قد انتهى بتاريخ ${formattedEndDate}.\n\nبانتظار عودتك وتجديد اشتراكك لمواصلة التمارين! 💪🔥`;
+    } else {
+      return { success: false, error: "نوع التنبيه غير صالح" };
+    }
+
+    const result = await sendWhatsAppMessage(member.phone, messageText);
+    
+    if (result.success) {
+      const updateData = {};
+      if (alertType === "EXPIRING_SOON") {
+        updateData.lastWarningSentAt = new Date();
+      } else if (alertType === "EXPIRED") {
+        updateData.lastExpiredAlertSentAt = new Date();
+      }
+
+      await prisma.member.update({
+        where: { id: memberId },
+        data: updateData,
+      });
+
+      return { success: true };
+    } else {
+      return { success: false, error: result.error || "فشل إرسال الرسالة عبر الواتساب" };
+    }
+  } catch (error) {
+    console.error("sendExpiryAlert error:", error);
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "حدث خطأ أثناء إرسال التنبيه" };
   }
 }

@@ -29,7 +29,7 @@ function formatDate(date) {
   });
 }
 
-export default function RenewModal({ open, onClose, onRenew, member, packages }) {
+export default function RenewModal({ open, onClose, onRenew, member, packages, loading }) {
   const [form] = Form.useForm();
   const [selectedPkg, setSelectedPkg] = useState(null);
   const [newDates, setNewDates] = useState({ start: null, end: null });
@@ -91,6 +91,7 @@ export default function RenewModal({ open, onClose, onRenew, member, packages })
       open={open}
       onCancel={onClose}
       onOk={handleSubmit}
+      confirmLoading={loading}
       okText="تجديد الاشتراك الآن"
       cancelText="إلغاء"
       width={450}

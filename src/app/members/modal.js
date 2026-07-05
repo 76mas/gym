@@ -27,6 +27,7 @@ export default function MemberModal({
   onSave,
   memberToEdit,
   packages,
+  loading = false,
 }) {
   const [form] = Form.useForm();
   const isEdit = !!memberToEdit;
@@ -124,6 +125,7 @@ export default function MemberModal({
       open={open}
       onCancel={handleCancel}
       onOk={handleSubmit}
+      confirmLoading={loading}
       okText={isEdit ? "حفظ التغييرات" : "حفظ اللاعب"}
       cancelText="إلغاء"
       width={480}
