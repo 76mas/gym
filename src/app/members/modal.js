@@ -165,6 +165,11 @@ export default function MemberModal({
               required: true,
               message: "يرجى إدخال رقم الهاتف",
             },
+            {
+              pattern: /^(07\d{9}|964\d{9})$/,
+              message:
+                "رقم الهاتف غير صحيح، يجب أن يبدأ بـ 07 ويكون 11 رقماً، أو يبدأ بـ 964 ويكون 12 رقماً",
+            },
           ]}
         >
           <Input placeholder="مثال: 07701234567" />
