@@ -172,7 +172,7 @@ export default function MemberModal({
             },
           ]}
         >
-          <Input placeholder="مثال: 07701234567" />
+          <Input placeholder="مثال: 07727488537" />
         </Form.Item>
 
         <div className="grid grid-cols-2 gap-4">

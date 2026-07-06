@@ -129,9 +129,20 @@ export async function getPackages() {
   }
 }
 
+const IRAQI_PHONE_REGEX = /^(07\d{9}|964\d{9})$/;
+
 export async function createMember(data) {
   try {
     const admin = await verifyAuth();
+
+    // Validate phone number
+    if (!data.phone || !IRAQI_PHONE_REGEX.test(data.phone.trim())) {
+      return {
+        success: false,
+        error:
+          "رقم الهاتف غير صحيح، يجب أن يبدأ بـ 07 ويكون 11 رقماً، أو يبدأ بـ 964 ويكون 12 رقماً",
+      };
+    }
 
     const packageId = data.packageId || data.package?.id;
 
@@ -190,6 +201,15 @@ export async function createMember(data) {
 export async function updateMember(memberId, data) {
   try {
     const admin = await verifyAuth();
+
+    // Validate phone number if provided
+    if (data.phone && !IRAQI_PHONE_REGEX.test(data.phone.trim())) {
+      return {
+        success: false,
+        error:
+          "رقم الهاتف غير صحيح، يجب أن يبدأ بـ 07 ويكون 11 رقماً، أو يبدأ بـ 964 ويكون 12 رقماً",
+      };
+    }
 
     const currentMember = await prisma.member.findUnique({
       where: { id: memberId },
