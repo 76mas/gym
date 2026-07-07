@@ -83,6 +83,7 @@ export async function getMembers(
               lt: today,
             },
           },
+          include: { package: true },
           orderBy: { endDate: "desc" },
           take: 5,
         }),
@@ -96,6 +97,7 @@ export async function getMembers(
               lte: fourteenDaysAhead,
             },
           },
+          include: { package: true },
           orderBy: { endDate: "asc" },
           take: 5,
         }),
@@ -244,7 +246,8 @@ export async function updateMember(memberId, data) {
         if (!isNewPackage && !isFutureDates) {
           return {
             success: false,
-            error: "لا يمكن تغيير حالة اللاعب المنتهي اشتراكه إلى نشط أو مجمد إلا عن طريق تجديد الاشتراك أو تحديد تاريخ انتهاء في المستقبل.",
+            error:
+              "لا يمكن تغيير حالة اللاعب المنتهي اشتراكه إلى نشط أو مجمد إلا عن طريق تجديد الاشتراك أو تحديد تاريخ انتهاء في المستقبل.",
           };
         }
       }
@@ -263,12 +266,14 @@ export async function updateMember(memberId, data) {
       });
       if (pkg) {
         updateData.packageId = packageId;
-        
+
         // Use user-provided dates if present, otherwise calculate them
         const resolvedStart = startDate || new Date();
-        const resolvedEnd = endDate || new Date(
-          resolvedStart.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
-        );
+        const resolvedEnd =
+          endDate ||
+          new Date(
+            resolvedStart.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
+          );
 
         updateData.startDate = resolvedStart;
         updateData.endDate = resolvedEnd;
@@ -306,7 +311,9 @@ export async function updateMember(memberId, data) {
         where: { id: currentMember.packageId },
       });
       if (pkg) {
-        endDate = new Date(startDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000);
+        endDate = new Date(
+          startDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
+        );
       }
     }
 
@@ -318,9 +325,11 @@ export async function updateMember(memberId, data) {
     }
 
     // If startDate or endDate changed, update member and latest subscription in a transaction
-    const datesChanged = 
-      (startDate && startDate.getTime() !== new Date(currentMember.startDate).getTime()) ||
-      (endDate && endDate.getTime() !== new Date(currentMember.endDate).getTime());
+    const datesChanged =
+      (startDate &&
+        startDate.getTime() !== new Date(currentMember.startDate).getTime()) ||
+      (endDate &&
+        endDate.getTime() !== new Date(currentMember.endDate).getTime());
 
     if (datesChanged) {
       const updated = await prisma.$transaction(async (tx) => {
@@ -474,8 +483,8 @@ export async function renewMember(memberId, packageId, pricePaid) {
           if (!date) return "";
           const d = new Date(date);
           const year = d.getFullYear();
-          const month = String(d.getMonth() + 1).padStart(2, '0');
-          const day = String(d.getDate()).padStart(2, '0');
+          const month = String(d.getMonth() + 1).padStart(2, "0");
+          const day = String(d.getDate()).padStart(2, "0");
           return `${year}/${month}/${day}`;
         };
 
@@ -676,8 +685,8 @@ export async function sendExpiryAlert(memberId, alertType) {
       if (!date) return "";
       const d = new Date(date);
       const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
       return `${year}/${month}/${day}`;
     };
 
@@ -695,7 +704,7 @@ export async function sendExpiryAlert(memberId, alertType) {
     }
 
     const result = await sendWhatsAppMessage(member.phone, messageText);
-    
+
     if (result.success) {
       const updateData = {};
       if (alertType === "EXPIRING_SOON") {
@@ -711,7 +720,10 @@ export async function sendExpiryAlert(memberId, alertType) {
 
       return { success: true };
     } else {
-      return { success: false, error: result.error || "فشل إرسال الرسالة عبر الواتساب" };
+      return {
+        success: false,
+        error: result.error || "فشل إرسال الرسالة عبر الواتساب",
+      };
     }
   } catch (error) {
     console.error("sendExpiryAlert error:", error);
