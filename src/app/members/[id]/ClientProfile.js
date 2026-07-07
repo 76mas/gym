@@ -288,7 +288,8 @@ export default function ClientProfile({ initialMember, packages }) {
       const res = await renewMember(
         memberId,
         renewData.package.id,
-        renewData.pricePaid
+        renewData.pricePaid,
+        renewData.renewMode
       );
       if (res.success) {
         setMember(res.member);

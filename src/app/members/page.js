@@ -806,7 +806,8 @@ export default function MembersPage() {
       const res = await renewMember(
         memberId,
         renewData.package.id,
-        renewData.pricePaid
+        renewData.pricePaid,
+        renewData.renewMode
       );
       if (res.success) {
         setMembers((prev) =>

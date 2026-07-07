@@ -401,7 +401,7 @@ export async function deleteMember(memberId) {
   }
 }
 
-export async function renewMember(memberId, packageId, pricePaid) {
+export async function renewMember(memberId, packageId, pricePaid, renewMode) {
   try {
     const admin = await verifyAuth();
 
@@ -423,25 +423,45 @@ export async function renewMember(memberId, packageId, pricePaid) {
     const today = new Date();
     const previousEndDate = new Date(member.endDate);
 
+    // Calculate normalized days difference
+    const getDaysDifference = (d1, d2) => {
+      const date1 = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate());
+      const date2 = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
+      const diffTime = date2.getTime() - date1.getTime();
+      return Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    };
+
+    const diffDays = getDaysDifference(previousEndDate, today);
+
     let newStartDate;
     let newEndDate;
 
-    // Core calculation logic:
-    // potentialEndDate = previousEndDate + durationDays
-    const potentialEndDate = new Date(
-      previousEndDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
-    );
-
-    if (potentialEndDate <= today) {
-      // If the player expired longer than the new package duration, start from today
+    if (diffDays <= 7) {
+      // Range 1: <= 10 days, continuous renewal (starts from previous end date)
+      newStartDate = previousEndDate;
+      newEndDate = new Date(
+        previousEndDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
+      );
+    } else if (diffDays > 7 && diffDays <= 25) {
+      // Range 2: 10-25 days, admin decides (renewMode is either 'new' or 'continuous')
+      if (renewMode === "continuous") {
+        newStartDate = previousEndDate;
+        newEndDate = new Date(
+          previousEndDate.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
+        );
+      } else {
+        // Defaults to 'new'
+        newStartDate = today;
+        newEndDate = new Date(
+          today.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
+        );
+      }
+    } else {
+      // Range 3: > 25 days, automatic new subscription starting from today
       newStartDate = today;
       newEndDate = new Date(
         today.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000
       );
-    } else {
-      // Standard renewal: start from previous end date, adding duration days
-      newStartDate = previousEndDate;
-      newEndDate = potentialEndDate;
     }
 
     const resolvedPricePaid =
