@@ -32,16 +32,15 @@ const PlusIcon = () => (
 
 const PackageIcon = () => (
   <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.6}
-    className="w-5 h-5"
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.6em"
+    height="1.6em"
+    viewBox="0 0 512 512"
   >
+    <path d="M0 0h512v512H0z" fill="none" />
     <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"
+      fill="currentColor"
+      d="M260.7 29.45c-25.7.1-51.1 2.14-73.1 5.22l10.2 37.24c41.9-8.58 85.7-5.82 129.7.1l7.8-35.94c-23-4.82-48.9-6.71-74.6-6.62m-88.4 16.28c-10.3 2.62-20.4 5.73-30 9.31c-8.2 3.05-13.3 9.6-19.1 18.13c-5.8 8.52-11.8 19.42-17.9 32.03c-12.3 25.2-25.13 57.1-36.88 88.6c-11.33 30.4-21.58 60.2-29.21 83c6.07-4.8 13.57-7.9 21.58-7.7c6.93-20.4 15.35-44.5 24.5-69c11.63-31.2 24.41-62.8 36.21-87c5.9-12.2 11.6-22.51 16.6-29.78c5-7.31 9.9-11.22 10.4-11.42c9.1-3.37 18.6-6.27 28.4-8.72zm178.2 5.23l-3.9 17.83c11.3 3.98 22 8.81 32 14.49c2.9 1.62 8.5 7.61 14.2 17.02c5.6 9.4 11.7 21.9 17.7 36.4c12.2 28.9 24.4 65.6 35.3 101.5c3.1 10.4 6.2 20.7 9.1 30.7c7.3 1 14.1 4.5 19.5 9.5c.9.8 1.7 1.6 2.5 2.5c-4.3-15.3-8.9-31.5-13.9-47.9c-10.9-36.3-23.3-73.4-35.9-103.3c-6.2-15-12.6-28.1-18.9-38.71c-6.4-10.56-12.5-18.67-20.6-23.33c-11.7-6.64-24.1-12.18-37.1-16.7M318.3 206.6L192 207.7l-.5.1c-30.3 3.2-53.4 30.5-57.7 66c6.1.3 12.1.6 18 .8c3.8-27.8 21.4-46.7 41.5-48.9l123.3-1.1c15.6 2.6 32.3 18.6 36.6 48.9c5.9-.3 11.9-.5 18-.8c-4.9-37.5-26.5-62-52.2-66zm131.9 80.1c-26.5 1.4-51.7 2.8-76 3.9c15.8 61 15.1 122.6 15 183.2c29.1-2.8 59-6.1 90-9.8c.6-.1 2.2-.7 4.5-5.1c2.3-4.3 4.5-11.4 5.9-20.2c2.9-17.6 3.2-41.5.7-65.2c-2.6-23.6-8.1-47-15.7-63.4c-3.8-8.2-8.1-14.6-12.3-18.4c-4.3-3.8-7.9-5.2-12.1-5m-390.9.4c-3.41.1-6.38 1.5-9.92 4.8c-4.05 3.7-8.29 10.1-11.99 18.3c-7.39 16.5-12.67 40.2-15.3 64.2s-2.67 48.4-.36 66.5c1.15 9 2.95 16.5 4.88 21c1.94 4.6 3.57 4.9 2.41 4.7c30.37 5.1 59.95 8.8 89.18 11.4c-5.6-58.2-3.5-119.8 11.9-186.4c-22.1-1-45.11-2.5-69.3-4.4c-.51 0-1.01-.1-1.5-.1m296.5 4.3c-70.4 3-134.8 4.1-207.5 1.1c-15.9 67-17.9 128.3-11.9 187c77.8 5.6 153.6 3.1 234.8-4.1c.1-62.6.8-124.4-15.4-184"
     />
   </svg>
 );
@@ -64,17 +63,34 @@ const UsersIcon = () => (
 
 const CalendarIcon = () => (
   <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.6}
-    className="w-4 h-4"
   >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
-    />
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="none">
+      <path
+        fill="currentColor"
+        fillOpacity=".25"
+        fillRule="evenodd"
+        d="M7 4.432c0-.155 0-.233-.05-.278c-.052-.045-.128-.035-.28-.015c-1.12.143-1.902.436-2.498 1.033C3 6.343 3 8.229 3 12s0 5.657 1.172 6.828S7.229 20 11 20h2c3.771 0 5.657 0 6.828-1.172S21 15.771 21 12s0-5.657-1.172-6.828c-.596-.597-1.378-.89-2.499-1.033c-.151-.02-.227-.03-.278.015S17 4.277 17 4.432V6.5a1.5 1.5 0 0 1-3 0V4.3c0-.141 0-.212-.044-.255S13.842 4 13.701 4H10.3c-.142 0-.212 0-.256.045C10 4.088 10 4.159 10 4.3v2.2a1.5 1.5 0 1 1-3 0z"
+        clipRule="evenodd"
+      />
+      <path stroke="currentColor" strokeLinecap="round" d="M8.5 2.5v4m7-4v4" />
+      <circle cx="7.5" cy="10.5" r=".5" fill="currentColor" />
+      <circle cx="10.5" cy="10.5" r=".5" fill="currentColor" />
+      <circle cx="13.5" cy="10.5" r=".5" fill="currentColor" />
+      <circle cx="16.5" cy="10.5" r=".5" fill="currentColor" />
+      <circle cx="7.5" cy="13.5" r=".5" fill="currentColor" />
+      <circle cx="10.5" cy="13.5" r=".5" fill="currentColor" />
+      <circle cx="13.5" cy="13.5" r=".5" fill="currentColor" />
+      <circle cx="16.5" cy="13.5" r=".5" fill="currentColor" />
+      <circle cx="7.5" cy="16.5" r=".5" fill="currentColor" />
+      <circle cx="10.5" cy="16.5" r=".5" fill="currentColor" />
+      <circle cx="13.5" cy="16.5" r=".5" fill="currentColor" />
+      <circle cx="16.5" cy="16.5" r=".5" fill="currentColor" />
+    </g>
   </svg>
 );
 
@@ -135,7 +151,10 @@ function StatMini({ icon, label, value, accent, className, style }) {
         >
           {label}
         </p>
-        <p style={{ color: "var(--text-primary)" }} className="text-2xl font-black">
+        <p
+          style={{ color: "var(--text-primary)" }}
+          className="text-2xl font-black"
+        >
           {value}
         </p>
       </div>
@@ -196,12 +215,16 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
 
         {/* Large Prominent Price Tag at the Top */}
         <div className="flex flex-col gap-0.5 py-0.5">
-          <span className="text-[9.5px] sm:text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">سعر الاشتراك</span>
+          <span className="text-[9.5px] sm:text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+            سعر الاشتراك
+          </span>
           <div className="flex items-baseline gap-1">
             <span className="text-[22px] sm:text-[32px] font-black text-[var(--text-primary)] leading-none">
               {pkg.price.toLocaleString("ar-IQ")}
             </span>
-            <span className="text-[11px] sm:text-[14px] font-bold text-[var(--text-secondary)]">د.ع</span>
+            <span className="text-[11px] sm:text-[14px] font-bold text-[var(--text-secondary)]">
+              د.ع
+            </span>
           </div>
         </div>
 
@@ -210,17 +233,22 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
               <CalendarIcon />
-              <span className="text-[11px] sm:text-[13px] font-bold">المدة</span>
+              <span className="text-[11px] sm:text-[13px] font-bold">
+                المدة
+              </span>
             </div>
             <span className="text-[11.5px] sm:text-[13.5px] font-black text-[var(--text-primary)]">
-              {formatDuration(pkg.durationDays)} <span className="hidden sm:inline">({pkg.durationDays} يوم)</span>
+              {formatDuration(pkg.durationDays)}{" "}
+              <span className="hidden sm:inline">({pkg.durationDays} يوم)</span>
             </span>
           </div>
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
               <UsersIcon />
-              <span className="text-[11px] sm:text-[13px] font-bold">المشتركون</span>
+              <span className="text-[11px] sm:text-[13px] font-bold">
+                المشتركون
+              </span>
             </div>
             <span className="text-[11.5px] sm:text-[13.5px] font-black text-[var(--text-primary)]">
               {memberCount} لاعب
@@ -242,7 +270,7 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
           >
             تعديل الباقة
           </button>
-          
+
           <button
             onClick={() => onDelete(pkg)}
             style={{
@@ -297,7 +325,7 @@ export default function PackagesPage() {
 
   const totalSubscribers = useMemo(
     () => packages.reduce((sum, pkg) => sum + (pkg.memberCount ?? 0), 0),
-    [packages],
+    [packages]
   );
 
   const handleSavePackage = async (data) => {
@@ -372,10 +400,16 @@ export default function PackagesPage() {
       {/* Header */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 style={{ color: "var(--text-primary)" }} className="text-2xl font-black">
+          <h1
+            style={{ color: "var(--text-primary)" }}
+            className="text-2xl font-black"
+          >
             الاشتراكات
           </h1>
-          <p style={{ color: "var(--text-secondary)" }} className="text-sm mt-0.5">
+          <p
+            style={{ color: "var(--text-secondary)" }}
+            className="text-sm mt-0.5"
+          >
             إدارة باقات الاشتراك المتوفرة في الصالة
           </p>
         </div>
@@ -433,9 +467,10 @@ export default function PackagesPage() {
           accent="#f59e0b"
           className="col-span-2"
           style={{
-            background: "linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, var(--bg-glass) 100%)",
+            background:
+              "linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, var(--bg-glass) 100%)",
             border: "1px solid rgba(245, 158, 11, 0.3)",
-            boxShadow: "0 8px 32px rgba(245, 158, 11, 0.08)",
+            // boxShadow: "0 8px 32px rgba(245, 158, 11, 0.08)",
           }}
         />
       </div>
@@ -460,7 +495,10 @@ export default function PackagesPage() {
           >
             <PackageIcon />
           </div>
-          <p style={{ color: "var(--text-muted)" }} className="text-sm font-semibold">
+          <p
+            style={{ color: "var(--text-muted)" }}
+            className="text-sm font-semibold"
+          >
             لا توجد باقات اشتراك بعد
           </p>
           <button
@@ -516,7 +554,11 @@ export default function PackagesPage() {
         }}
         onConfirm={handleDeleteConfirm}
         title="حذف اشتراك"
-        description={pkgToDelete ? `هل أنت متأكد من رغبتك في حذف اشتراك "${pkgToDelete.name}"؟ لا يمكن التراجع عن هذا الإجراء.` : ""}
+        description={
+          pkgToDelete
+            ? `هل أنت متأكد من رغبتك في حذف اشتراك "${pkgToDelete.name}"؟ لا يمكن التراجع عن هذا الإجراء.`
+            : ""
+        }
       />
     </div>
   );
