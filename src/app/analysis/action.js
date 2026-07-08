@@ -26,7 +26,7 @@ export async function getAnalysisData() {
         pricePaid: true,
       },
       where: {
-        createdAt: {
+        startDate: {
           gte: startOfCurrentMonth,
           lte: endOfCurrentMonth,
         },
@@ -99,7 +99,7 @@ export async function getAnalysisData() {
       const revSum = await prisma.subscription.aggregate({
         _sum: { pricePaid: true },
         where: {
-          createdAt: { gte: startOfMonth, lte: endOfMonth },
+          startDate: { gte: startOfMonth, lte: endOfMonth },
           member: { gymId: admin.id, deletedAt: null },
         },
       });
