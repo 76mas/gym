@@ -192,6 +192,29 @@ export async function createMember(data) {
       return member;
     });
 
+    if (newMember.status === "ACTIVE") {
+      const formatArabicDate = (date) => {
+        if (!date) return "";
+        const d = new Date(date);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${year}/${month}/${day}`;
+      };
+
+      const formattedStartDate = formatArabicDate(startDate);
+      const formattedEndDate = formatArabicDate(endDate);
+      const formattedPrice = pricePaid.toLocaleString("en-US");
+
+      const gymName = admin.name || "النادي الرياضي";
+      const packageName = newMember.package?.name || "الاشتراك الجديد";
+
+      const messageText = `مرحباً ${newMember.name}! 👋\n\nتم الاشتراك في *${gymName}* 🎯\n\nتفاصيل الاشتراك:\n• فئة الاشتراك: ${packageName}\n• تاريخ البدء: ${formattedStartDate}\n• تاريخ الانتهاء: ${formattedEndDate}\n• المبلغ المدفوع: ${formattedPrice} د.ع\n\nشكراً لثقتك بنا! وبانتظار تمرينك 💪🔥`;
+
+      sendWhatsAppMessage(newMember.phone, messageText).catch((err) => {
+        console.error("Async sendWhatsAppMessage error:", err);
+      });
+    }
     return { success: true, member: JSON.parse(JSON.stringify(newMember)) };
   } catch (error) {
     console.error("createMember error:", error);
