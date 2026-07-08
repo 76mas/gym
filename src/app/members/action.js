@@ -165,6 +165,10 @@ export async function createMember(data) {
         ? parseFloat(data.pricePaid)
         : pkg.price;
 
+    const now = new Date();
+    const isAlreadyExpired = endDate < now;
+    const initialStatus = isAlreadyExpired ? "EXPIRED" : (data.status || "ACTIVE");
+
     const newMember = await prisma.$transaction(async (tx) => {
       const member = await tx.member.create({
         data: {
@@ -174,7 +178,7 @@ export async function createMember(data) {
           packageId: packageId,
           startDate,
           endDate,
-          status: data.status || "ACTIVE",
+          status: initialStatus,
         },
         include: { package: true },
       });
