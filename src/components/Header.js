@@ -141,7 +141,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
             //   ? "0 12px 40px -10px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.05)" 
             //   : "0 12px 30px -10px rgba(15, 23, 42, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.8)",
           }}
-          className="lg:hidden fixed active:scale-97 transition-all duration-300 bottom-6 left-1/2 -translate-x-1/2 z-[100] px-3 py-2 rounded-full flex items-center justify-between gap-1.5 w-[62%] max-w-[420px] select-none"
+          className="lg:hidden fixed active:scale-97 transition-all duration-300 bottom-6 left-1/2 -translate-x-1/2 z-[100] px-3 py-2 rounded-full flex items-center justify-between gap-1.5 w-[92%] sm:w-[75%] max-w-[480px] select-none"
         >
           {menuItems.map((item) => {
             const isActive = pathname === item.href;
@@ -167,7 +167,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
                   //     ? "1px solid rgba(255, 255, 255, 0.02)"
                   //     : "1px solid rgba(0, 0, 0, 0.01)",
                 }}
-                className="w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 active:scale-90 hover:scale-105 cursor-pointer relative group"
+                className="w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 active:scale-90 hover:scale-105 cursor-pointer relative group flex-shrink-0"
               >
                 <span className="scale-110 flex items-center justify-center">{item.icon}</span>
               </Link>
