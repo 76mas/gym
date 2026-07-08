@@ -64,6 +64,10 @@ model Member {
   phone     String?
   status    MemberStatus @default(ACTIVE) 
   deletedAt  DateTime?
+
+  // 🔴 الإضافات الجديدة للربط مع البوابات
+  gateUserId String?      // الرقم المعرف للاعب داخل جهاز البصمة (مثلاً: 1205)
+  cardSdkId  String?      // رقم كارت الـ RFID (إذا كان الجيم يستخدم كارتات بدلاً من البصمة)
   
   // تفاصيل الاشتراك الحالي (للوصول السريع)
   packageId String?
@@ -83,6 +87,16 @@ model Member {
   workoutPlans  WorkoutPlan[]
   freezeLogs    FreezeLog[]    
   subscriptions Subscription[] // الـ CV الخاص باشتراكات اللاعب ومدفوعاته
+  accessLogs    AccessLog[]    // سجل الدخول
+}
+
+model AccessLog {
+  id        String   @id @default(uuid())
+  gymId     String
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) // وقت الدخول الفعلي
+  status    String   // SUCCESS (تم السماح بالدخول) أو DENIED (مرفوض لأن اشتراكه منتهي مثلاً)
 }
 
 // تيبل سجل الاشتراكات والمدفوعات (الـ CV المالي والزمني للاعب)
