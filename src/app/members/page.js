@@ -202,42 +202,118 @@ const EyeIcon = () => (
 
 const AlertIcon = () => (
   <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
   >
-    <path
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"
-    />
+      strokeWidth="2"
+    >
+      <path
+        fill="currentColor"
+        fill-opacity="0"
+        stroke-dasharray="28"
+        d="M12 10l4 7h-8Z"
+      >
+        <animate
+          fill="freeze"
+          attributeName="stroke-dashoffset"
+          dur="0.4s"
+          values="28;0"
+        />
+        <animate
+          fill="freeze"
+          attributeName="fill-opacity"
+          begin="0.6s"
+          dur="0.4s"
+          to="1"
+        />
+      </path>
+      <path fill="none" d="M12 10l4 7h-8Z" opacity="0">
+        <animate
+          attributeName="d"
+          begin="0.4s"
+          dur="0.8s"
+          keyTimes="0;0.25;1"
+          repeatCount="indefinite"
+          values="M12 10l4 7h-8Z;M12 4l9.25 16h-18.5Z;M12 4l9.25 16h-18.5Z"
+        />
+        <animate
+          attributeName="opacity"
+          begin="0.4s"
+          dur="0.8s"
+          keyTimes="0;0.1;0.75;1"
+          repeatCount="indefinite"
+          values="0;1;1;0"
+        />
+      </path>
+    </g>
   </svg>
 );
 
 const ClockIcon = () => (
   <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
   >
-    <path
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-    />
+      strokeWidth="2"
+    >
+      <path
+        fill="currentColor"
+        fillOpacity="0"
+        strokeDasharray="28"
+        d="M12 10l4 7h-8Z"
+      >
+        <animate
+          fill="freeze"
+          attributeName="stroke-dashoffset"
+          dur="0.4s"
+          values="28;0"
+        />
+        <animate
+          fill="freeze"
+          attributeName="fill-opacity"
+          begin="0.6s"
+          dur="0.15s"
+          to=".3"
+        />
+      </path>
+      <path fill="none" d="M12 10l4 7h-8Z" opacity="0">
+        <animate
+          attributeName="d"
+          begin="0.4s"
+          dur="0.8s"
+          keyTimes="0;0.25;1"
+          repeatCount="indefinite"
+          values="M12 10l4 7h-8Z;M12 4l9.25 16h-18.5Z;M12 4l9.25 16h-18.5Z"
+        />
+        <animate
+          attributeName="opacity"
+          begin="0.4s"
+          dur="0.8s"
+          keyTimes="0;0.1;0.75;1"
+          repeatCount="indefinite"
+          values="0;1;1;0"
+        />
+      </path>
+    </g>
   </svg>
 );
 
 const WhatsAppIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className="w-4 h-4"
-  >
+  <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.458 5.704 1.459h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
   </svg>
 );
@@ -386,7 +462,17 @@ function MemberAvatar({ name }) {
 }
 
 /** Alert card used for "expiring soon" and "recently expired" */
-function AlertCard({ title, subtitle, members, accentColor, icon, onRenew, onAlert, alertType, sendingAlertId }) {
+function AlertCard({
+  title,
+  subtitle,
+  members,
+  accentColor,
+  icon,
+  onRenew,
+  onAlert,
+  alertType,
+  sendingAlertId,
+}) {
   return (
     <div
       style={{
@@ -477,11 +563,14 @@ function AlertCard({ title, subtitle, members, accentColor, icon, onRenew, onAle
         ) : (
           members.map((m) => {
             const days = daysLeft(m.endDate);
-            const isAlerted = alertType === "EXPIRED"
-              ? (m.lastExpiredAlertSentAt && new Date(m.lastExpiredAlertSentAt) >= new Date(m.startDate))
-              : alertType === "EXPIRING_SOON"
-              ? (m.lastWarningSentAt && new Date(m.lastWarningSentAt) >= new Date(m.startDate))
-              : false;
+            const isAlerted =
+              alertType === "EXPIRED"
+                ? m.lastExpiredAlertSentAt &&
+                  new Date(m.lastExpiredAlertSentAt) >= new Date(m.startDate)
+                : alertType === "EXPIRING_SOON"
+                  ? m.lastWarningSentAt &&
+                    new Date(m.lastWarningSentAt) >= new Date(m.startDate)
+                  : false;
             const isSending = sendingAlertId === m.id;
             return (
               <div
@@ -550,10 +639,20 @@ function AlertCard({ title, subtitle, members, accentColor, icon, onRenew, onAle
                     <button
                       onClick={() => !isAlerted && !isSending && onAlert(m)}
                       disabled={isAlerted || isSending}
-                      title={isSending ? "جاري الإرسال..." : isAlerted ? "تم إرسال التنبيه مسبقاً" : "إرسال تنبيه واتساب"}
+                      title={
+                        isSending
+                          ? "جاري الإرسال..."
+                          : isAlerted
+                            ? "تم إرسال التنبيه مسبقاً"
+                            : "إرسال تنبيه واتساب"
+                      }
                       style={{
-                        background: isAlerted ? "rgba(156, 163, 175, 0.08)" : "rgba(37,211,102,0.08)",
-                        border: isAlerted ? "1px solid rgba(156, 163, 175, 0.15)" : "1px solid rgba(37,211,102,0.15)",
+                        background: isAlerted
+                          ? "rgba(156, 163, 175, 0.08)"
+                          : "rgba(37,211,102,0.08)",
+                        border: isAlerted
+                          ? "1px solid rgba(156, 163, 175, 0.15)"
+                          : "1px solid rgba(37,211,102,0.15)",
                         color: isAlerted ? "#9ca3af" : "#25D366",
                         width: "28px",
                         height: "28px",
@@ -561,20 +660,25 @@ function AlertCard({ title, subtitle, members, accentColor, icon, onRenew, onAle
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        cursor: (isAlerted || isSending) ? "not-allowed" : "pointer",
+                        cursor:
+                          isAlerted || isSending ? "not-allowed" : "pointer",
                         opacity: isAlerted ? 0.5 : 1,
                         transition: "all 0.2s",
                       }}
                       onMouseEnter={(e) => {
                         if (!isAlerted && !isSending) {
-                          e.currentTarget.style.background = "rgba(37,211,102,0.15)";
-                          e.currentTarget.style.borderColor = "rgba(37,211,102,0.3)";
+                          e.currentTarget.style.background =
+                            "rgba(37,211,102,0.15)";
+                          e.currentTarget.style.borderColor =
+                            "rgba(37,211,102,0.3)";
                         }
                       }}
                       onMouseLeave={(e) => {
                         if (!isAlerted && !isSending) {
-                          e.currentTarget.style.background = "rgba(37,211,102,0.08)";
-                          e.currentTarget.style.borderColor = "rgba(37,211,102,0.15)";
+                          e.currentTarget.style.background =
+                            "rgba(37,211,102,0.08)";
+                          e.currentTarget.style.borderColor =
+                            "rgba(37,211,102,0.15)";
                         }
                       }}
                     >

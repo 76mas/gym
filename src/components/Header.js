@@ -9,31 +9,202 @@ import Link from "next/link";
 
 // === Icons ===
 const ToggleIcon = ({ collapsed }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 transition-transform duration-300">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-5 h-5 transition-transform duration-300"
+  >
     {collapsed ? (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /> // Arrow pointing Left in RTL (to expand)
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M15.75 19.5 8.25 12l7.5-7.5"
+      /> // Arrow pointing Left in RTL (to expand)
     ) : (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /> // Arrow pointing Right in RTL (to collapse)
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M8.25 4.5l7.5 7.5-7.5 7.5"
+      /> // Arrow pointing Right in RTL (to collapse)
     )}
   </svg>
 );
 
 const SunIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m0 13.5V21M4.22 4.22l1.59 1.59m12.38 12.38l1.59 1.59M3 12h2.25m13.5 0H21M4.22 19.78l1.59-1.59m12.38-12.38l1.59-1.59M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z" />
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <defs>
+      <mask id="SVGvG6RIdLi">
+        <path
+          fill="#fff"
+          d="M12 6c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z"
+        >
+          <animate
+            fill="freeze"
+            attributeName="d"
+            dur="0.4s"
+            values="M12 2c5.52 0 10 4.48 10 10c0 5.52 -4.48 10 -10 10c-5.52 0 -10 -4.48 -10 -10c0 -5.52 4.48 -10 10 -10Z;M12 6c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z"
+          />
+        </path>
+        <path d="M22 -4c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z">
+          <animate
+            fill="freeze"
+            attributeName="d"
+            dur="0.4s"
+            values="M18 -4c5.52 0 10 4.48 10 10c0 5.52 -4.48 10 -10 10c-5.52 0 -10 -4.48 -10 -10c0 -5.52 4.48 -10 10 -10Z;M22 -4c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z"
+          />
+          <set fill="freeze" attributeName="opacity" begin="0.4s" to="0" />
+        </path>
+      </mask>
+    </defs>
+    <path fill="currentColor" d="M0 0h24v24H0z" mask="url(#SVGvG6RIdLi)" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+    >
+      <path d="M12 21v1M21 12h1M12 3v-1M3 12h-1" opacity="0">
+        <animateTransform
+          attributeName="transform"
+          dur="30s"
+          repeatCount="indefinite"
+          type="rotate"
+          values="0 12 12;360 12 12"
+        />
+        <set fill="freeze" attributeName="opacity" begin="0.4s" to="1" />
+        <animate
+          fill="freeze"
+          attributeName="d"
+          begin="0.4s"
+          dur="0.2s"
+          values="M12 19v1M19 12h1M12 5v-1M5 12h-1;M12 21v1M21 12h1M12 3v-1M3 12h-1"
+        />
+      </path>
+      <path
+        d="M18.5 18.5l0.5 0.5M18.5 5.5l0.5 -0.5M5.5 5.5l-0.5 -0.5M5.5 18.5l-0.5 0.5"
+        opacity="0"
+      >
+        <animateTransform
+          attributeName="transform"
+          dur="30s"
+          repeatCount="indefinite"
+          type="rotate"
+          values="0 12 12;360 12 12"
+        />
+        <set fill="freeze" attributeName="opacity" begin="0.6s" to="1" />
+        <animate
+          fill="freeze"
+          attributeName="d"
+          begin="0.6s"
+          dur="0.2s"
+          values="M17 17l0.5 0.5M17 7l0.5 -0.5M7 7l-0.5 -0.5M7 17l-0.5 0.5;M18.5 18.5l0.5 0.5M18.5 5.5l0.5 -0.5M5.5 5.5l-0.5 -0.5M5.5 18.5l-0.5 0.5"
+        />
+      </path>
+    </g>
   </svg>
 );
-
 const MoonIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25c0 5.385 4.365 9.75 9.75 9.75 4.502 0 8.323-3.047 9.502-7.248Z" />
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="currentColor">
+      <path
+        fillOpacity="0"
+        stroke="currentColor"
+        strokeDasharray="56"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        d="M7 6c0 6.08 4.92 11 11 11c0.53 0 1.05 -0.04 1.56 -0.11c-1.61 2.47 -4.39 4.11 -7.56 4.11c-4.97 0 -9 -4.03 -9 -9c0 -3.17 1.64 -5.95 4.11 -7.56c-0.07 0.51 -0.11 1.03 -0.11 1.56Z"
+      >
+        <animate
+          fill="freeze"
+          attributeName="stroke-dashoffset"
+          dur="0.6s"
+          values="56;0"
+        />
+        <animate
+          fill="freeze"
+          attributeName="fill-opacity"
+          begin="0.7s"
+          dur="0.15s"
+          to=".3"
+        />
+      </path>
+      <path
+        d="M15.22 6.03l2.53 -1.94l-3.19 -0.09l-1.06 -3l-1.06 3l-3.19 0.09l2.53 1.94l-0.91 3.06l2.63 -1.81l2.63 1.81l-0.91 -3.06Z"
+        opacity="0"
+      >
+        <animate
+          attributeName="opacity"
+          begin="0.95s"
+          dur="6s"
+          keyTimes="0;0.1;0.4;0.5;1"
+          repeatCount="indefinite"
+          values="0;1;1;0;0"
+        />
+      </path>
+      <path
+        d="M19.61 12.25l1.64 -1.25l-2.06 -0.05l-0.69 -1.95l-0.69 1.95l-2.06 0.05l1.64 1.25l-0.59 1.98l1.7 -1.17l1.7 1.17l-0.59 -1.98Z"
+        opacity="0"
+      >
+        <animate
+          attributeName="opacity"
+          begin="0.95s"
+          dur="6s"
+          keyTimes="0;0.2;0.3;0.6;0.7;1"
+          repeatCount="indefinite"
+          values="0;0;1;1;0;0"
+        />
+      </path>
+      <path
+        d="M13.61 5.25l1.64 -1.25l-2.06 -0.05l-0.69 -1.95l-0.69 1.95l-2.06 0.05l1.64 1.25l-0.59 1.98l1.7 -1.17l1.7 1.17Z"
+        opacity="0"
+      >
+        <animate
+          attributeName="opacity"
+          begin="3.95s"
+          dur="6s"
+          keyTimes="0;0.1;0.4;0.5;1"
+          repeatCount="indefinite"
+          values="0;1;1;0;0"
+        />
+      </path>
+      <path
+        d="M20.83 9.73l1.88 -1.44l-2.37 -0.07l-0.79 -2.22l-0.79 2.23l-2.37 0.07l1.88 1.44l-0.68 2.27l1.95 -1.34l1.95 1.34Z"
+        opacity="0"
+      >
+        <animate
+          attributeName="opacity"
+          begin="3.95s"
+          dur="6s"
+          keyTimes="0;0.2;0.3;0.6;0.7;1"
+          repeatCount="indefinite"
+          values="0;0;1;1;0;0"
+        />
+      </path>
+    </g>
   </svg>
 );
 
 export default function Header({ mobileOnly, desktopOnly }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { toggleTheme, isDarkMode, sidebarCollapsed, toggleSidebar } = useTheme();
+  const { toggleTheme, isDarkMode, sidebarCollapsed, toggleSidebar } =
+    useTheme();
   const [gymInfo, setGymInfo] = useState({
     name: "الخشن",
     logoUrl: "/images/logo1.png",
@@ -64,7 +235,8 @@ export default function Header({ mobileOnly, desktopOnly }) {
   }, []);
 
   // Title calculation
-  const currentItem = menuItems.find((item) => item.href === pathname) || menuItems[0];
+  const currentItem =
+    menuItems.find((item) => item.href === pathname) || menuItems[0];
   const pageTitle = currentItem ? currentItem.label : "الرئيسية";
 
   // Mobile Tabs configuration
@@ -99,20 +271,28 @@ export default function Header({ mobileOnly, desktopOnly }) {
           <div className="flex items-center gap-3">
             <div
               style={{
-                background: "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
+                background:
+                  "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
                 boxShadow: "0 0 20px rgba(99, 102, 241, 0.4)",
               }}
               className="w-8 h-8 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0"
             >
               {gymInfo.logoUrl ? (
-                <img src={gymInfo.logoUrl} alt="Logo" className="w-full h-full object-cover" />
+                <img
+                  src={gymInfo.logoUrl}
+                  alt="Logo"
+                  className="w-full h-full object-cover"
+                />
               ) : (
                 <svg viewBox="0 0 24 24" fill="white" className="w-4 h-4">
                   <path d="M6.5 5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h1a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 7.5 5h-1zm10 0a1.5 1.5 0 0 0-1.5 1.5v11a1.5 1.5 0 0 0 1.5 1.5h1a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 17.5 5h-1zM9 11h6v2H9v-2z" />
                 </svg>
               )}
             </div>
-            <span style={{ color: "var(--text-primary)" }} className="font-extrabold text-[15px] truncate max-w-[180px]">
+            <span
+              style={{ color: "var(--text-primary)" }}
+              className="font-extrabold text-[15px] truncate max-w-[180px]"
+            >
               {gymInfo.name}
             </span>
           </div>
@@ -133,12 +313,16 @@ export default function Header({ mobileOnly, desktopOnly }) {
         {/* ── Mobile Floating Bottom Bar ── */}
         <nav
           style={{
-            background: isDarkMode ? "rgba(10, 15, 30, 0.3)" : "rgba(255, 255, 255, 0.3)",
+            background: isDarkMode
+              ? "rgba(10, 15, 30, 0.3)"
+              : "rgba(255, 255, 255, 0.3)",
             backdropFilter: "blur(10px)",
             WebkitBackdropFilter: "blur(10px)",
-            border: isDarkMode ? "1px solid rgba(255, 255, 255, 0.08)" : "1px solid rgba(15, 23, 42, 0.08)",
-            // boxShadow: isDarkMode 
-            //   ? "0 12px 40px -10px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.05)" 
+            border: isDarkMode
+              ? "1px solid rgba(255, 255, 255, 0.08)"
+              : "1px solid rgba(15, 23, 42, 0.08)",
+            // boxShadow: isDarkMode
+            //   ? "0 12px 40px -10px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.05)"
             //   : "0 12px 30px -10px rgba(15, 23, 42, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.8)",
           }}
           className="lg:hidden fixed active:scale-97 transition-all duration-300 bottom-6 left-1/2 -translate-x-1/2 z-[100] px-3 py-2 rounded-full flex items-center justify-between gap-1.5 w-[92%] sm:w-[75%] max-w-[480px] select-none"
@@ -155,9 +339,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
                     : isDarkMode
                       ? "rgba(255, 255, 255, 0.06)"
                       : "rgba(0, 0, 0, 0.04)",
-                  color: isActive
-                    ? "#ffffff"
-                    : "var(--text-secondary)",
+                  color: isActive ? "#ffffff" : "var(--text-secondary)",
                   // boxShadow: isActive
                   //   ? "0 6px 16px -2px rgba(99, 102, 241, 0.45)"
                   //   : "none",
@@ -169,7 +351,9 @@ export default function Header({ mobileOnly, desktopOnly }) {
                 }}
                 className="w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 active:scale-90 hover:scale-105 cursor-pointer relative group flex-shrink-0"
               >
-                <span className="scale-110 flex items-center justify-center">{item.icon}</span>
+                <span className="scale-110 flex items-center justify-center">
+                  {item.icon}
+                </span>
               </Link>
             );
           })}
@@ -193,7 +377,12 @@ export default function Header({ mobileOnly, desktopOnly }) {
       >
         {/* Right Section: Toggle button and Breadcrumb Title */}
         <div className="flex items-center gap-4">
-          <Tooltip title={sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"} placement="bottom">
+          <Tooltip
+            title={
+              sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"
+            }
+            placement="bottom"
+          >
             <button
               onClick={toggleSidebar}
               style={{
@@ -208,10 +397,16 @@ export default function Header({ mobileOnly, desktopOnly }) {
           </Tooltip>
 
           <div className="flex flex-col">
-            <span style={{ color: "var(--text-muted)" }} className="text-[11px] font-bold">
+            <span
+              style={{ color: "var(--text-muted)" }}
+              className="text-[11px] font-bold"
+            >
               لوحة التحكم / {pageTitle}
             </span>
-            <h1 style={{ color: "var(--text-primary)" }} className="text-[16px] font-black leading-tight mt-0.5">
+            <h1
+              style={{ color: "var(--text-primary)" }}
+              className="text-[16px] font-black leading-tight mt-0.5"
+            >
               {pageTitle}
             </h1>
           </div>
@@ -223,14 +418,26 @@ export default function Header({ mobileOnly, desktopOnly }) {
           <div className="flex items-center gap-2">
             <span
               className="pulse-dot w-2 h-2 rounded-full flex-shrink-0"
-              style={{ background: "#10b981", boxShadow: "0 0 6px rgba(16,185,129,0.6)" }}
+              style={{
+                background: "#10b981",
+                boxShadow: "0 0 6px rgba(16,185,129,0.6)",
+              }}
             />
-            <span style={{ color: "var(--text-secondary)" }} className="text-[13px] font-bold">
+            <span
+              style={{ color: "var(--text-secondary)" }}
+              className="text-[13px] font-bold"
+            >
               {gymInfo.name}
             </span>
           </div>
 
-          <div style={{ width: "1px", height: "20px", background: "var(--border-color)" }} />
+          <div
+            style={{
+              width: "1px",
+              height: "20px",
+              background: "var(--border-color)",
+            }}
+          />
 
           {/* Theme Quick Action Toggle */}
           <Tooltip title="تغيير المظهر" placement="bottom">
@@ -267,7 +474,12 @@ export default function Header({ mobileOnly, desktopOnly }) {
       >
         {/* Right Section: Toggle button and Breadcrumb Title */}
         <div className="flex items-center gap-4">
-          <Tooltip title={sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"} placement="bottom">
+          <Tooltip
+            title={
+              sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"
+            }
+            placement="bottom"
+          >
             <button
               onClick={toggleSidebar}
               style={{
@@ -282,10 +494,16 @@ export default function Header({ mobileOnly, desktopOnly }) {
           </Tooltip>
 
           <div className="flex flex-col">
-            <span style={{ color: "var(--text-muted)" }} className="text-[11px] font-bold">
+            <span
+              style={{ color: "var(--text-muted)" }}
+              className="text-[11px] font-bold"
+            >
               لوحة التحكم / {pageTitle}
             </span>
-            <h1 style={{ color: "var(--text-primary)" }} className="text-[16px] font-black leading-tight mt-0.5">
+            <h1
+              style={{ color: "var(--text-primary)" }}
+              className="text-[16px] font-black leading-tight mt-0.5"
+            >
               {pageTitle}
             </h1>
           </div>
@@ -297,14 +515,26 @@ export default function Header({ mobileOnly, desktopOnly }) {
           <div className="flex items-center gap-2">
             <span
               className="pulse-dot w-2 h-2 rounded-full flex-shrink-0"
-              style={{ background: "#10b981", boxShadow: "0 0 6px rgba(16,185,129,0.6)" }}
+              style={{
+                background: "#10b981",
+                boxShadow: "0 0 6px rgba(16,185,129,0.6)",
+              }}
             />
-            <span style={{ color: "var(--text-secondary)" }} className="text-[13px] font-bold">
+            <span
+              style={{ color: "var(--text-secondary)" }}
+              className="text-[13px] font-bold"
+            >
               {gymInfo.name}
             </span>
           </div>
 
-          <div style={{ width: "1px", height: "20px", background: "var(--border-color)" }} />
+          <div
+            style={{
+              width: "1px",
+              height: "20px",
+              background: "var(--border-color)",
+            }}
+          />
 
           {/* Theme Quick Action Toggle */}
           <Tooltip title="تغيير المظهر" placement="bottom">
@@ -337,20 +567,28 @@ export default function Header({ mobileOnly, desktopOnly }) {
         <div className="flex items-center gap-3">
           <div
             style={{
-              background: "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
+              background:
+                "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
               boxShadow: "0 0 20px rgba(99, 102, 241, 0.4)",
             }}
             className="w-8 h-8 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0"
           >
             {gymInfo.logoUrl ? (
-              <img src={gymInfo.logoUrl} alt="Logo" className="w-full h-full object-cover" />
+              <img
+                src={gymInfo.logoUrl}
+                alt="Logo"
+                className="w-full h-full object-cover"
+              />
             ) : (
               <svg viewBox="0 0 24 24" fill="white" className="w-4 h-4">
                 <path d="M6.5 5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h1a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 7.5 5h-1zm10 0a1.5 1.5 0 0 0-1.5 1.5v11a1.5 1.5 0 0 0 1.5 1.5h1a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 17.5 5h-1zM9 11h6v2H9v-2z" />
               </svg>
             )}
           </div>
-          <span style={{ color: "var(--text-primary)" }} className="font-extrabold text-[15px] truncate max-w-[180px]">
+          <span
+            style={{ color: "var(--text-primary)" }}
+            className="font-extrabold text-[15px] truncate max-w-[180px]"
+          >
             {gymInfo.name}
           </span>
         </div>
