@@ -569,7 +569,7 @@ async function generatePDF({
   showNotes,
 }) {
   const { default: jsPDF } = await import("jspdf");
-  const { default: html2canvas } = await import("html2canvas");
+  const { default: html2canvas } = await import("html2canvas-pro");
 
   const DAYS_PER_PAGE = 3;
   const days = plan.days || [];
