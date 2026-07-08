@@ -91,38 +91,81 @@ export default function AnalysisLoading() {
         </div>
       </div>
 
-      {/* Transactions Table skeleton */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col">
-        <div className="mb-4 flex flex-col gap-2">
-          <div className="h-5 w-36 skeleton-box" />
-          <div className="h-3 w-52 skeleton-box" />
+      {/* Tables Row Skeletons */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Table 1: Transactions Skeleton */}
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col">
+          <div className="mb-4 flex flex-col gap-2">
+            <div className="h-5 w-36 skeleton-box" />
+            <div className="h-3.5 w-52 skeleton-box" />
+          </div>
+
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-right text-xs animate-pulse">
+              <thead>
+                <tr className="border-b border-[var(--border-color)] pb-3">
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...Array(6)].map((_, idx) => (
+                  <tr key={idx} className="border-b border-[var(--border-color)]">
+                    <td className="py-4"><div className="h-4 w-24 skeleton-box" /></td>
+                    <td className="py-4"><div className="h-3.5 w-20 skeleton-box" /></td>
+                    <td className="py-4"><div className="h-4 w-16 skeleton-box" /></td>
+                    <td className="py-4"><div className="h-3.5 w-16 skeleton-box" /></td>
+                    <td className="py-4"><div className="h-3.5 w-16 skeleton-box" /></td>
+                    <td className="py-4"><div className="h-3.5 w-24 skeleton-box" /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div className="w-full overflow-x-auto">
-          <table className="w-full text-right text-xs">
-            <thead>
-              <tr className="border-b border-[var(--border-color)] pb-3">
-                <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
-                <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
-                <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
-                <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
-                <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
-                <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...Array(6)].map((_, idx) => (
-                <tr key={idx} className="border-b border-[var(--border-color)]">
-                  <td className="py-4"><div className="h-4 w-24 skeleton-box" /></td>
-                  <td className="py-4"><div className="h-3.5 w-20 skeleton-box" /></td>
-                  <td className="py-4"><div className="h-4 w-16 skeleton-box" /></td>
-                  <td className="py-4"><div className="h-3.5 w-16 skeleton-box" /></td>
-                  <td className="py-4"><div className="h-3.5 w-16 skeleton-box" /></td>
-                  <td className="py-4"><div className="h-3.5 w-24 skeleton-box" /></td>
+        {/* Table 2: Top Renewing Members Skeleton */}
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col">
+          <div className="mb-4 flex flex-col gap-2">
+            <div className="h-5 w-44 skeleton-box" />
+            <div className="h-3.5 w-60 skeleton-box" />
+          </div>
+
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-right text-xs animate-pulse">
+              <thead>
+                <tr className="border-b border-[var(--border-color)] pb-3">
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-8 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-16 skeleton-box" /></th>
+                  <th className="pb-3 pt-1"><div className="h-3.5 w-10 skeleton-box" /></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[...Array(6)].map((_, idx) => (
+                  <tr key={idx} className="border-b border-[var(--border-color)]">
+                    <td className="py-4"><div className="h-4 w-6 skeleton-box" /></td>
+                    <td className="py-4">
+                      <div className="flex flex-col gap-1">
+                        <div className="h-4 w-24 skeleton-box" />
+                        <div className="h-3 w-16 skeleton-box" />
+                      </div>
+                    </td>
+                    <td className="py-4"><div className="h-3.5 w-20 skeleton-box" /></td>
+                    <td className="py-4"><div className="h-4 w-12 skeleton-box" /></td>
+                    <td className="py-4"><div className="h-4 w-16 skeleton-box" /></td>
+                    <td className="py-4"><div className="h-3.5 w-12 skeleton-box" /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

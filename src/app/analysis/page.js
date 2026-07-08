@@ -34,6 +34,135 @@ ChartJS.register(
   Filler
 );
 
+const First = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 128 128"
+  >
+    <path d="M0 0h128v128H0z" fill="none" />
+    <path
+      fill="#176CC7"
+      d="M69.09 4.24c-1.08.96-9.48 17.63-9.48 17.63l-6.25 25.21l24.32-2.23S97.91 7.23 98.32 6.36c.73-1.58 1.12-2.23-1.67-2.23c-2.79-.01-26.55-.79-27.56.11"
+    />
+    <path
+      fill="#FCC417"
+      d="M81.68 43.29c-1.21-.65-36.85-1.21-37.69 0c-.76 1.1-.65 6.13-.28 6.78s12.35 6.22 12.35 6.22l-.01 2.03s.66 1.59 7.34 1.59s7.37-1.35 7.37-1.35l.06-2.05s10.49-5.24 11.04-5.7c.56-.47 1.03-6.87-.18-7.52M70.7 51.62s-.03-1.4-.72-1.75s-11.8-.29-12.74-.24s-.94 1.73-.94 1.73l-7.6-3.7v-.74l28.3.2l.05.84z"
+    />
+    <path
+      fill="#FDFFFF"
+      d="M59.26 51.17c-.94 0-1.48.98-1.48 2.67c0 1.58.54 2.91 1.73 2.81c.98-.08 1.32-1.58 1.23-2.91c-.09-1.58-.29-2.57-1.48-2.57"
+    />
+    <path
+      fill="#FCC417"
+      d="M28.98 90.72c0 23.96 21.66 34.63 36.06 34.12c15.88-.57 34.9-12.95 33.75-35.81C97.7 67.37 79.48 57.1 63.7 57.21c-18.34.13-34.72 12.58-34.72 33.51"
+    />
+    <path
+      fill="#FA912C"
+      d="M64.53 120.67c-.25 0-.51 0-.76-.01c-7.5-.25-14.91-3.41-20.33-8.66c-5.8-5.62-8.98-13.22-8.94-21.39c.09-19.95 17.53-29.2 29.36-29.2h.1c16.03.07 29.19 12.53 29.56 29.42c.16 7.52-2.92 15.41-8.96 21.35c-5.64 5.53-13.12 8.49-20.03 8.49m-.69-55.94c-10.61 0-26.3 8.68-26.34 25.88c-.03 12.86 9.93 26.08 26.52 26.64c6.32.2 12.83-2.22 18.09-7.39c5.46-5.37 8.53-12.29 8.42-18.99c-.24-14.53-12.12-26.09-26.54-26.15c-.04 0-.12.01-.15.01"
+    />
+    <path
+      fill="#FEFFFA"
+      d="M57.82 60.61c-.69-.95-8.51-.77-15.9 6.45c-7.13 6.97-7.9 13.54-6.53 13.92c1.55.43 3.44-6.53 9.97-12.38c6-5.36 13.84-6.1 12.46-7.99m30.25 25.87c-2.41.34.09 7.56-5.5 15.64c-4.85 7.01-10.35 9.55-9.71 11.09c.86 2.06 9.67-3.07 13.75-11.43c3.7-7.57 3.26-15.56 1.46-15.3"
+    />
+    <path
+      fill="#FA912C"
+      d="M55.85 77.02c-.52.77-.05 7.52.26 7.82c.6.6 5.16-1.55 5.16-1.55l-.17 18.05s-3.35-.04-3.7.09c-.69.26-.6 7.22-.09 7.56s14.18.52 14.7-.17s.39-6.78.15-7.06c-.43-.52-3.7-.31-3.7-.31s.28-26.58.19-27.43s-1.03-1.38-2.15-1.12s-10.32 3.62-10.65 4.12"
+    />
+    <path
+      fill="#2E9DF4"
+      d="M25.51 3.72c-.63.58 23.46 43.48 23.46 43.48s4.04.52 13.06.6s13.49-.52 13.49-.52S56.79 4.15 55.67 3.72c-.55-.22-7.97-.3-15.22-.38c-7.26-.09-14.34-.18-14.94.38"
+    />
+  </svg>
+);
+
+const Scound = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 128 128"
+  >
+    <path d="M0 0h128v128H0z" fill="none" />
+    <path
+      fill="#176CC7"
+      d="M69.09 4.24c-1.08.96-9.48 17.63-9.48 17.63l-6.25 25.21l24.32-2.23S97.91 7.23 98.32 6.36c.73-1.58 1.12-2.23-1.67-2.23c-2.79-.01-26.55-.79-27.56.11"
+    />
+    <path
+      fill="#CECDD2"
+      d="M81.68 43.29c-1.21-.65-36.85-1.21-37.69 0c-.76 1.1-.33 6.87-.04 7.56c.52 1.2 12.03 6.43 12.03 6.43l-.22 2.38s.94.24 7.63.24s8.01-.34 8.01-.34l.02-2.15s10.36-5.04 10.88-5.74c.44-.58.59-7.73-.62-8.38m-10.61 9.12s.33-1.47-.36-1.81c-.69-.35-12.53-.19-13.47-.14s-.94 1.73-.94 1.73l-7.6-4.53v-.74l28.3.2l.05.84z"
+    />
+    <path
+      fill="#FDFFFF"
+      d="M59.26 51.17c-.94 0-1.48.98-1.48 2.67c0 1.58.54 2.91 1.73 2.81c.98-.08 1.32-1.58 1.23-2.91c-.09-1.58-.29-2.57-1.48-2.57"
+    />
+    <path
+      fill="#CECDD2"
+      d="M28.97 91.89c0 23.96 22.05 34.13 36.46 33.7c16.79-.5 34.51-13.24 33.36-36.1C97.7 67.83 79.33 58.2 63.55 58.31c-18.34.14-34.58 12.65-34.58 33.58"
+    />
+    <path
+      fill="#9B9B9D"
+      d="M64.53 121.13c-.25 0-.51 0-.76-.01c-7.5-.25-14.91-3.41-20.33-8.66c-5.8-5.62-8.98-13.22-8.94-21.39c.09-19.95 17.53-29.2 29.36-29.2h.1c16.03.07 29.19 12.53 29.56 29.42c.16 7.52-2.92 15.41-8.96 21.35c-5.64 5.53-13.12 8.49-20.03 8.49m-.69-55.94c-10.61 0-26.3 8.68-26.34 25.88c-.03 12.86 9.93 26.08 26.52 26.64c6.32.2 12.83-2.22 18.09-7.39c5.46-5.37 8.53-12.29 8.42-18.99c-.26-14.53-12.14-26.09-26.56-26.16c-.02 0-.1.02-.13.02"
+    />
+    <path
+      fill="#FEFFFA"
+      d="M58.09 61.47c-.69-.95-7.76-.68-15.37 5.87c-7.56 6.51-8.69 13.71-7.33 14.09c1.55.43 3.44-6.53 9.97-12.38c6-5.35 14.1-5.69 12.73-7.58m29.79 26.25c-2.41.34.09 7.56-5.5 15.64c-4.85 7.01-10.35 9.55-9.71 11.09c.86 2.06 9.67-3.07 13.75-11.43c3.69-7.56 3.25-15.55 1.46-15.3"
+    />
+    <path
+      fill="#2E9DF4"
+      d="M25.51 3.72c-.63.58 23.46 43.48 23.46 43.48s4.04.52 13.06.6s13.49-.52 13.49-.52S56.79 4.15 55.67 3.72c-.55-.22-7.97-.3-15.22-.38c-7.26-.09-14.34-.18-14.94.38"
+    />
+    <path
+      fill="#9B9B9D"
+      d="M56.85 86.35c1.04.01 1.97-1.4 2.83-2.26c1.83-1.84 3.75-3.3 5.94-1.32C71 87.66 60.2 92.62 56.1 99.4c-3.06 5.06-3.68 8.95-2.83 9.99s21.54.99 21.82.47s.57-7.45.09-7.78s-10.65-.14-10.65-.14s.85-1.98 4.34-5c3.83-3.31 6.9-7.86 6.08-13.24c-1.7-11.12-12.9-11.53-17.75-7.66c-4.73 3.77-3.71 10.27-.35 10.31"
+    />
+  </svg>
+);
+
+const Therd = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 128 128"
+  >
+    <path d="M0 0h128v128H0z" fill="none" />
+    <path
+      fill="#176CC7"
+      d="M69.09 4.24c-1.08.96-9.48 17.63-9.48 17.63l-6.25 25.21l24.32-2.23S97.91 7.23 98.32 6.36c.73-1.58 1.12-2.23-1.67-2.23c-2.79-.01-26.55-.79-27.56.11"
+    />
+    <path
+      fill="#F79429"
+      d="M81.68 43.29c-1.21-.65-36.85-1.21-37.69 0c-.76 1.1-.33 6.87-.04 7.56c.52 1.2 12.03 6.43 12.03 6.43l-.22 2.38s.94.24 7.63.24s8.01-.34 8.01-.34l.02-2.15s10.36-5.04 10.88-5.74c.44-.58.59-7.73-.62-8.38m-10.61 9.12s.33-1.47-.36-1.81c-.69-.35-12.53-.19-13.47-.14s-.94 1.73-.94 1.73l-7.46-3.84l-.14-1.43l28.3.2l-.1 1.35z"
+    />
+    <path
+      fill="#FDFFFF"
+      d="M59.26 51.89c-.94 0-1.48.98-1.48 2.67c0 1.58.54 2.91 1.73 2.81c.98-.08 1.32-1.58 1.23-2.91c-.09-1.59-.29-2.57-1.48-2.57"
+    />
+    <path
+      fill="#F79429"
+      d="M29.31 92.09c0 23.96 21.71 33.93 36.12 33.5c16.79-.5 34.85-13.24 33.36-36.1c-1.4-21.45-19.46-31.29-35.24-31.18c-18.34.14-34.24 12.85-34.24 33.78"
+    />
+    <path
+      fill="#D25116"
+      d="M64.67 121.97c-.25 0-.51 0-.76-.01c-7.5-.25-14.91-3.41-20.33-8.66c-5.8-5.62-8.98-13.22-8.94-21.39c.09-19.95 17.53-29.2 29.36-29.2h.1c16.03.07 29.19 12.53 29.56 29.42c.16 7.52-2.24 15-8.28 20.94c-5.64 5.52-13.8 8.9-20.71 8.9m-.69-55.94c-10.61 0-26.3 8.68-26.34 25.88c-.03 12.86 9.93 26.08 26.52 26.64c6.32.2 13.45-2.14 18.7-7.3c5.46-5.37 7.91-12.37 7.8-19.07c-.24-14.53-12.12-26.09-26.54-26.15c-.03-.02-.11 0-.14 0"
+    />
+    <path
+      fill="#FEFFFA"
+      d="M58.09 61.47c-.69-.95-7.76-.68-15.37 5.87c-7.56 6.51-8.69 13.71-7.33 14.09c1.55.43 3.44-6.53 9.97-12.38c6-5.35 14.1-5.69 12.73-7.58m30.39 26.17c-2.41.34.09 7.56-5.5 15.64c-4.85 7.01-10.35 9.55-9.71 11.09c.86 2.06 9.67-3.07 13.75-11.43c3.69-7.57 3.25-15.56 1.46-15.3"
+    />
+    <path
+      fill="#2E9DF4"
+      d="M25.51 3.72c-.63.58 23.46 43.48 23.46 43.48s4.04.52 13.06.6s13.49-.52 13.49-.52S56.79 4.15 55.67 3.72c-.55-.22-7.97-.3-15.22-.38c-7.26-.09-14.34-.18-14.94.38"
+    />
+    <path
+      fill="#D25116"
+      d="M74.95 83.71c-1.16-10.05-12.86-10.89-17.71-7.03c-4.72 3.76-4.27 9-.96 9.61c2.61.48 3.29-1.59 4.05-2.54c1.72-2.13 4.46-2.33 6.25-.62c2.03 1.95.78 6.61-2.27 6.8c-2.27.14-3.42.02-3.71.41c-.41.55-.35 4.88.07 5.36c.48.55 2.4.21 4.05.27c2.27.09 4.68 3.45 3.09 5.97c-1.65 2.61-6.04 1.44-7.62-.14c-2.09-2.09-4.18-.89-4.88-.07c-1.1 1.3-2.27 4.26 1.79 7.14c4.05 2.88 16.34 3.43 18.82-5.49c2.16-7.79-2.88-10.99-2.88-10.99s2.57-2.95 1.91-8.68"
+    />
+  </svg>
+);
+
 // ─── أرقام التنسيق المالي العربي ──────────────────────────────────────────────
 const formatCurrency = (val) => {
   return typeof val === "number"
@@ -56,7 +185,7 @@ const CurrencyIcon = () => (
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
-    <g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd">
+    <g fill="currentColor" fillRule="evenodd" clipRule="evenodd">
       <path d="M19.773 8.259c.998-1.947 2.856-5.652.689-5.941a33 33 0 0 0-5.222-.36q.072-.446.07-.898C15.25-.238 13.493.02 12.983.02a4.9 4.9 0 0 0-1.487.16C8.13.91 8.36.75 7.272 1.02a10.2 10.2 0 0 0-2.566.998a1.19 1.19 0 0 0-.45 1.198c0 .24.74 3.485.89 4.064c.259 1.058.369 1.228.908 3.415c.07.29.08.799.51.839a.3.3 0 0 0 .329-.27c0-.33-.51-1.588-1.119-5.681c1.219.29 3.505-1.987 3.216-3.814c2.995-.57 2.765-.85 3.993-.89c.39 0 1.348-.219 1.588.1c.1.13 0 .83.05 1c-.52 0-3.235.159-3.595.548a3.47 3.47 0 0 0-.499 1.887c-.06.46-.639 5.422-.559 5.861a.32.32 0 0 0 .38.31c.16 0 .848-4.573.858-4.653a2.49 2.49 0 0 0 2.247-.49a3.07 3.07 0 0 0 1.318-2.356h2.476a2.686 2.686 0 0 0 2.486 3.325c-.2.5-.42.999-.649 1.508l-.3.829c-.13.4.49.729.66.34c.05-.14-.04.09.329-.83M5.675 4.904c-.1-.7-.29-1.628-.29-1.648c-.09-.719.15-.44.819-.719A10.3 10.3 0 0 1 8.2 1.938c-.14.78-1.748 2.846-2.526 2.966m7.209-.44c-1.258.999-.999.7-1.558.78q.123-.93.35-1.838c.09 0 .998-.19 2.386-.28c-.16.56-.879 1.089-1.178 1.338m5.9.37c-.998-.999-.828-1.588-.848-1.678c.809 0 1.617.11 2.406.19c.42 0-.17 1.887-.31 2.297a2.55 2.55 0 0 1-1.247-.81" />
       <path d="M22.509 14.799c-.26-1.129-.949-1.997-2.107-1.868c-.14-.24.42-2.396-1.258-3.145a2.1 2.1 0 0 0-.67-.2c-.48-.07-.97.03-1.387.28c-.53.25-2.766.919-2.766.939c-.469.12-4.992.928-6.26.998c-1.458.05-3.874-.15-2.936-1.288a.31.31 0 0 0 0-.42c-.389-.329-.858.54-.828 1.06c.07 1.287 2.506 1.657 3.794 1.707c4.194.15 9.326-2.077 9.565-2.557c1.498.25 1.827 1.418 2.067 2.996c-.53.749-1.138.37-2.806.729c-1.248.27-1.997.878-1.927 2.156a2.37 2.37 0 0 0 1.488 2.147q.441.143.899.22a5.4 5.4 0 0 0 2.526-.05c-.1 2.775-.41 2.766-1.997 3.305c-2.566.838-10.744 1.727-12.98.34c-1.378-.76-1.598-2.158-1.927-3.585a26.8 26.8 0 0 1-.76-5.691c-.049-3.066.16-3.096 1.998-4.424a.34.34 0 0 0-.39-.549C1.85 9.287 1.491 9.507 1.431 12.891a27 27 0 0 0 .57 5.891c.369 1.788.618 3.325 2.236 4.334c3.185 1.997 14.438.25 15.766-1.668a6 6 0 0 0 .509-3.145a3.055 3.055 0 0 0 1.997-3.505m-4.903 2.665a2.65 2.65 0 0 1-1.108-.359c-.53-.43-.729-1.508-.14-1.887c1.398-.889 3.215-.14 3.994-1.618c.09 0 1.158-.31 1.408 1.348c.26 2.047-2.197 2.976-4.154 2.516" />
       <path d="M15.849 9.207a2.8 2.8 0 0 1 1.128-.2c.09.51.999.31.929-.09c-.09-.718-.52-.918-1.258-.998a2.13 2.13 0 0 0-1.907.869c-.197.342-.29.734-.27 1.128c-.09.39.809.3.819-.06c.19-.45.29-.53.559-.649" />
@@ -165,7 +294,7 @@ export default function AnalysisPage() {
     try {
       // استيراد مكتبة xlsx بشكل ديناميكي لتجنب مشاكل صيرورة الخادم (SSR)
       const XLSX = await import("xlsx");
-      
+
       const wb = XLSX.utils.book_new();
 
       // 1. تجهيز بيانات الورقة الأولى: الملخص الإحصائي والنمو
@@ -209,25 +338,38 @@ export default function AnalysisPage() {
       ];
 
       const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
-      
+
       // تعيين اتجاه الصفحة من اليمين إلى اليسار (RTL) ليكون متناسقاً مع اللغة العربية
       ws1["!views"] = [{ RTL: true }];
 
       // 2. تجهيز بيانات الورقة الثانية: سجل آخر 10 معاملات مالية
-      const txHeaders = [["اسم اللاعب", "اسم الباقة", "المبلغ المدفوع (د.ع)", "تاريخ البدء", "تاريخ الانتهاء", "تاريخ تسجيل الحركة"]];
+      const txHeaders = [
+        [
+          "اسم اللاعب",
+          "اسم الباقة",
+          "المبلغ المدفوع (د.ع)",
+          "تاريخ البدء",
+          "تاريخ الانتهاء",
+          "تاريخ تسجيل الحركة",
+        ],
+      ];
       const txRows = data.latestTransactions.map((tx) => [
         tx.memberName,
         tx.packageName,
         tx.pricePaid,
-        new Date(tx.startDate).toLocaleDateString("ar-IQ").replace(/\u200f/g, ""),
+        new Date(tx.startDate)
+          .toLocaleDateString("ar-IQ")
+          .replace(/\u200f/g, ""),
         new Date(tx.endDate).toLocaleDateString("ar-IQ").replace(/\u200f/g, ""),
-        new Date(tx.createdAt).toLocaleDateString("ar-IQ", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        }).replace(/\u200f/g, ""),
+        new Date(tx.createdAt)
+          .toLocaleDateString("ar-IQ", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+          .replace(/\u200f/g, ""),
       ]);
 
       const ws2 = XLSX.utils.aoa_to_sheet([...txHeaders, ...txRows]);
@@ -266,7 +408,7 @@ export default function AnalysisPage() {
       // تنسيق اسم الملف بتاريخ اليوم
       const now = new Date();
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-      
+
       XLSX.writeFile(wb, `تقرير_أداء_الجيم_${dateStr}.xlsx`);
       message.success("تم تحميل تقرير Excel بنجاح!");
     } catch (err) {
@@ -609,7 +751,7 @@ export default function AnalysisPage() {
             <Doughnut data={doughnutChartData} options={doughnutChartOptions} />
             <div className="absolute flex flex-col items-center justify-center pointer-events-none mt-[-20px]">
               <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
-                إجمالي الأعضاء
+                إجمالي المشتركين
               </span>
               <span className="text-3xl font-black text-[var(--text-primary)] mt-1">
                 {data.summary.totalMembers}
@@ -694,71 +836,209 @@ export default function AnalysisPage() {
       </div>
 
       {/* ─── جدول آخر 10 معاملات واشتراكات مالية ─── */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col">
-        <div className="mb-4">
-          <h3 className="font-black text-lg text-[var(--text-primary)]">
-            سجل العمليات المالية الأخيرة
-          </h3>
-          <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-            آخر 10 اشتراكات ومدفوعات تم تسجيلها في النظام
-          </p>
-        </div>
+      {/* ─── الجداول الإحصائية (المعاملات المالية واللاعبين الأكثر تجديداً) ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* الجدول الأول: سجل المعاملات المالية الأخيرة */}
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col h-full">
+          <div className="mb-4">
+            <h3 className="font-black text-lg text-[var(--text-primary)]">
+              سجل العمليات المالية الأخيرة
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+              آخر 10 اشتراكات ومدفوعات تم تسجيلها في النظام
+            </p>
+          </div>
 
-        <div className="w-full overflow-x-auto">
-          <table className="w-full text-right text-xs">
-            <thead>
-              <tr className="border-b border-[var(--border-color)] text-[var(--text-muted)] font-bold">
-                <th className="pb-3 pt-1">اسم اللاعب</th>
-                <th className="pb-3 pt-1">الباقة</th>
-                <th className="pb-3 pt-1">المبلغ المدفوع</th>
-                <th className="pb-3 pt-1">تاريخ البدء</th>
-                <th className="pb-3 pt-1">تاريخ الانتهاء</th>
-                <th className="pb-3 pt-1">تاريخ الحركة</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.latestTransactions.length > 0 ? (
-                data.latestTransactions.map((tx) => (
-                  <tr
-                    key={tx.id}
-                    className="border-b border-[var(--border-color)] table-row-hover text-[var(--text-primary)] font-medium"
-                  >
-                    <td className="py-3.5 font-bold">{tx.memberName}</td>
-                    <td className="py-3.5 text-[var(--text-secondary)]">
-                      {tx.packageName}
-                    </td>
-                    <td className="py-3.5 font-black text-[var(--accent-violet)]">
-                      {formatCurrency(tx.pricePaid)}
-                    </td>
-                    <td className="py-3.5 text-[var(--text-secondary)]">
-                      {new Date(tx.startDate).toLocaleDateString("ar-IQ")}
-                    </td>
-                    <td className="py-3.5 text-[var(--text-secondary)]">
-                      {new Date(tx.endDate).toLocaleDateString("ar-IQ")}
-                    </td>
-                    <td className="py-3.5 text-[var(--text-muted)]">
-                      {new Date(tx.createdAt).toLocaleDateString("ar-IQ", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-right text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border-color)] text-[var(--text-muted)] font-bold">
+                  <th className="pb-3 pt-1">اسم اللاعب</th>
+                  <th className="pb-3 pt-1">الباقة</th>
+                  <th className="pb-3 pt-1">المبلغ المدفوع</th>
+                  <th className="pb-3 pt-1">تاريخ البدء</th>
+                  <th className="pb-3 pt-1">تاريخ الانتهاء</th>
+                  <th className="pb-3 pt-1">تاريخ الحركة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.latestTransactions.length > 0 ? (
+                  data.latestTransactions.map((tx) => (
+                    <tr
+                      key={tx.id}
+                      className="border-b border-[var(--border-color)] table-row-hover text-[var(--text-primary)] font-medium"
+                    >
+                      <td className="py-3.5 font-bold">{tx.memberName}</td>
+                      <td className="py-3.5 text-[var(--text-secondary)]">
+                        {tx.packageName}
+                      </td>
+                      <td className="py-3.5 font-black text-[var(--accent-violet)]">
+                        {formatCurrency(tx.pricePaid)}
+                      </td>
+                      <td className="py-3.5 text-[var(--text-secondary)]">
+                        {new Date(tx.startDate).toLocaleDateString("ar-IQ")}
+                      </td>
+                      <td className="py-3.5 text-[var(--text-secondary)]">
+                        {new Date(tx.endDate).toLocaleDateString("ar-IQ")}
+                      </td>
+                      <td className="py-3.5 text-[var(--text-muted)]">
+                        {new Date(tx.createdAt).toLocaleDateString("ar-IQ", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="text-center py-8 text-[var(--text-muted)] font-semibold"
+                    >
+                      لا توجد أي اشتراكات مسجلة في قاعدة البيانات حالياً.
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="text-center py-8 text-[var(--text-muted)] font-semibold"
-                  >
-                    لا توجد أي اشتراكات مسجلة في قاعدة البيانات حالياً.
-                  </td>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* الجدول الثاني: اللاعبون الأكثر تجديداً للاشتراك */}
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col h-full">
+          <div className="mb-4">
+            <h3 className="font-black text-lg text-[var(--text-primary)]">
+              أكثر اللاعبين تجديداً للاشتراك
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+              ترتيب المشتركين حسب عدد مرات التجديد وإجمالي المدفوعات
+            </p>
+          </div>
+
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-right text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border-color)] text-[var(--text-muted)] font-bold">
+                  <th className="pb-3 pt-1 w-12">الترتيب</th>
+                  <th className="pb-3 pt-1">اسم اللاعب</th>
+                  <th className="pb-3 pt-1">الباقة الحالية</th>
+                  <th className="pb-3 pt-1 text-center">مرات التجديد</th>
+                  <th className="pb-3 pt-1">إجمالي المدفوعات</th>
+                  <th className="pb-3 pt-1">الحالة</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.topRenewingMembers &&
+                data.topRenewingMembers.length > 0 ? (
+                  data.topRenewingMembers.map((member, idx) => {
+                    const rank = idx + 1;
+
+                    // التنسيقات الخاصة بأصحاب المراكز الثلاثة الأولى
+                    let rowBg = "transparent";
+                    let badgeStyle = {
+                      background: "var(--bg-primary)",
+                      color: "var(--text-secondary)",
+                      border: "1px solid var(--border-color)",
+                    };
+
+                    if (rank === 1) {
+                      rowBg = "rgba(245, 158, 11, 0.03)";
+                      badgeStyle = {
+                        background: "rgba(245, 158, 11, 0.15)",
+                        color: "#d97706",
+                        border: "1px solid rgba(245, 158, 11, 0.3)",
+                      };
+                    } else if (rank === 2) {
+                      rowBg = "rgba(156, 163, 175, 0.02)";
+                      badgeStyle = {
+                        background: "rgba(156, 163, 175, 0.15)",
+                        color: "#4b5563",
+                        border: "1px solid rgba(156, 163, 175, 0.3)",
+                      };
+                    } else if (rank === 3) {
+                      rowBg = "rgba(180, 83, 9, 0.02)";
+                      badgeStyle = {
+                        background: "rgba(180, 83, 9, 0.15)",
+                        color: "#b45309",
+                        border: "1px solid rgba(180, 83, 9, 0.3)",
+                      };
+                    }
+
+                    return (
+                      <tr
+                        key={member.memberId}
+                        style={{ backgroundColor: rowBg }}
+                        className="border-b border-[var(--border-color)] table-row-hover text-[var(--text-primary)] font-medium"
+                      >
+                        <td className="py-3">
+                          <span
+                            style={badgeStyle}
+                            className="w-6 h-6 rounded-full flex items-center justify-center font-black text-[11px]"
+                          >
+                            {rank === 1 ? (
+                              <First />
+                            ) : rank === 2 ? (
+                              <Scound />
+                            ) : rank === 3 ? (
+                              <Therd />
+                            ) : (
+                              rank
+                            )}
+                          </span>
+                        </td>
+                        <td className="py-3">
+                          <div className="flex flex-col">
+                            <span className="font-bold">{member.name}</span>
+                            <span className="text-[10px] text-[var(--text-muted)] mt-0.5">
+                              {member.phone || "بلا هاتف"}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-3 text-[var(--text-secondary)]">
+                          {member.packageName}
+                        </td>
+                        <td className="py-3 text-center">
+                          <span className="bg-indigo-500/10 text-[var(--accent-violet)] px-2.5 py-1 rounded-lg font-black">
+                            {member.renewCount}
+                          </span>
+                        </td>
+                        <td className="py-3 font-black text-[var(--accent-emerald)]">
+                          {formatCurrency(member.totalPaid)}
+                        </td>
+                        <td className="py-3">
+                          {member.status === "ACTIVE" ? (
+                            <span className="text-[10px] font-extrabold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                              نشط
+                            </span>
+                          ) : member.status === "SUSPENDED" ? (
+                            <span className="text-[10px] font-extrabold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                              موقف
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-extrabold text-rose-500 bg-rose-500/10 px-2 py-0.5 rounded-full">
+                              منتهي
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="text-center py-8 text-[var(--text-muted)] font-semibold"
+                    >
+                      لا توجد بيانات كافية لعرض ترتيب اللاعبين.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

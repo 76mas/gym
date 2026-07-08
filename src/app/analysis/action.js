@@ -168,6 +168,54 @@ export async function getAnalysisData() {
       take: 10,
     });
 
+    // 9. اللاعبون الأكثر تجديداً للاشتراك
+    const topRenewingMembersRaw = await prisma.subscription.groupBy({
+      by: ["memberId"],
+      _count: {
+        id: true,
+      },
+      _sum: {
+        pricePaid: true,
+      },
+      where: {
+        member: {
+          gymId: admin.id,
+          deletedAt: null,
+        },
+      },
+      orderBy: {
+        _count: {
+          id: "desc",
+        },
+      },
+      take: 10,
+    });
+
+    const topRenewingMembers = await Promise.all(
+      topRenewingMembersRaw.map(async (item) => {
+        const member = await prisma.member.findUnique({
+          where: { id: item.memberId },
+          select: {
+            name: true,
+            phone: true,
+            status: true,
+            package: {
+              select: { name: true },
+            },
+          },
+        });
+        return {
+          memberId: item.memberId,
+          name: member?.name || "لاعب غير معروف",
+          phone: member?.phone || "",
+          status: member?.status || "EXPIRED",
+          packageName: member?.package?.name || "باقة غير معروفة",
+          renewCount: item._count.id,
+          totalPaid: item._sum.pricePaid || 0,
+        };
+      })
+    );
+
     return {
       success: true,
       data: {
@@ -192,6 +240,7 @@ export async function getAnalysisData() {
           endDate: s.endDate.toISOString(),
           createdAt: s.createdAt.toISOString(),
         })),
+        topRenewingMembers,
       },
     };
   } catch (error) {
