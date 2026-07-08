@@ -6,6 +6,7 @@ import { getDashboard } from "./action";
 import { createMember } from "./members/action";
 import { message } from "antd";
 import MemberModal from "./members/modal";
+import HomeLoading from "../components/loadingpages/home";
 
 // ─── Icon Components ───────────────────────────────────────────────────────────
 const UsersGroupIcon = () => (
@@ -286,19 +287,7 @@ export default function Dashboard() {
       : 0;
 
   if (loading) {
-    return (
-      <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-16 justify-center items-center min-h-[60vh] select-none">
-        <div className="relative flex flex-col items-center">
-          <div className="w-16 h-16 rounded-full border-4 border-[var(--accent-violet)] border-t-transparent animate-spin mb-4" />
-          <p
-            style={{ color: "var(--text-secondary)" }}
-            className="text-[16px] font-bold animate-pulse text-center"
-          >
-            جاري تحميل لوحة التحكم لـ الخشن...
-          </p>
-        </div>
-      </div>
-    );
+    return <HomeLoading />;
   }
 
   return (

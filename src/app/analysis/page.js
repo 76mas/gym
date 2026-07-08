@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { message } from "antd";
 import { getAnalysisData } from "./action";
 import { useTheme } from "@/components/ThemeProvider";
+import AnalysisLoading from "@/components/loadingpages/analysis";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -281,16 +282,7 @@ export default function AnalysisPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-16 justify-center items-center min-h-[60vh] select-none">
-        <div className="relative flex flex-col items-center">
-          <div className="w-16 h-16 rounded-full border-4 border-[var(--accent-violet)] border-t-transparent animate-spin mb-4" />
-          <p className="text-[16px] font-bold text-center text-[var(--text-secondary)] animate-pulse">
-            جاري تحضير التقارير والرسومات البيانية...
-          </p>
-        </div>
-      </div>
-    );
+    return <AnalysisLoading />;
   }
 
   if (!data) return null;

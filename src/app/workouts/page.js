@@ -11,6 +11,7 @@ import {
 import WorkoutForm from "./WorkoutForm";
 import ConfirmModal from "@/components/ConfirmModal";
 import { message } from "antd";
+import WorkoutsLoading from "@/components/loadingpages/workouts";
 import PrintModalVew from "./printModalVew";
 // import NewPrintModalVew from "./newPrintModal";
 
@@ -258,6 +259,10 @@ export default function WorkoutsPage() {
     setCustomizerOpen(true);
   };
 
+  if (loading) {
+    return <WorkoutsLoading />;
+  }
+
   if (view === "form") {
     return (
       <WorkoutForm
@@ -361,15 +366,7 @@ export default function WorkoutsPage() {
           </div>
         </div>
 
-        {/* Loading Indicator */}
-        {loading && plans.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-[var(--text-secondary)] text-sm">
-              جاري تحميل مناهج التدريب...
-            </p>
-          </div>
-        ) : (
-          /* ── Plans Grid List ────────────────────────────────────────── */
+          {/* ── Plans Grid List ────────────────────────────────────────── */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {plans.length === 0 ? (
               <div
@@ -625,7 +622,6 @@ export default function WorkoutsPage() {
               ))
             )}
           </div>
-        )}
 
         {/* Delete Confirmation Modal */}
         <ConfirmModal

@@ -38,6 +38,8 @@
   --hero-text-secondary: #4f46e5;
   --hero-orb-1: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
   --hero-orb-2: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+  --skeleton-bg: #e2e8f0;
+  --skeleton-shimmer: #cbd5e1;
 }
 
 .dark {
@@ -76,6 +78,8 @@
   --hero-text-secondary: #818cf8;
   --hero-orb-1: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
   --hero-orb-2: radial-gradient(circle, rgba(16, 185, 129, 0.04) 0%, transparent 70%);
+  --skeleton-bg: #1f2937;
+  --skeleton-shimmer: #374151;
 }
 
 @theme inline {
@@ -565,4 +569,20 @@ body {
   .gym-modal textarea.ant-input {
     font-size: 16px !important;
   }
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-box {
+  background: linear-gradient(90deg, var(--skeleton-bg) 25%, var(--skeleton-shimmer) 50%, var(--skeleton-bg) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 2s infinite linear;
+  border-radius: 8px;
 }

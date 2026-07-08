@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { message } from "antd";
 import { getSettings, saveSettings, saveGymImage } from "./action";
+import SettingsLoading from "@/components/loadingpages/settings";
 
 const UPLOADCARE_PUB_KEY = process.env.NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY;
 const UPLOADCARE_CDN_BASE = process.env.NEXT_PUBLIC_UPLOADCARE_CDN_BASE ?? 'https://ucarecdn.com';
@@ -161,11 +162,7 @@ export default function SettingsPage() {
   }, []);
 
   if (!settings) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="w-12 h-12 rounded-full border-4 border-[var(--accent-violet)] border-t-transparent animate-spin"></div>
-      </div>
-    );
+    return <SettingsLoading />;
   }
 
   // Days count for expiry
