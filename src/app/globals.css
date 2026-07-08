@@ -586,3 +586,19 @@ body {
   animation: skeletonShimmer 2s infinite linear;
   border-radius: 8px;
 }
+
+@keyframes flashHighlight {
+  0% {
+    transform: scale(1.02);
+    box-shadow: 0 10px 25px rgba(124, 58, 237, 0.25);
+    border-color: var(--accent-violet) !important;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: none;
+  }
+}
+
+.day-flash-highlight {
+  animation: flashHighlight 1.5s ease-out;
+}
