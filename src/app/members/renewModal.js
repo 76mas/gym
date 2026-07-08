@@ -374,9 +374,6 @@ export default function RenewModal({
                     className="group relative text-right w-full focus:outline-none"
                   >
                     <div
-                      className={`absolute right-0 top-2 bottom-2 w-[3px] rounded-full transition-all duration-300 ${renewMode === "new" ? "bg-emerald-500 opacity-100" : "opacity-0"}`}
-                    />
-                    <div
                       className={`relative rounded-xl border px-3 py-2.5 transition-all duration-200 ${renewMode === "new" ? "border-emerald-500/40 bg-emerald-500/[0.04]" : "border-[var(--border-color)] bg-[var(--bg-elevated)] hover:border-[var(--text-secondary)]/25"}`}
                     >
                       <div className="flex items-center justify-between mb-1">
@@ -425,9 +422,6 @@ export default function RenewModal({
                     onClick={() => setRenewMode("continuous")}
                     className="group relative text-right w-full focus:outline-none"
                   >
-                    <div
-                      className={`absolute right-0 top-2 bottom-2 w-[3px] rounded-full transition-all duration-300 ${renewMode === "continuous" ? "bg-amber-500 opacity-100" : "opacity-0"}`}
-                    />
                     <div
                       className={`relative rounded-xl border px-3 py-2.5 transition-all duration-200 ${renewMode === "continuous" ? "border-amber-500/40 bg-amber-500/[0.04]" : "border-[var(--border-color)] bg-[var(--bg-elevated)] hover:border-[var(--text-secondary)]/25"}`}
                     >
