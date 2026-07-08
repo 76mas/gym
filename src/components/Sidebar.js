@@ -11,8 +11,8 @@ import { Logout } from "@/app/login/action";
 const SunIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1em"
-    height="1em"
+    width="1.4em"
+    height="1.4em"
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
@@ -91,8 +91,8 @@ const SunIcon = () => (
 const MoonIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1em"
-    height="1em"
+    width="1.4em"
+    height="1.4em"
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
