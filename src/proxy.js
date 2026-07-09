@@ -1,30 +1,86 @@
 import { NextResponse } from "next/server";
 
 export function proxy(request) {
-  const token = request.cookies.get("token")?.value;
-  const { pathname } = request.nextUrl;
+  const hostname = request.headers.get("host") || "";
+  const url = request.nextUrl.clone();
+  const { pathname } = url;
 
-  // Safeguard to let internal Next.js requests, static files, and APIs through, and public view routes
-  if (
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/api") ||
-    pathname.startsWith("/view/") ||
-    pathname.includes(".") ||
-    pathname === "/favicon.ico"
-  ) {
+  // 1. Skip proxy for static assets, API, and files
+  const isFile = pathname.includes(".") && !pathname.startsWith("/.well-known");
+  const isInternal = pathname.startsWith("/_next") || pathname.startsWith("/api") || pathname.startsWith("/favicon.ico");
+
+  if (isFile || isInternal) {
     return NextResponse.next();
   }
 
-  // If not logged in and trying to access a protected page, redirect to /login
-  if (!token && pathname !== "/login") {
-    const url = new URL("/login", request.url);
-    return NextResponse.redirect(url);
+  // 2. Auth protection for gym dashboard and shopadmin
+  const token = request.cookies.get("token")?.value;
+  
+  // Gym Dashboard Paths that require authentication
+  const isGymDashboardPath = pathname === "/" || 
+                             pathname.startsWith("/members") || 
+                             pathname.startsWith("/packages") || 
+                             pathname.startsWith("/workouts") || 
+                             pathname.startsWith("/analysis") || 
+                             pathname.startsWith("/settings");
+  
+  // Shop Admin Dashboard Paths that require authentication
+  const isShopAdminPath = pathname.startsWith("/shopadmin");
+
+  // Determine if subdomain is present before running auth check
+  const host = hostname.split(":")[0];
+  const parts = host.split(".");
+  const MAIN_DOMAIN = "insightcx.app";
+  const IS_LOCALHOST = host.includes("localhost");
+
+  let subdomain = null;
+  if (host.endsWith(MAIN_DOMAIN)) {
+    if (parts.length > 2) {
+      subdomain = parts[0];
+    }
+  } else if (IS_LOCALHOST) {
+    if (parts.length >= 2) {
+      subdomain = parts[0];
+    }
   }
 
-  // If logged in and trying to access /login, redirect to / (dashboard)
-  if (token && pathname === "/login") {
-    const url = new URL("/", request.url);
-    return NextResponse.redirect(url);
+  // If subdomain is present and it's not www, it's a shop request.
+  // The home path "/" for a subdomain is rewritten to the shop, not the gym dashboard, so it does NOT require auth.
+  const isSubdomainShopRequest = subdomain && subdomain !== "www";
+  const isGymHomeDashboardPath = pathname === "/" && !isSubdomainShopRequest;
+
+  const requiresAuth = (isGymDashboardPath && isGymHomeDashboardPath) || 
+                       (isGymDashboardPath && pathname !== "/") || 
+                       isShopAdminPath;
+
+  // If visiting /login and already logged in, redirect to "/" (gym dashboard)
+  if (pathname === "/login") {
+    if (token) {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (requiresAuth && !token) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
+  // 3. Subdomain Routing / Rewriting
+  if (isSubdomainShopRequest) {
+    // Do NOT rewrite if the path is a shared admin dashboard or login page
+    const isSharedAdminPath = pathname.startsWith("/shopadmin") || 
+                              pathname.startsWith("/login") || 
+                              pathname.startsWith("/view") ||
+                              pathname.startsWith("/members") || 
+                              pathname.startsWith("/packages") || 
+                              pathname.startsWith("/workouts") || 
+                              pathname.startsWith("/analysis") || 
+                              pathname.startsWith("/settings");
+                                 
+    if (!isSharedAdminPath) {
+      url.pathname = `/${subdomain}${pathname}`;
+      return NextResponse.rewrite(url);
+    }
   }
 
   return NextResponse.next();
@@ -32,12 +88,6 @@ export function proxy(request) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for:
-     * 1. /api routes
-     * 2. /_next (Next.js internals)
-     * 3. Static files (e.g. /favicon.ico, /images/*, etc. using regex matching extension)
-     */
     "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)",
   ],
 };

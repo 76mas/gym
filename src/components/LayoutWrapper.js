@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import { useTheme } from "@/components/ThemeProvider";
 import { usePathname, useRouter } from "next/navigation";
 
-export default function LayoutWrapper({ children }) {
+export default function LayoutWrapper({ children, host }) {
   const { sidebarCollapsed } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
@@ -16,10 +16,45 @@ export default function LayoutWrapper({ children }) {
     setMounted(true);
   }, []);
 
-  // If path is /login or a public workout view page, bypass sidebar/header layout completely for a clean fullscreen view
-  if (pathname === "/login" || pathname.startsWith("/view/")) {
+  const cleanHost = host ? host.split(":")[0] : "";
+  const parts = cleanHost.split(".");
+  const MAIN_DOMAIN = "insightcx.app";
+  const IS_LOCALHOST = cleanHost.includes("localhost");
+
+  let subdomain = null;
+  if (cleanHost.endsWith(MAIN_DOMAIN)) {
+    if (parts.length > 2) {
+      subdomain = parts[0];
+    }
+  } else if (IS_LOCALHOST) {
+    if (parts.length >= 2) {
+      subdomain = parts[0];
+    }
+  }
+
+  const hasSubdomain = subdomain && subdomain !== "www";
+
+  const isGymPage = pathname === "/" || 
+                    pathname.startsWith("/members") || 
+                    pathname.startsWith("/packages") || 
+                    pathname.startsWith("/workouts") || 
+                    pathname.startsWith("/analysis") || 
+                    pathname.startsWith("/settings") || 
+                    pathname.startsWith("/login") || 
+                    pathname.startsWith("/view/");
+  
+  const isShopAdminPage = pathname && pathname.startsWith("/shopadmin");
+  const isSharedAdmin = pathname.startsWith("/shopadmin") || 
+                        pathname.startsWith("/login") || 
+                        pathname.startsWith("/view");
+
+  const isShopFrontend = hasSubdomain ? !isSharedAdmin : (!isGymPage && !isShopAdminPage);
+
+  // If path is /login, view, or public shop, bypass sidebar/header layout completely for a clean fullscreen view
+  if (pathname === "/login" || pathname.startsWith("/view/") || isShopFrontend) {
+    const bgClass = isShopFrontend ? "bg-white" : "bg-[var(--bg-primary)]";
     return (
-      <div className="min-h-screen w-full overflow-hidden bg-[var(--bg-primary)] transition-colors duration-300">
+      <div className={`min-h-screen w-full overflow-hidden ${bgClass} transition-colors duration-300`}>
         {children}
       </div>
     );
@@ -42,14 +77,14 @@ export default function LayoutWrapper({ children }) {
           className={`
             flex-1 p-4 md:p-6 pt-18 md:pt-0 lg:p-8 transition-all  duration-300 relative ease-in-out
             pb-28 lg:pt-0 lg:pb-8
-            ${sidebarCollapsed ? "lg:mr-[54px]" : "lg:mr-[284px]"}
+            ${sidebarCollapsed ? "lg:mr-[104px]" : "lg:mr-[284px]"}
           `}
         >
           {/* Top Header for Desktop */}
           <Header desktopOnly />
 
           {/* Main child pages content */}
-          <main>{children}</main>
+          <main className="max-w-7xl mx-auto w-full">{children}</main>
         </div>
 
         {/* Mobile fixed items rendered AFTER content container to naturally stack on top! */}

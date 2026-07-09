@@ -2,6 +2,7 @@ import { Cairo } from "next/font/google";
 import "./globals.css";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { headers } from "next/headers";
 
 const cairo = Cairo({
   subsets: ["arabic"],
@@ -19,7 +20,10 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const headersList = await headers();
+  const host = headersList.get("host") || "";
+
   return (
     <html
       lang="ar"
@@ -48,7 +52,7 @@ export default function RootLayout({ children }) {
         className="font-sans no-scroll-bar"
       >
         <ThemeProvider>
-          <LayoutWrapper>{children}</LayoutWrapper>
+          <LayoutWrapper host={host}>{children}</LayoutWrapper>
         </ThemeProvider>
       </body>
     </html>

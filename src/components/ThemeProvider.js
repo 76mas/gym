@@ -2,34 +2,38 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { ConfigProvider, theme as antdTheme } from "antd";
+import { usePathname } from "next/navigation";
 
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState("dark"); // Default is dark as requested
+  const pathname = usePathname();
+  const isShopAdmin = pathname && pathname.startsWith("/shopadmin");
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("gym-theme") || "dark";
     setTheme(savedTheme);
   }, []);
 
+  const isDarkMode = theme === "dark";
+
   useEffect(() => {
     localStorage.setItem("gym-theme", theme);
     const root = window.document.documentElement;
-    if (theme === "dark") {
+    if (isDarkMode) {
       root.classList.add("dark");
       root.classList.remove("light");
     } else {
       root.classList.add("light");
       root.classList.remove("dark");
     }
-  }, [theme]);
+  }, [theme, isDarkMode]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
 
-  const isDarkMode = theme === "dark";
   const modalBg = isDarkMode ? "#111827" : "#ffffff";
   const textColor = isDarkMode ? "#f9fafb" : "#0f172a";
   const inputBg = isDarkMode ? "rgba(9, 13, 22, 0.6)" : "#f8fafc";
@@ -54,6 +58,16 @@ export function ThemeProvider({ children }) {
             fontFamily: "inherit",
           },
           components: {
+            Card: {
+              colorBgContainer: isDarkMode ? "#111827" : "#ffffff",
+              colorBorderSecondary: isDarkMode ? "rgba(255, 255, 255, 0.07)" : "rgba(15, 23, 42, 0.08)",
+            },
+            Table: {
+              colorBgContainer: isDarkMode ? "#111827" : "#ffffff",
+              colorHeaderBg: isDarkMode ? "#1f2937" : "#e2e8f0",
+              colorBorder: isDarkMode ? "rgba(255, 255, 255, 0.07)" : "rgba(15, 23, 42, 0.08)",
+              colorRowHoverBg: isDarkMode ? "rgba(95, 85, 250, 0.08)" : "rgba(99, 102, 241, 0.05)",
+            },
             Modal: {
               colorBgElevated: modalBg,
               colorTextHeading: textColor,

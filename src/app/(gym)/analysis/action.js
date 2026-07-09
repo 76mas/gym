@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
-import { autoExpireMembers } from "@/app/members/action";
+import { autoExpireMembers } from "../members/action";
 
 export async function getAnalysisData() {
   try {
@@ -15,10 +15,26 @@ export async function getAnalysisData() {
     await autoExpireMembers(admin.id);
 
     const today = new Date();
-    
+
     // 1. حساب حدود الشهر الحالي (بالتوقيت المحلي للمخدم أو التقريبي)
-    const startOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1, 0, 0, 0, 0);
-    const endOfCurrentMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59, 999);
+    const startOfCurrentMonth = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      1,
+      0,
+      0,
+      0,
+      0
+    );
+    const endOfCurrentMonth = new Date(
+      today.getFullYear(),
+      today.getMonth() + 1,
+      0,
+      23,
+      59,
+      59,
+      999
+    );
 
     // 2. الإيرادات المحصلة بالفعل هذا الشهر
     const actualSubPaid = await prisma.subscription.aggregate({
@@ -91,9 +107,29 @@ export async function getAnalysisData() {
     // 6. بيانات آخر 6 أشهر (تضم الشهر الحالي والخمسة أشهر السابقة)
     const monthlyStats = [];
     for (let i = 5; i >= 0; i--) {
-      const targetMonthDate = new Date(today.getFullYear(), today.getMonth() - i, 1);
-      const startOfMonth = new Date(targetMonthDate.getFullYear(), targetMonthDate.getMonth(), 1, 0, 0, 0, 0);
-      const endOfMonth = new Date(targetMonthDate.getFullYear(), targetMonthDate.getMonth() + 1, 0, 23, 59, 59, 999);
+      const targetMonthDate = new Date(
+        today.getFullYear(),
+        today.getMonth() - i,
+        1
+      );
+      const startOfMonth = new Date(
+        targetMonthDate.getFullYear(),
+        targetMonthDate.getMonth(),
+        1,
+        0,
+        0,
+        0,
+        0
+      );
+      const endOfMonth = new Date(
+        targetMonthDate.getFullYear(),
+        targetMonthDate.getMonth() + 1,
+        0,
+        23,
+        59,
+        59,
+        999
+      );
 
       // مجموع إيرادات هذا الشهر المحدود
       const revSum = await prisma.subscription.aggregate({
@@ -113,7 +149,9 @@ export async function getAnalysisData() {
         },
       });
 
-      const monthName = startOfMonth.toLocaleDateString("ar-IQ", { month: "long" });
+      const monthName = startOfMonth.toLocaleDateString("ar-IQ", {
+        month: "long",
+      });
 
       monthlyStats.push({
         month: monthName,

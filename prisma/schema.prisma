@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -20,39 +15,48 @@ model SuperAdmin {
   password  String
 }
 
+// 🟢 جدول الجيم (صار هو نفسه الأدمن للمتجر الخاص بيه)
 model Gym {
   id             String        @id @default(uuid())
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
   name           String
   managerName    String?
+  uniquename     String?       @unique
   address        String?
   password       String
   phone          String        @unique
-  logoUrl        String?       
-  expiresAt      DateTime?     // تاريخ انتهاء اشتراك الجم نفسه بالـ SaaS
-  courseCoverUrl String?  
-  deletedAt     DateTime?   
-  
-  // العلاقات (Relations)
+  logoUrl        String?
+  expiresAt      DateTime? // تاريخ انتهاء اشتراك الجم نفسه بالـ SaaS
+  courseCoverUrl String?
+  deletedAt      DateTime?
+
+  // العلاقات القديمة (نظام الجم)
   packages     Package[]
   members      Member[]
   workoutPlans WorkoutPlan[]
+
+  // 🟢 العلاقات الجديدة (نظام المتجر الخاص بكل جم)
+  shopInfo   ShopInfo? // علاقة One-to-One (كل جم عنده إعدادات متجر واحدة)
+  categories Category[] // كل جم يسوي الأقسام الخاصة بيه
+  products   Product[] // كل جم عنده منتجاته ومخزونه الخاص
+  orders     Order[] // الطلبات القادمة لهذا الجم
+  banners    Banner[] // البنرات الخاصة بمتجر هذا الجم
 }
 
 // 1. تيبل باقات الاشتراكات الخاصة بكل جم
 model Package {
-  id           String   @id @default(uuid())
+  id           String    @id @default(uuid())
   gymId        String
-  gym          Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  name         String   // مثلاً: اشتراك شهري، اشتراك 3 أشهر، VIP
-  price        Float    // سعر الباقة الأصلي
-  durationDays Int      // عدد الأيام (مثلاً: 30 يوم)
-  createdAt    DateTime @default(now())
-  deletedAt     DateTime?
+  gym          Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name         String // مثلاً: اشتراك شهري، اشتراك 3 أشهر، VIP
+  price        Float // سعر الباقة الأصلي
+  durationDays Int // عدد الأيام (مثلاً: 30 يوم)
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
 
   members       Member[]
-  subscriptions Subscription[] // العلاقة مع سجل الاشتراكات
+  subscriptions Subscription[]
 }
 
 // 2. تيبل اللاعبين (المشتركين بالجم)
@@ -62,32 +66,28 @@ model Member {
   gym       Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
   name      String
   phone     String?
-  status    MemberStatus @default(ACTIVE) 
-  deletedAt  DateTime?
+  status    MemberStatus @default(ACTIVE)
+  deletedAt DateTime?
 
-  // 🔴 الإضافات الجديدة للربط مع البوابات
-  gateUserId String?      // الرقم المعرف للاعب داخل جهاز البصمة (مثلاً: 1205)
-  cardSdkId  String?      // رقم كارت الـ RFID (إذا كان الجيم يستخدم كارتات بدلاً من البصمة)
-  
-  // تفاصيل الاشتراك الحالي (للوصول السريع)
+  gateUserId String? // الرقم المعرف للاعب داخل جهاز البصمة
+  cardSdkId  String? // رقم كارت الـ RFID
+
   packageId String?
-  package   Package?     @relation(fields: [packageId], references: [id])
-  startDate DateTime     @default(now())
-  endDate   DateTime     // التاريخ الحالي لانتهاء الاشتراك الحالي
+  package   Package?  @relation(fields: [packageId], references: [id])
+  startDate DateTime  @default(now())
+  endDate   DateTime // التاريخ الحالي لانتهاء الاشتراك الحالي
 
-  // حقل تسجيل تاريخ آخر إيقاف مؤقت
-  lastSuspendedAt DateTime? 
+  lastSuspendedAt        DateTime?
   lastWarningSentAt      DateTime?
   lastExpiredAlertSentAt DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // العلاقات
   workoutPlans  WorkoutPlan[]
-  freezeLogs    FreezeLog[]    
-  subscriptions Subscription[] // الـ CV الخاص باشتراكات اللاعب ومدفوعاته
-  accessLogs    AccessLog[]    // سجل الدخول
+  freezeLogs    FreezeLog[]
+  subscriptions Subscription[]
+  accessLogs    AccessLog[]
+  orders        Order[] // 🟢 ربط اللاعب بطلباته داخل المتجر (اختياري وممتاز جداً)
 }
 
 model AccessLog {
@@ -95,22 +95,19 @@ model AccessLog {
   gymId     String
   memberId  String
   member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now()) // وقت الدخول الفعلي
-  status    String   // SUCCESS (تم السماح بالدخول) أو DENIED (مرفوض لأن اشتراكه منتهي مثلاً)
+  createdAt DateTime @default(now())
+  status    String // SUCCESS أو DENIED
 }
 
-// تيبل سجل الاشتراكات والمدفوعات (الـ CV المالي والزمني للاعب)
 model Subscription {
   id        String   @id @default(uuid())
   memberId  String
   member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
   packageId String
   package   Package  @relation(fields: [packageId], references: [id])
-  
-  pricePaid Float    // السعر الفعلي المستحصل من اللاعب (يفيد جداً بالتقارير والخصومات)
+  pricePaid Float // السعر الفعلي المستحصل من اللاعب
   startDate DateTime @default(now())
-  endDate   DateTime // تاريخ انتهاء هذا الاشتراك
-  
+  endDate   DateTime @default(now())
   createdAt DateTime @default(now())
 }
 
@@ -118,38 +115,150 @@ model FreezeLog {
   id           String    @id @default(uuid())
   memberId     String
   member       Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  freezeStart  DateTime  @default(now()) 
-  freezeEnd    DateTime? 
-  durationDays Int?      
+  freezeStart  DateTime  @default(now())
+  freezeEnd    DateTime?
+  durationDays Int?
 }
 
-// 3. تيبل مناهج التدريب
 model WorkoutPlan {
-  id        String   @id @default(uuid())
+  id        String       @id @default(uuid())
   gymId     String
-  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  gym       Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
   memberId  String
-  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  title     String   
-  notes     String?  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt  DateTime?
-
-  days WorkoutDay[] 
+  member    Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  title     String
+  notes     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  deletedAt DateTime?
+  days      WorkoutDay[]
 }
 
-// 4. تفاصيل أيام التمرين
 model WorkoutDay {
   id            String      @id @default(uuid())
   workoutPlanId String
   workoutPlan   WorkoutPlan @relation(fields: [workoutPlanId], references: [id], onDelete: Cascade)
-  dayName       String      
-  exercises     Json        // تمارين اليوم مخزنة كـ JSON لمرونة أعلى
-} 
+  dayName       String
+  exercises     Json // تمارين اليوم مخزنة كـ JSON
+}
+
+// ==========================================
+// 🟢 جداول المتجر بعد ربطها بنظام الـ SaaS والـ Gym
+// ==========================================
+
+model ShopInfo {
+  id           Int      @id @default(autoincrement())
+  gymId        String   @unique // 🟢 ربط مع الجيم (كل جم له إعدادات متجر واحدة)
+  gym          Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name         String?
+  soicalLinks  String[]
+  description  String?
+  phoneNumbers String?
+  logo         String?
+
+  deliveryPrice Decimal @db.Decimal(10, 2)
+  acceptOrders  Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  gymId     String // 🟢 لمعرفة أي جم أنشأ هذا القسم
+  gym       Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id          Int            @id @default(autoincrement())
+  gymId       String // 🟢 لمعرفة المنتج تابع لأي جم ومخزن
+  gym         Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  price       Decimal        @db.Decimal(10, 2)
+  endPrice    Decimal        @db.Decimal(10, 2)
+  stock       Int            @default(0)
+  isAvailable Boolean        @default(true)
+  sizes       Json?
+  flavors     Json?
+  category    Category?      @relation(fields: [categoryId], references: [id])
+  categoryId  Int?
+  createdAt   DateTime       @default(now())
+  deleteAt    DateTime?
+  updatedAt   DateTime       @updatedAt
+  priority    Int            @default(0)
+  
+  productImages ProductImage[]
+  orderItems    OrderItem[]
+}
+
+model ProductImage {
+  id        Int      @id @default(autoincrement())
+  image     String
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  gymId       String // 🟢 لمعرفة الطلب واصل لأي جم
+  gym         Gym         @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  memberId    String? // 🟢 اختياري: لو اللاعب نفسه طلب من التطبيق نربطه بحسابه
+  member      Member?     @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  name        String
+  phoneNumber String
+  address     String
+  status      OrderStatus @default(PENDING)
+  totalPrice  Decimal     @db.Decimal(10, 2)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  items       OrderItem[]
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   Int
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
+  flavor    String?
+  size      String?
+}
+
+model Banner {
+  id        Int        @id @default(autoincrement())
+  gymId     String // 🟢 البنرات تختلف من جم لآخر
+  gym       Gym        @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  image     String
+  type      BannerType
+  items     Json?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
 
 enum MemberStatus {
   ACTIVE
   EXPIRED
   SUSPENDED
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum BannerType {
+  FIRST
+  SECOND
+  THIRD
 }

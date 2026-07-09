@@ -2,10 +2,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { demoWorkoutPlans } from "../lib/demoData";
-import { getDashboard } from "./action";
-import { createMember } from "./members/action";
+import { getDashboard } from "./(gym)/action";
+import { createMember } from "./(gym)/members/action";
 import { message } from "antd";
-import MemberModal from "./members/modal";
+import MemberModal from "./(gym)/members/modal";
 import HomeLoading from "../components/loadingpages/home";
 
 // ─── Icon Components ───────────────────────────────────────────────────────────

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Tabs, Tooltip } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
-import { menuItems } from "./Sidebar";
+import { gymMenuItems, shopMenuItems } from "./Sidebar";
 import Link from "next/link";
 
 // === Icons ===
@@ -29,6 +29,21 @@ const ToggleIcon = ({ collapsed }) => (
         d="M8.25 4.5l7.5 7.5-7.5 7.5"
       /> // Arrow pointing Right in RTL (to collapse)
     )}
+  </svg>
+);
+
+const GymIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 50 50"
+  >
+    <path d="M0 0h50v50H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M17.96 44.87c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L1.68 34.64c-.37-.4-.35-1.04.05-1.42l2.17-2.03a.996.996 0 0 1 1.41.05zM34.1 19.22c.37.4.35 1.04-.05 1.42L20.38 33.41c-.4.38-1.04.35-1.41-.05l-3.26-3.52c-.37-.4-.35-1.04.05-1.42l13.67-12.77c.4-.37 1.04-.35 1.41.05l3.27 3.52zm-11.49 21.3c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L6.34 30.29c-.37-.4-.35-1.04.05-1.42l2.17-2.03c.4-.37 1.04-.35 1.41.05l12.65 13.63zm21.06-20.81c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L27.4 9.48c-.37-.4-.35-1.04.05-1.42l2.18-2.03c.4-.37 1.04-.35 1.41.05l12.64 13.63zm4.64-4.34c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L32.04 5.14c-.37-.4-.35-1.04.05-1.42l2.17-2.03a.997.997 0 0 1 1.41.05l12.64 13.64z"
+    />
   </svg>
 );
 
@@ -265,13 +280,21 @@ export default function Header({ mobileOnly, desktopOnly }) {
     };
   }, []);
 
+  const isShopAdmin = pathname && pathname.startsWith("/shopadmin");
+  const activeMenuItems = isShopAdmin ? shopMenuItems : gymMenuItems;
+
   // Title calculation
   const currentItem =
-    menuItems.find((item) => item.href === pathname) || menuItems[0];
-  const pageTitle = currentItem ? currentItem.label : "الرئيسية";
+    activeMenuItems.find((item) => item.href === pathname) ||
+    activeMenuItems[0];
+  const pageTitle = currentItem
+    ? currentItem.label
+    : isShopAdmin
+      ? "لوحة التحكم"
+      : "الرئيسية";
 
   // Mobile Tabs configuration
-  const tabItems = menuItems.map((item) => ({
+  const tabItems = activeMenuItems.map((item) => ({
     key: item.href,
     label: (
       <span className="flex items-center gap-1.5 font-bold text-[14px]">
@@ -358,7 +381,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
           }}
           className="lg:hidden fixed active:scale-97 transition-all duration-300 bottom-6 left-1/2 -translate-x-1/2 z-[100] px-3 py-2 rounded-full flex items-center justify-between gap-1.5 w-[92%] sm:w-[75%] max-w-[480px] select-none"
         >
-          {menuItems.map((item) => {
+          {activeMenuItems.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
@@ -443,6 +466,18 @@ export default function Header({ mobileOnly, desktopOnly }) {
           </div>
         </div>
 
+        <div className="flex flex-col transition-all duration-300 items-center">
+          <h1 className="font-bold text-2xl">
+            {isShopAdmin ? "المتجر" : "الصالة"}
+          </h1>
+          <span
+            style={{ color: "var(--text-muted)" }}
+            className="text-[11px] font-bold"
+          >
+            {isShopAdmin ? "لوحة تحكم المتجر" : "لوحة تحكم النادي"}
+          </span>
+        </div>
+
         {/* Left Section: Gym Info & Status indicator */}
         <div className="flex items-center gap-4">
           {/* Gym Name & Badge */}
@@ -471,10 +506,10 @@ export default function Header({ mobileOnly, desktopOnly }) {
           />
 
           {/* Theme Quick Action Toggle */}
-          <Tooltip title="المتجر" placement="bottom">
+          <Tooltip title={isShopAdmin ? "الصالة" : "المتجر"} placement="bottom">
             <Link
-              target="_blanck"
-              href="https://shop.alkhashin.site/dashboard"
+              // target="_blanck"
+              href={isShopAdmin ? "/" : "/shopadmin"}
               style={{
                 background: "rgba(99, 102, 241, 0.06)",
                 border: "1px solid var(--border-color)",
@@ -482,7 +517,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
               }}
               className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
-              <ShopIcon />
+              {isShopAdmin ? <GymIcon /> : <ShopIcon />}
             </Link>
           </Tooltip>
 

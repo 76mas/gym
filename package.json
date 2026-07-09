@@ -14,11 +14,13 @@
     "db:seed": "tsx seed.js"
   },
   "dependencies": {
+    "@base-ui/react": "^1.6.0",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "antd": "^6.4.5",
     "bcrypt": "^6.0.0",
     "chart.js": "^4.5.1",
+    "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.40.0",
     "html2canvas-pro": "^2.2.3",
     "json-web-token": "^4.0.1",
