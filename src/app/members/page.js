@@ -216,8 +216,8 @@ const AlertIcon = () => (
     >
       <path
         fill="currentColor"
-        fill-opacity="0"
-        stroke-dasharray="28"
+        fillOpacity="0"
+        strokeDasharray="28"
         d="M12 10l4 7h-8Z"
       >
         <animate
