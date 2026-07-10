@@ -640,8 +640,16 @@ export default function AnalysisPage() {
       {/* ─── كروت المؤشرات المالية والإدارية الأربعة ─── */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* كارت 1: الإيرادات الفعلية المحصلة */}
-        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px]">
-          <div className="flex justify-between items-start">
+        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
+            alt="pattern"
+            style={{
+              opacity: "var(--pattern-opacity, 0.09)",
+            }}
+            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+          />
+          <div className="flex justify-between items-start relative z-10">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               المدفوعات المستحصلة (هذا الشهر)
             </span>
@@ -649,7 +657,7 @@ export default function AnalysisPage() {
               <CurrencyIcon />
             </div>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 relative z-10">
             <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
               {formatCurrency(data.summary.actualRevenue)}
             </h3>
@@ -660,8 +668,16 @@ export default function AnalysisPage() {
         </div>
 
         {/* كارت 2: الإيرادات المتوقعة */}
-        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px]">
-          <div className="flex justify-between items-start">
+        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
+            alt="pattern"
+            style={{
+              opacity: "var(--pattern-opacity, 0.09)",
+            }}
+            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+          />
+          <div className="flex justify-between items-start relative z-10">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               الإيرادات المتوقعة (تجديدات هذا الشهر)
             </span>
@@ -669,7 +685,7 @@ export default function AnalysisPage() {
               <ClockIcon />
             </div>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 relative z-10">
             <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
               {formatCurrency(data.summary.expectedRevenue)}
             </h3>
@@ -680,8 +696,16 @@ export default function AnalysisPage() {
         </div>
 
         {/* كارت 3: إجمالي الإيرادات المتوقعة كلياً */}
-        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px]">
-          <div className="flex justify-between items-start">
+        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
+            alt="pattern"
+            style={{
+              opacity: "var(--pattern-opacity, 0.09)",
+            }}
+            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+          />
+          <div className="flex justify-between items-start relative z-10">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               إجمالي الإيرادات المتوقعة للشهر
             </span>
@@ -689,7 +713,7 @@ export default function AnalysisPage() {
               <TrendIcon />
             </div>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 relative z-10">
             <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
               {formatCurrency(data.summary.totalProjectedRevenue)}
             </h3>
@@ -700,8 +724,16 @@ export default function AnalysisPage() {
         </div>
 
         {/* كارت 4: المسجلون الجدد */}
-        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px]">
-          <div className="flex justify-between items-start">
+        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
+            alt="pattern"
+            style={{
+              opacity: "var(--pattern-opacity, 0.09)",
+            }}
+            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+          />
+          <div className="flex justify-between items-start relative z-10">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               المشتركون الجدد (هذا الشهر)
             </span>
@@ -709,7 +741,7 @@ export default function AnalysisPage() {
               <UsersIcon />
             </div>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 relative z-10">
             <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
               {data.summary.newMembersThisMonth} لاعب
             </h3>
