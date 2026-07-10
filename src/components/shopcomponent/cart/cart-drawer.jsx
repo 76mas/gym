@@ -38,7 +38,7 @@ export default function CartDrawer() {
         <Drawer.Viewport className={styles.Viewport}>
           <Drawer.Popup className={styles.Popup} dir="rtl">
 
-            <Container className="mx-auto">
+            <Container className="mx-auto shop-font">
               <div className="flex justify-between items-center text-black px-6 pt-8 mb-4">
                 <div className="flex flex-col">
                   <Drawer.Title className="text-2xl font-black">سلة المشتريات</Drawer.Title>

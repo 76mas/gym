@@ -39,7 +39,7 @@ const CartNotification = () => {
   const reversedNotifications = [...notifications].reverse();
 
   return (
-    <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[9999] w-[90%] max-w-[400px] pointer-events-none min-h-[100px] flex items-end justify-center">
+    <div className="fixed bottom-10 left-1/2 shop-font -translate-x-1/2 z-[9999] w-[90%] max-w-[400px] pointer-events-none min-h-[100px] flex items-end justify-center">
       <AnimatePresence mode="popLayout">
         {reversedNotifications.map((notification, index) => {
           const currentConfig = typeConfig[notification.type] || typeConfig.success;

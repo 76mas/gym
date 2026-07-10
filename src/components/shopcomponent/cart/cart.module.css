@@ -10,12 +10,12 @@
   outline: none;
   position: relative;
   overflow: hidden;
-  
+
   /* Top-down movement logic */
   transform: translateY(
     calc(-1 * var(--drawer-snap-point-offset) + var(--drawer-swipe-movement-y))
   );
-  
+
   transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -102,4 +102,8 @@
 .Backdrop[data-starting-style],
 .Backdrop[data-ending-style] {
   opacity: 0;
+}
+.shop-font {
+  --font-sans: "Playpen Sans Arabic", cursive;
+  font-family: "Playpen Sans Arabic", cursive;
 }

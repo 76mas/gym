@@ -83,7 +83,7 @@ export default function ProductDrawer({ product, open, onOpenChange }) {
       <Drawer.Portal>
         <Drawer.Backdrop className={styles.Backdrop} />
         <Drawer.Viewport className={styles.Viewport}>
-          <Drawer.Popup className={`${styles.Popup} flex flex-col`} dir="rtl">
+          <Drawer.Popup className={`${styles.Popup} flex flex-col shop-font`} dir="rtl">
             {/* Header / Drag Area */}
             <div className={styles.DragArea}>
               <div className={styles.Handle} />
