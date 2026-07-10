@@ -18,16 +18,16 @@ export default function LayoutWrapper({ children, host }) {
 
   const cleanHost = host ? host.split(":")[0] : "";
   const parts = cleanHost.split(".");
-  const MAIN_DOMAIN = "insightcx.app";
   const IS_LOCALHOST = cleanHost.includes("localhost");
 
   let subdomain = null;
-  if (cleanHost.endsWith(MAIN_DOMAIN)) {
-    if (parts.length > 2) {
+  if (IS_LOCALHOST) {
+    if (parts.length >= 2) {
       subdomain = parts[0];
     }
-  } else if (IS_LOCALHOST) {
-    if (parts.length >= 2) {
+  } else {
+    // For custom domains (e.g. flex.alkhashin.site)
+    if (parts.length > 2) {
       subdomain = parts[0];
     }
   }

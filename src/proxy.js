@@ -30,16 +30,16 @@ export function proxy(request) {
   // Determine if subdomain is present before running auth check
   const host = hostname.split(":")[0];
   const parts = host.split(".");
-  const MAIN_DOMAIN = "insightcx.app";
   const IS_LOCALHOST = host.includes("localhost");
 
   let subdomain = null;
-  if (host.endsWith(MAIN_DOMAIN)) {
-    if (parts.length > 2) {
+  if (IS_LOCALHOST) {
+    if (parts.length >= 2) {
       subdomain = parts[0];
     }
-  } else if (IS_LOCALHOST) {
-    if (parts.length >= 2) {
+  } else {
+    // For custom domains (e.g. flex.alkhashin.site)
+    if (parts.length > 2) {
       subdomain = parts[0];
     }
   }
