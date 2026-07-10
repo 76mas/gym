@@ -1,19 +1,16 @@
 import React from "react";
 
-// ─── StatMini Skeleton Component ─────────────────────────────────────────────
-function StatMiniSkeleton({ className, style }) {
+function StatMiniSkeleton({ showBorder }) {
   return (
     <div
-      className={`stat-card p-5 flex items-center gap-4 ${className || ""}`}
-      style={{
-        borderRadius: "20px",
-        ...style,
-      }}
+      className={`flex items-center gap-2 sm:gap-3 px-1 sm:px-4 justify-center ${
+        showBorder ? "border-r border-[var(--border-color)]" : ""
+      }`}
     >
-      <div className="w-11 h-11 rounded-2xl skeleton-box flex-shrink-0" />
-      <div className="flex flex-col gap-1.5">
-        <div className="h-3 w-16 skeleton-box" />
-        <div className="h-6 w-12 skeleton-box" />
+      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl skeleton-box flex-shrink-0" />
+      <div className="flex flex-col gap-1 sm:gap-1.5 min-w-0">
+        <div className="h-2.5 sm:h-3 w-12 sm:w-16 skeleton-box" />
+        <div className="h-4 sm:h-5 w-8 sm:w-12 skeleton-box" />
       </div>
     </div>
   );
@@ -83,18 +80,18 @@ export default function PackagesLoading() {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 gap-4">
-        <StatMiniSkeleton accent="#7c3aed" />
-        <StatMiniSkeleton accent="#10b981" />
-        <StatMiniSkeleton
-          accent="#f59e0b"
-          className="col-span-2"
-          style={{
-            background: "linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, var(--bg-glass) 100%)",
-            border: "1px solid rgba(245, 158, 11, 0.15)",
-            boxShadow: "0 8px 32px rgba(245, 158, 11, 0.04)",
-          }}
-        />
+      <div
+        style={{
+          background: "var(--bg-glass)",
+          border: "1px solid var(--border-color)",
+          borderRadius: "20px",
+          boxShadow: "var(--shadow-main)",
+        }}
+        className="grid grid-cols-3 p-3 sm:p-4 select-none"
+      >
+        <StatMiniSkeleton />
+        <StatMiniSkeleton showBorder />
+        <StatMiniSkeleton showBorder />
       </div>
 
       {/* Cards grid */}

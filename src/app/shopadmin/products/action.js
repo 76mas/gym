@@ -43,13 +43,27 @@ function serializeProduct(p) {
 // ─────────────────────────────────────────────
 //  GET — جلب جميع المنتجات
 // ─────────────────────────────────────────────
-export async function getProducts() {
+export async function getProducts(search, categoryId) {
   try {
     const admin = await verifyAuth();
     const gymId = admin.id;
 
+    const where = { deleteAt: null, gymId };
+
+    if (categoryId && categoryId !== 'ALL') {
+      where.categoryId = Number(categoryId);
+    }
+
+    if (search && search.trim() !== '') {
+      const searchTrimmed = search.trim();
+      where.OR = [
+        { name: { contains: searchTrimmed, mode: 'insensitive' } },
+        { description: { contains: searchTrimmed, mode: 'insensitive' } }
+      ];
+    }
+
     const products = await prisma.product.findMany({
-      where: { deleteAt: null, gymId },
+      where,
       orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
       include: {
         category: { select: { id: true, name: true } },

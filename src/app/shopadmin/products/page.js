@@ -29,6 +29,8 @@ import {
   DeleteOutlined,
   LoadingOutlined,
   MinusCircleOutlined,
+  SearchOutlined,
+  ShoppingOutlined,
 } from "@ant-design/icons";
 import {
   getProducts,
@@ -40,113 +42,23 @@ import {
 import ProductsLoading from "@/components/loadingpages/products";
 // import LoadingOutlined from '@ant-design/icons';
 
+import ProductsForm from "./productsForm";
+
 const { Title, Text } = Typography;
-const { TextArea } = Input;
-const UPLOADCARE_PUB_KEY = process.env.NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY;
-const UPLOADCARE_CDN_BASE =
-  process.env.NEXT_PUBLIC_UPLOADCARE_CDN_BASE ?? "https://ucarecdn.com";
-
-// ─── Uploadcare thumbnail URL ─────────────────────────────
-// تحوّل: https://{cdn}/{uuid}/{filename}
-// إلى:   https://{cdn}/{uuid}/-/preview/200x200/{filename}
-function ucThumb(url, size = "200x200") {
-  if (!url) return url;
-  const uuidRe =
-    /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
-  const m = url.match(uuidRe);
-  if (!m) return url;
-  const idx = url.indexOf(m[1]) + m[1].length;
-  return `${url.slice(0, idx)}/-/preview/${size}${url.slice(idx)}`;
-}
-
-// ─── رفع صورة إلى Uploadcare وإرجاع الرابط الحقيقي ────────
-async function uploadToUploadcare(file) {
-  // 1) رفع الملف
-  const fd = new FormData();
-  fd.append("UPLOADCARE_PUB_KEY", UPLOADCARE_PUB_KEY);
-  fd.append("UPLOADCARE_STORE", "1");
-  fd.append("file", file);
-
-  const uploadRes = await fetch("https://upload.uploadcare.com/base/", {
-    method: "POST",
-    body: fd,
-  });
-  const uploadJson = await uploadRes.json();
-  if (!uploadJson.file) throw new Error("فشل رفع الصورة");
-
-  const uuid = uploadJson.file;
-
-  // 2) جلب اسم الملف الحقيقي من /info/
-  const infoRes = await fetch(
-    `https://upload.uploadcare.com/info/?pub_key=${UPLOADCARE_PUB_KEY}&file_id=${uuid}`
-  );
-  const infoJson = await infoRes.json();
-  const filename = infoJson.filename ?? file.name ?? "";
-
-  // 3) بناء الرابط الكامل: {CDN_BASE}/{uuid}/{filename}
-  const encodedName = encodeURIComponent(filename);
-  return `${UPLOADCARE_CDN_BASE}/${uuid}/${encodedName}`;
-}
-
-// ─── مكوّن Upload مخصص ────────────────────────────────────
-const ImageUploader = ({ value = [], onChange, max = 5 }) => {
-  const [uploading, setUploading] = useState(false);
-
-  const handleUpload = async ({ file }) => {
-    try {
-      setUploading(true);
-      const url = await uploadToUploadcare(file);
-      onChange([
-        ...value,
-        {
-          uid: url,
-          url,
-          thumbUrl: ucThumb(url),
-          status: "done",
-          name: file.name,
-        },
-      ]);
-    } catch {
-      message.error("فشل رفع الصورة");
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleRemove = (file) => {
-    onChange(value.filter((f) => f.uid !== file.uid));
-  };
-
-  return (
-    <Upload
-      listType="picture-card"
-      fileList={value}
-      customRequest={handleUpload}
-      onRemove={handleRemove}
-      accept="image/*"
-      disabled={uploading || value.length >= max}
-    >
-      {value.length < max && (
-        <div>
-          {uploading ? <LoadingOutlined /> : <PlusOutlined />}
-          <div style={{ marginTop: 4, fontSize: 12 }}>رفع</div>
-        </div>
-      )}
-    </Upload>
-  );
-};
 
 // ─── الصفحة الرئيسية ─────────────────────────────────────
 const ProductPage = () => {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [view, setView] = useState("list"); // "list" | "form"
   const [editing, setEditing] = useState(null);
   const [isPending, startTransition] = useTransition();
-  const [form] = Form.useForm();
 
   const [isMobile, setIsMobile] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("ALL");
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -155,19 +67,33 @@ const ProductPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // صور موجودة (عند التعديل) — لعرضها ومتابعة الحذف
-  const [existingImages, setExistingImages] = useState([]);
-  const [removedImageIds, setRemovedImageIds] = useState([]);
+  // ─── جلب المنتجات فقط ───────────────────────────────────
+  const fetchProductsData = useCallback(async (search, catId, isInitial = false) => {
+    if (isInitial) {
+      setInitialLoading(true);
+    } else {
+      setLoading(true);
+    }
+    const res = await getProducts(search, catId);
+    if (res.success) {
+      setProducts(res.data.map((p) => ({ ...p, key: p.id })));
+    } else {
+      message.error(res.message || "فشل جلب المنتجات");
+    }
+    setInitialLoading(false);
+    setLoading(false);
+  }, []);
 
-  // ─── جلب البيانات ───────────────────────────────────────
+  // ─── جلب كل البيانات لأول مرة ───────────────────────────
   const fetchAll = async () => {
-    setLoading(true);
+    setInitialLoading(true);
     const [pRes, cRes] = await Promise.all([
-      getProducts(),
+      getProducts("", "ALL"),
       getCategoriesList(),
     ]);
     if (pRes.success) setProducts(pRes.data.map((p) => ({ ...p, key: p.id })));
     if (cRes.success) setCategories(cRes.data);
+    setInitialLoading(false);
     setLoading(false);
   };
 
@@ -175,56 +101,25 @@ const ProductPage = () => {
     fetchAll();
   }, []);
 
-  // ─── فتح مودال الإضافة ───────────────────────────────────
+  // ─── فتح فورم الإضافة ───────────────────────────────────
   const openAdd = () => {
     setEditing(null);
-    setExistingImages([]);
-    setRemovedImageIds([]);
-    form.resetFields();
-    form.setFieldsValue({ isAvailable: true, images: [] });
-    setModalOpen(true);
+    setView("form");
   };
 
-  // ─── فتح مودال التعديل ───────────────────────────────────
+  // ─── فتح فورم التعديل ───────────────────────────────────
   const openEdit = (record) => {
     setEditing(record);
-    setRemovedImageIds([]);
-    const imgs = record.productImages ?? [];
-    setExistingImages(imgs);
-
-    // نصفي أولاً لمنع بقايا القيم من جلسة سابقة
-    form.resetFields();
-    form.setFieldsValue({
-      name: record.name,
-      description: record.description ?? "",
-      price: Number(record.price),
-      endPrice: Number(record.endPrice),
-      stock: record.stock,
-      isAvailable: record.isAvailable,
-      categoryId: record.categoryId ?? undefined,
-      sizes: (record.sizes ?? []).map((s) => ({
-        name: s.name,
-        price: Number(s.price),
-      })),
-      flavors: (record.flavors ?? []).map((f) => ({
-        name: f.name,
-        color: f.color ?? "#000000",
-      })),
-      images: [],
-    });
-    setModalOpen(true);
+    setView("form");
   };
 
   const handleCancel = () => {
-    setModalOpen(false);
-    form.resetFields();
+    setView("list");
     setEditing(null);
-    setExistingImages([]);
-    setRemovedImageIds([]);
   };
 
   // ─── حفظ ─────────────────────────────────────────────────
-  const onFinish = (values) => {
+  const onFinish = (values, removedImageIds) => {
     startTransition(async () => {
       // استخراج روابط الصور الجديدة
       const newImageUrls = (values.images ?? []).map((f) => f.url);
@@ -257,7 +152,7 @@ const ProductPage = () => {
       if (res.success) {
         message.success(res.message);
         handleCancel();
-        fetchAll();
+        fetchProductsData(searchText, categoryFilter);
       } else {
         message.error(res.message);
       }
@@ -270,7 +165,7 @@ const ProductPage = () => {
       const res = await deleteProduct(id);
       if (res.success) {
         message.success(res.message);
-        fetchAll();
+        fetchProductsData(searchText, categoryFilter);
       } else message.error(res.message);
     });
   };
@@ -403,8 +298,20 @@ const ProductPage = () => {
     },
   ];
 
-  if (loading) {
+  if (initialLoading) {
     return <ProductsLoading />;
+  }
+
+  if (view === "form") {
+    return (
+      <ProductsForm
+        editing={editing}
+        categories={categories}
+        onCancel={handleCancel}
+        onFinish={onFinish}
+        isPending={isPending}
+      />
+    );
   }
 
   return (
@@ -432,6 +339,53 @@ const ProductPage = () => {
         >
           {isMobile ? "إضافة" : "إضافة منتج جديد"}
         </Button>
+      </div>
+
+      {/* Search and Filter Row */}
+      <div
+        style={{
+          display: "flex",
+          gap: 12,
+          marginBottom: 24,
+          flexDirection: isMobile ? "column" : "row",
+        }}
+      >
+        <Input
+          placeholder="ابحث باسم المنتج، أو الوصف واضغط Enter..."
+          value={searchText}
+          onChange={(e) => {
+            const val = e.target.value;
+            setSearchText(val);
+            if (!val) {
+              fetchProductsData("", categoryFilter);
+            }
+          }}
+          onPressEnter={() => fetchProductsData(searchText, categoryFilter)}
+          allowClear
+          prefix={<SearchOutlined style={{ color: "var(--text-secondary)", marginLeft: 6 }} />}
+          style={{
+            flex: 1,
+            borderRadius: 10,
+            height: 40,
+            border: "1px solid var(--border-color)",
+            background: "var(--bg-glass)",
+            color: "var(--text-primary)",
+          }}
+        />
+
+        <Select
+          value={categoryFilter}
+          onChange={(val) => {
+            setCategoryFilter(val);
+            fetchProductsData(searchText, val);
+          }}
+          style={{ width: isMobile ? "100%" : 180, height: 40 }}
+          className="category-filter-select"
+          options={[
+            { value: "ALL", label: "كل الفئات" },
+            ...categories.map((c) => ({ value: c.id, label: c.name })),
+          ]}
+        />
       </div>
 
       {/* Products List */}
@@ -588,7 +542,7 @@ const ProductPage = () => {
                   variant="borderless"
                   style={{ textAlign: "center", padding: 40, borderRadius: 16 }}
                 >
-                  <Text type="secondary">لا توجد منتجات حالياً</Text>
+                  <Text type="secondary">لا توجد منتجات تطابق معايير التصفية</Text>
                 </Card>
               </Col>
             )}
@@ -602,347 +556,15 @@ const ProductPage = () => {
             }}
           >
             <Table
+              loading={loading}
               columns={columns}
               dataSource={products}
               pagination={{ pageSize: 10 }}
+              locale={{ emptyText: "لا توجد منتجات تطابق معايير التصفية" }}
             />
           </Card>
         )}
       </div>
-
-      {/* Modal Add / Edit */}
-      <Modal
-        title={
-          <Title level={4} style={{ margin: 0 }}>
-            {editing ? "تعديل المنتج" : "إضافة منتج جديد"}
-          </Title>
-        }
-        open={modalOpen}
-        onCancel={handleCancel}
-        onOk={() => form.submit()}
-        width={860}
-        okText={editing ? "حفظ التعديلات" : "حفظ المنتج"}
-        cancelText="إلغاء"
-        centered
-        confirmLoading={isPending}
-        okButtonProps={{ style: { borderRadius: 8, height: 40 } }}
-        cancelButtonProps={{ style: { borderRadius: 8, height: 40 } }}
-      >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={onFinish}
-          initialValues={{ isAvailable: true, images: [] }}
-          style={{ marginTop: 16 }}
-        >
-          <Row gutter={[16, 16]}>
-            <Col xs={24} md={16}>
-              <Form.Item
-                name="name"
-                label="اسم المنتج"
-                rules={[{ required: true, message: "يرجى إدخال اسم المنتج" }]}
-              >
-                <Input placeholder="مثال: Whey Gold Standard" size="large" />
-              </Form.Item>
-              <Form.Item name="description" label="وصف المنتج">
-                <TextArea
-                  rows={3}
-                  placeholder="اكتب وصفاً تفصيلياً للمنتج..."
-                />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={8}>
-              <Form.Item name="categoryId" label="الفئة">
-                <Select placeholder="اختر الفئة" size="large" allowClear>
-                  {categories.map((c) => (
-                    <Select.Option key={c.id} value={c.id}>
-                      {c.name}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-              <Form.Item
-                name="isAvailable"
-                label="حالة التوفر"
-                valuePropName="checked"
-              >
-                <Switch checkedChildren="متوفر" unCheckedChildren="غير متوفر" />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={8}>
-              <Form.Item
-                name="price"
-                label="السعر الأساسي"
-                help="سعر العرض الأساسي (عادةً لأصغر حجم)"
-                rules={[{ required: true, message: "يرجى إدخال السعر" }]}
-              >
-                <InputNumber
-                  style={{ width: "100%" }}
-                  size="large"
-                  min={0}
-                  formatter={(v) =>
-                    `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                  }
-                  parser={(v) => v.replace(/,*/g, "")}
-                  addonAfter="د.ع"
-                />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={8}>
-              <Form.Item
-                name="endPrice"
-                label="سعر البيع"
-                help="سعر البيع الفعلي (يظهر كالسعر الحالي)"
-                rules={[{ required: true, message: "يرجى إدخال سعر البيع" }]}
-              >
-                <InputNumber
-                  style={{ width: "100%" }}
-                  size="large"
-                  min={0}
-                  formatter={(v) =>
-                    `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                  }
-                  parser={(v) => v.replace(/,*/g, "")}
-                  addonAfter="د.ع"
-                />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={8}>
-              <Form.Item
-                name="stock"
-                label="المخزون"
-                rules={[{ required: true, message: "يرجى إدخال الكمية" }]}
-              >
-                <InputNumber style={{ width: "100%" }} size="large" min={0} />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          {/* صور المنتج */}
-          <Card
-            size="small"
-            title="صور المنتج"
-            style={{ marginBottom: 16, borderRadius: 12 }}
-          >
-            {/* صور موجودة (وضع التعديل) */}
-            {existingImages.length > 0 && (
-              <div style={{ marginBottom: 12 }}>
-                <Text
-                  type="secondary"
-                  style={{ fontSize: 12, display: "block", marginBottom: 8 }}
-                >
-                  الصور الحالية — اضغط ✕ لحذف صورة
-                </Text>
-                <Space wrap>
-                  {existingImages.map((img) => {
-                    const isRemoved = removedImageIds.includes(img.id);
-                    return (
-                      <div
-                        key={img.id}
-                        style={{
-                          position: "relative",
-                          display: "inline-block",
-                        }}
-                      >
-                        <Image
-                          src={ucThumb(img.image, "120x120")}
-                          preview={{ src: img.image }}
-                          width={80}
-                          height={80}
-                          style={{
-                            objectFit: "cover",
-                            borderRadius: 8,
-                            opacity: isRemoved ? 0.35 : 1,
-                            display: "block",
-                          }}
-                        />
-                        {!isRemoved ? (
-                          <Button
-                            size="small"
-                            danger
-                            shape="circle"
-                            style={{
-                              position: "absolute",
-                              top: -7,
-                              insetInlineStart: -7,
-                              minWidth: 22,
-                              width: 22,
-                              height: 22,
-                              fontSize: 11,
-                              padding: 0,
-                              lineHeight: "22px",
-                            }}
-                            onClick={() =>
-                              setRemovedImageIds((p) => [...p, img.id])
-                            }
-                          >
-                            ✕
-                          </Button>
-                        ) : (
-                          <div
-                            style={{
-                              position: "absolute",
-                              inset: 0,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              cursor: "pointer",
-                            }}
-                            onClick={() =>
-                              setRemovedImageIds((p) =>
-                                p.filter((x) => x !== img.id)
-                              )
-                            }
-                          >
-                            <Tag
-                              color="red"
-                              style={{ margin: 0, fontSize: 10 }}
-                            >
-                              تراجع
-                            </Tag>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </Space>
-              </div>
-            )}
-            <Form.Item name="images" label="رفع صور جديدة">
-              <ImageUploader
-                max={8 - existingImages.length + removedImageIds.length}
-              />
-            </Form.Item>
-          </Card>
-
-          {/* الأحجام */}
-          <Card
-            size="small"
-            title="الأحجام المتوفرة"
-            style={{ marginBottom: 16, borderRadius: 12 }}
-          >
-            <div
-              style={{
-                marginBottom: 12,
-                padding: "8px 12px",
-                background: "#fff7e6",
-                border: "1px solid #ffd591",
-                borderRadius: 8,
-              }}
-            >
-              <Text type="warning" strong style={{ fontSize: 12 }}>
-                ملاحظة: السعر الذي تضعه هنا سيتم إضافته (Addon) على سعر البيع
-                الأساسي المذكور أعلاه. اجعل السعر 0 للحجم الأساسي (الأصغر).
-              </Text>
-            </div>
-            <Form.List name="sizes">
-              {(fields, { add, remove }) => (
-                <>
-                  {fields.map(({ key, name, ...rest }) => (
-                    <Space
-                      key={key}
-                      style={{ display: "flex", marginBottom: 8 }}
-                      align="baseline"
-                    >
-                      <Form.Item
-                        {...rest}
-                        name={[name, "name"]}
-                        rules={[{ required: true, message: "اسم الحجم" }]}
-                      >
-                        <Input placeholder="مثلاً: 2.27 كجم" />
-                      </Form.Item>
-                      <Form.Item
-                        {...rest}
-                        name={[name, "price"]}
-                        rules={[{ required: true, message: "السعر" }]}
-                      >
-                        <InputNumber
-                          placeholder="السعر"
-                          addonAfter="د.ع"
-                          style={{ width: 180 }}
-                          min={0}
-                        />
-                      </Form.Item>
-                      <MinusCircleOutlined
-                        style={{ color: "#ff4d4f" }}
-                        onClick={() => remove(name)}
-                      />
-                    </Space>
-                  ))}
-                  <Button
-                    type="dashed"
-                    onClick={() => add()}
-                    block
-                    icon={<PlusOutlined />}
-                  >
-                    إضافة حجم
-                  </Button>
-                </>
-              )}
-            </Form.List>
-          </Card>
-
-          {/* النكهات */}
-          <Card
-            size="small"
-            title="النكهات والألوان"
-            style={{ marginBottom: 8, borderRadius: 12 }}
-          >
-            <Form.List name="flavors">
-              {(fields, { add, remove }) => (
-                <>
-                  {fields.map(({ key, name, ...rest }) => (
-                    <Space
-                      key={key}
-                      style={{ display: "flex", marginBottom: 8 }}
-                      align="baseline"
-                    >
-                      <Form.Item
-                        {...rest}
-                        name={[name, "name"]}
-                        rules={[{ required: true, message: "اسم النكهة" }]}
-                      >
-                        <Input placeholder="مثلاً: شوكولاتة" />
-                      </Form.Item>
-                      <Form.Item {...rest} name={[name, "color"]} label="اللون">
-                        <ColorPicker showText />
-                      </Form.Item>
-                      <MinusCircleOutlined
-                        style={{ color: "#ff4d4f" }}
-                        onClick={() => remove(name)}
-                      />
-                    </Space>
-                  ))}
-                  <Button
-                    type="dashed"
-                    onClick={() => add()}
-                    block
-                    icon={<PlusOutlined />}
-                  >
-                    إضافة نكهة
-                  </Button>
-                </>
-              )}
-            </Form.List>
-          </Card>
-        </Form>
-      </Modal>
-
-      <style jsx global>{`
-        .ant-modal-title {
-          direction: rtl;
-        }
-        .ant-form-item-label {
-          padding-bottom: 4px !important;
-        }
-        .ant-form-item-label label {
-          font-weight: 600 !important;
-          font-size: 13px !important;
-        }
-      `}</style>
     </div>
   );
 };

@@ -26,13 +26,34 @@ function serializeOrder(order) {
 // ─────────────────────────────────────────────
 //  GET — جلب جميع الطلبات مع العناصر للجم الحالي
 // ─────────────────────────────────────────────
-export async function getOrders() {
+export async function getOrders(search, status) {
   try {
     const admin = await verifyAuth();
     const gymId = admin.id;
 
+    // Build the query where clause
+    const where = { gymId };
+
+    if (status && status !== 'ALL') {
+      where.status = status;
+    }
+
+    if (search && search.trim() !== '') {
+      const searchTrimmed = search.trim();
+      const isNumeric = /^\d+$/.test(searchTrimmed);
+      
+      where.OR = [
+        { name: { contains: searchTrimmed, mode: 'insensitive' } },
+        { phoneNumber: { contains: searchTrimmed } },
+      ];
+
+      if (isNumeric) {
+        where.OR.push({ id: Number(searchTrimmed) });
+      }
+    }
+
     const orders = await prisma.order.findMany({
-      where: { gymId },
+      where,
       orderBy: { createdAt: 'desc' },
       include: {
         items: {

@@ -94,6 +94,38 @@ const CalendarIcon = () => (
   </svg>
 );
 
+const EditIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"
+    />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+    />
+  </svg>
+);
+
 // ─── Theme ───────────────────────────────────────────────────────────────────
 
 // نفس ألوان باقات Dashboard
@@ -125,14 +157,12 @@ function formatDuration(days) {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-function StatMini({ icon, label, value, accent, className, style }) {
+function StatMini({ icon, label, value, accent, showBorder }) {
   return (
     <div
-      className={`stat-card p-5 flex items-center gap-4 ${className || ""}`}
-      style={{
-        borderColor: `${accent}22`,
-        ...style,
-      }}
+      className={`flex items-center gap-2 sm:gap-3 px-1 sm:px-4 justify-center ${
+        showBorder ? "border-r border-[var(--border-color)]" : ""
+      }`}
     >
       <div
         style={{
@@ -140,23 +170,25 @@ function StatMini({ icon, label, value, accent, className, style }) {
           color: accent,
           border: `1px solid ${accent}25`,
         }}
-        className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0"
+        className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0"
       >
-        {icon}
+        <div className="scale-75 sm:scale-100 flex items-center justify-center">
+          {icon}
+        </div>
       </div>
-      <div>
-        <p
+      <div className="flex flex-col min-w-0">
+        <span
           style={{ color: "var(--text-secondary)" }}
-          className="text-[12px] font-semibold mb-0.5"
+          className="text-[10px] sm:text-xs font-bold leading-tight"
         >
           {label}
-        </p>
-        <p
+        </span>
+        <span
           style={{ color: "var(--text-primary)" }}
-          className="text-2xl font-black"
+          className="text-sm sm:text-lg font-black leading-tight mt-0.5 sm:mt-1"
         >
           {value}
-        </p>
+        </span>
       </div>
     </div>
   );
@@ -179,18 +211,18 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
           <div className="flex items-center gap-2.5">
             <div
               style={{
-                background: "var(--avatar-bg)",
-                border: "1px solid var(--avatar-border)",
-                color: "var(--avatar-text)",
+                background: `${theme.color}12`,
+                border: `1px solid ${theme.color}25`,
+                color: theme.color,
               }}
-              className="w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0"
+              className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center flex-shrink-0"
             >
               <PackageIcon />
             </div>
             <div>
               <h3
                 style={{ color: "var(--text-primary)" }}
-                className="text-[14px] sm:text-[17px] font-black leading-tight line-clamp-1"
+                className="text-[14px] sm:text-[16px] font-black leading-tight line-clamp-1"
               >
                 {pkg.name}
               </h3>
@@ -199,15 +231,15 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
 
           <span
             style={{
-              background: "var(--bg-glass)",
-              border: "1px solid var(--border-color)",
-              color: "var(--text-muted)",
+              background: `${theme.color}08`,
+              border: `1px solid ${theme.color}20`,
+              color: theme.color,
               fontSize: "10px",
-              fontWeight: 700,
+              fontWeight: 800,
               padding: "3px 8px",
-              borderRadius: "6px",
+              borderRadius: "8px",
             }}
-            className="sm:px-2.5 sm:py-1 sm:text-[11px] sm:rounded-lg"
+            className="sm:px-2.5 sm:py-1 sm:text-[11px]"
           >
             #{index + 1}
           </span>
@@ -219,10 +251,10 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
             سعر الاشتراك
           </span>
           <div className="flex items-baseline gap-1">
-            <span className="text-[22px] sm:text-[32px] font-black text-[var(--text-primary)] leading-none">
+            <span className="text-[22px] sm:text-[30px] font-black text-[var(--text-primary)] leading-none">
               {pkg.price.toLocaleString("ar-IQ")}
             </span>
-            <span className="text-[11px] sm:text-[14px] font-bold text-[var(--text-secondary)]">
+            <span className="text-[11px] sm:text-[13px] font-bold text-[var(--text-secondary)]">
               د.ع
             </span>
           </div>
@@ -257,30 +289,34 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
         </div>
 
         {/* Actions buttons inside the card */}
-        <div className="flex flex-col sm:flex-row gap-2 sm:gap-2.5 mt-3 sm:mt-4 border-t border-[var(--border-color)] pt-3 sm:pt-4">
+        <div className="flex items-center gap-2 mt-3 sm:mt-4 border-t border-[var(--border-color)] pt-3 sm:pt-4">
           <button
             onClick={() => onEdit(pkg)}
             style={{
-              background: "transparent",
-              border: "1px solid var(--accent-violet)",
-              color: "var(--accent-violet)",
-              boxShadow: "0 0 14px rgba(124, 58, 237, 0.12)",
+              background: `linear-gradient(135deg, ${theme.color} 0%, ${theme.color}dd 100%)`,
+              color: "white",
+              // boxShadow: `0 4px 14px ${theme.color}35`,
+              border: "none",
+              transition: "all 0.2s ease",
             }}
-            className="w-full sm:flex-1 py-2 sm:py-2.5 rounded-full text-[11.5px] sm:text-[13px] font-extrabold cursor-pointer hover:bg-[var(--accent-violet)] hover:text-white transition-all active:scale-[0.98] text-center"
+            className="flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] sm:text-[13px] font-extrabold cursor-pointer hover:brightness-110 active:scale-[0.97] flex items-center justify-center gap-1.5"
           >
+            <EditIcon />
             تعديل الباقة
           </button>
 
           <button
             onClick={() => onDelete(pkg)}
+            title="حذف الباقة"
             style={{
-              background: "transparent",
-              border: "1px solid rgba(239, 68, 68, 0.25)",
+              background: "rgba(239, 68, 68, 0.06)",
+              border: "1px solid rgba(239, 68, 68, 0.18)",
               color: "#f87171",
+              transition: "all 0.2s ease",
             }}
-            className="w-full sm:w-auto sm:px-5 py-2 sm:py-2.5 rounded-full text-[11.5px] sm:text-[13px] font-bold cursor-pointer hover:bg-red-500 hover:text-white transition-all active:scale-[0.98] text-center"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-red-500 hover:text-white hover:border-red-500 active:scale-[0.97] flex-shrink-0"
           >
-            حذف
+            <TrashIcon />
           </button>
         </div>
       </div>
@@ -443,7 +479,15 @@ export default function PackagesPage() {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 gap-4">
+      <div
+        style={{
+          background: "var(--bg-glass)",
+          border: "1px solid var(--border-color)",
+          borderRadius: "20px",
+          boxShadow: "var(--shadow-main)",
+        }}
+        className="grid grid-cols-3 p-3 sm:p-4 select-none"
+      >
         <StatMini
           icon={<PackageIcon />}
           label="إجمالي الباقات"
@@ -455,6 +499,7 @@ export default function PackagesPage() {
           label="إجمالي المشتركين"
           value={totalSubscribers}
           accent="#10b981"
+          showBorder
         />
         <StatMini
           icon={<CalendarIcon />}
@@ -465,13 +510,7 @@ export default function PackagesPage() {
               : "—"
           }
           accent="#f59e0b"
-          className="col-span-2"
-          style={{
-            background:
-              "linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, var(--bg-glass) 100%)",
-            border: "1px solid rgba(245, 158, 11, 0.3)",
-            // boxShadow: "0 8px 32px rgba(245, 158, 11, 0.08)",
-          }}
+          showBorder
         />
       </div>
 

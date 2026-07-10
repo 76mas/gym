@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Table,
   Button,
@@ -14,6 +14,7 @@ import {
   Spin,
   Select,
   message,
+  Input,
 } from "antd";
 import {
   EyeOutlined,
@@ -24,6 +25,7 @@ import {
   UserOutlined,
   ReloadOutlined,
   LoadingOutlined,
+  SearchOutlined,
 } from "@ant-design/icons";
 import { useRouter } from "next/navigation";
 import { getOrders, updateOrderStatus } from "./action";
@@ -66,8 +68,11 @@ const OrdersPage = () => {
   const router = useRouter();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [statusUpdating, setStatusUpdating] = useState(null); // id of the row being updated
   const [isMobile, setIsMobile] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -76,19 +81,27 @@ const OrdersPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const fetchOrders = useCallback(async () => {
-    setLoading(true);
-    const res = await getOrders();
+  const fetchOrders = useCallback(async (search, status, isInitial = false) => {
+    if (isInitial) {
+      setInitialLoading(true);
+    } else {
+      setLoading(true);
+    }
+    const res = await getOrders(search, status);
     if (res.success) {
-      setData(res.data.map((o) => ({ ...o, key: o.id })));
+      const sorted = res.data
+        .map((o) => ({ ...o, key: o.id }))
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      setData(sorted);
     } else {
       message.error(res.message || "حدث خطأ أثناء جلب الطلبات");
     }
+    setInitialLoading(false);
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    fetchOrders();
+    fetchOrders("", "ALL", true);
   }, [fetchOrders]);
 
   const handleStatusChange = async (id, status) => {
@@ -178,33 +191,42 @@ const OrdersPage = () => {
       title: "الإجراءات",
       key: "action",
       render: (_, record) => (
-        <Space>
-          <Tooltip title="عرض التفاصيل">
-            <Button
-              type="primary"
-              ghost
-              icon={<EyeOutlined />}
-              onClick={() => router.push(`/shopadmin/ordders/${record.id}`)}
-              style={{ borderRadius: 8 }}
-            >
-              التفاصيل
-            </Button>
-          </Tooltip>
-          <Tooltip title="طباعة وصل">
-            <Button
-              type="text"
-              icon={<PrinterOutlined />}
-              onClick={() =>
-                router.push(`/shopadmin/ordders/${record.id}?print=1`)
-              }
-            />
-          </Tooltip>
-        </Space>
+        <button
+          onClick={() => router.push(`/shopadmin/ordders/${record.id}`)}
+          style={{
+            background: "rgba(124, 58, 237, 0.08)",
+            border: "1px solid rgba(124, 58, 237, 0.18)",
+            color: "var(--accent-violet)",
+            padding: "6px 14px",
+            borderRadius: "10px",
+            fontSize: "12px",
+            fontWeight: "700",
+            cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            transition: "all 0.2s ease",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = "var(--accent-violet)";
+            e.currentTarget.style.color = "white";
+            e.currentTarget.style.borderColor = "var(--accent-violet)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = "rgba(124, 58, 237, 0.08)";
+            e.currentTarget.style.color = "var(--accent-violet)";
+            e.currentTarget.style.borderColor = "rgba(124, 58, 237, 0.18)";
+          }}
+          className="active:scale-[0.97]"
+        >
+          <EyeOutlined style={{ fontSize: "14px" }} />
+          عرض التفاصيل
+        </button>
       ),
     },
   ];
 
-  if (loading) {
+  if (initialLoading) {
     return <ShopOrdersLoading />;
   }
 
@@ -238,12 +260,61 @@ const OrdersPage = () => {
         </div>
         <Button
           icon={<ReloadOutlined />}
-          onClick={fetchOrders}
+          onClick={() => fetchOrders(searchText, statusFilter)}
           loading={loading}
           style={{ borderRadius: 10, height: 40 }}
         >
           {!isMobile && "تحديث"}
         </Button>
+      </div>
+
+      {/* Search and Filter Row */}
+      <div
+        style={{
+          display: "flex",
+          gap: 12,
+          marginBottom: 24,
+          flexDirection: isMobile ? "column" : "row",
+        }}
+      >
+        <Input
+          placeholder="ابحث باسم الزبون، رقم الهاتف، أو رقم الطلب واضغط Enter..."
+          value={searchText}
+          onChange={(e) => {
+            const val = e.target.value;
+            setSearchText(val);
+            if (!val) {
+              fetchOrders("", statusFilter);
+            }
+          }}
+          onPressEnter={() => fetchOrders(searchText, statusFilter)}
+          allowClear
+          prefix={<SearchOutlined style={{ color: "var(--text-secondary)", marginLeft: 6 }} />}
+          style={{
+            flex: 1,
+            borderRadius: 10,
+            height: 40,
+            border: "1px solid var(--border-color)",
+            background: "var(--bg-glass)",
+            color: "var(--text-primary)",
+          }}
+        />
+
+        <Select
+          value={statusFilter}
+          onChange={(val) => {
+            setStatusFilter(val);
+            fetchOrders(searchText, val);
+          }}
+          style={{ width: isMobile ? "100%" : 180 }}
+          className="status-filter-select"
+          options={[
+            { value: "ALL", label: "كل الحالات" },
+            { value: "PENDING", label: "قيد الانتظار" },
+            { value: "COMPLETED", label: "مكتمل" },
+            { value: "CANCELLED", label: "ملغي" },
+          ]}
+        />
       </div>
 
       {/* Orders List */}
@@ -342,26 +413,37 @@ const OrdersPage = () => {
                       }))}
                       className="mobile-status-select"
                     />
-                    <Space>
-                      <Button
-                        type="primary"
-                        ghost
-                        icon={<EyeOutlined />}
-                        onClick={() =>
-                          router.push(`/shopadmin/ordders/${r.id}`)
-                        }
-                        style={{ borderRadius: 8 }}
-                      >
-                        التفاصيل
-                      </Button>
-                      <Button
-                        icon={<PrinterOutlined />}
-                        onClick={() =>
-                          router.push(`/shopadmin/ordders/${r.id}?print=1`)
-                        }
-                        style={{ borderRadius: 8 }}
-                      />
-                    </Space>
+                    <button
+                      onClick={() => router.push(`/shopadmin/ordders/${r.id}`)}
+                      style={{
+                        background: "rgba(124, 58, 237, 0.08)",
+                        border: "1px solid rgba(124, 58, 237, 0.18)",
+                        color: "var(--accent-violet)",
+                        padding: "6px 14px",
+                        borderRadius: "10px",
+                        fontSize: "12px",
+                        fontWeight: "700",
+                        cursor: "pointer",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        transition: "all 0.2s ease",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = "var(--accent-violet)";
+                        e.currentTarget.style.color = "white";
+                        e.currentTarget.style.borderColor = "var(--accent-violet)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = "rgba(124, 58, 237, 0.08)";
+                        e.currentTarget.style.color = "var(--accent-violet)";
+                        e.currentTarget.style.borderColor = "rgba(124, 58, 237, 0.18)";
+                      }}
+                      className="active:scale-[0.97]"
+                    >
+                      <EyeOutlined style={{ fontSize: "14px" }} />
+                      عرض التفاصيل
+                    </button>
                   </div>
                 </Card>
               </Col>
@@ -372,7 +454,7 @@ const OrdersPage = () => {
                   variant="borderless"
                   style={{ textAlign: "center", padding: 40, borderRadius: 16 }}
                 >
-                  <Text type="secondary">لا توجد طلبات حالياً</Text>
+                  <Text type="secondary">لا توجد طلبات تطابق معايير التصفية</Text>
                 </Card>
               </Col>
             )}
@@ -386,10 +468,11 @@ const OrdersPage = () => {
             }}
           >
             <Table
+              loading={loading}
               columns={columns}
               dataSource={data}
               pagination={{ pageSize: 10 }}
-              locale={{ emptyText: "لا يوجد طلبات حتى الآن" }}
+              locale={{ emptyText: "لا توجد طلبات تطابق معايير التصفية" }}
             />
           </Card>
         )}
