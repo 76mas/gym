@@ -49,15 +49,7 @@ export default async function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body
-        style={{
-          background: "var(--bg-primary)",
-          color: "var(--text-primary)",
-          minHeight: "100vh",
-          transition: "background-color 0.3s ease, color 0.3s ease",
-        }}
-        className="font-sans no-scroll-bar"
-      >
+      <body className="font-sans no-scroll-bar">
         <ThemeProvider>
           <LayoutWrapper host={host}>{children}</LayoutWrapper>
         </ThemeProvider>

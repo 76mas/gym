@@ -22,6 +22,7 @@ export async function getDashboardStats() {
       totalCategories,
       revenueResult,
       recentOrders,
+      gym,
     ] = await Promise.all([
       prisma.order.count({ where: whereClause }),
       prisma.order.count({ where: { ...whereClause, status: 'PENDING' } }),
@@ -45,6 +46,10 @@ export async function getDashboardStats() {
           createdAt: true,
         },
       }),
+      prisma.gym.findUnique({
+        where: { id: gymId },
+        select: { uniquename: true },
+      }),
     ]);
 
     return {
@@ -57,6 +62,7 @@ export async function getDashboardStats() {
         totalProducts,
         totalCategories,
         totalRevenue: Number(revenueResult._sum.totalPrice ?? 0),
+        uniquename: gym?.uniquename ?? '',
         recentOrders: recentOrders.map((o) => ({
           ...o,
           totalPrice: Number(o.totalPrice),

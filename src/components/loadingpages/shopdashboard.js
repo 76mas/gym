@@ -1,47 +1,63 @@
 import React from "react";
 
-// ─── Stat Card Skeleton ──────────────────────────────────────────────────────
-function StatCardSkeleton() {
+// ─── Unified Hero Card Skeleton ───────────────────────────────────────────────
+function ShopHeroSkeleton() {
   return (
-    <div 
-      className="p-5 flex flex-col gap-4"
+    <div
+      className="relative overflow-hidden rounded-3xl p-8 md:p-10 mb-8 flex flex-col lg:flex-row items-stretch justify-between gap-8 border"
       style={{
         background: "var(--bg-card)",
-        border: "1px solid var(--border-color)",
-        borderRadius: "16px",
-        height: "100%",
+        borderColor: "var(--border-color)",
+        boxShadow: "var(--hero-shadow)",
       }}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-3 flex-1">
+      {/* Right Side: Welcome info & Badges skeleton */}
+      <div className="flex-1 flex flex-col justify-between py-2 text-right">
+        <div>
+          {/* Tag */}
+          <div className="h-4 w-32 skeleton-box mb-3 rounded-md" />
           {/* Title */}
-          <div className="h-4 w-24 skeleton-box" />
-          {/* Value */}
-          <div className="h-8 w-32 skeleton-box mt-1" />
-          {/* Subtitle */}
-          <div className="h-3 w-20 skeleton-box mt-1" />
+          <div className="h-10 w-64 md:w-80 skeleton-box mb-4 rounded-lg" />
+          {/* Description */}
+          <div className="flex flex-col gap-2">
+            <div className="h-4 w-full max-w-md skeleton-box rounded-md" />
+            <div className="h-4 w-3/4 max-w-sm skeleton-box rounded-md" />
+          </div>
         </div>
-        {/* Icon */}
-        <div className="w-12 h-12 rounded-xl skeleton-box flex-shrink-0" />
-      </div>
-    </div>
-  );
-}
 
-// ─── Status Mini Card Skeleton ───────────────────────────────────────────────
-function StatusMiniSkeleton() {
-  return (
-    <div 
-      className="flex flex-col items-center justify-center p-4 gap-2"
-      style={{
-        background: "var(--bg-card)",
-        border: "1px solid var(--border-color)",
-        borderRadius: "16px",
-      }}
-    >
-      <div className="w-7 h-7 rounded-full skeleton-box" />
-      <div className="h-3 w-16 skeleton-box" />
-      <div className="h-6 w-10 skeleton-box" />
+        {/* Badges row skeleton */}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <div className="h-8 w-28 rounded-xl skeleton-box" />
+          <div className="h-8 w-28 rounded-xl skeleton-box" />
+          <div className="h-8 w-28 rounded-xl skeleton-box" />
+        </div>
+      </div>
+
+      {/* Left Side: Modern glass stats column skeleton */}
+      <div className="flex items-center lg:w-[400px] w-full flex-shrink-0 text-right">
+        <div
+          className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4 p-5 rounded-2xl border"
+          style={{
+            background: "rgba(255, 255, 255, 0.02)",
+            borderColor: "var(--border-color)",
+          }}
+        >
+          {[...Array(3)].map((_, i) => (
+            <React.Fragment key={i}>
+              <div className="flex items-center gap-4 p-3">
+                {/* Icon box */}
+                <div className="w-10 h-10 rounded-xl skeleton-box flex-shrink-0" />
+                {/* Text lines */}
+                <div className="flex-1 flex flex-col gap-2">
+                  <div className="h-3 w-20 skeleton-box rounded-md" />
+                  <div className="h-5 w-28 skeleton-box rounded-md" />
+                </div>
+              </div>
+              {i < 2 && <div className="hidden lg:block h-[1px] w-full" style={{ background: "var(--border-color)", opacity: 0.5 }} />}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -59,19 +75,8 @@ export default function ShopDashboardLoading() {
         <div className="w-24 h-10 rounded-xl skeleton-box hidden md:block" />
       </div>
 
-      {/* Stats Cards Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="col-span-1"><StatCardSkeleton /></div>
-        <div className="col-span-1"><StatCardSkeleton /></div>
-        <div className="col-span-2 lg:col-span-1"><StatCardSkeleton /></div>
-      </div>
-
-      {/* Mini Stats Row */}
-      <div className="grid grid-cols-3 gap-4">
-        <StatusMiniSkeleton />
-        <StatusMiniSkeleton />
-        <StatusMiniSkeleton />
-      </div>
+      {/* Unified Hero Card Skeleton */}
+      <ShopHeroSkeleton />
 
       {/* Recent Orders Section */}
       <div 

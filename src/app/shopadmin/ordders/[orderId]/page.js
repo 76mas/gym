@@ -948,7 +948,7 @@ const OrderDetailsPage = () => {
         }}
         footer={null}
         style={{ direction: "rtl" }}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={addForm}

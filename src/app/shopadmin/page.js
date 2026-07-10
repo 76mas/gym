@@ -12,6 +12,7 @@ import {
   Spin,
   Statistic,
   Avatar,
+  Tooltip,
 } from "antd";
 import {
   ArrowUpOutlined,
@@ -30,6 +31,103 @@ import {
 import { useRouter } from "next/navigation";
 import { getDashboardStats } from "./action";
 import ShopDashboardLoading from "@/components/loadingpages/shopdashboard";
+import { useTheme } from "@/components/ThemeProvider";
+import MagicRings from "@/components/homeanmiation";
+
+const CartIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="currentColor" fillRule="evenodd" clipRule="evenodd">
+      <path d="M8.441 13.508a.31.31 0 0 0-.39-.16c-.679.07-.409 2.887.25 2.737c.66-.15.39-2.008.14-2.577m6.424 2.378c.12 0 .21-.07.33-.17c.509-.46.479-2.508-.08-2.568a.29.29 0 0 0-.39.15a4.43 4.43 0 0 0-.2 2.248a.34.34 0 0 0 .34.34m-6.214 2.747c.48.512 1.048.932 1.678 1.239a4 4 0 0 0 4.336-1.08c.25-.24.999-.759.999-1.188a.34.34 0 0 0-.34-.34a9.6 9.6 0 0 1-2.907 1.638c-2.577.62-3.716-1.608-3.906-1.658a.32.32 0 0 0-.47.27c-.05.27.47.979.61 1.119" />
+      <path d="M21.238 12.4a44 44 0 0 1-.64 5.294a10.8 10.8 0 0 1-.888 2.867a1.4 1.4 0 0 1-.66.74a18.2 18.2 0 0 1-5.394.778a52 52 0 0 1-8.341-.37c-1.3-.17-1.998-1.648-2.398-3.376a29 29 0 0 1-.69-5.934c-.07-.69-.659-.6-.599 0c-.08 2.478.2 4.955.83 7.353c.519 1.578 1.408 2.717 2.707 2.937c2.825.4 5.68.55 8.531.45a18.7 18.7 0 0 0 5.704-.95c.78-.33 1.409-1.568 1.788-3.227c.421-2.164.662-4.359.72-6.563c-.14-.53-.54-.35-.67 0M4.256 6.715q.166-.446.39-.87q.233-.396.519-.758q.29-.358.62-.68a7.2 7.2 0 0 1 1.388-1.049c.05.217.16.414.32.57c.218.218.48.388.769.5c.405.14.83.214 1.258.22l4.206.08q.694.036 1.389 0a2.7 2.7 0 0 0 1.058-.27a1.39 1.39 0 0 0 .85-1v-.08a4.2 4.2 0 0 1 1.698.88q.379.343.68.759q.3.422.509.899q.15.391.25.799c.27 1.119.789.999.898 0c-.026-.39-.1-.776-.22-1.149a4.5 4.5 0 0 0-.569-1.169a4.1 4.1 0 0 0-.929-.939a4.53 4.53 0 0 0-2.417-.739a2.45 2.45 0 0 0-.59-.869a3.65 3.65 0 0 0-1.348-.74a9 9 0 0 0-2.178-.279h-1.538c-.54 0-1 0-1.529.06a.29.29 0 0 0-.27.29a.29.29 0 0 0 .29.27h1.499c.499 0 .999.06 1.498.11A8.3 8.3 0 0 1 14.665 2c.372.125.713.33.999.6a1 1 0 0 1 .35.619c0 .14-.09.24-.28.33a2 2 0 0 1-.68.16q-.649.036-1.298 0l-4.206.119a3.4 3.4 0 0 1-.839-.08a1.4 1.4 0 0 1-.72-.37a.7.7 0 0 1-.1-.749c.1-.32.304-.598.58-.789a.32.32 0 0 0-.31-.55a2.27 2.27 0 0 0-.998 1.38a6.4 6.4 0 0 0-1.998.998a4.3 4.3 0 0 0-.81.79a4.6 4.6 0 0 0-.569.998c-.179.403-.31.826-.39 1.259c-.05 1.019.6.81.86 0m19.719 3.007a2.18 2.18 0 0 0-.999-1.509a19.6 19.6 0 0 0-3.486-.22c-2.807 0-6.523.1-7.852.14c-8.94.31-3.466-.35-11.128.17a.28.28 0 1 0 0 .56h3.316c2.667 0 5.464.13 7.832.13h7.812a21 21 0 0 1 3.117.17q.169.212.26.469q.055.227.08.46q-.451.163-.93.22c-.589.07-1.238.06-1.718.07l-17.572.379a4 4 0 0 1-1.518 0a1 1 0 0 1-.52-.65a.4.4 0 0 1 0-.19v-.499a.31.31 0 0 0-.27-.35a.33.33 0 0 0-.339.29c0 .2-.06.41-.06.61a.9.9 0 0 0 .07.36a1.6 1.6 0 0 0 .85.998c.289.13 20.648.09 21.197 0a4 4 0 0 0 1.329-.35a1.21 1.21 0 0 0 .53-1.258" />
+    </g>
+  </svg>
+);
+
+const ShoppingBagIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      fillRule="evenodd"
+      d="M4.827 19.426c-.71-.63-1-.75-2.142.07c-.5.37-1.06.881-1.51 1.231c.5-3.732.65-2.451 1.85-12.74c0-.2.36-1.21.13-1.35c.23-.39-.46-.82-.64-.16s.27-1.001-.87 5.154c-.16 1.19-1.862 8.706-1.622 9.967a.66.66 0 0 0 .32.47c.741.42 1.602-.69 2.622-1.58c.254-.27.552-.493.881-.661a.3.3 0 0 1 .12.06c2.242 1.641 2.552 2.742 3.002 2.792a.35.35 0 0 0 .37-.32c.11-.42-2.16-2.612-2.511-2.933m.951-13.25c.51.09.64-1.73.7-1.891a5.6 5.6 0 0 1 1-1.651c1.742-2.092 3.003-.49 3.183-.61c.28.45 1.281-.11 0-.891A2.85 2.85 0 0 0 8.66.623c-1.802.36-2.632 1.69-3.063 3.362c-.14.68-.49 2.131.18 2.191m16.973.811a.84.84 0 0 0-.48-.55a11.7 11.7 0 0 0-3.773-.45a6.76 6.76 0 0 0-1.14-3.143c-1.592-2.202-4.544-2.002-5.615-.12a10.5 10.5 0 0 0-.86 3.362c-1.001 0-3.313.06-3.533.32s0 2.683 0 3.313c-.08 2.722.68 12.65.68 12.73c.12.62.41.67 1 .73c.862.09 4.715.28 6.076.2c.65 0 1.3-.11 1.951-.18c1-.11 3.002.12 4.523 0c.761-.08 2.172-.38 2.352-1.12c.31-1.021-.49-13.16-1.18-15.092M12.743 3.274a2.11 2.11 0 0 1 2.291-.76c1.432.28 2.332 2.061 2.602 3.502c-1.938.193-3.89.23-5.834.11c.15-.982.454-1.934.9-2.822zM22.86 21.638c-1.09.7-4.583.28-5.874.44a22 22 0 0 1-3.132.25c-4.894-.07-4.844.15-4.924-1c-.75-8.757-.9-10.008-.9-11.589V6.877c1 0 2-.07 2.661 0c-.35 2.071-.36 2.232-.3 2.352a.41.41 0 0 0 .33.26c.44.06.28-.23.78-2.562a39 39 0 0 0 6.186 0c.38 2.182.34 2.402.52 2.532a.32.32 0 0 0 .43 0c.1-.822.086-1.654-.04-2.472c1.055.004 2.105.149 3.122.43c0 .1.13.3.17.49c.57 4.557.894 9.14.971 13.731M6.448 6.276l-2.001.11c-1.171.18-.771.52-.59.561c.86.078 1.727.091 2.591.04c.78-.25.72-.48 0-.71"
+      clipRule="evenodd"
+    />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.2em"
+    height="1.2em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M10.774 22.098a6.4 6.4 0 0 1 3.085-2.586c.88-.423 1.8-.758 2.746-.999c1.1-.363 2.247-.565 3.405-.599c.44-.07.4-.649-.12-.689a9.9 9.9 0 0 0-3.455.16q-.984.19-1.917.56a10 10 0 0 0-1.797.928a6.63 6.63 0 0 0-2.776 3.105c-.14.52.619.48.829.12"
+    />
+    <path
+      fill="currentColor"
+      d="M18.462 14.25a20.6 20.6 0 0 0-6.39-1.438v-.05a46 46 0 0 0 2.366-5.992a6.93 6.93 0 0 0-.06-4.892c-.459-.94-.2-.94-.649-1.349A2.36 2.36 0 0 0 12.022.01a8.5 8.5 0 0 0-2.097.44A18 18 0 0 0 6.19 2.337a25 25 0 0 0-3.335 2.426a.35.35 0 0 0 0 .48a.34.34 0 0 0 .48 0A25 25 0 0 1 6.63 3.076a16.7 16.7 0 0 1 3.574-1.618a7.6 7.6 0 0 1 1.878-.33c.313-.027.626.062.878.25c.06 0 0 .13 0 .2q-.06.191-.17.36a5 5 0 0 1-.519.639a15.3 15.3 0 0 1-3.335 1.917C6.45 5.692 3.594 6.89 3.464 6.92a6 6 0 0 1-.609.1h-.35c-.08 0 0-.23.08-.48a.3.3 0 0 0-.264-.426a.3.3 0 0 0-.285.177a1.79 1.79 0 0 0 0 1.658a7.7 7.7 0 0 0 3.086 3.355a18.9 18.9 0 0 0 5.702 2.277a24.2 24.2 0 0 0-2.487 6.4c-.31 1.548-.17 2.886.51 3.535a2.38 2.38 0 0 0 1.777.46a18.4 18.4 0 0 0 5.612-1.748a23 23 0 0 0 4.992-2.996c.72-.649.999-1.278.93-1.677c-.22-1.218-1.619-2.437-3.696-3.305m-12.92-3.585a7.14 7.14 0 0 1-2.907-2.996q.46.053.919 0a62 62 0 0 0 6.77-2.666A11 11 0 0 0 13.1 3.345c.294-.297.546-.633.75-.998c.364.995.423 2.076.169 3.105a32.7 32.7 0 0 1-2.676 6.85c-.07.16-.13.3-.17.42a18.2 18.2 0 0 1-5.632-2.057m14.738 7.848a25.6 25.6 0 0 1-5.812 3.216a16.2 16.2 0 0 1-3.664 1.088a1.74 1.74 0 0 1-1.189-.11c-.32-.18-.35-.669-.37-1.168a9.2 9.2 0 0 1 .33-2.356a25 25 0 0 1 1.997-5.203l.15-.27c2.165.155 4.29.66 6.291 1.498a5.63 5.63 0 0 1 2.886 2.157c.11.09.19.49-.62 1.148"
+    />
+  </svg>
+);
+
+const MonyIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M23.62 3.058c.51-2.2-3.709-3.519-5.838-2.909c-1.66.52-2.16 1.76-1.7 2.799a2.81 2.81 0 0 0 1.06 3.049a5.11 5.11 0 0 0 5.578-.07a1.93 1.93 0 0 1-.93 1.18c-.402.313-.86.547-1.35.689a.302.302 0 1 0 .08.6a3.5 3.5 0 0 0 2.35-.67a2.31 2.31 0 0 0 .59-2.58a2.36 2.36 0 0 0 .16-2.088m-5.498-1.87a5.7 5.7 0 0 1 3.208.07c2.34.69 2 2.09.22 2.49c-3.148.72-6.107-1.62-3.428-2.56m1.999 4.459a5.2 5.2 0 0 1-2.4-.49a1.61 1.61 0 0 1-.919-1.32a5.7 5.7 0 0 0 6.198.16c-.17 1.25-1.61 1.62-2.92 1.65zm-13.385.18c.87 2.259 4.998 2.559 6.818.86a2.42 2.42 0 0 0 .6-2.69c.51-2.199-3.71-3.518-5.848-2.908c-1.65.52-2.15 1.759-1.69 2.798a3.77 3.77 0 0 0 .12 1.94m6.208.17c-1.25 1-4.938.87-5.548-.75a3 3 0 0 1-.1-.44a5.7 5.7 0 0 0 6.257.13a1.53 1.53 0 0 1-.61 1.06m-1.08-3.769c2.35.69 2 2.09.22 2.5a5.4 5.4 0 0 1-3.638-.47c-2.24-1.35.32-2.94 3.418-2.03M1.718 12.194c.08 0 2.8-.87 2.88-.9a.33.33 0 0 0 0 .5c.26.28-.33 1-.49 1.19c-.3.489-.67.93-1.1 1.31c-.32.21-.33-.12-.44-.18s-.42-.64-.59-.7s-.52.2-.3.53s.44.59.7.929c1.76 3.349 1.91 3.788 2.4 4.258a1.2 1.2 0 0 0 .999.37c1.53-.09 13.864-4.148 15.743-4.998a1 1 0 0 0 .59-.6c.15-.93-4.768-6.137-6.297-6.327c-1-.12-11.496 2.919-14.115 3.998a.35.35 0 0 0 .02.62m16.394 2.35a8.8 8.8 0 0 1 1.769-2.11c.332.335.614.715.84 1.13c-.72.3-1.87.71-2.61.98m-8.107-4.709c.09 0 5.228-1.32 5.668-1.26c.76.11 2.998 2.57 3.558 3.15c-1.53.709-2.159 2.368-1.879 3.078c-.89.32-7.817 2.739-9.396 3.269c-.47-2.22-4.119-2.17-3.719-1.27a.27.27 0 0 0 .11.15s.63.06.87.17c.753.228 1.44.637 2 1.19a6.3 6.3 0 0 1-1.71.38c-.4-.1-.72-.79-2.38-3.72c2.07-.399 3-2.998 1.88-3.708c-.09-.11-.94.11 4.998-1.429"
+    />
+    <path
+      fill="currentColor"
+      d="M9.435 13.324c.43.63 1.25.5 2 .39c1.209-.19 1.279.34.24.69a2.9 2.9 0 0 1-1 .16a.342.342 0 1 0-.07.679c.467.073.944.046 1.4-.08c0 .33.809.91 1.089.74s0-1.06 0-1.14v-.07c.92-.76.27-1.91-.72-2.13a11.6 11.6 0 0 0-2 .11c-.27-.309-.869-.809 1.31-.639a.303.303 0 1 0 .09-.6a6 6 0 0 0-1.17-.16c-.21-.55-.999-.92-1.249-.78s0 .9.14 1.12a1.4 1.4 0 0 0-.36.63c-.13.35.11.75.3 1.08m3.789-3.259a4.26 4.26 0 0 0 3.998 1.13a.34.34 0 1 0 0-.68a14.6 14.6 0 0 1-3.688-1.2c-.33-.2-1.01.33-.31.75"
+    />
+    <path
+      fill="currentColor"
+      d="M3.188 19.661c.437.652.97 1.235 1.58 1.73c1.997 1.109 14.992-4.1 17.142-4.93a.35.35 0 0 0-.24-.65c-1 .37-15.473 5.169-16.443 4.689c-.5-.397-.95-.854-1.34-1.36c-1.06-1.34-2.129-3.898-2.638-3.838a.3.3 0 0 0-.28.38a45 45 0 0 0 2.219 3.978"
+    />
+    <path
+      fill="currentColor"
+      d="M22 18.062c-1.11.4-16.223 5.367-17.343 4.878a8 8 0 0 1-1.41-1.35C2.189 20.33 1.3 18.491.79 17.922c-.23-.26-.65-.12-.57.25c0 .18.45.62.7 1.11c.13.23.23.479.34.719a13.1 13.1 0 0 0 2.279 3.239a1.73 1.73 0 0 0 1.699.74c3.998-.23 13.305-3.84 16.993-5.269a.35.35 0 0 0-.23-.65"
+    />
+  </svg>
+);
+
+const StoreShortcutIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 24 24"
+    style={{ display: "inline-block", verticalAlign: "middle" }}
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd">
+      <path d="M23.948 7.466A10.2 10.2 0 0 0 22.27 2.99a9.7 9.7 0 0 0-1.439-1.359c-.879-.639-14.024-.589-17.21-.09a.34.34 0 0 0 .1.67c.759-.1 1.877-.17 3.166-.21a19.4 19.4 0 0 0-1 4.635l-1.507.35c-1.15.1-2.218-.18-3.407.07c.43-1.5.985-2.96 1.659-4.366a.3.3 0 0 0-.19-.35c-.25-.09-.43.09-.78.91C.855 5.119-.114 6.986.075 8.914c.28 2.917 3.826 3.556 5.574 1.13l.24-.36a2.647 2.647 0 0 0 2.827 2.547a3.89 3.89 0 0 0 3.336-2.168c1.159 2.697 4.775 3.536 5.904 0a3.356 3.356 0 0 0 5.993-2.597m-7.352-5.354c.019 1.531.14 3.06.36 4.575c-.81 0-3.716-.07-4.355-.1a31 31 0 0 0 0-4.605c1.418.01 2.796.07 3.995.13m-8.99-.12h4.355a28 28 0 0 0-.42 4.555c-2.576-.17-3.366-.36-4.524-.13c.17-.899.589-4.425.589-4.425M5.608 8.445c-.62.939-.999 1.768-1.998 2.138a1.998 1.998 0 0 1-2.806-1.75q-.075-.584 0-1.168a.2.2 0 0 0 .08 0c1.068-.19 2.387.19 3.556.12l1.358-.17a1.8 1.8 0 0 1-.15.819zm5.354 1.338c-.849 1.489-2.996 1.928-3.766.7a5.1 5.1 0 0 1-.409-2.997c1.798-.23 2.108.06 4.775.15c.05.849.16.44-.6 2.147m4.615 1.459a2.6 2.6 0 0 1-2.427-1.479c-.23-.41-.32-1.058-.73-1.448c-.09-.05-.09.07 0-.63c1.529 0 2.678 0 4.675-.11c.23 1.2-.409 3.497-1.528 3.667zm7.062-2.258a2.258 2.258 0 0 1-3.506.69a3.2 3.2 0 0 1-1.109-2.148l2.358-.1a.34.34 0 1 0 0-.68h-2.377a25 25 0 0 0-.69-4.554c1 .06 1.768.12 2.328.19c.29 0 .57.22.629.13a5.26 5.26 0 0 1 1.998 2.696c.42 1.23.889 2.558.37 3.776M3.021 14.428a.38.38 0 0 0-.58.27c0 .08-.279 2.757-.239 3.486c0 .42 0 .85.37 1.069c1.678.909 3.696.32 5.354.51c.769.07 1.868.289 2.327-.39c.32-.47.06-1.269.05-1.678c0-1.609.27-4.126-.999-4.276c0 0-2.997.06-3.915-.07c-.73-.01-1.46.051-2.178.18a.31.31 0 0 0-.2.34c.08.65 1.199 0 2.258.25c.27 0 .539.08.809.11c-.07.469-.16 1.268-.18 1.847a16 16 0 0 0-2.927.25v-.32c.08-1.678.11-1.488.05-1.578m6.333 4.345c-.05.14-1.129-.13-1.318-.15h-1.21q.116-.714.14-1.438c2.068-.14 2.058-.06 2.208-.09c-.06.566.001 1.138.18 1.678m-.21-4.345a9 9 0 0 1 .08 1.948a10 10 0 0 0-2.257-.25a16 16 0 0 0-.29-1.848c2.208.15 2.288.33 2.467.15m-3.176 2.787c0 .23.06.47.08.7c.12.759.12.699.1.789a6.76 6.76 0 0 1-3.177-.21v-1.558c.09.04 2.467.26 2.997.28m8.69 1.118c-.869-.41-.999 2.098-.25 2.098a.34.34 0 0 0 .34-.34c.36-1.119-.01-1.718-.09-1.758" />
+      <path d="M13.03 20.821c.09-.999.19-2.247.36-3.246a2.547 2.547 0 0 1 2.567-2.188c2.297-.07 2.367 2.507 2.657 4.585c.13 1.049 1.089 1.289.999 0s-.31-2.088-.36-2.277a5.6 5.6 0 0 0-1.298-2.667a3.386 3.386 0 0 0-4.436.12c-1.148.998-1.278 2.167-1.428 3.606c-.08.749.07.819 0 1.388c-.13 1.049.68 1.528.939.68" />
+      <path d="M23.538 16.296c-.08-1.828-.37-2.917-.39-4.765a.34.34 0 0 0-.678 0c0 1.878.709 7.202.06 9.29c0 .14-.32.55-.2.66c-.1 0-14.604.28-16.562.29c-.999 0-3.906 0-4.775-.12c-.27-4.436-.31-1.619-.27-10.51a.3.3 0 1 0-.599 0c0 1.859-.28 7.303 0 8.99c0 .38-.06 1.779.22 2.169c.82 1.128 21.736.14 21.886.13c1.119-.1.999-.74 1.189-1.33c.18-.818.25-1.727.12-4.804" />
+    </g>
+  </svg>
+);
 
 const { Title, Text } = Typography;
 
@@ -37,20 +135,29 @@ const getStatusTag = (status) => {
   switch (status) {
     case "PENDING":
       return (
-        <Tag icon={<ClockCircleOutlined />} color="warning">
-          قيد الانتظار
+        <Tag color="warning">
+          <Space className="!flex! items-center! justify-center! gap-1">
+            <ClockIcon />
+            <span>قيد الانتظار</span>
+          </Space>
         </Tag>
       );
     case "COMPLETED":
       return (
-        <Tag icon={<CheckCircleOutlined />} color="success">
-          مكتمل
+        <Tag color="success">
+          <Space className="!flex! items-center! justify-center! gap-1">
+            <CheckCircleOutlined />
+            <span>مكتمل</span>
+          </Space>
         </Tag>
       );
     case "CANCELLED":
       return (
-        <Tag icon={<CloseCircleOutlined />} color="error">
-          ملغي
+        <Tag color="error">
+          <Space className="!flex! items-center! justify-center! gap-1">
+            <CloseCircleOutlined />
+            <span>ملغي</span>
+          </Space>
         </Tag>
       );
     default:
@@ -60,9 +167,25 @@ const getStatusTag = (status) => {
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { isDarkMode } = useTheme();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+
+  const getStoreUrl = () => {
+    if (typeof window === "undefined" || !stats?.uniquename) return "#";
+    const host = window.location.host;
+    const protocol = window.location.protocol;
+    if (host.includes("localhost")) {
+      return `${protocol}//${stats.uniquename}.localhost:3000`;
+    }
+    const parts = host.split(".");
+    if (parts.length > 2) {
+      const baseDomain = parts.slice(-2).join(".");
+      return `${protocol}//${stats.uniquename}.${baseDomain}`;
+    }
+    return `${protocol}//${stats.uniquename}.${host}`;
+  };
 
   // Handle responsiveness
   useEffect(() => {
@@ -216,185 +339,261 @@ export default function DashboardPage() {
         </Button>
       </div>
 
-      <Row gutter={[16, 16]}>
-        {statCards.map((stat, index) => (
-          <Col xs={24} sm={12} lg={8} key={index}>
-            <Card
-              variant={false}
-              style={{
-                borderRadius: 16,
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
-                height: "100%",
-              }}
-            >
-              <div
+      {/* ── Store Overview Hero Card ── */}
+      <div
+        className="relative overflow-hidden rounded-3xl p-8 md:p-10 mb-8"
+        style={{
+          background: isDarkMode
+            ? "linear-gradient(135deg, #111827 0%, #171c2c 100%)" // Premium deep navy slate
+            : "linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%)", // Premium clean slate
+          border: "1px solid var(--border-color)",
+          borderColor: isDarkMode
+            ? "rgba(99, 102, 241, 0.08)"
+            : "rgba(99, 102, 241, 0.15)",
+          boxShadow: "var(--hero-shadow)",
+        }}
+      >
+        {/* Background Magic Rings Animation - Violet / Purple Theme */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <MagicRings
+            color="#6366f1" // Indigo
+            colorTwo="#a855f7" // Purple
+            opacity={isDarkMode ? 0.35 : 0.18}
+            speed={0.25}
+            ringCount={7}
+            attenuation={6.0}
+            lineThickness={1.3}
+            baseRadius={0.4}
+            radiusStep={0.16}
+            scaleRate={0.1}
+            fadeIn={0.8}
+            fadeOut={0.8}
+            followMouse={true}
+            mouseInfluence={0.06}
+            hoverScale={1.06}
+            clickBurst={true}
+          />
+        </div>
+
+        <div className="relative z-10 flex flex-col lg:flex-row items-stretch justify-between gap-8">
+          {/* Right Side: Welcome info & Order states badges */}
+          <div className="flex-1 flex flex-col justify-between py-2 text-right">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <span
+                  className="pulse-dot w-2.5 h-2.5 rounded-full inline-block bg-indigo-500"
+                  style={{
+                    boxShadow: "0 0 10px rgba(99, 102, 241, 0.8)",
+                  }}
+                />
+                <span
+                  style={{ color: "var(--accent-violet-light)" }}
+                  className="text-xs font-black uppercase tracking-widest"
+                >
+                  متجر المكملات الغذائية
+                </span>
+              </div>
+              <h1
+                className="text-3xl md:text-5xl font-black leading-tight mb-4"
+                style={{ color: "var(--text-primary)" }}
+              >
+                لوحة تحكم المتجر 👋
+              </h1>
+              <p
+                style={{ color: "var(--text-secondary)" }}
+                className="text-base md:text-lg font-medium max-w-xl leading-relaxed"
+              >
+                مرحباً بك مجدداً. إجمالي مبيعات المتجر بلغ{" "}
+                <span className="font-bold text-[var(--accent-violet-light)]">
+                  {stats.totalRevenue.toLocaleString()} د.ع
+                </span>{" "}
+                مع وجود{" "}
+                <span className="font-bold text-emerald-500">
+                  {stats.completedOrders}
+                </span>{" "}
+                طلب مكتمل.
+              </p>
+            </div>
+
+            {/* Order status badges - Clean and organized */}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <span
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border shadow-sm select-none"
                 style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "flex-start",
+                  // اللايت مود: خلفية صفراء هادئة جداً مع نص بني/ذهبي داكن
+                  // الدارك مود: خلفية صفراء داكنة جداً (شبه شفافة) مع نص أصفر ذهبي واضح
+                  background: isDarkMode ? "rgba(255, 215, 0, 0.1)" : "#FFFDF0",
+                  borderColor: isDarkMode
+                    ? "rgba(255, 215, 0, 0.3)"
+                    : "#FCE8A6",
+                  color: isDarkMode ? "#FFE066" : "#8F6B00",
                 }}
               >
-                <div>
-                  <Text type="secondary" style={{ fontSize: 14 }}>
-                    {stat.title}
-                  </Text>
-                  <div
-                    style={{
-                      marginTop: 8,
-                      display: "flex",
-                      alignItems: "baseline",
-                      gap: 4,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <Title level={isMobile ? 4 : 3} style={{ margin: 0 }}>
-                      {stat.value}
-                    </Title>
-                    {stat.suffix && (
-                      <Text
-                        type="secondary"
-                        style={{ fontSize: isMobile ? 10 : 13 }}
-                      >
-                        {stat.suffix}
-                      </Text>
-                    )}
-                  </div>
-                  <Text
-                    type="secondary"
-                    style={{
-                      fontSize: isMobile ? 10 : 12,
-                      marginTop: 4,
-                      display: "block",
-                    }}
-                  >
-                    {stat.sub}
-                  </Text>
-                </div>
-                {!isMobile && (
-                  <div
-                    style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: 12,
-                      background: `${stat.color}18`,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 24,
-                    }}
-                  >
-                    {stat.icon}
-                  </div>
-                )}
-              </div>
-            </Card>
-          </Col>
-        ))}
-      </Row>
+                <ClockIcon />
+                قيد الانتظار: {stats.pendingOrders}
+              </span>
 
-      {/* Order Status Summary */}
-      {stats && (
-        <Row gutter={[16, 16]} style={{ marginTop: 24 }}>
-          <Col xs={8} sm={8}>
-            <Card
-              variant={false}
+              <span
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border shadow-sm select-none"
+                style={{
+                  background: isDarkMode
+                    ? "rgba(16, 185, 129, 0.1)"
+                    : "#ecfdf5",
+                  borderColor: "rgba(16, 185, 129, 0.25)",
+                  color: "var(--accent-emerald)",
+                }}
+              >
+                <CheckCircleOutlined />
+                مكتملة: {stats.completedOrders}
+              </span>
+
+              <span
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border shadow-sm select-none"
+                style={{
+                  background: isDarkMode ? "rgba(239, 68, 68, 0.1)" : "#fef2f2",
+                  borderColor: "rgba(239, 68, 68, 0.25)",
+                  color: "#ef4444",
+                }}
+              >
+                <CloseCircleOutlined />
+                ملغية: {stats.cancelledOrders}
+              </span>
+            </div>
+          </div>
+
+          {/* Left Side: Modern glass unified stats card */}
+          <div className="flex items-center lg:w-[400px] w-full flex-shrink-0 text-right">
+            <div
+              className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4 p-5 rounded-2xl border backdrop-blur-md relative overflow-hidden group"
               style={{
-                borderRadius: 16,
-                textAlign: "center",
-                boxShadow: "0 4px 6px -1px rgba(0,0,0,0.05)",
-                padding: isMobile ? "8px 0" : "24px 0",
+                background: isDarkMode
+                  ? "rgba(17, 24, 39, 0.4)"
+                  : "rgba(255, 255, 255, 0.45)",
+                borderColor: isDarkMode
+                  ? "rgba(255, 255, 255, 0.06)"
+                  : "rgba(99, 102, 241, 0.12)",
               }}
             >
-              <ClockCircleOutlined
+              {/* Modern circular absolutely-positioned Visit Store Button */}
+              <a
+                href={getStoreUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute top-4 left-4 z-20 flex items-center gap-1.5 h-8 px-3.5 rounded-xl cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 border hover:border-[var(--accent-violet-light)] shadow-sm hover:shadow-md select-none"
                 style={{
-                  fontSize: isMobile ? 20 : 28,
-                  color: "#faad14",
-                  marginBottom: 8,
+                  background: isDarkMode
+                    ? "rgba(99, 102, 241, 0.15)"
+                    : "rgba(99, 102, 241, 0.08)",
+                  borderColor: isDarkMode
+                    ? "rgba(99, 102, 241, 0.25)"
+                    : "rgba(99, 102, 241, 0.15)",
+                  color: isDarkMode ? "#a5b4fc" : "#4f46e5",
                 }}
-              />
-              <Statistic
-                title={
-                  <span style={{ fontSize: isMobile ? 11 : 14 }}>
-                    قيد الانتظار
+              >
+                <StoreShortcutIcon />
+                <span className="text-[10.5px] font-extrabold tracking-wide">
+                  معاينة المتجر
+                </span>
+              </a>
+
+              {/* Stat 1: Total Revenue */}
+              <div className="flex items-center gap-4 p-3 rounded-xl  transition-colors duration-200">
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-xl"
+                  style={{
+                    background: "rgba(99, 102, 241, 0.15)",
+                    color: "var(--accent-violet-light)",
+                  }}
+                >
+                  <MonyIcon />
+                </div>
+                <div className="flex-1">
+                  <span className="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">
+                    إجمالي المبيعات
                   </span>
-                }
-                value={stats.pendingOrders}
-                styles={{
-                  content: {
-                    color: "#faad14",
-                    fontSize: isMobile ? 18 : 24,
-                    fontWeight: 700,
-                  },
-                }}
-              />
-            </Card>
-          </Col>
-          <Col xs={8} sm={8}>
-            <Card
-              variant={false}
-              style={{
-                borderRadius: 16,
-                textAlign: "center",
-                boxShadow: "0 4px 6px -1px rgba(0,0,0,0.05)",
-                padding: isMobile ? "8px 0" : "24px 0",
-              }}
-            >
-              <CheckCircleOutlined
+                  <strong
+                    className="text-xl font-black"
+                    style={{ color: "var(--text-primary)" }}
+                  >
+                    {stats.totalRevenue.toLocaleString()}{" "}
+                    <span className="text-xs font-normal">د.ع</span>
+                  </strong>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div
+                className="hidden lg:block h-[1px]"
                 style={{
-                  fontSize: isMobile ? 20 : 28,
-                  color: "#52c41a",
-                  marginBottom: 8,
+                  background: isDarkMode
+                    ? "rgba(255, 255, 255, 0.06)"
+                    : "rgba(0, 0, 0, 0.05)",
                 }}
               />
-              <Statistic
-                title={
-                  <span style={{ fontSize: isMobile ? 11 : 14 }}>مكتملة</span>
-                }
-                value={stats.completedOrders}
-                styles={{
-                  content: {
-                    color: "#52c41a",
-                    fontSize: isMobile ? 18 : 24,
-                    fontWeight: 700,
-                  },
-                }}
-              />
-            </Card>
-          </Col>
-          <Col xs={8} sm={8}>
-            <Card
-              variant={false}
-              style={{
-                borderRadius: 16,
-                textAlign: "center",
-                boxShadow: "0 4px 6px -1px rgba(0,0,0,0.05)",
-                padding: isMobile ? "8px 0" : "24px 0",
-              }}
-            >
-              <CloseCircleOutlined
+
+              {/* Stat 2: Pending Orders */}
+              <div className="flex items-center gap-4 p-3 rounded-xl  transition-colors duration-200">
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-xl"
+                  style={{
+                    background: "rgba(99, 102, 241, 0.15)",
+                    color: "var(--accent-violet-light)",
+                  }}
+                >
+                  <CartIcon />
+                </div>
+                <div className="flex-1">
+                  <span className="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">
+                    الطلبـات المعلقة
+                  </span>
+                  <strong
+                    className="text-xl font-black"
+                    style={{ color: "var(--text-primary)" }}
+                  >
+                    {stats.pendingOrders}{" "}
+                    <span className="text-xs font-normal">طلب</span>
+                  </strong>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div
+                className="hidden lg:block h-[1px]"
                 style={{
-                  fontSize: isMobile ? 20 : 28,
-                  color: "#ff4d4f",
-                  marginBottom: 8,
+                  background: isDarkMode
+                    ? "rgba(255, 255, 255, 0.06)"
+                    : "rgba(0, 0, 0, 0.05)",
                 }}
               />
-              <Statistic
-                title={
-                  <span style={{ fontSize: isMobile ? 11 : 14 }}>ملغية</span>
-                }
-                value={stats.cancelledOrders}
-                styles={{
-                  content: {
-                    color: "#ff4d4f",
-                    fontSize: isMobile ? 18 : 24,
-                    fontWeight: 700,
-                  },
-                }}
-              />
-            </Card>
-          </Col>
-        </Row>
-      )}
+
+              {/* Stat 3: Active Products */}
+              <div className="flex items-center gap-4 p-3 rounded-xl  transition-colors duration-200">
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-xl"
+                  style={{
+                    background: "rgba(16, 185, 129, 0.15)",
+                    color: "var(--accent-emerald)",
+                  }}
+                >
+                  <ShoppingBagIcon />
+                </div>
+                <div className="flex-1">
+                  <span className="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">
+                    المنتجات النشطة
+                  </span>
+                  <strong
+                    className="text-xl font-black"
+                    style={{ color: "var(--text-primary)" }}
+                  >
+                    {stats.totalProducts}{" "}
+                    <span className="text-xs font-normal">منتج</span>
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Recent Orders Table */}
       <Row gutter={[24, 24]} style={{ marginTop: 24 }}>

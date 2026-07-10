@@ -34,6 +34,14 @@ import CategoriesLoading from "@/components/loadingpages/categories";
 
 const { Title, Text } = Typography;
 
+const categoryImages = [
+  "https://i.pinimg.com/736x/f0/ce/23/f0ce23f35aa5d9c783e671639d9ec56b.jpg",
+  "https://i.pinimg.com/1200x/bf/9c/41/bf9c418920f53189bf459dfc56a95aae.jpg",
+  "https://i.pinimg.com/736x/22/bf/07/22bf07b2234d277ccbab38f0d899ae0a.jpg",
+  "https://i.pinimg.com/1200x/b8/52/ab/b852abb8eced0357f32df37465aa0108.jpg",
+  "https://i.pinimg.com/736x/56/23/7f/56237f72190e6cad45ee502ecd07d3a4.jpg"
+];
+
 const CategoriesPage = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -134,7 +142,7 @@ const CategoriesPage = () => {
       title: "اسم الفئة",
       dataIndex: "name",
       key: "name",
-      render: (text) => (
+      render: (text, record, index) => (
         <Space>
           <div
             style={{
@@ -146,8 +154,12 @@ const CategoriesPage = () => {
               alignItems: "center",
               justifyContent: "center",
             }}
+            className="rounded-xl overflow-hidden"
           >
-            <AppstoreOutlined style={{ color: "var(--avatar-text)" }} />
+            <img
+              src={categoryImages[index % categoryImages.length]}
+              alt=""
+            />
           </div>
           <Text strong>{text}</Text>
         </Space>
@@ -208,11 +220,27 @@ const CategoriesPage = () => {
   }
 
   return (
-    <div style={{ padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0", direction: "rtl" }}>
+    <div
+      style={{
+        padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0",
+        direction: "rtl",
+      }}
+    >
       {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24, gap: 16 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 24,
+          gap: 16,
+        }}
+      >
         <div>
-          <Title level={2} style={{ margin: 0, fontSize: isMobile ? "1.5rem" : "1.8rem" }}>
+          <Title
+            level={2}
+            style={{ margin: 0, fontSize: isMobile ? "1.5rem" : "1.8rem" }}
+          >
             الفئات
           </Title>
           <Text type="secondary">إدارة فئات المنتجات وتنظيمها</Text>
@@ -238,7 +266,7 @@ const CategoriesPage = () => {
       <div>
         {isMobile ? (
           <Row gutter={[16, 16]}>
-            {categories.map((c) => (
+            {categories.map((c, index) => (
               <Col xs={24} key={c.id}>
                 <Card
                   variant="borderless"
@@ -266,9 +294,11 @@ const CategoriesPage = () => {
                           alignItems: "center",
                           justifyContent: "center",
                         }}
+                        className="rounded-xl overflow-hidden"
                       >
-                        <AppstoreOutlined
-                          style={{ color: "var(--avatar-text)", fontSize: 20 }}
+                        <img
+                          src={categoryImages[index % categoryImages.length]}
+                          alt=""
                         />
                       </div>
                       <div>

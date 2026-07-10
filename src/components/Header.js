@@ -246,6 +246,19 @@ const MoonIcon = () => (
   </svg>
 );
 
+const HeaderPattern = ({ isDarkMode }) => (
+  <div
+    className="absolute inset-0 z-0 pointer-events-none"
+    style={{
+      backgroundImage: `url("https://3mh43jqkxu.ucarecd.net/d8cce9b8-2325-4122-8453-55124a6d7d77/-/preview/588x406/")`,
+      backgroundRepeat: "repeat",
+      backgroundSize: "220px",
+      opacity: isDarkMode ? 0.02 : 0.03,
+      filter: isDarkMode ? "invert(1) brightness(1.1)" : "none",
+    }}
+  />
+);
+
 export default function Header({ mobileOnly, desktopOnly }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -319,10 +332,12 @@ export default function Header({ mobileOnly, desktopOnly }) {
             WebkitBackdropFilter: "blur(20px)",
             borderBottom: "1px solid var(--border-color)",
           }}
-          className="lg:hidden fixed top-0 left-0 right-0 z-[100] flex items-center justify-between h-[56px] px-4"
+          className="lg:hidden fixed top-0 left-0 right-0 z-[100] flex items-center justify-between h-[56px] px-4 overflow-hidden"
         >
+          <HeaderPattern isDarkMode={isDarkMode} />
+
           {/* Brand Bar */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 relative z-10">
             <div
               style={{
                 background:
@@ -354,11 +369,11 @@ export default function Header({ mobileOnly, desktopOnly }) {
           <button
             onClick={toggleTheme}
             style={{
-              background: "rgba(99, 102, 241, 0.06)",
+              background: "var(--bg-card)",
               border: "1px solid var(--border-color)",
               color: "var(--text-secondary)",
             }}
-            className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+            className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all relative z-10"
           >
             {isDarkMode ? <SunIcon /> : <MoonIcon />}
           </button>
@@ -427,10 +442,12 @@ export default function Header({ mobileOnly, desktopOnly }) {
           border: "1px solid var(--border-color)",
           boxShadow: "var(--shadow-main)",
         }}
-        className="hidden lg:flex sticky top-4 items-center justify-between h-[72px] px-6 rounded-3xl mb-8 z-40 transition-all duration-300 ease-in-out max-w-7xl mx-auto w-full"
+        className="hidden lg:flex sticky top-4 items-center justify-between h-[72px] px-6 rounded-3xl mb-8 z-40 transition-all duration-300 ease-in-out max-w-7xl mx-auto w-full relative overflow-hidden"
       >
+        <HeaderPattern isDarkMode={isDarkMode} />
+
         {/* Right Section: Toggle button and Breadcrumb Title */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 relative z-10">
           <Tooltip
             title={
               sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"
@@ -440,7 +457,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
             <button
               onClick={toggleSidebar}
               style={{
-                background: "rgba(99, 102, 241, 0.06)",
+                background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
                 color: "var(--text-secondary)",
               }}
@@ -466,7 +483,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
           </div>
         </div>
 
-        <div className="flex flex-col transition-all duration-300 items-center">
+        <div className="flex flex-col transition-all duration-300 items-center relative z-10">
           <h1 className="font-bold text-2xl">
             {isShopAdmin ? "المتجر" : "الصالة"}
           </h1>
@@ -479,7 +496,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
         </div>
 
         {/* Left Section: Gym Info & Status indicator */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 relative z-10">
           {/* Gym Name & Badge */}
           <div className="flex items-center gap-2">
             <span
@@ -511,7 +528,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
               // target="_blanck"
               href={isShopAdmin ? "/" : "/shopadmin"}
               style={{
-                background: "rgba(99, 102, 241, 0.06)",
+                background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
                 color: "var(--text-secondary)",
               }}
@@ -525,7 +542,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
             <button
               onClick={toggleTheme}
               style={{
-                background: "rgba(99, 102, 241, 0.06)",
+                background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
                 color: "var(--text-secondary)",
               }}
@@ -551,10 +568,12 @@ export default function Header({ mobileOnly, desktopOnly }) {
           border: "1px solid var(--border-color)",
           boxShadow: "var(--shadow-main)",
         }}
-        className="hidden lg:flex items-center justify-between h-[72px] px-6 rounded-3xl mb-8 z-40 relative max-w-7xl mx-auto w-full"
+        className="hidden lg:flex items-center justify-between h-[72px] px-6 rounded-3xl mb-8 z-40 relative max-w-7xl mx-auto w-full overflow-hidden"
       >
+        <HeaderPattern isDarkMode={isDarkMode} />
+
         {/* Right Section: Toggle button and Breadcrumb Title */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 relative z-10">
           <Tooltip
             title={
               sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"
@@ -564,7 +583,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
             <button
               onClick={toggleSidebar}
               style={{
-                background: "rgba(99, 102, 241, 0.06)",
+                background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
                 color: "var(--text-secondary)",
               }}
@@ -591,7 +610,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
         </div>
 
         {/* Left Section: Gym Info & Status indicator */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 relative z-10">
           {/* Gym Name & Badge */}
           <div className="flex items-center gap-2">
             <span
@@ -622,7 +641,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
             <button
               onClick={toggleTheme}
               style={{
-                background: "rgba(99, 102, 241, 0.06)",
+                background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
                 color: "var(--text-secondary)",
               }}
@@ -642,10 +661,12 @@ export default function Header({ mobileOnly, desktopOnly }) {
           WebkitBackdropFilter: "blur(20px)",
           borderBottom: "1px solid var(--border-color)",
         }}
-        className="lg:hidden fixed top-0 left-0 right-0 z-[100] flex items-center justify-between h-[56px] px-4"
+        className="lg:hidden fixed top-0 left-0 right-0 z-[100] flex items-center justify-between h-[56px] px-4 overflow-hidden"
       >
+        <HeaderPattern isDarkMode={isDarkMode} />
+
         {/* Brand Bar */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 relative z-10">
           <div
             style={{
               background:
@@ -677,11 +698,11 @@ export default function Header({ mobileOnly, desktopOnly }) {
         <button
           onClick={toggleTheme}
           style={{
-            background: "rgba(99, 102, 241, 0.06)",
+            background: "var(--bg-card)",
             border: "1px solid var(--border-color)",
             color: "var(--text-secondary)",
           }}
-          className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+          className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all relative z-10"
         >
           {isDarkMode ? <SunIcon /> : <MoonIcon />}
         </button>

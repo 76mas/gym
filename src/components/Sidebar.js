@@ -679,7 +679,9 @@ export default function Sidebar() {
       </div>
 
       {/* ── Navigation ── */}
-      <nav className={`flex-1 scrollbar-hide px-3 overflow-y-auto ${sidebarCollapsed ? "" : "pb-36"}`}>
+      <nav
+        className={`flex-1 scrollbar-hide px-3 overflow-y-auto ${sidebarCollapsed ? "" : "pb-36"}`}
+      >
         {!sidebarCollapsed && (
           <p
             style={{ color: "var(--text-muted)" }}
@@ -839,7 +841,7 @@ export default function Sidebar() {
               </Tooltip>
             </div>
           ) : (
-            <div className="flex gap-2 w-full">
+            <div className="flex  gap-2 w-full">
               <button
                 onClick={toggleTheme}
                 style={{
@@ -855,7 +857,7 @@ export default function Sidebar() {
                   cursor: "pointer",
                   transition: "all 0.2s ease",
                 }}
-                className="hover:bg-white/5 active:scale-98"
+                className="hover:bg-white/5 z-[1000] active:scale-98"
               >
                 <span className="text-[13px] font-bold">
                   {isDarkMode ? "مضيء" : "مظلم"}

@@ -157,7 +157,7 @@ function StatCard({
   trendColor,
 }) {
   return (
-    <div className="stat-card p-5 flex flex-col gap-4 relative overflow-hidden">
+    <div className="stat-card p-5 flex shadow-sm flex-col gap-4 relative overflow-hidden">
       {/* Background pattern */}
       <img
         // src="https://3mh43jqkxu.ucarecd.net/b6bb6852-3967-438f-bdfa-e0a30cf74d67/-/preview/650x459/"
@@ -166,7 +166,7 @@ function StatCard({
         style={{
           opacity: "var(--pattern-opacity, 0.09)",
         }}
-        className="absolute  inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+        className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
       />
 
       {/* Top row */}

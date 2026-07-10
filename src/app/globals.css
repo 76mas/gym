@@ -168,11 +168,17 @@ body {
   font-family: "Beiruti", sans-serif;
   font-optical-sizing: auto;
   font-weight: 400;
+  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition:
     background-color 0.3s ease,
     color 0.3s ease;
+}
+
+.dark body {
+  /* background: linear-gradient(135deg, #090d16 0%, #0b0a15 50%, #080a11 100%); */
+  background-attachment: fixed;
 }
 
 /* Custom scrollbar */

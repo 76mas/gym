@@ -18,7 +18,6 @@ import {
   SaveOutlined,
   ShoppingOutlined,
   AppstoreOutlined,
-  ReloadOutlined,
 } from "@ant-design/icons";
 import {
   getBanners,
@@ -118,188 +117,230 @@ const BannersPage = () => {
         direction: "rtl",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 24,
-          gap: 16,
-        }}
-      >
-        <div>
-          <Title
-            level={2}
-            style={{ margin: 0, fontSize: isMobile ? "1.4rem" : "1.8rem" }}
-          >
-            إدارة البنرات والصفحة الرئيسية
-          </Title>
-          <Text type="secondary">
-            التحكم في الأقسام والمنتجات المعروضة في واجهة المتجر
-          </Text>
-        </div>
-        <Button
-          icon={<ReloadOutlined />}
-          onClick={fetchAll}
-          loading={loading}
-          style={{ borderRadius: 10, height: 40 }}
+      <div style={{ marginBottom: 24 }}>
+        <Title
+          level={2}
+          style={{ margin: 0, fontSize: isMobile ? "1.4rem" : "1.8rem" }}
         >
-          {!isMobile && "تحديث"}
-        </Button>
+          إدارة البنرات والصفحة الرئيسية
+        </Title>
+        <Text type="secondary">
+          التحكم في الأقسام والمنتجات المعروضة في واجهة المتجر
+        </Text>
       </div>
 
       <Row gutter={[24, 24]}>
         {Object.entries(bannerMeta).map(([type, meta]) => (
-          <Col span={24} key={type}>
+          <Col xs={24} md={12} key={type}>
             <Card
               variant={false}
               style={{
-                borderRadius: 16,
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
+                borderRadius: 20,
+                boxShadow: "var(--shadow-main)",
+                border: "1px solid var(--border-color)",
+                background: "var(--bg-card)",
+                overflow: "hidden",
               }}
             >
-              <Row gutter={[24, 24]} align="middle">
-                {/* Left: icon + title */}
-                <Col xs={24} md={6}>
-                  <div style={{ padding: "0 10px" }}>
-                    <div
+              {/* Card Header: Icon/Image + Title & Description */}
+              <div className="flex items-start gap-4 mb-6">
+                <div
+                  className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center border"
+                  style={{
+                    background: "var(--avatar-bg)",
+                    borderColor: "var(--avatar-border)",
+                  }}
+                >
+                  {type === "THIRD" ? (
+                    <AppstoreOutlined
+                      style={{ fontSize: 24, color: "var(--avatar-text)" }}
+                    />
+                  ) : (
+                    <img
+                      src="https://i.pinimg.com/736x/11/18/03/1118038ef2987cbd461bc922807b9a59.jpg"
+                      alt=""
+                      className="w-full h-full object-cover rounded-xl"
+                    />
+                  )}
+                </div>
+                <div className="flex-1 text-right">
+                  <Title
+                    level={4}
+                    style={{
+                      margin: "0 0 4px 0",
+                      color: "var(--text-primary)",
+                      fontWeight: 800,
+                    }}
+                  >
+                    {meta.title}
+                  </Title>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: "var(--text-muted)",
+                      display: "block",
+                      lineHeight: "1.4",
+                    }}
+                  >
+                    {meta.description}
+                  </Text>
+                </div>
+              </div>
+
+              {/* Card Body: Selector & Tags */}
+              <div className="mb-6">
+                <Text
+                  strong
+                  style={{
+                    display: "block",
+                    marginBottom: 8,
+                    color: "var(--text-primary)",
+                    fontSize: 13,
+                  }}
+                >
+                  {meta.mode === "products"
+                    ? "اختيار المنتجات المرتبطة:"
+                    : "اختيار الفئات المرتبطة:"}
+                </Text>
+
+                {meta.mode === "products" ? (
+                  <Select
+                    mode="multiple"
+                    style={{ width: "100%" }}
+                    placeholder="اختر المنتجات"
+                    value={bannerItems[type]}
+                    onChange={(val) =>
+                      setBannerItems((prev) => ({ ...prev, [type]: val }))
+                    }
+                    size="large"
+                    optionFilterProp="label"
+                    options={products.map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                      labelNode: (
+                        <Space>
+                          <Avatar
+                            src={p.productImages?.[0]?.image}
+                            size="small"
+                            shape="square"
+                          />
+                          {p.name}
+                        </Space>
+                      ),
+                    }))}
+                    optionRender={(option) => {
+                      return option.data.labelNode || option.data.label;
+                    }}
+                  />
+                ) : (
+                  <Select
+                    mode="multiple"
+                    style={{ width: "100%" }}
+                    placeholder="اختر الفئات (4 كحد أقصى)"
+                    value={bannerItems[type]}
+                    onChange={(val) => {
+                      if (val.length > 4) {
+                        message.warning("يمكن اختيار 4 فئات كحد أقصى");
+                        return;
+                      }
+                      setBannerItems((prev) => ({ ...prev, [type]: val }));
+                    }}
+                    size="large"
+                    options={categories.map((c) => ({
+                      value: c.id,
+                      label: c.name,
+                    }))}
+                  />
+                )}
+
+                {/* Selected Items visual list */}
+                {bannerItems[type].length > 0 && (
+                  <div
+                    className="mt-4 p-3 rounded-2xl border"
+                    style={{
+                      background: "rgba(99, 102, 241, 0.02)",
+                      borderColor: "var(--border-color)",
+                    }}
+                  >
+                    <Text
+                      type="secondary"
                       style={{
-                        width: 60,
-                        height: 60,
-                        borderRadius: 12,
-                        background: "var(--avatar-bg)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        marginBottom: 16,
+                        fontSize: 11,
+                        display: "block",
+                        marginBottom: 8,
+                        color: "var(--text-muted)",
                       }}
                     >
-                      {type === "THIRD" ? (
-                        <AppstoreOutlined
-                          style={{ fontSize: 24, color: "var(--avatar-text)" }}
-                        />
-                      ) : (
-                        <ShoppingOutlined
-                          style={{ fontSize: 24, color: "var(--avatar-text)" }}
-                        />
-                      )}
-                    </div>
-                    <Title level={4} style={{ margin: 0 }}>
-                      {meta.title}
-                    </Title>
-                    <Text type="secondary">{meta.description}</Text>
-                  </div>
-                </Col>
-
-                {/* Middle: selector */}
-                <Col xs={24} md={14}>
-                  {meta.mode === "products" ? (
-                    <>
-                      <Text
-                        strong
-                        style={{ display: "block", marginBottom: 8 }}
-                      >
-                        اختيار المنتجات المرتبطة:
-                      </Text>
-                      <Select
-                        mode="multiple"
-                        style={{ width: "100%" }}
-                        placeholder="اختر المنتجات"
-                        value={bannerItems[type]}
-                        onChange={(val) =>
-                          setBannerItems((prev) => ({ ...prev, [type]: val }))
-                        }
-                        size="large"
-                        optionFilterProp="label"
-                        options={products.map((p) => ({
-                          value: p.id,
-                          label: (
-                            <Space>
-                              <Avatar
-                                src={p.productImages?.[0]?.image}
-                                size="small"
-                                shape="square"
-                              />
-                              {p.name}
-                            </Space>
-                          ),
-                        }))}
-                      />
-                      <Divider style={{ margin: "12px 0 8px 0" }} />
-                      <Space wrap>
-                        {bannerItems[type].map((id) => {
+                      العناصر المختارة حالياً:
+                    </Text>
+                    <Space wrap>
+                      {bannerItems[type].map((id) => {
+                        if (meta.mode === "products") {
                           const prod = products.find((p) => p.id === id);
                           return prod ? (
                             <Tag
                               key={id}
-                              color="green"
-                              style={{ borderRadius: 6, padding: "4px 12px" }}
+                              style={{
+                                borderRadius: 8,
+                                padding: "4px 12px",
+                                background: "var(--bg-elevated)",
+                                border: "1px solid var(--border-color)",
+                                color: "var(--text-primary)",
+                                fontSize: 12,
+                                margin: 0,
+                              }}
                             >
                               {prod.name}
                             </Tag>
                           ) : null;
-                        })}
-                      </Space>
-                    </>
-                  ) : (
-                    <>
-                      <Text
-                        strong
-                        style={{ display: "block", marginBottom: 8 }}
-                      >
-                        اختيار الفئات المرتبطة:
-                      </Text>
-                      <Select
-                        mode="multiple"
-                        style={{ width: "100%" }}
-                        placeholder="اختر الفئات (4 كحد أقصى)"
-                        value={bannerItems[type]}
-                        onChange={(val) => {
-                          if (val.length > 4) {
-                            message.warning("يمكن اختيار 4 فئات كحد أقصى");
-                            return;
-                          }
-                          setBannerItems((prev) => ({ ...prev, [type]: val }));
-                        }}
-                        size="large"
-                        options={categories.map((c) => ({
-                          value: c.id,
-                          label: c.name,
-                        }))}
-                      />
-                      <Divider style={{ margin: "12px 0 8px 0" }} />
-                      <Space wrap>
-                        {bannerItems[type].map((id) => {
+                        } else {
                           const cat = categories.find((c) => c.id === id);
                           return cat ? (
                             <Tag
                               key={id}
-                              color="blue"
-                              style={{ borderRadius: 6, padding: "4px 12px" }}
+                              style={{
+                                borderRadius: 8,
+                                padding: "4px 12px",
+                                background: "var(--bg-elevated)",
+                                border: "1px solid var(--border-color)",
+                                color: "var(--text-primary)",
+                                fontSize: 12,
+                                margin: 0,
+                              }}
                             >
                               {cat.name}
                             </Tag>
                           ) : null;
-                        })}
-                      </Space>
-                    </>
-                  )}
-                </Col>
+                        }
+                      })}
+                    </Space>
+                  </div>
+                )}
+              </div>
 
-                {/* Right: save button */}
-                <Col xs={24} md={4} style={{ textAlign: "left" }}>
-                  <Button
-                    type="primary"
-                    icon={<SaveOutlined />}
-                    size="large"
-                    loading={saving === type}
-                    onClick={() => handleSave(type)}
-                    style={{ borderRadius: 8, width: "100%" }}
-                  >
-                    حفظ التغييرات
-                  </Button>
-                </Col>
-              </Row>
+              <Divider style={{ margin: "20px 0" }} />
+
+              {/* Card Footer: Save Button */}
+              <div className="flex justify-end">
+                <Button
+                  type="primary"
+                  icon={<SaveOutlined />}
+                  size="large"
+                  loading={saving === type}
+                  onClick={() => handleSave(type)}
+                  style={{
+                    borderRadius: 12,
+                    padding: "0 24px",
+                    background:
+                      "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
+                    border: "none",
+                    boxShadow: "0 4px 12px rgba(99, 102, 241, 0.2)",
+                  }}
+                  className="hover:scale-[1.02] active:scale-95 transition-all"
+                >
+                  حفظ التغييرات
+                </Button>
+              </div>
             </Card>
           </Col>
         ))}
@@ -307,8 +348,39 @@ const BannersPage = () => {
 
       <style jsx global>{`
         .ant-select-multiple .ant-select-selection-item {
-          border-radius: 6px !important;
-          background: #f0f0f0 !important;
+          border-radius: 8px !important;
+          background: var(--bg-elevated) !important;
+          border: 1px solid var(--border-color) !important;
+          color: var(--text-primary) !important;
+        }
+        .ant-select-multiple .ant-select-selection-item-content {
+          color: var(--text-primary) !important;
+        }
+        .ant-select-multiple .ant-select-selection-item-remove {
+          color: var(--text-secondary) !important;
+        }
+        .ant-select-multiple .ant-select-selection-item-remove:hover {
+          color: var(--text-primary) !important;
+        }
+        .ant-select-dropdown {
+          background-color: var(--bg-card) !important;
+          border: 1px solid var(--border-color) !important;
+          border-radius: 12px !important;
+          padding: 6px !important;
+        }
+        .ant-select-item-option {
+          border-radius: 8px !important;
+          transition: all 0.2s ease !important;
+          padding: 8px 12px !important;
+        }
+        .ant-select-item-option-content {
+          color: var(--text-primary) !important;
+        }
+        .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+          background-color: var(--bg-elevated) !important;
+        }
+        .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+          background-color: var(--bg-primary) !important;
         }
       `}</style>
     </div>
