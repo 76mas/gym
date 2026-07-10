@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   getWorkoutPlans,
   createWorkoutPlan,
@@ -163,6 +164,11 @@ export default function WorkoutsPage() {
   const [showWeightsColumn, setShowWeightsColumn] = useState(false);
   const [showCoachInfo, setShowCoachInfo] = useState(true);
   const [showNotes, setShowNotes] = useState(true);
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Get active plans based on client search (in case we want client search or trigger fetch)
   useEffect(() => {
@@ -641,7 +647,7 @@ export default function WorkoutsPage() {
       </div>
 
       {/* ─── Print Customizer Modal (PDF Builder) ─── */}
-      {customizerOpen && customizerPlan && (
+      {customizerOpen && customizerPlan && mounted && createPortal(
         <PrintModalVew
           customizerPlan={customizerPlan}
           gym={gym}
@@ -663,7 +669,8 @@ export default function WorkoutsPage() {
             setCustomizerOpen(false);
             setCustomizerPlan(null);
           }}
-        />
+        />,
+        document.body
       )}
     </div>
   );
