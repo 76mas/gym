@@ -4,13 +4,23 @@ export const demoGym = {
   uniqueName: "alkhashen-gym",
   address: "بغداد، الكرادة، قرب ساحة التحريات",
   phone: "07701234567",
-  imageUrl: "/images/logo1.png",
+  imageUrl: "/images/logo.png",
 };
 
 export const demoPackages = [
-  { id: "pkg-1", name: "الاشتراك الشهري العادي", price: 35000, durationDays: 30 },
+  {
+    id: "pkg-1",
+    name: "الاشتراك الشهري العادي",
+    price: 35000,
+    durationDays: 30,
+  },
   { id: "pkg-2", name: "اشتراك 3 أشهر (عروض)", price: 90000, durationDays: 90 },
-  { id: "pkg-3", name: "الاشتراك الذهبي VIP (6 أشهر)", price: 180000, durationDays: 180 },
+  {
+    id: "pkg-3",
+    name: "الاشتراك الذهبي VIP (6 أشهر)",
+    price: 180000,
+    durationDays: 180,
+  },
 ];
 
 export const demoMembers = [
@@ -147,13 +157,15 @@ export const demoWorkoutPlans = [
   {
     id: "plan-1",
     title: "منهاج التضخيم وزيادة الكتلة العضلية",
-    notes: "شرب 3 لتر ماء يومياً، النوم 8 ساعات، الالتزام بالوجبات قبل التمرين بـ ساعتين",
+    notes:
+      "شرب 3 لتر ماء يومياً، النوم 8 ساعات، الالتزام بالوجبات قبل التمرين بـ ساعتين",
     member: demoMembers[0],
   },
   {
     id: "plan-2",
     title: "منهاج التنشيف وحرق الدهون (كارديو مكثف)",
-    notes: "تجنب الكربوهيدرات البسيطة بعد الساعة 6 مساءً، كارديو 30 دقيقة بعد التمرين",
+    notes:
+      "تجنب الكربوهيدرات البسيطة بعد الساعة 6 مساءً، كارديو 30 دقيقة بعد التمرين",
     member: demoMembers[1],
   },
 ];

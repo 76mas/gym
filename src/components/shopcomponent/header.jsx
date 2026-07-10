@@ -90,7 +90,7 @@ const Header = ({ gymName, logoUrl }) => {
               ) : gymName ? (
                 <span className="text-2xl font-black tracking-tighter">{gymName}</span>
               ) : (
-                <Image width={100} height={100} src="/Logo1.png" alt="Logo" className="object-contain" />
+                <Image width={100} height={100} src="/Logo.png" alt="Logo" className="object-contain" />
               )}
             </div>
 

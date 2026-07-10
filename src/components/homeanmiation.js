@@ -278,7 +278,7 @@ export default function MagicRings({
       />
       {/* Floating pulsing logo in sync with shader cycle */}
       <img
-        src="/images/logo1.png"
+        src="/images/logo.png"
         alt="شعار مائي نابض"
         style={{
           position: "absolute",

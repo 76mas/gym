@@ -409,7 +409,7 @@ export default function Dashboard() {
                 }}
               >
                 <img
-                  src="/images/logo1.png"
+                  src="/images/logo.png"
                   alt="شعار النظام"
                   className="h-[80%] w-[80%] object-contain dark-invert"
                 />

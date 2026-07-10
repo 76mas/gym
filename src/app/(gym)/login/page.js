@@ -137,7 +137,7 @@ export default function LoginPage() {
     phone: "07701234567",
     password: "adminpassword123",
     gymName: "الخشن",
-    logoUrl: "/images/logo1.png",
+    logoUrl: "/images/logo.png",
   });
 
   // Load correct credentials from localStorage on mount
@@ -150,7 +150,7 @@ export default function LoginPage() {
           phone: parsed.phone || "07701234567",
           password: parsed.password || "adminpassword123",
           gymName: parsed.name || "الخشن",
-          logoUrl: "/images/logo1.png",
+          logoUrl: "/images/logo.png",
         });
       } catch (e) {
         console.error(e);
@@ -173,7 +173,7 @@ export default function LoginPage() {
         const newSettings = {
           phone: res.gym.phone,
           name: res.gym.name,
-          logoUrl: res.gym.logoUrl || "/images/logo1.png",
+          logoUrl: res.gym.logoUrl || "/images/logo.png",
           uniqueName: res.gym.uniqueName,
         };
         localStorage.setItem("gym-settings", JSON.stringify(newSettings));

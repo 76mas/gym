@@ -253,7 +253,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
     useTheme();
   const [gymInfo, setGymInfo] = useState({
     name: "الخشن",
-    logoUrl: "/images/logo1.png",
+    logoUrl: "/images/logo.png",
   });
 
   // Load gym info on mount / settings update
@@ -265,7 +265,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
           const parsed = JSON.parse(saved);
           setGymInfo({
             name: parsed.name || "الخشن",
-            logoUrl: parsed.logoUrl || "/images/logo1.png",
+            logoUrl: parsed.logoUrl || "/images/logo.png",
           });
         } catch (e) {
           console.error(e);

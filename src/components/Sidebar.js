@@ -563,7 +563,7 @@ export default function Sidebar() {
   const [gymInfo, setGymInfo] = useState({
     name: "الخشن",
     managerName: "الكابتن محمود",
-    logoUrl: "/images/logo1.png",
+    logoUrl: "/images/logo.png",
   });
 
   useEffect(() => {
@@ -575,7 +575,7 @@ export default function Sidebar() {
           setGymInfo({
             name: parsed.name || "الخشن",
             managerName: parsed.managerName || "الكابتن محمود",
-            logoUrl: parsed.logoUrl || "/images/logo1.png",
+            logoUrl: parsed.logoUrl || "/images/logo.png",
           });
         } catch (e) {
           console.error(e);

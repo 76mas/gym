@@ -80,7 +80,7 @@ export default function LayoutWrapper({ children, host }) {
       {/* Background Watermark Logo */}
       <div className="fixed top-12 left-12 pointer-events-none select-none z-0 opacity-[0.15] dark:opacity-[0.1] transition-opacity duration-300">
         <img
-          src="/images/logo1.png"
+          src="/images/logo.png"
           alt="شعار الخلفية"
           className="w-[30vw] h-[30vw] max-w-[450px] max-h-[450px] min-w-[200px] min-h-[200px] object-contain dark-invert"
         />
