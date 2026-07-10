@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Container from "./container";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/context/cart-context";
 import { motion, AnimatePresence } from "framer-motion";
@@ -34,6 +34,7 @@ const Header = ({ gymName, logoUrl }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const params = useParams();
+  const pathname = usePathname();
   const { uniquename } = params || {};
   const [searchInput, setSearchInput] = useState("");
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -68,7 +69,7 @@ const Header = ({ gymName, logoUrl }) => {
   };
 
   return (
-    <header className="w-full  text-black rounded-b-2xl md:rounded-none bg-white fixed top-0 z-50 font-sans shadow-sm">
+    <header className="w-full  text-black rounded-b-2xl md:rounded-none bg-white fixed top-0 z-50  shadow-sm">
       <div className="bg-white rounded-b-2xl md:rounded-none border-b border-black/5 w-full">
         <Container className="flex items-center justify-between h-[72px] gap-4 mx-auto w-full relative">
 
@@ -82,7 +83,7 @@ const Header = ({ gymName, logoUrl }) => {
                   : `/`;
                 router.push(target);
               }}
-              className="flex items-center cursor-pointer transition-all hover:opacity-80 shrink-0"
+              className="flex items-center rounded-xl overflow-hidden cursor-pointer transition-all hover:opacity-80 shrink-0"
             >
               {logoUrl ? (
                 <img src={logoUrl} alt={gymName || "Logo"} className="h-12 w-auto object-contain" />
@@ -98,7 +99,7 @@ const Header = ({ gymName, logoUrl }) => {
               <Link
                 href="/#bestseller"
                 onClick={(e) => {
-                  const isHome = window.location.pathname === "/" || window.location.pathname === `/${uniquename}` || window.location.pathname === `/${uniquename}/`;
+                  const isHome = pathname === "/" || pathname === `/${uniquename}` || pathname === `/${uniquename}/`;
                   if (isHome) {
                     e.preventDefault();
                     document.getElementById("bestseller")?.scrollIntoView({ behavior: "smooth" });
@@ -111,7 +112,7 @@ const Header = ({ gymName, logoUrl }) => {
               <Link
                 href="/#newadded"
                 onClick={(e) => {
-                  const isHome = window.location.pathname === "/" || window.location.pathname === `/${uniquename}` || window.location.pathname === `/${uniquename}/`;
+                  const isHome = pathname === "/" || pathname === `/${uniquename}` || pathname === `/${uniquename}/`;
                   if (isHome) {
                     e.preventDefault();
                     document.getElementById("newadded")?.scrollIntoView({ behavior: "smooth" });
@@ -122,7 +123,7 @@ const Header = ({ gymName, logoUrl }) => {
                 مضافة حديثاً
               </Link>
               <Link
-                href={window.location.pathname.startsWith(`/${uniquename}`) ? `/${uniquename}/products` : `/products`}
+                href={pathname.startsWith(`/${uniquename}`) ? `/${uniquename}/products` : `/products`}
                 className="cursor-pointer hover:text-[#666] transition-colors whitespace-nowrap"
               >
                 المنتجات

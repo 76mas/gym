@@ -25,7 +25,7 @@ export default async function ShopLayout({ children, params }) {
 
   return (
     <CartProvider>
-      <div className="min-h-full flex flex-col">
+      <div className="min-h-full flex flex-col shop-font">
         <Suspense fallback={<div className="h-20 bg-white" />}>
           <Header gymName={gymName} logoUrl={logoUrl} />
         </Suspense>

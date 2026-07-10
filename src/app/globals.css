@@ -40,6 +40,8 @@
   --hero-orb-2: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
   --skeleton-bg: #e2e8f0;
   --skeleton-shimmer: #cbd5e1;
+
+   --font-geist-sans: "Playpen Sans Arabic", cursive;
 }
 
 .dark {
@@ -631,4 +633,9 @@ body {
 
 .day-flash-highlight {
   animation: flashHighlight 1.5s ease-out;
+}
+
+.shop-font {
+  --font-sans: "Playpen Sans Arabic", cursive;
+  font-family: "Playpen Sans Arabic", cursive;
 }
