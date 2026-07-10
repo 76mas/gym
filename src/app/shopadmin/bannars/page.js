@@ -112,10 +112,26 @@ const BannersPage = () => {
   }
 
   return (
-    <div style={{ padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0", direction: "rtl" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24, gap: 16 }}>
+    <div
+      style={{
+        padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0",
+        direction: "rtl",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 24,
+          gap: 16,
+        }}
+      >
         <div>
-          <Title level={2} style={{ margin: 0, fontSize: isMobile ? "1.4rem" : "1.8rem" }}>
+          <Title
+            level={2}
+            style={{ margin: 0, fontSize: isMobile ? "1.4rem" : "1.8rem" }}
+          >
             إدارة البنرات والصفحة الرئيسية
           </Title>
           <Text type="secondary">
@@ -136,7 +152,7 @@ const BannersPage = () => {
         {Object.entries(bannerMeta).map(([type, meta]) => (
           <Col span={24} key={type}>
             <Card
-              bordered={false}
+              variant={false}
               style={{
                 borderRadius: 16,
                 boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",

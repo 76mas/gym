@@ -150,7 +150,7 @@ const SettingsPage = () => {
         </Space>
       ),
       children: (
-        <Card bordered={false}>
+        <Card variant={false}>
           <Form form={shopForm} layout="vertical">
             <Row gutter={24}>
               <Col xs={24} md={12}>
@@ -180,7 +180,7 @@ const SettingsPage = () => {
         </Space>
       ),
       children: (
-        <Card bordered={false}>
+        <Card variant={false}>
           <Form form={shippingForm} layout="vertical">
             <Row gutter={24}>
               <Col xs={24} md={12}>
@@ -222,7 +222,7 @@ const SettingsPage = () => {
         </Space>
       ),
       children: (
-        <Card bordered={false}>
+        <Card variant={false}>
           <Form form={socialForm} layout="vertical">
             <Row gutter={24}>
               <Col xs={24} md={12}>
@@ -291,11 +291,27 @@ const SettingsPage = () => {
   ];
 
   return (
-    <div style={{ padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0", direction: "rtl" }}>
+    <div
+      style={{
+        padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0",
+        direction: "rtl",
+      }}
+    >
       {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24, gap: 16 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 24,
+          gap: 16,
+        }}
+      >
         <div>
-          <Title level={2} style={{ margin: 0, fontSize: isMobile ? "1.5rem" : "1.8rem" }}>
+          <Title
+            level={2}
+            style={{ margin: 0, fontSize: isMobile ? "1.5rem" : "1.8rem" }}
+          >
             الإعدادات
           </Title>
           <Text type="secondary">

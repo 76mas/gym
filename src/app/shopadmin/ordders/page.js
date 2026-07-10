@@ -274,7 +274,7 @@ const OrdersPage = () => {
             )}
           </Row>
         ) : (
-          <Card bordered={false} style={{ borderRadius: 16, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
+          <Card variant={false} style={{ borderRadius: 16, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
             <Table
               columns={columns}
               dataSource={data}

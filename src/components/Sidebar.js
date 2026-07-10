@@ -6,6 +6,7 @@ import { Avatar, Tooltip, message } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
 import ConfirmModal from "@/components/ConfirmModal";
 import { Logout } from "@/app/(gym)/login/action";
+import { motion, AnimatePresence } from "framer-motion";
 
 // === Icons ===
 const SunIcon = () => (
@@ -432,7 +433,7 @@ const ImageIcon = () => (
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
-    <g fill="currentColor" fillrule="evenodd" cliprule="evenodd">
+    <g fill="currentColor" fillRule="evenodd" clipRule="evenodd">
       <path d="M12.974 9.59a1.5 1.5 0 0 0 .31-1.214a1.93 1.93 0 0 0-.75-1.483a2.17 2.17 0 0 0-1.565-.19a1.654 1.654 0 0 0-1.323 2.124c.592 2.015 2.817 1.364 3.328.762M10.68 8.586a.52.52 0 0 1 .49-.602a1 1 0 0 1 .682 0c.231.12.261.401.301.552c.04.15.09.38 0 .49c-.09.111-1.303.913-1.453-.41zm6.835 2.066a3 3 0 0 0-1.143-.602a3.7 3.7 0 0 0-2.085.05a4.5 4.5 0 0 0-1.734 1.003c-.43.42-.795.904-1.083 1.433a7.44 7.44 0 0 0-.912 3.83a.34.34 0 0 0 .331.36a.35.35 0 0 0 .371-.34a6.83 6.83 0 0 1 1.714-3.69c.401-.498.9-.91 1.464-1.212a2.78 2.78 0 0 1 1.744-.341c.286.041.56.144.802.3c.43.281.812.652 1.263 1.003a.4.4 0 0 0 .511-.611c-.481-.421-.832-.802-1.243-1.183" />
       <path d="M11.18 12.035a7 7 0 0 0-1.414-.662a4.5 4.5 0 0 0-1.654-.22a5.2 5.2 0 0 0-2.415.932c-.471.351-.742 2.095.29 1.384q.541-.366 1.123-.662a4.5 4.5 0 0 1 1.163-.421a3.5 3.5 0 0 1 1.253 0q.671.131 1.303.39a.402.402 0 0 0 .628-.318a.4.4 0 0 0-.277-.393z" />
       <path d="M23.209 18.18a23 23 0 0 0-3.198-.2c.11-.793.22-1.585.31-2.366c.131-1.233.231-2.446.291-3.68c.06-1.232.09-2.445.11-3.668q.05-.917 0-1.834a2.5 2.5 0 0 0-.28-1.003a2.64 2.64 0 0 0-1.634-1.112a15 15 0 0 0-3.709-.14c-3.388.07-6.686.751-10.024 1.002h-.12v-.682c.14-1.363.32-2.716.541-4.01a.35.35 0 0 0-.22-.48a.35.35 0 0 0-.411.28a72 72 0 0 0-.712 4.08c0 .27-.07.541-.11.822q-1.607.066-3.208-.09a.4.4 0 0 0-.247.743a.4.4 0 0 0 .147.048c1.066.143 2.142.21 3.217.2c-.11.793-.22 1.585-.31 2.367a65 65 0 0 0-.29 3.678a110 110 0 0 0-.111 3.67a18 18 0 0 0 0 1.833c.021.35.117.692.28 1.003a2.64 2.64 0 0 0 1.614 1.113c1.226.2 2.472.246 3.71.14c3.387-.07 6.685-.752 10.023-1.002h.12v.681a61 61 0 0 1-.54 4.01a.352.352 0 1 0 .69.13c.282-1.333.512-2.696.713-4.07c0-.27.07-.541.11-.822a23 23 0 0 1 3.208.09a.4.4 0 0 0 .44-.35a.39.39 0 0 0-.4-.381m-3.82-9.924v4.36c0 1.003-.05 1.935-.12 2.907c-.05.812-.12 1.634-.19 2.446h-.22c-3.329.11-6.637.672-10.025.622c-.982.055-1.967.039-2.947-.05a1.66 1.66 0 0 1-1.263-.592a1.5 1.5 0 0 1-.12-.651v-5.844c0-1.003 0-1.935.12-2.907c0-.812.12-1.634.19-2.446h.221c3.328-.11 6.636-.672 10.024-.622c.98-.077 1.966-.077 2.947 0a1.63 1.63 0 0 1 1.263.592c.089.205.13.428.12.651c.06.602 0 1.193 0 1.534" />
@@ -610,7 +611,7 @@ export default function Sidebar() {
           "width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease",
       }}
       className={`
-        fixed top-4 bottom-4 right-4 z-50 rounded-4xl
+        fixed top-4 bottom-4 right-4 scrollbar-hide z-50 rounded-4xl
         flex flex-col hidden lg:flex
         ${sidebarCollapsed ? "w-[88px]" : "w-[268px]"}
       `}
@@ -618,7 +619,7 @@ export default function Sidebar() {
       {/* ── Brand ── */}
       <div className="p-5 pb-0">
         <div
-          className={`flex items-center gap-3 mb-6 ${sidebarCollapsed ? "justify-center" : ""}`}
+          className={`flex items-center  scrollbar-hide gap-3 mb-6 ${sidebarCollapsed ? "justify-center" : ""}`}
         >
           <div
             style={
@@ -648,17 +649,24 @@ export default function Sidebar() {
               >
                 {gymInfo.name}
               </h2>
-              <span
-                style={{
-                  background:
-                    "linear-gradient(90deg, var(--accent-violet-light), var(--accent-violet))",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-                className="text-[11px] font-semibold tracking-wide"
-              >
-                {isShopAdmin ? "متجر المكملات" : "إدارة المشتركين"}
-              </span>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={isShopAdmin ? "shop-title" : "gym-title"}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  style={{
+                    background:
+                      "linear-gradient(90deg, var(--accent-violet-light), var(--accent-violet))",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                  }}
+                  className="text-[11px] font-semibold tracking-wide block"
+                >
+                  {isShopAdmin ? "متجر المكملات" : "إدارة المشتركين"}
+                </motion.span>
+              </AnimatePresence>
             </div>
           )}
         </div>
@@ -671,7 +679,7 @@ export default function Sidebar() {
       </div>
 
       {/* ── Navigation ── */}
-      <nav className="flex-1 px-3 overflow-y-auto">
+      <nav className={`flex-1 scrollbar-hide px-3 overflow-y-auto ${sidebarCollapsed ? "" : "pb-36"}`}>
         {!sidebarCollapsed && (
           <p
             style={{ color: "var(--text-muted)" }}
@@ -680,68 +688,99 @@ export default function Sidebar() {
             القائمة الرئيسية
           </p>
         )}
-        <div className="flex flex-col gap-1">
-          {activeMenuItems.map((item) => {
-            // const isActive = activeItem === item.id;
-            const isActive =
-              item.key === "/" || item.key === "/shopadmin"
-                ? pathname === item.key
-                : pathname.startsWith(item.key);
-            const linkContent = (
-              <Link
-                href={item.href}
-                key={item.id}
-                onClick={() => setActiveItem(item.id)}
-                style={
-                  isActive
-                    ? {
-                        background:
-                          "linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%)",
-                        // border: "0.5px solid var(--border-bright)",
-                        color: "var(--accent-violet-light)",
-                        // boxShadow: "0 2px 16px rgba(99, 102, 241, 0.1)",
-                      }
-                    : {
-                        background: "transparent",
-                        // border: "0.5px solid transparent",
-                        color: "var(--text-secondary)",
-                        cursor: "pointer",
-                      }
-                }
-                className={`nav-item w-full flex items-center gap-3 py-3 rounded-[18px] text-sm font-semibold transition-all duration-200 ${
-                  sidebarCollapsed ? "justify-center px-0" : "px-4 text-right"
-                }`}
-              >
-                <span
-                  style={{
-                    color: isActive
-                      ? "var(--accent-violet-light)"
-                      : "var(--text-muted)",
-                  }}
-                  className="flex-shrink-0"
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={isShopAdmin ? "shop" : "gym"}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+            className="flex flex-col gap-1"
+          >
+            {activeMenuItems.map((item) => {
+              // const isActive = activeItem === item.id;
+              const isActive =
+                item.key === "/" || item.key === "/shopadmin"
+                  ? pathname === item.key
+                  : pathname.startsWith(item.key);
+              const linkContent = (
+                <Link
+                  href={item.href}
+                  key={item.id}
+                  onClick={() => setActiveItem(item.id)}
+                  style={
+                    isActive
+                      ? {
+                          background:
+                            "linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%)",
+                          // border: "0.5px solid var(--border-bright)",
+                          color: "var(--accent-violet-light)",
+                          // boxShadow: "0 2px 16px rgba(99, 102, 241, 0.1)",
+                        }
+                      : {
+                          background: "transparent",
+                          // border: "0.5px solid transparent",
+                          color: "var(--text-secondary)",
+                          cursor: "pointer",
+                        }
+                  }
+                  className={`nav-item w-full flex items-center    gap-3 py-3 rounded-[18px] text-sm font-semibold transition-all duration-200 ${
+                    sidebarCollapsed ? "justify-center px-0" : "px-4 text-right"
+                  }`}
                 >
-                  {item.icon}
-                </span>
-                {!sidebarCollapsed && (
-                  <span className="flex-1 text-[17px] text-right animate-fadeIn truncate">
-                    {item.label}
+                  <span
+                    style={{
+                      color: isActive
+                        ? "var(--accent-violet-light)"
+                        : "var(--text-muted)",
+                    }}
+                    className="flex-shrink-0"
+                  >
+                    {item.icon}
                   </span>
-                )}
-              </Link>
-            );
-
-            if (sidebarCollapsed) {
-              return (
-                <Tooltip key={item.id} title={item.label} placement="left">
-                  {linkContent}
-                </Tooltip>
+                  {!sidebarCollapsed && (
+                    <span className="flex-1 text-[17px] text-right animate-fadeIn truncate">
+                      {item.label}
+                    </span>
+                  )}
+                </Link>
               );
-            }
 
-            return linkContent;
-          })}
-        </div>
+              if (sidebarCollapsed) {
+                return (
+                  <Tooltip key={item.id} title={item.label} placement="left">
+                    {linkContent}
+                  </Tooltip>
+                );
+              }
+
+              return linkContent;
+            })}
+          </motion.div>
+        </AnimatePresence>
       </nav>
+
+      {/* ── Brand Logo ── */}
+      {!sidebarCollapsed && (
+        <div className="absolute bottom-[125px] left-0 right-0 w-full flex items-center justify-center p-5 pointer-events-none">
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={isShopAdmin ? "shop-logo" : "gym-logo"}
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.92 }}
+              transition={{ duration: 0.25, ease: "easeInOut" }}
+              src={
+                isShopAdmin
+                  ? "https://3mh43jqkxu.ucarecd.net/71e6e53d-897f-419b-9a96-0125e8fd2497/-/preview/1000x605/"
+                  : "https://3mh43jqkxu.ucarecd.net/f3dbf30f-2948-4cf9-84f3-dbb9cb805668/-/preview/736x736/"
+              }
+              alt="Logo"
+              className="max-h-[125px] ml-5 w-auto object-contain transition-all duration-300 hover:scale-105 select-none pointer-events-auto"
+            />
+          </AnimatePresence>
+        </div>
+      )}
 
       {/* ── Sidebar Footer ── */}
       <div className="px-4 pb-4">
