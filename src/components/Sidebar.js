@@ -621,12 +621,12 @@ export default function Sidebar() {
           className={`flex items-center gap-3 mb-6 ${sidebarCollapsed ? "justify-center" : ""}`}
         >
           <div
-            style={{
-              background:
-                "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
-              // boxShadow: "0 0 24px rgba(99, 102, 241, 0.4)",
-            }}
-            className="w-10 h-10 border border-[var(--accent-violet)] rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0"
+            style={
+              {
+                // boxShadow: "0 0 24px rgba(99, 102, 241, 0.4)",
+              }
+            }
+            className="w-10 h-10 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0"
           >
             {gymInfo.logoUrl ? (
               <img
@@ -897,13 +897,9 @@ export default function Sidebar() {
                 src={gymInfo.logoUrl}
                 size="sm"
                 style={{
-                  background:
-                    "linear-gradient(135deg, var(--accent-violet), var(--accent-violet-light))",
-                  color: "white",
                   fontWeight: "bold",
                   fontSize: "11px",
                   flexShrink: 0,
-                  border: "2px solid var(--border-bright)",
                 }}
               >
                 {gymInfo.managerName

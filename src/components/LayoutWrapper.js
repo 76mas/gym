@@ -34,27 +34,37 @@ export default function LayoutWrapper({ children, host }) {
 
   const hasSubdomain = subdomain && subdomain !== "www";
 
-  const isGymPage = pathname === "/" || 
-                    pathname.startsWith("/members") || 
-                    pathname.startsWith("/packages") || 
-                    pathname.startsWith("/workouts") || 
-                    pathname.startsWith("/analysis") || 
-                    pathname.startsWith("/settings") || 
-                    pathname.startsWith("/login") || 
-                    pathname.startsWith("/view/");
-  
-  const isShopAdminPage = pathname && pathname.startsWith("/shopadmin");
-  const isSharedAdmin = pathname.startsWith("/shopadmin") || 
-                        pathname.startsWith("/login") || 
-                        pathname.startsWith("/view");
+  const isGymPage =
+    pathname === "/" ||
+    pathname.startsWith("/members") ||
+    pathname.startsWith("/packages") ||
+    pathname.startsWith("/workouts") ||
+    pathname.startsWith("/analysis") ||
+    pathname.startsWith("/settings") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/view/");
 
-  const isShopFrontend = hasSubdomain ? !isSharedAdmin : (!isGymPage && !isShopAdminPage);
+  const isShopAdminPage = pathname && pathname.startsWith("/shopadmin");
+  const isSharedAdmin =
+    pathname.startsWith("/shopadmin") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/view");
+
+  const isShopFrontend = hasSubdomain
+    ? !isSharedAdmin
+    : !isGymPage && !isShopAdminPage;
 
   // If path is /login, view, or public shop, bypass sidebar/header layout completely for a clean fullscreen view
-  if (pathname === "/login" || pathname.startsWith("/view/") || isShopFrontend) {
+  if (
+    pathname === "/login" ||
+    pathname.startsWith("/view/") ||
+    isShopFrontend
+  ) {
     const bgClass = isShopFrontend ? "bg-white" : "bg-[var(--bg-primary)]";
     return (
-      <div className={`min-h-screen w-full overflow-hidden ${bgClass} transition-colors duration-300`}>
+      <div
+        className={`min-h-screen w-full overflow-hidden ${bgClass} transition-colors duration-300`}
+      >
         {children}
       </div>
     );
@@ -67,12 +77,20 @@ export default function LayoutWrapper({ children, host }) {
 
   return (
     <div className="min-h-screen w-full  flex flex-col lg:flex-row relative">
+      {/* Background Watermark Logo */}
+      <div className="fixed top-12 left-12 pointer-events-none select-none z-0 opacity-[0.15] dark:opacity-[0.1] transition-opacity duration-300">
+        <img
+          src="/images/logo1.png"
+          alt="شعار الخلفية"
+          className="w-[30vw] h-[30vw] max-w-[450px] max-h-[450px] min-w-[200px] min-h-[200px] object-contain dark-invert"
+        />
+      </div>
+
       {/* Right floating sidebar */}
       <Sidebar />
 
       {/* Left main content area */}
-      <div
-        className="flex-1 flex flex-col w-full transition-all duration-300 ease-in-out relative" >
+      <div className="flex-1 flex flex-col w-full transition-all duration-300 ease-in-out relative z-10">
         <div
           className={`
             flex-1 p-4 md:p-6 pt-18 md:pt-0 lg:p-8 transition-all  duration-300 relative ease-in-out

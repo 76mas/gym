@@ -1,12 +1,19 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* Light Mode default colors - Slate & Premium Royal Indigo */
   --bg-primary: #f1f5f9; /* Slate 100 - clean and has high contrast with white cards */
   --bg-secondary: #ffffff;
   --bg-card: #ffffff;
   --bg-elevated: #e2e8f0; /* Slate 200 */
-  --border-color: rgba(15, 23, 42, 0.08); /* Slate 900 at 8% opacity - highly visible and clean */
+  --border-color: rgba(
+    15,
+    23,
+    42,
+    0.08
+  ); /* Slate 900 at 8% opacity - highly visible and clean */
   --border-bright: rgba(99, 102, 241, 0.25); /* Indigo 500 at 25% */
   --accent-violet: #4f46e5; /* Indigo 600 - extremely eye-friendly and premium royal shade */
   --accent-violet-light: #6366f1; /* Indigo 500 */
@@ -18,14 +25,17 @@
 
   --bg-glass: rgba(255, 255, 255, 0.75);
   --bg-glass-bright: rgba(255, 255, 255, 0.9);
-  --shadow-main: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 10px -1px rgba(15, 23, 42, 0.04);
+  --shadow-main:
+    0 4px 20px -2px rgba(15, 23, 42, 0.06),
+    0 2px 10px -1px rgba(15, 23, 42, 0.04);
 
   --modal-bg: rgba(255, 255, 255, 0.98);
-  --modal-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --modal-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   --modal-input-bg: #f8fafc; /* Slate 50 */
   --modal-btn-default-bg: #ffffff;
   --modal-btn-default-hover-bg: #f1f5f9;
-  
+
   --avatar-bg: rgba(99, 102, 241, 0.08);
   --avatar-border: rgba(99, 102, 241, 0.15);
   --avatar-text: #4f46e5;
@@ -36,12 +46,20 @@
   --hero-shadow: 0 10px 30px rgba(99, 102, 241, 0.05);
   --hero-text-title: #1e1b4b;
   --hero-text-secondary: #4f46e5;
-  --hero-orb-1: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
-  --hero-orb-2: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+  --hero-orb-1: radial-gradient(
+    circle,
+    rgba(99, 102, 241, 0.15) 0%,
+    transparent 70%
+  );
+  --hero-orb-2: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.1) 0%,
+    transparent 70%
+  );
   --skeleton-bg: #e2e8f0;
   --skeleton-shimmer: #cbd5e1;
 
-   --font-geist-sans: "Playpen Sans Arabic", cursive;
+  --font-geist-sans: "Playpen Sans Arabic", cursive;
 }
 
 .dark {
@@ -78,8 +96,16 @@
   --hero-shadow: 0 0 40px rgba(99, 102, 241, 0.05);
   --hero-text-title: #ffffff;
   --hero-text-secondary: #818cf8;
-  --hero-orb-1: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
-  --hero-orb-2: radial-gradient(circle, rgba(16, 185, 129, 0.04) 0%, transparent 70%);
+  --hero-orb-1: radial-gradient(
+    circle,
+    rgba(99, 102, 241, 0.1) 0%,
+    transparent 70%
+  );
+  --hero-orb-2: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.04) 0%,
+    transparent 70%
+  );
   --skeleton-bg: #1f2937;
   --skeleton-shimmer: #374151;
 }
@@ -88,7 +114,7 @@
   --color-background: var(--bg-primary);
   --color-foreground: var(--text-primary);
   --font-sans: var(--font-cairo);
-  --font-geist-sans: "Playpen Sans Arabic", cursive;  
+  --font-geist-sans: "Playpen Sans Arabic", cursive;
 }
 
 * {
@@ -124,7 +150,8 @@ html.dark {
 }
 
 @keyframes bounce-subtle {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(-25%);
     animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
   }
@@ -141,7 +168,9 @@ body {
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 /* Custom scrollbar */
@@ -169,7 +198,9 @@ body {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-color);
-  transition: background 0.3s ease, border-color 0.3s ease;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .glass-bright {
@@ -177,7 +208,9 @@ body {
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--border-bright);
-  transition: background 0.3s ease, border-color 0.3s ease;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
 }
 
 /* Glow effects */
@@ -502,7 +535,6 @@ body {
   /* box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12) !important; */
 }
 
-
 .gym-modal .ant-btn-primary {
   background: linear-gradient(
     135deg,
@@ -568,11 +600,9 @@ body {
   border-radius: 100px !important;
 }
 
-
-.no-scroll-bar::-webkit-scrollbar{
-    display: none;
+.no-scroll-bar::-webkit-scrollbar {
+  display: none;
 }
-
 
 @media (max-width: 768px) {
   input,
@@ -613,7 +643,12 @@ body {
 }
 
 .skeleton-box {
-  background: linear-gradient(90deg, var(--skeleton-bg) 25%, var(--skeleton-shimmer) 50%, var(--skeleton-bg) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-bg) 25%,
+    var(--skeleton-shimmer) 50%,
+    var(--skeleton-bg) 75%
+  );
   background-size: 200% 100%;
   animation: skeletonShimmer 2s infinite linear;
   border-radius: 8px;
@@ -638,4 +673,25 @@ body {
 .shop-font {
   --font-sans: "Playpen Sans Arabic", cursive;
   font-family: "Playpen Sans Arabic", cursive;
+}
+
+.dark .dark-invert {
+  filter: invert(1) !important;
+}
+
+@keyframes logoPulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.35;
+  }
+  45% {
+    opacity: 0.15;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
 }

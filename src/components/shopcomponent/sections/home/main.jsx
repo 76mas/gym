@@ -46,7 +46,7 @@ const MainSection = () => {
                 </span>
 
                 <h1 className="text-[40px] md:text-[75px] lg:text-[85px] font-black leading-[1.1] tracking-tight">
-                  مكملاتي <br />
+                  الخشن <br />
                 </h1>
 
                 <p className="text-gray-500 text-base md:text-xl max-w-[550px] mx-auto lg:mx-0 leading-relaxed">

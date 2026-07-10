@@ -7,6 +7,8 @@ import { createMember } from "./(gym)/members/action";
 import { message } from "antd";
 import MemberModal from "./(gym)/members/modal";
 import HomeLoading from "../components/loadingpages/home";
+import MagicRings from "@/components/homeanmiation";
+import { useTheme } from "@/components/ThemeProvider";
 
 // ─── Icon Components ───────────────────────────────────────────────────────────
 const UsersGroupIcon = () => (
@@ -225,6 +227,7 @@ function MiniBar({ percent, color, theme }) {
 
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
 export default function Dashboard() {
+  const { theme, isDarkMode } = useTheme();
   const [gym, setGym] = useState(null);
   const [stats, setStats] = useState(null);
   const [members, setMembers] = useState([]);
@@ -294,103 +297,150 @@ export default function Dashboard() {
     <div className="flex flex-col gap-8 w-full max-w-7xl mx-auto pb-16">
       {/* ── Hero Banner ───────────────────────────────────────────────── */}
       <div
-        className="hero-gradient relative overflow-hidden rounded-3xl p-8 md:p-10"
+        className="relative overflow-hidden rounded-3xl p-8 md:p-10"
         style={{
+          background: isDarkMode
+            ? "linear-gradient(135deg, #111827 0%, #171c2c 100%)"
+            : "linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%)",
           border: "1px solid var(--hero-border)",
           boxShadow: "var(--hero-shadow)",
         }}
       >
-        {/* Decorative orbs */}
-        <div
-          style={{
-            position: "absolute",
-            top: "-60px",
-            left: "10%",
-            width: "200px",
-            height: "200px",
-            borderRadius: "50%",
-            background: "var(--hero-orb-1)",
-            pointerEvents: "none",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: "-80px",
-            left: "40%",
-            width: "300px",
-            height: "300px",
-            borderRadius: "50%",
-            background: "var(--hero-orb-2)",
-            pointerEvents: "none",
-          }}
-        />
+        {/* Background Magic Rings Animation */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <MagicRings
+            color={isDarkMode ? "#6366f1" : "#6366f1"}
+            colorTwo={isDarkMode ? "#c7d2fe" : "#cbd5e1"}
+            opacity={isDarkMode ? 0.35 : 0.18}
+            speed={0.3}
+            ringCount={8}
+            attenuation={6.5}
+            lineThickness={1.2}
+            baseRadius={0.45}
+            radiusStep={0.15}
+            scaleRate={0.12}
+            fadeIn={0.8}
+            fadeOut={0.8}
+            followMouse={true}
+            mouseInfluence={0.05}
+            hoverScale={1.08}
+            clickBurst={true}
+          />
+        </div>
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span
-                className="pulse-dot w-2 h-2 rounded-full inline-block"
-                style={{
-                  background: "#10b981",
-                  boxShadow: "0 0 6px rgba(16,185,129,0.7)",
-                }}
-              />
-              <span
-                style={{ color: "var(--hero-text-secondary)" }}
-                className="text-md font-bold uppercase tracking-widest"
+        <div className="relative z-10 flex flex-col lg:flex-row items-stretch justify-between gap-8">
+          {/* Right Side: Greeting & Dynamic Welcome Info */}
+          <div className="flex-1 flex flex-col justify-between py-2">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <span
+                  className="pulse-dot w-2.5 h-2.5 rounded-full inline-block bg-emerald-500"
+                  style={{
+                    boxShadow: "0 0 10px rgba(16,185,129,0.8)",
+                  }}
+                />
+                <span
+                  style={{ color: "var(--hero-text-secondary)" }}
+                  className="text-xs font-black uppercase tracking-widest"
+                >
+                  {gym?.name} • {gym?.address}
+                </span>
+              </div>
+              <h1
+                style={{ color: "var(--hero-text-title)" }}
+                className="text-3xl md:text-5xl font-black leading-tight mb-4"
               >
-                {gym?.name} • {gym?.address}
-              </span>
+                مرحباً، الكابتن {gym?.managerName || "المسؤول"} 👋
+              </h1>
+              <p
+                style={{ color: "var(--text-secondary)" }}
+                className="text-base md:text-lg font-medium max-w-xl leading-relaxed"
+              >
+                لديك{" "}
+                <span className="font-bold text-[var(--accent-violet)] dark:text-[var(--accent-violet-light)]">
+                  {stats?.active}
+                </span>{" "}
+                مشترك نشط اليوم، و{" "}
+                <span className="font-bold text-red-500">{stats?.expired}</span>{" "}
+                اشتراكات منتهية تحتاج لمتابعتك.
+              </p>
             </div>
-            <h1
-              style={{ color: "var(--hero-text-title)" }}
-              className="text-2xl md:text-5xl font-black leading-tight mb-3"
-            >
-              مرحباً، الكابتن {gym?.managerName || "المسؤول"} 👋
-            </h1>
-            <p
-              style={{ color: "var(--text-secondary)" }}
-              className="text-md md:text-xl font-medium max-w-lg leading-relaxed"
-            >
-              لديك {stats?.active} مشترك نشط اليوم و {stats?.expired} اشتراك
-              منتهٍ يحتاج للمتابعة.
-            </p>
+
+            {/* Quick Action inside the hero banner */}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                onClick={() => setEditOpen(true)}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+                style={{
+                  background:
+                    "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
+                }}
+              >
+                + تسجيل مشترك جديد
+              </button>
+            </div>
           </div>
 
-          <div className="flex gap-4 max-h-[180px]">
+          {/* Left Side: Out-of-the-box futuristic Control Widget */}
+          <div className="flex items-center lg:w-[380px] flex-shrink-0">
             <div
+              className="w-full flex items-center gap-5 p-5 rounded-2xl transition-all duration-300 border backdrop-blur-md relative overflow-hidden group hover:border-[var(--accent-violet-light)]/30"
               style={{
-                background: "var(--bg-glass-bright)",
-                border: "1px solid var(--border-bright)",
-                backdropFilter: "blur(12px)",
+                background: isDarkMode
+                  ? "rgba(17, 24, 39, 0.2)"
+                  : "rgba(255, 255, 255, 0.2)",
+                borderColor: isDarkMode
+                  ? "rgba(255, 255, 255, 0.06)"
+                  : "rgba(99, 102, 241, 0.1)",
               }}
-              className="h-full flex items-center gap-4 px-5 py-4 rounded-3xl transition-all hover:scale-[1.02] duration-300"
             >
-              <img
-                src="/images/logo2.png"
-                alt="شعار النظام"
-                className="h-24 md:h-28 object-contain drop-shadow-[0_0_15px_rgba(99,102,241,0.2)]"
-              />
-              <div className="flex flex-col justify-center select-none text-right">
+              {/* Animated glowing backdrop pattern inside the widget */}
+              {/* <div className="absolute -top-12 -left-12 w-24 h-24 rounded-full bg-[var(--accent-violet)] opacity-[0.08] blur-xl group-hover:scale-150 transition-transform duration-700 pointer-events-none" /> */}
+
+              {/* Sleek Logo Showcase */}
+              <div
+                className="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden flex items-center justify-center border transition-all duration-500 group-hover:scale-105 group-hover:rotate-3 flex-shrink-0 relative z-10"
+                style={{
+                  background: isDarkMode ? "rgba(31, 41, 55, 0.4)" : "#ffffff",
+                  borderColor: isDarkMode
+                    ? "rgba(255, 255, 255, 0.08)"
+                    : "rgba(99, 102, 241, 0.08)",
+                  // boxShadow: "0 8px 24px rgba(0,0,0,0.06)",
+                }}
+              >
+                <img
+                  src="/images/logo1.png"
+                  alt="شعار النظام"
+                  className="h-[80%] w-[80%] object-contain dark-invert"
+                />
+              </div>
+
+              {/* Status Info Column */}
+              <div className="flex-1 flex flex-col justify-center select-none text-right relative z-10">
                 <span
                   style={{ color: "var(--accent-violet-light)" }}
-                  className="text-[10px] md:text-[11px] font-bold uppercase tracking-wider mb-1"
+                  className="text-[10px] md:text-[11px] font-black uppercase tracking-widest mb-1.5"
                 >
-                  نظام الإدارة الرياضي
+                  محرك إدارة الصالة
                 </span>
+
                 <h2
                   style={{ color: "var(--hero-text-title)" }}
-                  className="text-lg md:text-xl font-black leading-none"
+                  className="text-xl md:text-2xl font-black leading-tight tracking-tight mb-2"
                 >
                   نظام الخشن
                 </h2>
-                <span
-                  style={{ color: "var(--hero-text-secondary)", opacity: 0.6 }}
-                  className="text-[9px] mt-1.5 font-semibold"
-                >
-                  الإصدار 1.0.0
-                </span>
+
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    متصل وجاهز
+                  </span>
+
+                  <span className="inline-block px-2 py-0.5 text-[9px] font-bold rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                    v1.0.0
+                  </span>
+                </div>
               </div>
             </div>
           </div>
