@@ -32,6 +32,22 @@ const ToggleIcon = ({ collapsed }) => (
   </svg>
 );
 
+const ColorIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 100 100"
+  >
+    <path d="M0 0h100v100H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M44.55 10.521C18.234 10.521 0 31.574 0 42.101c0 10.525 5.263 18.42 15.79 18.42s15.789 2.631 15.789 10.526c0 10.527 7.895 18.421 18.42 18.421c34.211 0 50-18.42 50-36.842c0-31.579-23.87-42.105-55.449-42.105m-7.024 10.526a6.58 6.58 0 1 1 0 13.159a6.58 6.58 0 0 1 0-13.159m21.053 0a6.58 6.58 0 1 1 0 13.159a6.58 6.58 0 0 1 0-13.159M77.63 31.574a6.579 6.579 0 1 1 0 13.157a6.579 6.579 0 0 1 0-13.157m-58.526 1.263a6.58 6.58 0 1 1 0 13.158a6.58 6.58 0 0 1 0-13.158M54 63.152a7.895 7.895 0 0 1 7.895 7.895c0 4.36-5.535 7.895-9.895 7.895a7.895 7.895 0 0 1-7.895-7.895c0-4.36 5.535-7.895 9.895-7.895"
+      color="currentColor"
+    />
+  </svg>
+);
+
 const GymIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -262,7 +278,7 @@ const HeaderPattern = ({ isDarkMode }) => (
 export default function Header({ mobileOnly, desktopOnly }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { toggleTheme, isDarkMode, sidebarCollapsed, toggleSidebar } =
+  const { toggleTheme, isDarkMode, sidebarCollapsed, toggleSidebar, setColorPickerOpen } =
     useTheme();
   const [gymInfo, setGymInfo] = useState({
     name: "الخشن",
@@ -366,17 +382,30 @@ export default function Header({ mobileOnly, desktopOnly }) {
             </span>
           </div>
 
-          <button
-            onClick={toggleTheme}
-            style={{
-              background: "var(--bg-card)",
-              border: "1px solid var(--border-color)",
-              color: "var(--text-secondary)",
-            }}
-            className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all relative z-10"
-          >
-            {isDarkMode ? <SunIcon /> : <MoonIcon />}
-          </button>
+          <div className="flex items-center gap-2 relative z-10">
+            <button
+              onClick={() => setColorPickerOpen(true)}
+              style={{
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-color)",
+                color: "var(--text-secondary)",
+              }}
+              className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+            >
+              <ColorIcon />
+            </button>
+            <button
+              onClick={toggleTheme}
+              style={{
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-color)",
+                color: "var(--accent-violet)",
+              }}
+              className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+            >
+              {isDarkMode ? <SunIcon /> : <MoonIcon />}
+            </button>
+          </div>
         </header>
 
         {/* ── Mobile Floating Bottom Bar ── */}
@@ -459,7 +488,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
               style={{
                 background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
-                color: "var(--text-secondary)",
+                color: "var(--accent-violet)",
               }}
               className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
@@ -530,12 +559,26 @@ export default function Header({ mobileOnly, desktopOnly }) {
               style={{
                 background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
-                color: "var(--text-secondary)",
+                color: "var(--accent-violet)",
               }}
               className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
               {isShopAdmin ? <GymIcon /> : <ShopIcon />}
             </Link>
+          </Tooltip>
+
+          <Tooltip title="تغيير الألوان" placement="bottom">
+            <button
+              onClick={() => setColorPickerOpen(true)}
+              style={{
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-color)",
+                color: "var(--accent-violet)",
+              }}
+              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+            >
+              <ColorIcon />
+            </button>
           </Tooltip>
 
           <Tooltip title="تغيير المظهر" placement="bottom">
@@ -544,7 +587,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
               style={{
                 background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
-                color: "var(--text-secondary)",
+                color: "var(--accent-violet)",
               }}
               className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
@@ -585,7 +628,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
               style={{
                 background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
-                color: "var(--text-secondary)",
+                color: "var(--accent-violet)",
               }}
               className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
@@ -635,6 +678,21 @@ export default function Header({ mobileOnly, desktopOnly }) {
               background: "var(--border-color)",
             }}
           />
+
+          {/* Color Theme Selector */}
+          <Tooltip title="تغيير الألوان" placement="bottom">
+            <button
+              onClick={() => setColorPickerOpen(true)}
+              style={{
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-color)",
+                color: "var(--accent-violet)",
+              }}
+              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+            >
+              <ColorIcon />
+            </button>
+          </Tooltip>
 
           {/* Theme Quick Action Toggle */}
           <Tooltip title="تغيير المظهر" placement="bottom">
@@ -695,17 +753,30 @@ export default function Header({ mobileOnly, desktopOnly }) {
           </span>
         </div>
 
-        <button
-          onClick={toggleTheme}
-          style={{
-            background: "var(--bg-card)",
-            border: "1px solid var(--border-color)",
-            color: "var(--text-secondary)",
-          }}
-          className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all relative z-10"
-        >
-          {isDarkMode ? <SunIcon /> : <MoonIcon />}
-        </button>
+        <div className="flex items-center gap-2 relative z-10">
+          <button
+            onClick={() => setColorPickerOpen(true)}
+            style={{
+              background: "var(--bg-card)",
+              border: "1px solid var(--border-color)",
+              color: "var(--text-secondary)",
+            }}
+            className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+          >
+            <ColorIcon />
+          </button>
+          <button
+            onClick={toggleTheme}
+            style={{
+              background: "var(--bg-card)",
+              border: "1px solid var(--border-color)",
+              color: "var(--text-secondary)",
+            }}
+            className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+          >
+            {isDarkMode ? <SunIcon /> : <MoonIcon />}
+          </button>
+        </div>
       </header>
 
       {/* ── Mobile Floating Bottom Bar ── */}

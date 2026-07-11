@@ -714,8 +714,8 @@ export default function Sidebar() {
                     isActive
                       ? {
                           background:
-                            "linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%)",
-                          // border: "0.5px solid var(--border-bright)",
+                            "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)",
+                          // border: "1.5px solid var(--border-bright)",
                           color: "var(--accent-violet-light)",
                           // boxShadow: "0 2px 16px rgba(99, 102, 241, 0.1)",
                         }
@@ -794,8 +794,8 @@ export default function Sidebar() {
                 <button
                   onClick={toggleTheme}
                   style={{
-                    background: "rgba(139, 92, 246, 0.06)",
-                    border: "1px solid var(--border-color)",
+                    background: "var(--avatar-bg)",
+                    border: "1px solid var(--border-bright)",
                     color: "var(--text-secondary)",
                     borderRadius: "14px",
                     width: "100%",
@@ -845,8 +845,8 @@ export default function Sidebar() {
               <button
                 onClick={toggleTheme}
                 style={{
-                  background: "rgba(139, 92, 246, 0.06)",
-                  border: "1px solid var(--border-color)",
+                  background: "var(--avatar-bg)",
+                  border: "1px solid var(--border-bright)",
                   color: "var(--text-secondary)",
                   borderRadius: "14px",
                   flex: 1,

@@ -238,7 +238,14 @@ function MiniBar({ percent, color, theme }) {
 
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
 export default function Dashboard() {
-  const { theme, isDarkMode } = useTheme();
+  const { theme, isDarkMode, colorTheme, themes } = useTheme();
+  const currentTheme = themes[colorTheme] || themes.indigo;
+  const waveColors = currentTheme.waveColors || {
+    light: { primary: "#4f46e5", secondary: "#6366f1" },
+    dark: { primary: "#5f55fa", secondary: "#818cf8" }
+  };
+  const accentColor = isDarkMode ? waveColors.dark.primary : waveColors.light.primary;
+  const secondAccentColor = isDarkMode ? waveColors.dark.secondary : waveColors.light.secondary;
   const [gym, setGym] = useState(null);
   const [stats, setStats] = useState(null);
   const [members, setMembers] = useState([]);
@@ -310,23 +317,21 @@ export default function Dashboard() {
       <div
         className="relative overflow-hidden rounded-3xl p-8 md:p-10"
         style={{
-          background: isDarkMode
-            ? "linear-gradient(135deg, #111827 0%, #171c2c 100%)"
-            : "linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%)",
-          border: "1px solid var(--hero-border)",
-          boxShadow: "var(--hero-shadow)",
+          background: "var(--hero-bg)",
+          border: "1px solid var(--border-color)",
+          // boxShadow: "var(--hero-shadow)",
         }}
       >
         {/* Background Magic Rings Animation */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <MagicRings
-            color={isDarkMode ? "#6366f1" : "#6366f1"}
-            colorTwo={isDarkMode ? "#c7d2fe" : "#cbd5e1"}
-            opacity={isDarkMode ? 0.35 : 0.18}
+            color={accentColor}
+            colorTwo={secondAccentColor}
+            opacity={isDarkMode ? 0.35 : 0.32}
             speed={0.3}
             ringCount={8}
             attenuation={6.5}
-            lineThickness={1.2}
+            lineThickness={2.4}
             baseRadius={0.45}
             radiusStep={0.15}
             scaleRate={0.12}
@@ -395,7 +400,7 @@ export default function Dashboard() {
           {/* Left Side: Out-of-the-box futuristic Control Widget */}
           <div className="flex items-center lg:w-[380px] flex-shrink-0">
             <div
-              className="w-full flex items-center gap-5 p-5 rounded-2xl transition-all duration-300 border backdrop-blur-md relative overflow-hidden group hover:border-[var(--accent-violet-light)]/30"
+              className="w-full flex items-center gap-5 p-5 rounded-2xl transition-all duration-300 border backdrop-blur-[1px] relative overflow-hidden group hover:border-[var(--accent-violet-light)]/30"
               style={{
                 background: isDarkMode
                   ? "rgba(17, 24, 39, 0.2)"

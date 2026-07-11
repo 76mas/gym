@@ -24,9 +24,9 @@ export default function HomeLoading() {
     <div className="flex flex-col gap-8 w-full max-w-7xl mx-auto pb-16 select-none">
       {/* ── Hero Banner Skeleton ─────────────────────────────────────────── */}
       <div
-        className="hero-gradient relative overflow-hidden rounded-3xl p-8 md:p-10"
+        className="hero-gradient lg:h-[300px] relative overflow-hidden rounded-3xl p-8 md:p-10"
         style={{
-          border: "1px solid var(--hero-border)",
+          border: "1px solid var(--border-color)",
           boxShadow: "var(--hero-shadow)",
         }}
       >
