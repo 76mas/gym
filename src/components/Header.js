@@ -521,8 +521,8 @@ export default function Header({ mobileOnly, desktopOnly }) {
             <span
               className="pulse-dot w-2 h-2 rounded-full flex-shrink-0"
               style={{
-                background: "#10b981",
-                boxShadow: "0 0 6px rgba(16,185,129,0.6)",
+                background: "var(--accent-violet)",
+                boxShadow: "0 0 6px var(--accent-violet-light)",
               }}
             />
             <span

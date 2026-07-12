@@ -340,27 +340,57 @@ export default function DashboardPage() {
             مرحباً بك مجدداً، إليك ملخص لأداء المتجر.
           </Text>
         </div>
-        <Button
-          // icon={<StoreShortcutIcon />}
-          // onClick={fetchStats}
-
-          loading={loading}
-          style={{ borderRadius: 10, height: 40 }}
+        <a
+          href={getStoreUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            height: "42px",
+            padding: "0 16px",
+            borderRadius: "12px",
+            background: "var(--bg-card)", // Restored solid card background
+            border: "1px solid var(--border-color)",
+            color: "var(--text-primary)",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "10px",
+            fontWeight: "700",
+            fontSize: "14px",
+            textDecoration: "none",
+            transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+            position: "relative",
+          }}
+          className="group hover:border-[var(--accent-violet-light)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent-violet-light)] active:scale-98 select-none"
         >
-          <a
-            href={getStoreUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ textDecoration: "none", color: "inherit" }}
-            className="flex gap-4"
+          {/* Live pulsing status dot */}
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-violet)] opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent-violet)]"></span>
+          </span>
+
+          <span className="tracking-wide">معاينة المتجر</span>
+
+          {/* Software Badge Detail (Theme Color) */}
+          <span className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md bg-[var(--accent-violet)]/12 text-[var(--accent-violet-light)] tracking-widest border border-[var(--accent-violet)]/20 transition-colors duration-200 group-hover:bg-[var(--accent-violet)]/20 group-hover:border-[var(--accent-violet)]/45">
+            LIVE
+          </span>
+
+          {/* Clean external link icon (diagonal arrow) */}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent-violet-light)] group-hover:translate-x-[2px] group-hover:-translate-y-[2px] transition-all duration-200"
           >
-            {/* {!isMobile && "تحديث"} */}
-            <StoreShortcutIcon />
-            <span className="text-[15.5px] font-extrabold tracking-wide">
-              معاينة المتجر
-            </span>
-          </a>
-        </Button>
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
       </div>
 
       {/* ── Store Overview Hero Card ── */}
@@ -400,9 +430,9 @@ export default function DashboardPage() {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <span
-                  className="pulse-dot w-2.5 h-2.5 rounded-full inline-block bg-indigo-500"
+                  className="pulse-dot w-2.5 h-2.5 rounded-full inline-block bg-[var(--accent-violet)]"
                   style={{
-                    boxShadow: "0 0 10px rgba(99, 102, 241, 0.8)",
+                    boxShadow: "0 0 10px var(--accent-violet-light)",
                   }}
                 />
                 <span
@@ -627,6 +657,10 @@ export default function DashboardPage() {
             extra={
               <Button
                 type="link"
+                style={{
+                  color: "var(--accent-violet)",
+                  fontWeight: "bold",
+                }}
                 onClick={() => router.push("/shopadmin/ordders")}
               >
                 عرض الكل
