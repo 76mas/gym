@@ -370,7 +370,7 @@ function DaysLeftBadge({ days }) {
     color = "#ef4444";
     bg = "rgba(239,68,68,0.1)";
     border = "rgba(239,68,68,0.2)";
-    text = `منتهي منذ ${Math.abs(days)} يوم`;
+    text = `${Math.abs(days) >= 100 ? " منذ 99+ " : Math.abs(days)} يوم`;
   } else if (days <= 7) {
     color = "var(--accent-amber)";
     bg = "rgba(251,146,60,0.1)";
@@ -549,13 +549,20 @@ function AlertCard({
       >
         {members.length === 0 ? (
           <div className="flex flex-col items-center justify-center flex-1 py-8">
+            <img
+              src="https://3mh43jqkxu.ucarecd.net/327102e4-2f64-4e3c-892a-23edbbf6b281/-/preview/992x1000/"
+              alt="No Members"
+              className="w-60 dark:invert absolute bottom-7 opacity-30  "
+            />
+
             <p
               style={{
                 color: "var(--text-muted)",
-                fontSize: "12px",
+                fontSize: "15px",
                 textAlign: "center",
                 fontWeight: "600",
               }}
+              className="absolute bottom-5 "
             >
               لا يوجد لاعبون حالياً
             </p>
@@ -980,7 +987,7 @@ export default function MembersPage() {
           }}
           style={{
             background: "var(--accent-violet)",
-            color: "white",
+            // color: "white",
             border: "none",
             // boxShadow: "0 4px 20px rgba(124,58,237,0.4)",
             padding: "10px 20px",
@@ -995,6 +1002,7 @@ export default function MembersPage() {
           }}
           onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.88")}
           onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+          className="text-[var(--accent-text-solid)]"
         >
           <PlusIcon />
           إضافة لاعب جديد

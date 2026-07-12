@@ -242,10 +242,14 @@ export default function Dashboard() {
   const currentTheme = themes[colorTheme] || themes.indigo;
   const waveColors = currentTheme.waveColors || {
     light: { primary: "#4f46e5", secondary: "#6366f1" },
-    dark: { primary: "#5f55fa", secondary: "#818cf8" }
+    dark: { primary: "#5f55fa", secondary: "#818cf8" },
   };
-  const accentColor = isDarkMode ? waveColors.dark.primary : waveColors.light.primary;
-  const secondAccentColor = isDarkMode ? waveColors.dark.secondary : waveColors.light.secondary;
+  const accentColor = isDarkMode
+    ? waveColors.dark.primary
+    : waveColors.light.primary;
+  const secondAccentColor = isDarkMode
+    ? waveColors.dark.secondary
+    : waveColors.light.secondary;
   const [gym, setGym] = useState(null);
   const [stats, setStats] = useState(null);
   const [members, setMembers] = useState([]);
@@ -386,13 +390,15 @@ export default function Dashboard() {
             <div className="mt-6 flex flex-wrap gap-3">
               <button
                 onClick={() => setEditOpen(true)}
-                className="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
                 style={{
-                  background:
-                    "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
+                  background: "var(--accent-violet)",
+                  border: "none",
+                  // boxShadow: "0 4px 16px rgba(124,58,237,0.35)",
                 }}
+                className="flex text-[var(--accent-text-solid)] items-center cursor-pointer active:scale-95  transition-all duration-300 ease-linear gap-2 px-4 py-2 rounded-2xl text-md font-bold hover:opacity-90 hover:bg-[#685778]"
               >
-                + تسجيل مشترك جديد
+                <PlusIcon />
+                إضافة لاعب
               </button>
             </div>
           </div>
@@ -528,11 +534,10 @@ export default function Dashboard() {
               onClick={() => setEditOpen(true)}
               style={{
                 background: "var(--accent-violet)",
-                color: "white",
                 border: "none",
                 // boxShadow: "0 4px 16px rgba(124,58,237,0.35)",
               }}
-              className="flex items-center cursor-pointer active:scale-95  transition-all duration-300 ease-linear gap-2 px-4 py-2 rounded-2xl text-md font-bold hover:opacity-90 hover:bg-[#685778]"
+              className="flex text-[var(--accent-text-solid)] items-center cursor-pointer active:scale-95  transition-all duration-300 ease-linear gap-2 px-4 py-2 rounded-2xl text-md font-bold hover:opacity-90 hover:bg-[#685778]"
             >
               <PlusIcon />
               إضافة لاعب

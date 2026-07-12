@@ -39,11 +39,7 @@ export default function ConfirmModal({
       cancelText={cancelText}
       width={400}
       okButtonProps={{
-        danger: true,
-        style: {
-          background: "linear-gradient(135deg, #ef4444, #f87171)",
-          boxShadow: "0 4px 20px rgba(239, 68, 68, 0.35)",
-        },
+        className: "confirm-delete-btn",
       }}
       title={null} // We will render a custom centered header
     >
@@ -51,7 +47,7 @@ export default function ConfirmModal({
         <div className="p-3 bg-red-500/10 rounded-full border border-red-500/20">
           <WarningIcon />
         </div>
-        
+
         <div>
           <h3 className="text-[17px] font-black text-[var(--text-primary)] mb-1">
             {title}

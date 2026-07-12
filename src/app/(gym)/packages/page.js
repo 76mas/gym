@@ -457,7 +457,7 @@ export default function PackagesPage() {
           }}
           style={{
             background: "var(--accent-violet)",
-            color: "white",
+            color: "var(--accent-text-solid)",
             border: "none",
             // boxShadow: "0 4px 20px rgba(124,58,237,0.4)",
             padding: "10px 20px",

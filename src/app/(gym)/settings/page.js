@@ -472,11 +472,10 @@ export default function SettingsPage() {
           disabled={isSaving || logoUploading || coverUploading}
           style={{
             background: "var(--accent-violet)",
-            color: "white",
             // boxShadow: "0 6px 20px rgba(124, 58, 237, 0.35)",
             opacity: isSaving || logoUploading || coverUploading ? 0.7 : 1,
           }}
-          className="w-full md:w-auto justify-center px-8 py-3 rounded-2xl text-[14px] font-black cursor-pointer hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 select-none"
+          className="w-full md:w-auto justify-center px-8 py-3 text-[var(--accent-text-solid)] rounded-2xl text-[14px] font-black cursor-pointer hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 select-none"
         >
           {isSaving ? (
             <>
@@ -516,7 +515,7 @@ export default function SettingsPage() {
                     ? {
                         background: "var(--accent-violet)",
                         // border: "1px solid rgba(124,58,237,0.3)",
-                        color: "white",
+                        // color: "white",
                       }
                     : {
                         background: "transparent",
@@ -524,11 +523,13 @@ export default function SettingsPage() {
                         color: "var(--text-secondary)",
                       }
                 }
-                className="flex-shrink-0 lg:w-full flex items-center justify-center lg:justify-start gap-2 sm:gap-3 px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-[13.5px] sm:text-[15px] font-bold transition-all text-right cursor-pointer"
+                className="flex-shrink-0 text-[var(--accent-text-solid)] lg:w-full flex items-center justify-center lg:justify-start gap-2 sm:gap-3 px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-[13.5px] sm:text-[15px] font-bold transition-all text-right cursor-pointer"
               >
                 <span
                   className={
-                    isActive ? "text-white" : "text-[var(--text-muted)]"
+                    isActive
+                      ? "text-[var(--accent-text-solid)]"
+                      : "text-[var(--text-muted)]"
                   }
                 >
                   {tab.icon}

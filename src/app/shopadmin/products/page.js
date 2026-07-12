@@ -46,6 +46,32 @@ import ProductsForm from "./productsForm";
 
 const { Title, Text } = Typography;
 
+const AddprodctIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="none">
+      <path
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.5"
+        d="m11 12l8.073-4.625M11 12L6.963 9.688M11 12v2.281m8.073-6.906a3.17 3.17 0 0 0-1.165-1.156L15.25 4.696m3.823 2.679c.275.472.427 1.015.427 1.58v1.608M2.926 7.374a3.14 3.14 0 0 0-.426 1.58v6.09c0 1.13.607 2.172 1.592 2.736l5.316 3.046A3.2 3.2 0 0 0 11 21.25M2.926 7.375a3.17 3.17 0 0 1 1.166-1.156l5.316-3.046a3.2 3.2 0 0 1 3.184 0l2.658 1.523M2.926 7.375l4.037 2.313m0 0l8.287-4.992"
+      />
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M17.5 23a5.5 5.5 0 1 0 0-11a5.5 5.5 0 0 0 0 11m0-8.993a.5.5 0 0 1 .5.5V17h2.493a.5.5 0 1 1 0 1H18v2.493a.5.5 0 1 1-1 0V18h-2.493a.5.5 0 1 1 0-1H17v-2.493a.5.5 0 0 1 .5-.5"
+        clipRule="evenodd"
+      />
+    </g>
+  </svg>
+);
+
 // ─── الصفحة الرئيسية ─────────────────────────────────────
 const ProductPage = () => {
   const [products, setProducts] = useState([]);
@@ -68,21 +94,24 @@ const ProductPage = () => {
   }, []);
 
   // ─── جلب المنتجات فقط ───────────────────────────────────
-  const fetchProductsData = useCallback(async (search, catId, isInitial = false) => {
-    if (isInitial) {
-      setInitialLoading(true);
-    } else {
-      setLoading(true);
-    }
-    const res = await getProducts(search, catId);
-    if (res.success) {
-      setProducts(res.data.map((p) => ({ ...p, key: p.id })));
-    } else {
-      message.error(res.message || "فشل جلب المنتجات");
-    }
-    setInitialLoading(false);
-    setLoading(false);
-  }, []);
+  const fetchProductsData = useCallback(
+    async (search, catId, isInitial = false) => {
+      if (isInitial) {
+        setInitialLoading(true);
+      } else {
+        setLoading(true);
+      }
+      const res = await getProducts(search, catId);
+      if (res.success) {
+        setProducts(res.data.map((p) => ({ ...p, key: p.id })));
+      } else {
+        message.error(res.message || "فشل جلب المنتجات");
+      }
+      setInitialLoading(false);
+      setLoading(false);
+    },
+    []
+  );
 
   // ─── جلب كل البيانات لأول مرة ───────────────────────────
   const fetchAll = async () => {
@@ -315,19 +344,34 @@ const ProductPage = () => {
   }
 
   return (
-    <div style={{ padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0", direction: "rtl" }}>
+    <div
+      style={{
+        padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0",
+        direction: "rtl",
+      }}
+    >
       {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24, gap: 16 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 24,
+          gap: 16,
+        }}
+      >
         <div>
-          <Title level={2} style={{ margin: 0, fontSize: isMobile ? "1.5rem" : "1.8rem" }}>
+          <Title
+            level={2}
+            style={{ margin: 0, fontSize: isMobile ? "1.5rem" : "1.8rem" }}
+          >
             المنتجات
           </Title>
           <Text type="secondary">إدارة منتجات المتجر وتحديث تفاصيلها</Text>
         </div>
         <Button
           type="primary"
-          icon={<PlusOutlined />}
-          size="large"
+          icon={<AddprodctIcon />}
           onClick={openAdd}
           style={{
             borderRadius: 10,
@@ -336,6 +380,7 @@ const ProductPage = () => {
             width: "auto",
           }}
           block={false}
+          className="font-bold! text-[15px]!"
         >
           {isMobile ? "إضافة" : "إضافة منتج جديد"}
         </Button>
@@ -362,7 +407,11 @@ const ProductPage = () => {
           }}
           onPressEnter={() => fetchProductsData(searchText, categoryFilter)}
           allowClear
-          prefix={<SearchOutlined style={{ color: "var(--text-secondary)", marginLeft: 6 }} />}
+          prefix={
+            <SearchOutlined
+              style={{ color: "var(--text-secondary)", marginLeft: 6 }}
+            />
+          }
           style={{
             flex: 1,
             borderRadius: 10,
@@ -542,7 +591,9 @@ const ProductPage = () => {
                   variant="borderless"
                   style={{ textAlign: "center", padding: 40, borderRadius: 16 }}
                 >
-                  <Text type="secondary">لا توجد منتجات تطابق معايير التصفية</Text>
+                  <Text type="secondary">
+                    لا توجد منتجات تطابق معايير التصفية
+                  </Text>
                 </Card>
               </Col>
             )}

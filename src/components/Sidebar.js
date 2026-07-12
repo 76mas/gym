@@ -622,11 +622,15 @@ export default function Sidebar() {
           className={`flex items-center  scrollbar-hide gap-3 mb-6 ${sidebarCollapsed ? "justify-center" : ""}`}
         >
           <div
-            style={
-              {
-                // boxShadow: "0 0 24px rgba(99, 102, 241, 0.4)",
-              }
-            }
+            style={{
+              background:
+                "linear-gradient(135deg, var(--accent-violet), var(--accent-violet-light))",
+              color: "white",
+              fontWeight: "bold",
+              fontSize: "11px",
+              flexShrink: 0,
+              border: "2px solid var(--border-bright)",
+            }}
             className="w-10 h-10 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0"
           >
             {gymInfo.logoUrl ? (
@@ -903,7 +907,7 @@ export default function Sidebar() {
 
         {/* ── User Profile ── */}
         <div
-          className={`flex items-center gap-3 ${sidebarCollapsed ? "justify-center" : ""}`}
+          className={`flex items-center  gap-3 ${sidebarCollapsed ? "justify-center" : ""}`}
         >
           {sidebarCollapsed ? (
             <Tooltip
@@ -938,9 +942,13 @@ export default function Sidebar() {
                 src={gymInfo.logoUrl}
                 size="sm"
                 style={{
+                  background:
+                    "linear-gradient(135deg, var(--accent-violet), var(--accent-violet-light))",
+                  color: "white",
                   fontWeight: "bold",
                   fontSize: "11px",
                   flexShrink: 0,
+                  border: "2px solid var(--border-bright)",
                 }}
               >
                 {gymInfo.managerName

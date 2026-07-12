@@ -29,6 +29,7 @@ const defaultLightVars = {
   "--hero-text-title": "var(--text-primary)",
   "--hero-text-desc": "var(--text-secondary)",
   "--hero-orb-1": "transparent",
+  "--accent-text-solid": "#ffffff", // لون النص داخل الأزرار الصلبة ذات اللون الأساسي (افتراضياً أبيض)
 };
 
 // === توثيق متغيرات الوضع المظلم (Dark Mode Variables Documentation) ===
@@ -48,6 +49,7 @@ const defaultDarkVars = {
   // Default dark hero text variables
   "--hero-text-title": "#ffffff",
   "--hero-text-desc": "#9ca3af",
+  "--accent-text-solid": "#ffffff", // لون النص داخل الأزرار الصلبة بالوضع الداكن (افتراضياً أبيض)
 };
 
 export const themesData = {
@@ -107,6 +109,7 @@ export const themesData = {
       "--avatar-border": "rgba(187, 255, 0, 0.25)",
       "--avatar-text": "#5c7e00", // لون نص داكن وواضح ومريح للعين على الخلفيات الفاتحة
       "--hero-text-secondary": "#bbff00",
+      "--accent-text-solid": "#070900", // نص أسود للأزرار الصلبة لأن الخلفية فسفورية ساطعة
     },
     darkVars: {
       ...defaultDarkVars,
@@ -122,6 +125,7 @@ export const themesData = {
       "--hero-text-secondary": "#d4ff4d",
       "--hero-orb-1":
         "radial-gradient(circle, rgba(187, 255, 0, 0.15) 0%, transparent 70%)",
+      "--accent-text-solid": "#070900", // نص أسود للأزرار الصلبة حتى بالوضع الداكن
     },
   },
   "blood-red": {
@@ -361,6 +365,7 @@ export function ThemeProvider({ children }) {
             colorPrimary: primaryColor,
             borderRadius: 14,
             fontFamily: "inherit",
+            colorTextLightSolid: colorTheme === "lime" ? "#000000" : "#ffffff",
           },
           components: {
             Card: {
@@ -413,6 +418,13 @@ export function ThemeProvider({ children }) {
               colorPrimary: primaryColor,
               colorText: textColor,
               colorPrimaryHover: primaryColor,
+            },
+            Tooltip: {
+              colorTextLightSolid: "#ffffff",
+            },
+            Message: {
+              contentBg: modalBg,
+              contentColor: textColor,
             },
           },
         }}

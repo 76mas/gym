@@ -278,8 +278,13 @@ const HeaderPattern = ({ isDarkMode }) => (
 export default function Header({ mobileOnly, desktopOnly }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { toggleTheme, isDarkMode, sidebarCollapsed, toggleSidebar, setColorPickerOpen } =
-    useTheme();
+  const {
+    toggleTheme,
+    isDarkMode,
+    sidebarCollapsed,
+    toggleSidebar,
+    setColorPickerOpen,
+  } = useTheme();
   const [gymInfo, setGymInfo] = useState({
     name: "الخشن",
     logoUrl: "/images/logo.png",
@@ -488,7 +493,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
               style={{
                 background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
-                color: "var(--accent-violet)",
+                color: "var(--text-muted)",
               }}
               className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
@@ -498,7 +503,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
 
           <div className="flex flex-col">
             <span
-              style={{ color: "var(--text-muted)" }}
+              style={{ color: "var(--accent-violet)" }}
               className="text-[11px] font-bold"
             >
               لوحة التحكم / {pageTitle}
@@ -513,7 +518,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
         </div>
 
         <div className="flex flex-col transition-all duration-300 items-center relative z-10">
-          <h1 className="font-bold text-2xl">
+          <h1 className="font-bold text-2xl dark:text-[var(--accent-violet)] text-[var(--accent-blue-light)]">
             {isShopAdmin ? "المتجر" : "الصالة"}
           </h1>
           <span
@@ -559,7 +564,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
               style={{
                 background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
-                color: "var(--accent-violet)",
+                color: "var(--text-muted)",
               }}
               className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
@@ -573,7 +578,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
               style={{
                 background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
-                color: "var(--accent-violet)",
+                color: "var(--text-muted)",
               }}
               className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
@@ -587,7 +592,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
               style={{
                 background: "var(--bg-card)",
                 border: "1px solid var(--border-color)",
-                color: "var(--accent-violet)",
+                color: "var(--text-muted)",
               }}
               className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >

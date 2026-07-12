@@ -5,7 +5,7 @@ import { Modal as AntdModal } from "antd";
 
 import { useTheme } from "@/components/ThemeProvider";
 
-export default function Modal({ className = "", styles = {}, ...props }) {
+export default function Modal({ className = "", styles = {}, closable = false, ...props }) {
   const { isDarkMode } = useTheme();
 
   const mergedStyles = {
@@ -49,6 +49,7 @@ export default function Modal({ className = "", styles = {}, ...props }) {
       className={`gym-modal ${className}`}
       centered
       styles={mergedStyles}
+      closable={closable}
       {...props}
     />
   );

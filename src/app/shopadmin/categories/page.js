@@ -39,8 +39,46 @@ const categoryImages = [
   "https://i.pinimg.com/1200x/bf/9c/41/bf9c418920f53189bf459dfc56a95aae.jpg",
   "https://i.pinimg.com/736x/22/bf/07/22bf07b2234d277ccbab38f0d899ae0a.jpg",
   "https://i.pinimg.com/1200x/b8/52/ab/b852abb8eced0357f32df37465aa0108.jpg",
-  "https://i.pinimg.com/736x/56/23/7f/56237f72190e6cad45ee502ecd07d3a4.jpg"
+  "https://i.pinimg.com/736x/56/23/7f/56237f72190e6cad45ee502ecd07d3a4.jpg",
 ];
+
+const AddCategoryIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 80 80"
+  >
+    <path d="M0 0h80v80H0z" fill="none" />
+    <g fill="none">
+      <path
+        fill="currentColor"
+        fillOpacity=".25"
+        fillRule="evenodd"
+        d="M10 16a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6zm6-2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V16a2 2 0 0 0-2-2zm26 2a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H48a6 6 0 0 1-6-6zm6-2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V16a2 2 0 0 0-2-2zM16 42a6 6 0 0 0-6 6v16a6 6 0 0 0 6 6h16a6 6 0 0 0 6-6V48a6 6 0 0 0-6-6zm-2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z"
+        clipRule="evenodd"
+      />
+      <path
+        fill="currentColor"
+        fillOpacity=".25"
+        d="M41.871 56a2 2 0 0 1 2-2h10V44a2 2 0 1 1 4 0v10h10a2 2 0 1 1 0 4h-10v10a2 2 0 1 1-4 0V58h-10a2 2 0 0 1-2-2"
+      />
+      <path
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M10 16a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6zm6-2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V16a2 2 0 0 0-2-2zm26 2a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H48a6 6 0 0 1-6-6zm6-2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V16a2 2 0 0 0-2-2zM16 42a6 6 0 0 0-6 6v16a6 6 0 0 0 6 6h16a6 6 0 0 0 6-6V48a6 6 0 0 0-6-6zm-2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z"
+        clipRule="evenodd"
+      />
+      <path
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M41.871 56a2 2 0 0 1 2-2h10V44a2 2 0 1 1 4 0v10h10a2 2 0 1 1 0 4h-10v10a2 2 0 1 1-4 0V58h-10a2 2 0 0 1-2-2"
+      />
+    </g>
+  </svg>
+);
 
 const CategoriesPage = () => {
   const [categories, setCategories] = useState([]);
@@ -156,10 +194,7 @@ const CategoriesPage = () => {
             }}
             className="rounded-xl overflow-hidden"
           >
-            <img
-              src={categoryImages[index % categoryImages.length]}
-              alt=""
-            />
+            <img src={categoryImages[index % categoryImages.length]} alt="" />
           </div>
           <Text strong>{text}</Text>
         </Space>
@@ -247,8 +282,7 @@ const CategoriesPage = () => {
         </div>
         <Button
           type="primary"
-          icon={<PlusOutlined />}
-          size="large"
+          icon={<AddCategoryIcon />}
           onClick={openAdd}
           style={{
             borderRadius: 10,
@@ -257,6 +291,7 @@ const CategoriesPage = () => {
             width: "auto",
           }}
           block={false}
+          className="font-bold! text-[15px]!"
         >
           {isMobile ? "إضافة" : "إضافة فئة جديدة"}
         </Button>

@@ -18,8 +18,11 @@ export default function ThemeSelectorModal() {
   return (
     <Modal
       title={
-        <div className="text-right w-full">
-          <span className="text-[17px] font-black" style={{ color: "var(--text-primary)" }}>
+        <div className="text-center w-full">
+          <span
+            className="text-[17px] font-black"
+            style={{ color: "var(--text-primary)" }}
+          >
             اختر لون النظام الرياضي
           </span>
         </div>
@@ -43,12 +46,10 @@ export default function ThemeSelectorModal() {
                   onClick={() => setColorTheme(t.id)}
                   style={{
                     background: `linear-gradient(135deg, ${t.primary.light} 0%, ${t.primary.dark} 100%)`,
-                    boxShadow: isSelected
-                      ? `0 0 16px ${primaryColor}aa`
-                      : `0 4px 8px rgba(0, 0, 0, 0.15)`,
-                    border: isSelected
-                      ? `3px solid var(--text-primary)`
-                      : `2px solid rgba(255, 255, 255, 0.1)`,
+                    // boxShadow: isSelected
+                    //   ? `0 0 16px ${primaryColor}aa`
+                    //   : `0 4px 8px rgba(0, 0, 0, 0.15)`,
+                    border: isSelected ? `3px solid var(--text-primary)` : ``,
                   }}
                   className={`w-14 h-14 rounded-2xl cursor-pointer hover:scale-108 active:scale-95 transition-all duration-200 flex items-center justify-center`}
                 >
@@ -79,12 +80,14 @@ export default function ThemeSelectorModal() {
           <button
             onClick={() => setColorPickerOpen(false)}
             style={{
-              background: "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
-              boxShadow: "0 4px 15px rgba(99, 102, 241, 0.25)",
+              background:
+                "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
+
+              color: "var(--accent-text-solid)",
             }}
-            className="w-full py-2.5 rounded-xl text-white font-bold text-[13px] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+            className="w-[200px] py-2.5 rounded-2xl font-bold text-[13px] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
           >
-            تطبيق وحفظ
+            اغلاق
           </button>
         </div>
       </div>

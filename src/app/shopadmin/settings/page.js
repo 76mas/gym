@@ -28,6 +28,7 @@ import {
 } from "@ant-design/icons";
 import { getShopInfo, updateShopInfo, changeMyPassword } from "./action";
 import ShopSettingsLoading from "@/components/loadingpages/shopsettings";
+import { SaveIcon } from "../bannars/page";
 
 const { Title, Text } = Typography;
 
@@ -320,8 +321,7 @@ const SettingsPage = () => {
         </div>
         <Button
           type="primary"
-          icon={<SaveOutlined />}
-          size="large"
+          icon={<SaveIcon />}
           loading={saving}
           onClick={saveShopInfo}
           style={{
@@ -331,6 +331,7 @@ const SettingsPage = () => {
             width: "auto",
           }}
           block={false}
+          className="text-[15px]! font-bold!"
         >
           {isMobile ? "حفظ" : "حفظ التغييرات"}
         </Button>
@@ -351,16 +352,17 @@ const SettingsPage = () => {
         .settings-tabs .ant-tabs-tab {
           border-radius: 12px 12px 0 0 !important;
           border: 1px solid var(--border-color) !important;
+          border-bottom: 2px solid var(--accent-violet) !important;
           background: var(--bg-primary) !important;
           margin-left: 8px !important;
           transition: all 0.3s !important;
         }
         .settings-tabs .ant-tabs-tab-active {
-          background: var(--bg-card) !important;
+          background: var(--accent-violet) !important;
           border-bottom: 2px solid var(--accent-violet) !important;
         }
         .settings-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
-          color: var(--accent-violet) !important;
+          color: var(--bg-primary) !important;
         }
         .ant-form-item-label label {
           font-weight: 600 !important;

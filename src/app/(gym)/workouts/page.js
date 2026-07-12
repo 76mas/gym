@@ -51,17 +51,17 @@ const PlusIcon = () => (
 
 const EditIcon = () => (
   <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
   >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"
-    />
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="currentColor" fillRule="evenodd" clipRule="evenodd">
+      <path d="M20.746.392q-.407.235-.743.562a.3.3 0 0 0-.06.411c.24.321.502-.06 1.003-.24c.852-.331 2.066.832 2.066 1.303a2.25 2.25 0 0 1-.562 1.534c.09 0-2.005-1.584-2.597-2.176a.33.33 0 0 0-.471 0c-.401.411.29.642 2.467 2.748c-.321.471-.402.491-3.962 4.162a3.7 3.7 0 0 0-2.115-2.006A167 167 0 0 1 19 2.88a.3.3 0 0 0-.482-.352c-2.878 3.009-4.492 4.613-4.552 5.115c-.241 2.166-.402 3.168-.09 3.5c.601.651 3.008-.08 3.52-.402a68.5 68.5 0 0 0 6.196-7.02C25.017 1.426 22.37-.47 20.745.393m-3.95 9.397a6.3 6.3 0 0 1-2.006.521c0-1.725.19-2.437.11-2.467s.12-.2.24-.36l.161-.211a12.7 12.7 0 0 0 2.006 2.005q-.241.27-.511.512M5.724 11.433a.86.86 0 0 0-.201-1.173a.795.795 0 0 0-1.003 1.233c.381.432.843.331 1.204-.06M4.55 16.397c.341.421.813.321 1.164-.06a.863.863 0 0 0-.191-1.183a.792.792 0 0 0-.973 1.243m.1 4.613c.352.431.813.33 1.174-.06a.863.863 0 0 0-.2-1.174a.792.792 0 0 0-.973 1.234m-1.464-9.356a.85.85 0 0 0-.231-1.173a.794.794 0 1 0-1.003 1.233c.411.431.873.33 1.234-.06m-1.063 4.713c.35.431.812.33 1.173-.05a.87.87 0 0 0-.2-1.184a.793.793 0 0 0-.973 1.234m.11 4.643c.34.421.812.33 1.163-.06a.863.863 0 0 0-.19-1.183a.792.792 0 0 0-.973 1.243" />
+      <path d="M14.759 13.359c-.331 6.247-.371 8.303-.842 8.744a3.3 3.3 0 0 1-1.465.572c-.611.09-.511.06-8.112-.05c-.482 0-2.758.12-3.009-.402c-.42-.802-.38-3.138-.4-4.01q.42.027.842 0a38.7 38.7 0 0 0 7.681.36c1.163-.09 4.322-.24 4.593-.632c.14-.2.13-.36-.09-.491a5.7 5.7 0 0 0-1.635.09c-2.236 0-9.105-.12-11.332.06c-.1 0-.06.572-.17-6.658c0-1.244.16-1.224 0-1.394a.28.28 0 0 0-.351 0c-.27.2-.21.401-.461 10.379a8 8 0 0 0 .38 2.818c.562 1.173 2.728 1.073 4.012 1.073c7.39 0 7.732 0 8.554-.14a3.74 3.74 0 0 0 1.795-.953c.732-.873.591-3.109.742-9.306a.367.367 0 1 0-.732-.06M1.813 9.087a59.5 59.5 0 0 0 9.215-.281a.3.3 0 1 0 0-.592a33 33 0 0 0-4.622-.24c-1.936.06-4.483.4-4.593.41a.351.351 0 1 0 0 .703" />
+      <path d="M7.378 12.847c-1.003 0-4.924.06-5.274.13a.301.301 0 0 0-.16.572c.08 0 3.74.451 5.434.441c2.126 0 4.011-.2 5.435-.33a.34.34 0 0 0 0-.672s-4.522-.13-5.435-.14" />
+    </g>
   </svg>
 );
 
@@ -83,59 +83,18 @@ const TrashIcon = () => (
 
 const PrintIcon = () => (
   <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
   >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M6.72 13.897l-2.18-2.18a.75.75 0 010-1.06l4.24-4.24a.75.75 0 011.06 0l2.18 2.18m0 5.3l3.535 3.536m-3.535-3.536l3.536-3.535m0 0l2.18 2.18a.75.75 0 010 1.06l-4.24 4.24a.75.75 0 01-1.06 0l-2.18-2.18"
-    />
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M6.75 12h10.5M9 9h6M9 15h3"
-    />
-  </svg>
-);
-
-const UserIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-5 h-5"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"
-    />
-  </svg>
-);
-
-const PaletteIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M9.53 16.122a3 3 0 0 0-5.78 1.128 2.25 2.25 0 0 1-2.4 2.245 4.5 4.5 0 0 0 8.4-1.247 2.25 2.25 0 0 1 2.25-2.25H16.5a2.25 2.25 0 0 0 2.25-2.25v-.878a2.25 2.25 0 1 0-1.5-2.122v.878a3.75 3.75 0 0 1-3.75 3.75H9.53Z"
-    />
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M9 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM13.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM18 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"
-    />
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="currentColor" fillRule="evenodd" clipRule="evenodd">
+      <path d="M11.519 20.154c-.52 0-1.12-.1-1.76-.15c-.4-.01-.77-.01-1.18-.01q-1.038 0-2.06.19a.28.28 0 0 0-.26.32a.29.29 0 0 0 .32.26c.23 0 .87.2 1.7.31q.36 0 .75.06h.77a11 11 0 0 0 1.79-.25a.332.332 0 0 0-.07-.66zm-.95-2.45l-.76-.08h-.77a9.6 9.6 0 0 0-2.19.16a.29.29 0 0 0-.23.34a.3.3 0 0 0 .35.23c.23 0 .93.22 1.78.34q.631.09 1.27.09a3.6 3.6 0 0 0 2.3-.58a.33.33 0 0 0 0-.47c-.33-.34.07.14-1.75-.03m6.549-6.229a.294.294 0 0 0 .21-.55a2.17 2.17 0 0 0-2.26.22a1.42 1.42 0 0 0-.2 1.8a1.81 1.81 0 0 0 1.67.8a1.33 1.33 0 0 0 1.3-1.2a.34.34 0 1 0-.66-.12a.54.54 0 0 1-.49.39a.79.79 0 0 1-.83-.4c-.18-.31-.13-.54.08-.69a1.53 1.53 0 0 1 1.18-.25" />
+      <path d="M19.067 5.686c.64.06 1.22.11 1.74.18c2.48.3 1.9.33 2 1a24 24 0 0 1 0 4.069a9.8 9.8 0 0 1-.56 3.19a8.6 8.6 0 0 1-1.17 1.45q-.444.428-.93.809q.1-.691.08-1.39v-1.75q.099-1.274 0-2.55a2.17 2.17 0 0 0-.46-1.139a.3.3 0 0 0 .22-.08c.3-.15.59-.25.87-.41q.18-.105.34-.24t.29-.3q.335-.402.57-.87a.34.34 0 0 0-.53-.41c-.22.19-.49.31-.76.5a4 4 0 0 0-.49.39q-.378.417-.68.89a1.9 1.9 0 0 1-1.08.09a70 70 0 0 0-8.359-.34c-1.92 0-3.88.13-5.569.33a17.6 17.6 0 0 0-3.5.74c.32-.44.83-1 1.37-1.67c.36-.42.73-.85 1.08-1.23a3.9 3.9 0 0 1 1.16-1c.71-.19.87-.49.35-.92a3 3 0 0 0-.61 0a3.2 3.2 0 0 0-1.24.69a7 7 0 0 0-.89.91q-.365.432-.68.9Q.93 8.622.41 9.815s-.36 1.44-.36 1.48a10.8 10.8 0 0 0 .13 3q.096 1.094 0 2.189a1.74 1.74 0 0 0 .32 1.12a1.77 1.77 0 0 0 1.53.51h1a.3.3 0 0 0 0-.59h-1c-.75 0-1-.19-1.12-.58c-.13-.65.14-1.63 0-2.74a11 11 0 0 1-.08-2.34a2.6 2.6 0 0 1 .19-.8c0-.09.09-.18.17-.2a28.5 28.5 0 0 1 7.19-.869c3.22-.11 6.638-.07 8.788.06c.75 0 1.34.09 1.71.15l.25.05c.18.275.268.601.25.93q.058 1.044 0 2.09v1.75c0 .999 0 1.579-.32 1.919a4.3 4.3 0 0 1-1.89.77a.33.33 0 0 0-.23.41a.33.33 0 0 0 .41.23a9 9 0 0 0 4.18-2.18a9 9 0 0 0 1.46-1.57a7.3 7.3 0 0 0 .8-2.71q.176-1.328.2-2.669c.044-.974-.02-1.95-.19-2.91a1.36 1.36 0 0 0-.59-1a6 6 0 0 0-1.77-.29c-.61-.03-1.35-.03-2.16-.03c-.83.14-.75.39-.21.69" />
+      <path d="M18.487.996a.7.7 0 0 0-.41-.47a14 14 0 0 0-3-.34c-2.09-.07-4.779-.08-6.688-.02q-1.11.022-2.21.17c-.47.1-.56.44-.55.56l.46 4.1l.07.7l.07.59c-.35 0-.72-.07-.79.28s3.45.53 5.21.62c2.599.12 5.568.1 6.448-.35a1.2 1.2 0 0 0 .45-.56a7 7 0 0 0 .26-.7l.18-.58q.306-1.096.48-2.22a4.6 4.6 0 0 0 .02-1.78m-1.71 4.36c-.09.29-.33.56-.27.66c-1.4.61-6.739.45-8.938.36h-.66l-.39-5.14q.35-.08.71-.11c1.47 0 4.09 0 6.359.13c1.73.08 3.25.15 3.85.27v.06a16 16 0 0 1-.66 3.77m-1.98 11.148a19 19 0 0 1-.43 3.49a3.07 3.07 0 0 1-1.18 2.15a4 4 0 0 1-1.3.35c-.74.09-1.48.07-2.27.17c-.662.1-1.337.1-2 0c-1-.14-2.359.08-3.479-.15a2.4 2.4 0 0 1-1-.43c.1-.14.31-.33.34-.41c.33-.71.72-1.38 1.07-2.08c.15-.31.3-.62.43-.94c.304-.676.487-1.4.54-2.14c-.29-.41-.55-.55-.72 0c-.18.73-.41 1.65-.5 1.84l-1.65 2.9a3.7 3.7 0 0 0-.49.81a.67.67 0 0 0 .18.63c.426.43.968.73 1.56.86c1.13.27 2.5.07 3.56.23a8 8 0 0 0 1.14.09q.578-.01 1.15-.1c.94-.14 1.809-.12 2.669-.31c.423-.1.83-.26 1.21-.47a3.33 3.33 0 0 0 1.4-2.1c.346-1.45.503-2.94.47-4.43c0-.64-.51-.47-.7.04" />
+      <path d="M16.987 14.694a9 9 0 0 0-1 .05c-.48.05-1 .13-1.41.18q-.972.103-1.949.07c-.77 0-1.55-.08-2.32-.12s-1.61-.07-2.39-.06l-3.029.18h-1c-.09 0-.57-.1-.76.14a.31.31 0 0 0 .24.47q.26.015.52 0l4 .21c.65 0 1.32.07 2 .1s1.36.07 2 .07a14 14 0 0 0 2.769-.28l1.38-.29q.435-.08.88-.11a.34.34 0 0 0 0-.67z" />
+    </g>
   </svg>
 );
 
@@ -311,7 +270,7 @@ export default function WorkoutsPage() {
             }}
             style={{
               background: "var(--accent-violet)",
-              color: "white",
+
               border: "none",
               padding: "10px 20px",
               borderRadius: "14px",
@@ -325,6 +284,7 @@ export default function WorkoutsPage() {
             }}
             onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.88")}
             onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+            className="text-[var(--accent-text-solid)]"
           >
             <PlusIcon />
             إنشاء منهاج جديد
@@ -372,95 +332,174 @@ export default function WorkoutsPage() {
           </div>
         </div>
 
-          {/* ── Plans Grid List ────────────────────────────────────────── */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {plans.length === 0 ? (
-              <div
+        {/* ── Plans Grid List ────────────────────────────────────────── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-x-6 gap-y-12">
+          {plans.length === 0 ? (
+            <div
+              style={{
+                gridColumn: "1 / -1",
+                background: "var(--bg-glass)",
+                border: "1px solid var(--border-color)",
+                borderRadius: "22px",
+                padding: "48px",
+                textAlign: "center",
+              }}
+            >
+              <p
                 style={{
-                  gridColumn: "1 / -1",
-                  background: "var(--bg-glass)",
-                  border: "1px solid var(--border-color)",
-                  borderRadius: "22px",
-                  padding: "48px",
-                  textAlign: "center",
+                  color: "var(--text-secondary)",
+                  fontSize: "14px",
+                  margin: 0,
                 }}
               >
-                <p
-                  style={{
-                    color: "var(--text-secondary)",
-                    fontSize: "14px",
-                    margin: 0,
-                  }}
-                >
-                  لا توجد مناهج تدريبية تطابق بحثك.
-                </p>
-              </div>
-            ) : (
-              plans.map((plan) => (
+                لا توجد مناهج تدريبية تطابق بحثك.
+              </p>
+            </div>
+          ) : (
+            plans.map((plan) => (
+              <div
+                key={plan.id}
+                style={{
+                  background: "var(--bg-card)",
+                  border: "1px solid var(--border-color)",
+                  borderRadius: "28px",
+                  borderTopRightRadius: "0px", // Folders tab shape
+                  padding: "24px",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between", // Distribute content evenly
+                  position: "relative",
+                  marginTop: "36px", // Space for the tab
+                  boxShadow: "0 10px 30px -10px rgba(0,0,0,0.1)",
+                  height: "90%", // Stretch to fill row height
+                }}
+                className="transition-all duration-300 hover:shadow-lg group"
+              >
+                {/* Folder Tab for Actions */}
                 <div
-                  key={plan.id}
                   style={{
                     background: "var(--bg-card)",
                     border: "1px solid var(--border-color)",
-                    borderRadius: "22px",
-                    padding: "20px",
+                    borderBottom: "none",
+                    borderTopLeftRadius: "16px",
+                    borderTopRightRadius: "28px",
+                    height: "44px",
+                    position: "absolute",
+                    top: "-43px",
+                    right: "-1px",
+                    padding: "0 16px",
                     display: "flex",
-                    flexDirection: "column",
-                    gap: "14px",
-                    position: "relative",
+                    alignItems: "center",
+                    gap: "8px",
+                    zIndex: 2,
                   }}
+                  className="mr-[.4px]"
                 >
-                  {/* Member & Header */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div
-                        style={{
-                          background: "var(--avatar-bg)",
-                          border: "1px solid var(--avatar-border)",
-                          color: "var(--avatar-text)",
-                          width: "44px",
-                          height: "44px",
-                          borderRadius: "12px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <UserIcon />
-                      </div>
-                      <div>
-                        <h3 className="text-[16px] font-black text-[var(--text-primary)] m-0">
-                          {plan.member?.name}
-                        </h3>
-                        <p className="text-[13px] text-[var(--text-secondary)] m-0 mt-0.5">
-                          هاتف اللاعب: {plan.member?.phone}
-                        </p>
-                      </div>
-                    </div>
+                  {/* Action: Print */}
+                  <button
+                    onClick={() => handleOpenCustomizer(plan)}
+                    title="تصميم وطباعة المنهاج"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.03)",
+                    }}
+                    className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-[var(--accent-violet)]  items-center justify-center text-[var(--text-muted)]  hover:text-[var(--accent-violet)] transition-all cursor-pointer"
+                  >
+                    <PrintIcon />
+                  </button>
 
-                    <span
-                      style={{
-                        background: "rgba(139,92,246,0.08)",
-                        border: "1px solid rgba(139,92,246,0.15)",
-                        color: "#a78bfa",
-                        padding: "4px 10px",
-                        borderRadius: "8px",
-                        fontSize: "11px",
-                        fontWeight: "700",
-                      }}
-                    >
-                      {plan.days?.length || 0} أيام تمرين
+                  {/* Action: Edit */}
+                  <button
+                    onClick={() => handleEditClick(plan)}
+                    title="تعديل المنهاج"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.03)",
+                      // border: "1px solid var(--border-color)",
+                    }}
+                    className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-[var(--accent-violet)]  items-center justify-center text-[var(--text-muted)]  hover:text-[var(--accent-violet)] transition-all cursor-pointer"
+                  >
+                    <EditIcon />
+                  </button>
+
+                  {/* Action: Delete */}
+                  <button
+                    onClick={() => handleDeleteClick(plan)}
+                    title="حذف المنهاج"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.03)",
+                    }}
+                    className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-red-500  items-center justify-center text-[var(--text-muted)]  hover:text-red-500  transition-all cursor-pointer"
+                  >
+                    <TrashIcon />
+                  </button>
+
+                  {/* Fillet curve connecting left of the tab to the card top */}
+                  <div
+                    style={{
+                      position: "absolute",
+                      bottom: 0,
+                      left: "-20px",
+                      width: "20px",
+                      height: "20px",
+                      background: "transparent",
+                      borderBottomRightRadius: "16px",
+                      // borderBottom: "1px solid var(--border-color)",
+                      borderRight: "1px solid var(--border-color)",
+                      boxShadow: "6px 6px 0 0 var(--bg-card)",
+                      zIndex: 1,
+                      pointerEvents: "none",
+                    }}
+                  />
+
+                  {/* Inner shadow overlay or line to mask the border underneath */}
+                  <div
+                    style={{ background: "var(--bg-card)" }}
+                    className="absolute -bottom-[2px] left-0 right-0 h-[3px]"
+                  />
+                </div>
+
+                {/* Absolute Watermark Gym Art */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: "40px",
+                    top: "20px",
+                    width: "118px",
+                    height: "118px",
+                    pointerEvents: "none",
+                    zIndex: 0,
+                  }}
+                  className="opacity-[0.05] dark:opacity-[0.09] transition-all duration-500 group-hover:scale-110 group-hover:opacity-[0.12] dark:group-hover:opacity-[0.16]"
+                >
+                  <img
+                    src="https://3mh43jqkxu.ucarecd.net/6ad0f7b6-6ff6-458a-95be-ef0095ee1aa7/-/preview/1000x1000/"
+                    alt="workout-art"
+                    className="w-full h-full object-contain dark:invert"
+                  />
+                </div>
+
+                {/* Upper Body Area (takes remaining space to push footer down) */}
+                <div className="flex-1 flex flex-col gap-4">
+                  {/* Header: Member Info */}
+                  <div className="flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider font-extrabold text-[var(--text-secondary)]">
+                      هاتف اللاعب: {plan.member?.phone}
                     </span>
+                    <h3 className="text-[20px] font-black tracking-tight text-[var(--text-primary)] mt-0.5 leading-tight">
+                      {plan.member?.name}
+                    </h3>
                   </div>
 
-                  {/* Title & Notes */}
+                  {/* Plan Title & Notes */}
                   <div>
-                    <h4 className="text-[14.5px] font-extrabold text-[var(--text-primary)] mb-1">
+                    <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-wider uppercase block mb-1">
+                      المنهاج التدريبي
+                    </span>
+                    <h4 className="text-[15px] font-extrabold text-[var(--text-primary)] mb-1">
                       {plan.title}
                     </h4>
                     {plan.notes && (
                       <p
-                        className="text-[13px] text-[var(--text-secondary)] leading-relaxed m-0"
+                        className="text-[12.5px] text-[var(--text-secondary)] leading-relaxed m-0"
                         style={{
                           display: "-webkit-box",
                           WebkitLineClamp: 2,
@@ -473,161 +512,206 @@ export default function WorkoutsPage() {
                     )}
                   </div>
 
-                  {/* Training Days quick summary */}
+                  {/* Dynamic Theme Days Progress Bar (Matches the Sleep segment widget) */}
                   {plan.days && plan.days.length > 0 && (
                     <div
                       style={{
-                        background: "var(--bg-elevated)",
-                        border: "1px solid var(--border-color)",
-                        borderRadius: "14px",
-                        padding: "10px 14px",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "6px",
+                        background: "var(--accent-violet)",
+                        color: "var(--accent-text-solid)",
+                        borderRadius: "18px",
+                        padding: "12px 16px",
+                        boxShadow: "0 4px 15px rgba(0, 0, 0, 0.05)",
                       }}
+                      className="flex flex-col relative overflow-hidden mt-auto"
                     >
-                      {plan.days.slice(0, 2).map((d, index) => (
-                        <div
-                          key={d.id || index}
-                          className="flex justify-between items-center text-[12.5px]"
-                        >
-                          <span className="text-[var(--text-primary)] font-bold">
-                            {d.dayName}
-                          </span>
-                          <span className="text-[var(--text-secondary)]">
-                            {d.exercises
-                              ? Array.isArray(d.exercises)
-                                ? d.exercises.length
-                                : 0
-                              : 0}{" "}
-                            تمارين
-                          </span>
-                        </div>
-                      ))}
-                      {plan.days.length > 2 && (
-                        <div className="text-[11.5px] text-[var(--text-muted)] font-semibold text-center border-t border-[var(--border-color)] pt-1.5 mt-0.5">
-                          وغيرها من الأيام (+ {plan.days.length - 2} أيام أخرى)
+                      <div className="flex items-center justify-between w-full font-bold text-[11px] uppercase tracking-wider mb-2 opacity-90">
+                        <span>أيام التدريب في المنهاج</span>
+                        <span className="text-[12px] font-black">
+                          {plan.days.length} أيام
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-1.5 text-center items-center justify-center">
+                        {plan.days.slice(0, 4).map((d, index) => (
+                          <div
+                            key={d.id || index}
+                            style={{ borderColor: "rgba(255, 255, 255, 0.15)" }}
+                            className="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-black/10 backdrop-blur-sm border"
+                          >
+                            <span className="text-[9px] font-bold opacity-85 truncate w-full">
+                              {d.dayName}
+                            </span>
+                            <span className="text-[11.5px] font-black mt-0.5 whitespace-nowrap">
+                              {d.exercises
+                                ? Array.isArray(d.exercises)
+                                  ? d.exercises.length
+                                  : 0
+                                : 0}
+                              ت
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {plan.days.length > 4 && (
+                        <div className="text-[10px] font-extrabold text-center mt-2 pt-2 border-t border-white/10 opacity-90">
+                          بالإضافة إلى + {plan.days.length - 4} أيام تدريبية
+                          أخرى
                         </div>
                       )}
+
+                      {/* Decorative loading bar mimicking the widget bar */}
+                      <div className="w-full h-1 bg-black/15 dark:bg-white/15 rounded-full mt-3 relative overflow-hidden">
+                        <div
+                          style={{
+                            width: `${Math.min((plan.days.length / 35) * 100, 100)}%`,
+                            background: "currentColor",
+                          }}
+                          className="absolute top-0 right-0 h-full rounded-full opacity-60"
+                        />
+                      </div>
+
+                      <div className="flex absolute left-4 bottom-4">
+                        {/* 35/12 */}
+                        <p className="font-bold text-[11px]">
+                          {Math.min((plan.days.length / 35) * 100, 100).toFixed(
+                            0
+                          )}
+                          %
+                        </p>
+                      </div>
                     </div>
                   )}
+                </div>
 
-                  {/* Actions Footer */}
-                  <div className="flex items-center justify-between border-t border-[var(--border-color)] pt-4 mt-1">
-                    <span className="text-[11.5px] text-[var(--text-muted)] font-semibold">
+                {/* Footer Info (Locked to Bottom) */}
+                <div className="flex items-center justify-between border-t border-[var(--border-color)] pt-3.5 mt-3 text-[11px]">
+                  <div className="flex items-center dark:text-[var(--accent-violet)] gap-1.5 text-[var(--text-muted)] font-semibold">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="1.7em"
+                      height="1.7m"
+                      viewBox="0 0 48 48"
+                    >
+                      <path d="M0 0h48v48H0z" fill="none" />
+                      <path
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M23.238 35.828v3.526M11.96 24.037H8.435M23.44 42.624a18.44 18.44 0 0 1 0-36.88m-.202 2.939v3.526"
+                      />
+                      <circle
+                        cx="16.332"
+                        cy="11.786"
+                        r=".75"
+                        fill="currentColor"
+                      />
+                      <circle
+                        cx="10.785"
+                        cy="30.612"
+                        r=".75"
+                        fill="currentColor"
+                      />
+                      <circle
+                        cx="16.075"
+                        cy="35.865"
+                        r=".75"
+                        fill="currentColor"
+                      />
+                      <circle
+                        cx="10.602"
+                        cy="17.608"
+                        r=".75"
+                        fill="currentColor"
+                      />
+                      <circle
+                        cx="28.259"
+                        cy="14.768"
+                        r="2.017"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="m27.389 5.266l6.501 6.465l-1.175 5.584M28.31 19.05l3.67 10.827l-4.591 3.196l-.625 9.66"
+                      />
+                      <path
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M43 42.734L36.735 28.13l-4.02-10.816l-4.405 1.736l-5.036 5.94l5.29 1.8m8.171 1.341l-4.755 1.746"
+                      />
+                    </svg>
+
+                    <span>
                       تاريخ الإنشاء:{" "}
                       {new Date(plan.createdAt).toLocaleDateString("ar-IQ")}
                     </span>
+                  </div>
 
-                    <div className="flex gap-2">
-                      {/* Print PDF Customizer Trigger */}
-                      <button
-                        onClick={() => handleOpenCustomizer(plan)}
-                        title="تصميم وطباعة المنهاج"
-                        style={{
-                          background: "rgba(16,185,129,0.08)",
-                          border: "1px solid rgba(16,185,129,0.15)",
-                          color: "var(--accent-emerald)",
-                          padding: "6px 12px",
-                          borderRadius: "10px",
-                          fontSize: "12px",
-                          fontWeight: "700",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          transition: "all 0.2s",
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background =
-                            "rgba(16,185,129,0.15)";
-                          e.currentTarget.style.borderColor =
-                            "rgba(16,185,129,0.3)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background =
-                            "rgba(16,185,129,0.08)";
-                          e.currentTarget.style.borderColor =
-                            "rgba(16,185,129,0.15)";
-                        }}
+                  {/* Status indicator (looks like the weather info: "19°C") */}
+                  <div className="flex items-center gap-1.5 dark:text-[var(--accent-violet)] font-bold">
+                    {Math.min((plan.days.length / 35) * 100, 100).toFixed(0) >=
+                    100 ? (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="1em"
+                        height="1em"
+                        viewBox="0 0 15 15"
                       >
-                        <PrintIcon />
-                        طباعة A4
-                      </button>
+                        <path d="M0 0h15v15H0z" fill="none" />
+                        <path
+                          fill="currentColor"
+                          d="M7.5 0c.53 0 1.04.05 1.54.16C9.01.27 9 .38 9 .5l.01.18l.03.15c.13.47.43.84.82 1.02l.12.05l-.54.54C8.49 3.38 9.16 5 10.5 5h3c.36 0 .69-.13.95-.34c.35.88.55 1.84.55 2.84c0 4.14-3.36 7.5-7.5 7.5S0 11.64 0 7.5S3.36 0 7.5 0m-.69 7.37c-.84.18-1.58.69-2.04 1.42c-.47.72-.63 1.6-.44 2.45l.11.55l6.35-1.38l-.12-.55a3.25 3.25 0 0 0-1.41-2.05c-.73-.46-1.61-.62-2.45-.44M5.63 5.72l-1.13.06c.01.12-.01.35-.1.57c-.09.23-.23.42-.43.53s-.43.13-.67.08s-.44-.15-.54-.22l-.65.92c.22.15.56.32.97.4c.42.08.94.08 1.43-.2c.5-.27.78-.7.94-1.1c.15-.39.19-.77.18-1.04m2.22-.76l-1.02.47c.11.24.32.56.64.84c.31.27.77.53 1.33.54c.57.01 1.03-.22 1.36-.49c.33-.26.56-.58.68-.81l-1-.51c-.06.1-.19.29-.38.44s-.4.25-.63.24c-.23 0-.44-.1-.62-.26c-.19-.16-.31-.36-.36-.46M13.5 0c.45 0 .67.54.35.85L11.71 3h1.79c.25 0 .45.18.49.41l.01.09a.5.5 0 0 1-.18.39l-.06.04l-.09.04c-.02.01-.05.02-.08.02L13.5 4h-3c-.45 0-.67-.54-.35-.85L12.29 1H10.5c-.25 0-.45-.18-.49-.41L10 .5V.46l.01-.05c.04-.23.24-.41.49-.41z"
+                        />
+                      </svg>
+                    ) : (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="1.5em"
+                        height="1.5em"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path
+                          fill="currentColor"
+                          d="M21 4.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0"
+                        />
+                        <path
+                          fill="currentColor"
+                          fillRule="evenodd"
+                          d="M8.972 5.81a3.7 3.7 0 0 1 2.846-.062c2.568 1 3.188 4.35 1.15 6.204l-1.04.946l-.06.054a1.25 1.25 0 0 0 .148 1.938l.004.002c.059.045.093.07.125.096a7.75 7.75 0 0 1 3.005 6.045V22a.75.75 0 0 1-1.5 0v-.951a6.25 6.25 0 0 0-2.54-4.964l-.006-.005l-.081-.062a2.75 2.75 0 0 1-.11-4.225l1.045-.95a2.212 2.212 0 0 0-2.38-3.66l-.522.23c-.545.24-.797.351-1.042.473a12 12 0 0 0-1.2.683c-.23.148-.454.308-.94.654l-1.439 1.024a.75.75 0 1 1-.87-1.222L5.021 7.99c.464-.331.717-.511.979-.68q.652-.421 1.347-.767c.28-.138.563-.263 1.085-.493z"
+                          clipRule="evenodd"
+                        />
+                        <path
+                          fill="currentColor"
+                          d="M15.272 11.818a.75.75 0 0 1 .91-.545a7.5 7.5 0 0 0 3.636 0a.75.75 0 1 1 .364 1.455a9 9 0 0 1-4.364 0a.75.75 0 0 1-.546-.91M9.48 16.424a.75.75 0 0 1 .096 1.056l-.26.311A8.22 8.22 0 0 1 3 20.752a.75.75 0 0 1 0-1.5a6.72 6.72 0 0 0 5.164-2.42l.26-.311a.75.75 0 0 1 1.056-.096"
+                          opacity=".5"
+                        />
+                      </svg>
+                    )}
 
-                      {/* Edit Button */}
-                      <button
-                        onClick={() => handleEditClick(plan)}
-                        title="تعديل المنهاج"
-                        style={{
-                          background: "rgba(124,58,237,0.1)",
-                          border: "1px solid rgba(124,58,237,0.2)",
-                          color: "#a78bfa",
-                          padding: "6px 12px",
-                          borderRadius: "10px",
-                          fontSize: "12px",
-                          fontWeight: "700",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          transition: "all 0.2s",
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background =
-                            "rgba(124,58,237,0.2)";
-                          e.currentTarget.style.borderColor =
-                            "rgba(124,58,237,0.4)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background =
-                            "rgba(124,58,237,0.1)";
-                          e.currentTarget.style.borderColor =
-                            "rgba(124,58,237,0.2)";
-                        }}
-                      >
-                        <EditIcon />
-                        تعديل
-                      </button>
-
-                      {/* Delete Button */}
-                      <button
-                        onClick={() => handleDeleteClick(plan)}
-                        title="حذف المنهاج"
-                        style={{
-                          background: "rgba(239,68,68,0.08)",
-                          border: "1px solid rgba(239,68,68,0.15)",
-                          color: "#f87171",
-                          width: "32px",
-                          height: "32px",
-                          borderRadius: "10px",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          transition: "all 0.2s",
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background =
-                            "rgba(239,68,68,0.15)";
-                          e.currentTarget.style.borderColor =
-                            "rgba(239,68,68,0.3)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background =
-                            "rgba(239,68,68,0.08)";
-                          e.currentTarget.style.borderColor =
-                            "rgba(239,68,68,0.15)";
-                        }}
-                      >
-                        <TrashIcon />
-                      </button>
-                    </div>
+                    <span>
+                      {" "}
+                      {Math.min((plan.days.length / 35) * 100, 100).toFixed(
+                        0
+                      ) >= 100
+                        ? "منتهي"
+                        : "نشط"}
+                    </span>
                   </div>
                 </div>
-              ))
-            )}
-          </div>
+              </div>
+            ))
+          )}
+        </div>
 
         {/* Delete Confirmation Modal */}
         <ConfirmModal
@@ -647,31 +731,34 @@ export default function WorkoutsPage() {
       </div>
 
       {/* ─── Print Customizer Modal (PDF Builder) ─── */}
-      {customizerOpen && customizerPlan && mounted && createPortal(
-        <PrintModalVew
-          customizerPlan={customizerPlan}
-          gym={gym}
-          themeColor={themeColor}
-          setThemeColor={setThemeColor}
-          setCustomizerOpen={setCustomizerOpen}
-          coverType={coverType}
-          setCoverType={setCoverType}
-          setCustomizerPlan={setCustomizerPlan}
-          showQrCode={showQrCode}
-          setShowQrCode={setShowQrCode}
-          showWeightsColumn={showWeightsColumn}
-          setShowWeightsColumn={setShowWeightsColumn}
-          showCoachInfo={showCoachInfo}
-          setShowCoachInfo={setShowCoachInfo}
-          showNotes={showNotes}
-          setShowNotes={setShowNotes}
-          onClose={() => {
-            setCustomizerOpen(false);
-            setCustomizerPlan(null);
-          }}
-        />,
-        document.body
-      )}
+      {customizerOpen &&
+        customizerPlan &&
+        mounted &&
+        createPortal(
+          <PrintModalVew
+            customizerPlan={customizerPlan}
+            gym={gym}
+            themeColor={themeColor}
+            setThemeColor={setThemeColor}
+            setCustomizerOpen={setCustomizerOpen}
+            coverType={coverType}
+            setCoverType={setCoverType}
+            setCustomizerPlan={setCustomizerPlan}
+            showQrCode={showQrCode}
+            setShowQrCode={setShowQrCode}
+            showWeightsColumn={showWeightsColumn}
+            setShowWeightsColumn={setShowWeightsColumn}
+            showCoachInfo={showCoachInfo}
+            setShowCoachInfo={setShowCoachInfo}
+            showNotes={showNotes}
+            setShowNotes={setShowNotes}
+            onClose={() => {
+              setCustomizerOpen(false);
+              setCustomizerPlan(null);
+            }}
+          />,
+          document.body
+        )}
     </div>
   );
 }

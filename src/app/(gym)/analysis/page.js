@@ -260,7 +260,7 @@ export default function AnalysisPage() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const { isDarkMode } = useTheme();
+  const { isDarkMode, colorTheme, themes } = useTheme();
 
   const reportRef = useRef(null);
 
@@ -436,6 +436,11 @@ export default function AnalysisPage() {
     ? "rgba(255, 255, 255, 0.07)"
     : "rgba(15, 23, 42, 0.06)";
 
+  const currentTheme = themes[colorTheme] || themes.indigo;
+  const themeAccentColor = isDarkMode
+    ? (currentTheme.darkVars["--accent-violet"] || currentTheme.primary.dark)
+    : (currentTheme.lightVars["--accent-violet"] || currentTheme.primary.light);
+
   // ─── 1. إعدادات مخطط الإيرادات (Bar Chart) ───────────────────────────────────
   const barChartData = {
     labels: data.monthlyStats.map((s) => s.month),
@@ -443,12 +448,12 @@ export default function AnalysisPage() {
       {
         label: "الإيرادات المستحصلة بالفعل (د.ع)",
         data: data.monthlyStats.map((s) => s.revenue),
-        backgroundColor: "rgba(99, 102, 241, 0.75)",
-        borderColor: "rgba(99, 102, 241, 1)",
+        backgroundColor: themeAccentColor + "bf", // 75% opacity
+        borderColor: themeAccentColor,
         borderWidth: 1.5,
         borderRadius: 12, // حواف دائرية ناعمة جداً للأعمدة
         borderSkipped: false,
-        hoverBackgroundColor: "rgba(99, 102, 241, 0.95)",
+        hoverBackgroundColor: themeAccentColor + "f2", // 95% opacity
       },
     ],
   };
