@@ -7,66 +7,139 @@ function WorkoutPlanCardSkeleton() {
       style={{
         background: "var(--bg-card)",
         border: "1px solid var(--border-color)",
-        borderRadius: "22px",
-        padding: "20px",
+        borderRadius: "28px",
+        borderTopRightRadius: "0px", // Folders tab shape
+        padding: "24px",
         display: "flex",
         flexDirection: "column",
-        gap: "14px",
+        justifyContent: "space-between",
+        position: "relative",
+        marginTop: "36px", // Space for the tab
+        minHeight: "380px",
       }}
     >
-      {/* Member & Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-[12px] skeleton-box flex-shrink-0" />
-          <div className="flex flex-col gap-2">
-            <div className="h-4 w-28 skeleton-box" />
-            <div className="h-3 w-40 skeleton-box" />
-          </div>
-        </div>
-        <div className="w-20 h-6.5 rounded-[8px] skeleton-box flex-shrink-0" />
-      </div>
-
-      {/* Title & Notes */}
-      <div className="flex flex-col gap-2">
-        <div className="h-4.5 w-48 skeleton-box" />
-        <div className="h-3.5 w-full skeleton-box" />
-        <div className="h-3.5 w-3/4 skeleton-box" />
-      </div>
-
-      {/* Training Days Quick Summary */}
+      {/* Folder Tab for Actions */}
       <div
         style={{
-          background: "var(--bg-elevated)",
+          background: "var(--bg-card)",
           border: "1px solid var(--border-color)",
-          borderRadius: "14px",
-          padding: "10px 14px",
+          borderBottom: "none",
+          borderTopLeftRadius: "16px",
+          borderTopRightRadius: "28px",
+          height: "44px",
+          width: "140px",
+          position: "absolute",
+          top: "-43px",
+          right: "-1px",
+          padding: "0 16px",
           display: "flex",
-          flexDirection: "column",
+          alignItems: "center",
           gap: "8px",
+          zIndex: 2,
         }}
       >
-        <div className="flex justify-between items-center">
-          <div className="h-3.5 w-16 skeleton-box" />
-          <div className="h-3.5 w-12 skeleton-box" />
-        </div>
-        <div className="flex justify-between items-center">
-          <div className="h-3.5 w-14 skeleton-box" />
-          <div className="h-3.5 w-12 skeleton-box" />
-        </div>
-        <div className="h-3 w-24 skeleton-box mx-auto mt-0.5" />
+        {/* Skeleton Action buttons */}
+        <div className="w-8 h-8 rounded-lg skeleton-box" />
+        <div className="w-8 h-8 rounded-lg skeleton-box" />
+        <div className="w-8 h-8 rounded-lg skeleton-box" />
+
+        {/* Fillet curve connecting left of the tab to the card top */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: "-20px",
+            width: "20px",
+            height: "20px",
+            background: "transparent",
+            borderBottomRightRadius: "16px",
+            borderRight: "1px solid var(--border-color)",
+            boxShadow: "6px 6px 0 0 var(--bg-card)",
+            zIndex: 1,
+            pointerEvents: "none",
+          }}
+        />
+
+        {/* Inner shadow overlay or line to mask the border underneath */}
+        <div
+          style={{ background: "var(--bg-card)" }}
+          className="absolute -bottom-[2px] left-0 right-0 h-[3px]"
+        />
       </div>
 
-      {/* Actions Footer */}
-      <div
-        style={{ borderTop: "1px solid var(--border-color)", paddingTop: "14px" }}
-        className="flex items-center justify-between mt-1"
-      >
-        <div className="h-3.5 w-28 skeleton-box" />
-        <div className="flex gap-2">
-          <div className="w-[84px] h-[28px] rounded-[10px] skeleton-box" />
-          <div className="w-[62px] h-[28px] rounded-[10px] skeleton-box" />
-          <div className="w-[32px] h-[28px] rounded-[10px] skeleton-box" />
+      {/* Upper Body Area */}
+      <div className="flex-1 flex flex-col gap-4">
+        {/* Header: Member Info */}
+        <div className="flex flex-col gap-1.5">
+          <div className="h-3.5 w-24 skeleton-box" />
+          <div className="h-5 w-40 skeleton-box mt-0.5" />
         </div>
+
+        {/* Plan Title & Notes */}
+        <div className="flex flex-col gap-2">
+          <div className="h-3 w-16 skeleton-box" />
+          <div className="h-4.5 w-48 skeleton-box" />
+          <div className="flex flex-col gap-1.5 mt-0.5">
+            <div className="h-3.5 w-full skeleton-box" />
+            <div className="h-3.5 w-3/4 skeleton-box" />
+          </div>
+        </div>
+
+        {/* Dynamic Theme Days Progress Bar Widget */}
+        <div
+          style={{
+            background: "var(--accent-violet)",
+            borderRadius: "18px",
+            padding: "12px 16px",
+            boxShadow: "0 4px 15px rgba(0, 0, 0, 0.05)",
+          }}
+          className="flex flex-col relative overflow-hidden mt-auto"
+        >
+          {/* Header line inside the widget */}
+          <div className="flex items-center justify-between w-full mb-2.5 opacity-90">
+            <div className="h-3.5 w-32 skeleton-box bg-white/20" />
+            <div className="h-3.5 w-12 skeleton-box bg-white/20" />
+          </div>
+
+          {/* Grid of days */}
+          <div className="grid grid-cols-4 gap-1.5 text-center items-center justify-center">
+            {[1, 2, 3, 4].map((index) => (
+              <div
+                key={index}
+                style={{
+                  background: "rgba(0, 0, 0, 0.1)",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  borderRadius: "12px",
+                  height: "44px",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  gap: "3px",
+                }}
+              >
+                <div className="h-2 w-8 skeleton-box bg-white/20" />
+                <div className="h-2.5 w-4 skeleton-box bg-white/20" />
+              </div>
+            ))}
+          </div>
+
+          {/* Progress bar timeline indicator */}
+          <div className="w-full h-3 flex items-center mt-3">
+            <div className="w-full h-[3px] bg-black/20 rounded-full relative overflow-hidden">
+              <div
+                style={{ width: "65%" }}
+                className="absolute top-0 right-0 h-full rounded-full bg-white/30"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Info (Locked to Bottom) */}
+      <div className="flex items-center justify-between border-t border-[var(--border-color)] pt-3.5 mt-3.5">
+        <div className="h-3.5 w-36 skeleton-box" />
+        <div className="h-5.5 w-14 rounded-lg skeleton-box" />
       </div>
     </div>
   );
@@ -75,7 +148,7 @@ function WorkoutPlanCardSkeleton() {
 // ─── Main Workouts Loading Component ──────────────────────────────────────────
 export default function WorkoutsLoading() {
   return (
-    <div className="w-full max-w-7xl mx-auto pb-16 select-none">
+    <div className="w-full max-w-7xl mx-auto pb-16 select-none" style={{ direction: "rtl" }}>
       <div className="flex flex-col gap-7">
         {/* Page Header */}
         <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -92,7 +165,9 @@ export default function WorkoutsLoading() {
         </div>
 
         {/* Plans Grid List */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-x-6 gap-y-12">
+          <WorkoutPlanCardSkeleton />
+          <WorkoutPlanCardSkeleton />
           <WorkoutPlanCardSkeleton />
           <WorkoutPlanCardSkeleton />
           <WorkoutPlanCardSkeleton />

@@ -6,6 +6,7 @@ import { Tabs, Tooltip } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
 import { gymMenuItems, shopMenuItems } from "./Sidebar";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 
 // === Icons ===
 const ToggleIcon = ({ collapsed }) => (
@@ -486,32 +487,83 @@ export default function Header({ mobileOnly, desktopOnly }) {
             </button>
           </Tooltip>
 
-          <div className="flex flex-col">
-            <span
-              style={{ color: "var(--accent-violet)" }}
-              className="text-[11px] font-bold"
-            >
-              لوحة التحكم / {pageTitle}
-            </span>
-            <h1
-              style={{ color: "var(--text-primary)" }}
-              className="text-[16px] font-black leading-tight mt-0.5"
-            >
-              {pageTitle}
-            </h1>
+          <div className="flex flex-col justify-center min-h-[38px] relative">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={pageTitle}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 10 }}
+                transition={{ duration: 0.2 }}
+                className="flex flex-col"
+              >
+                <span
+                  style={{ color: "var(--accent-violet)" }}
+                  className="text-[11px] font-bold"
+                >
+                  لوحة التحكم / {pageTitle}
+                </span>
+                <h1
+                  style={{ color: "var(--text-primary)" }}
+                  className="text-[16px] font-black leading-tight mt-0.5"
+                >
+                  {pageTitle}
+                </h1>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
 
-        <div className="flex flex-col transition-all duration-300 items-center relative z-10">
-          <h1 className="font-bold text-2xl dark:text-[var(--accent-violet)] text-[var(--accent-blue-light)]">
-            {isShopAdmin ? "المتجر" : "الصالة"}
-          </h1>
-          <span
-            style={{ color: "var(--text-muted)" }}
-            className="text-[11px] font-bold"
-          >
-            {isShopAdmin ? "لوحة تحكم المتجر" : "لوحة تحكم النادي"}
-          </span>
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)",
+          }}
+          className="flex flex-col items-center justify-center z-10 min-w-[120px]"
+        >
+          <AnimatePresence mode="wait">
+            {isShopAdmin ? (
+              <motion.div
+                key="shop-title"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.2 }}
+                className="flex flex-col items-center"
+              >
+                <h1 className="font-bold text-2xl dark:text-[var(--accent-violet)] text-[var(--accent-blue-light)]">
+                  المتجر
+                </h1>
+                <span
+                  style={{ color: "var(--text-muted)" }}
+                  className="text-[11px] font-bold"
+                >
+                  لوحة تحكم المتجر
+                </span>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="gym-title"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.2 }}
+                className="flex flex-col items-center"
+              >
+                <h1 className="font-bold text-2xl dark:text-[var(--accent-violet)] text-[var(--accent-blue-light)]">
+                  النادي
+                </h1>
+                <span
+                  style={{ color: "var(--text-muted)" }}
+                  className="text-[11px] font-bold"
+                >
+                  لوحة تحكم النادي
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Left Section: Gym Info & Status indicator */}
