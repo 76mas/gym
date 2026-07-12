@@ -561,9 +561,9 @@ body {
 .gym-modal .ant-btn-primary.confirm-delete-btn,
 .gym-modal .ant-btn-dangerous.confirm-delete-btn {
   background: linear-gradient(135deg, #ef4444, #f87171) !important;
+  box-shadow: none !important;
   border: none !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2) !important;
 }
 
 .confirm-delete-btn:hover,
@@ -572,9 +572,10 @@ body {
 .gym-modal .ant-btn-primary.confirm-delete-btn:hover,
 .gym-modal .ant-btn-dangerous.confirm-delete-btn:hover {
   background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+  box-shadow: none !important;
+  border: none !important;
   opacity: 0.95 !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.35) !important;
 }
 
 .gym-modal .ant-btn-default {

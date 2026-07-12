@@ -438,8 +438,8 @@ export default function AnalysisPage() {
 
   const currentTheme = themes[colorTheme] || themes.indigo;
   const themeAccentColor = isDarkMode
-    ? (currentTheme.darkVars["--accent-violet"] || currentTheme.primary.dark)
-    : (currentTheme.lightVars["--accent-violet"] || currentTheme.primary.light);
+    ? currentTheme.darkVars["--accent-violet"] || currentTheme.primary.dark
+    : currentTheme.lightVars["--accent-violet"] || currentTheme.primary.light;
 
   // ─── 1. إعدادات مخطط الإيرادات (Bar Chart) ───────────────────────────────────
   const barChartData = {
@@ -775,7 +775,7 @@ export default function AnalysisPage() {
         </div>
 
         {/* مخطط توزيع حالات المشتركين */}
-        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px] relative group">
           <div className="mb-4">
             <h3 className="font-black text-lg text-[var(--text-primary)]">
               توزيع حالة المشتركين
@@ -784,6 +784,28 @@ export default function AnalysisPage() {
               توزيع المشتركين المقيدين حالياً في النظام
             </p>
           </div>
+
+          {/* Absolute Watermark Art (styled to float in the absolute center with hover effects) */}
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "49.7%", // Pushed slightly down to align with the center of the doughnut chart
+              transform: "translate(-50%, -50%)",
+              width: "360px",
+              height: "360px",
+              pointerEvents: "none",
+              zIndex: 0,
+            }}
+            className="opacity-[0.04] dark:opacity-[0.08] transition-all duration-500  group-hover:opacity-[0.06] dark:group-hover:opacity-[0.11]"
+          >
+            <img
+              src="https://3mh43jqkxu.ucarecd.net/4ffb3bb5-d0c2-45dd-85b7-fa6425ad824e/-/preview/562x1000/"
+              alt="No Members"
+              className="w-full h-full object-contain dark:invert"
+            />
+          </div>
+
           <div className="flex-1 min-h-[200px] relative flex items-center justify-center">
             <Doughnut data={doughnutChartData} options={doughnutChartOptions} />
             <div className="absolute flex flex-col items-center justify-center pointer-events-none mt-[-20px]">
@@ -816,7 +838,7 @@ export default function AnalysisPage() {
         </div>
 
         {/* ترتيب الباقات الأكثر مبيعاً */}
-        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
+        <div className="bg-[var(--bg-card)] relative border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
           <div className="mb-4">
             <h3 className="font-black text-lg text-[var(--text-primary)]">
               الباقات الأكثر شعبية
@@ -824,6 +846,25 @@ export default function AnalysisPage() {
             <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
               ترتيب الباقات بناءً على عدد المشتركين النشطين
             </p>
+          </div>
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "58%", // Pushed slightly down to align with the center of the doughnut chart
+              transform: "translate(-50%, -50%)",
+              width: "360px",
+              height: "360px",
+              pointerEvents: "none",
+              zIndex: 0,
+            }}
+            className="opacity-[0.04] dark:opacity-[0.08] transition-all duration-500  group-hover:opacity-[0.06] dark:group-hover:opacity-[0.11]"
+          >
+            <img
+              src="https://3mh43jqkxu.ucarecd.net/4217608f-2c18-481f-8f9c-2c0ae30a0584/-/preview/1000x1000/"
+              alt="No Members"
+              className="w-full h-full object-contain dark:invert"
+            />
           </div>
           <div className="flex-1 flex flex-col gap-4 justify-center">
             {data.popularPackages.length > 0 ? (

@@ -11,7 +11,7 @@ import {
 } from "./action";
 import WorkoutForm from "./WorkoutForm";
 import ConfirmModal from "@/components/ConfirmModal";
-import { message } from "antd";
+import { message, Tooltip } from "antd";
 import WorkoutsLoading from "@/components/loadingpages/workouts";
 import PrintModalVew from "./printModalVew";
 // import NewPrintModalVew from "./newPrintModal";
@@ -396,41 +396,44 @@ export default function WorkoutsPage() {
                   className="mr-[.4px]"
                 >
                   {/* Action: Print */}
-                  <button
-                    onClick={() => handleOpenCustomizer(plan)}
-                    title="تصميم وطباعة المنهاج"
-                    style={{
-                      background: "rgba(255, 255, 255, 0.03)",
-                    }}
-                    className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-[var(--accent-violet)]  items-center justify-center text-[var(--text-muted)]  hover:text-[var(--accent-violet)] transition-all cursor-pointer"
-                  >
-                    <PrintIcon />
-                  </button>
+                  <Tooltip title="تصميم وطباعة المنهاج" arrow>
+                    <button
+                      onClick={() => handleOpenCustomizer(plan)}
+                      style={{
+                        background: "rgba(255, 255, 255, 0.03)",
+                      }}
+                      className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-[var(--accent-violet)]  items-center justify-center text-[var(--text-muted)]  hover:text-[var(--accent-violet)] transition-all cursor-pointer"
+                    >
+                      <PrintIcon />
+                    </button>
+                  </Tooltip>
 
                   {/* Action: Edit */}
-                  <button
-                    onClick={() => handleEditClick(plan)}
-                    title="تعديل المنهاج"
-                    style={{
-                      background: "rgba(255, 255, 255, 0.03)",
-                      // border: "1px solid var(--border-color)",
-                    }}
-                    className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-[var(--accent-violet)]  items-center justify-center text-[var(--text-muted)]  hover:text-[var(--accent-violet)] transition-all cursor-pointer"
-                  >
-                    <EditIcon />
-                  </button>
+                  <Tooltip title="تعديل المنهاج" arrow>
+                    <button
+                      onClick={() => handleEditClick(plan)}
+                      style={{
+                        background: "rgba(255, 255, 255, 0.03)",
+                        // border: "1px solid var(--border-color)",
+                      }}
+                      className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-[var(--accent-violet)]  items-center justify-center text-[var(--text-muted)]  hover:text-[var(--accent-violet)] transition-all cursor-pointer"
+                    >
+                      <EditIcon />
+                    </button>
+                  </Tooltip>
 
                   {/* Action: Delete */}
-                  <button
-                    onClick={() => handleDeleteClick(plan)}
-                    title="حذف المنهاج"
-                    style={{
-                      background: "rgba(255, 255, 255, 0.03)",
-                    }}
-                    className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-red-500  items-center justify-center text-[var(--text-muted)]  hover:text-red-500  transition-all cursor-pointer"
-                  >
-                    <TrashIcon />
-                  </button>
+                  <Tooltip title="حذف المنهاج" arrow>
+                    <button
+                      onClick={() => handleDeleteClick(plan)}
+                      style={{
+                        background: "rgba(255, 255, 255, 0.03)",
+                      }}
+                      className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-red-500  items-center justify-center text-[var(--text-muted)]  hover:text-red-500  transition-all cursor-pointer"
+                    >
+                      <TrashIcon />
+                    </button>
+                  </Tooltip>
 
                   {/* Fillet curve connecting left of the tab to the card top */}
                   <div

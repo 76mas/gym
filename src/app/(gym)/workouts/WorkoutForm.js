@@ -115,7 +115,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
       setDays([
         {
           id: crypto.randomUUID(),
-          dayName: " (صدر وباي)",
+          dayName: " صدر وباي",
           exercises: [
             { id: crypto.randomUUID(), name: "", sets: "", reps: "" },
           ],
@@ -274,7 +274,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
           <div>
             <h1
               style={{ color: "var(--text-primary)" }}
-              className="text-xl font-black m-0"
+              className="text-xl text-[var(--accent-text-solid)] font-black m-0"
             >
               {isEdit ? "تعديل منهاج التدريب" : "إنشاء منهاج تدريب جديد"}
             </h1>
@@ -308,7 +308,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
             onClick={handleSubmit}
             style={{
               background: "var(--accent-violet)",
-              color: "white",
+
               border: "none",
               // boxShadow: "0 4px 20px rgba(124,58,237,0.3)",
               padding: "10px 22px",
@@ -320,6 +320,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
               alignItems: "center",
               gap: "8px",
             }}
+            className="text-[var(--accent-text-solid)] font-bold text-[15px]"
           >
             <SaveIcon />
             حفظ الكورس
@@ -723,9 +724,10 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
             // bottom: "32px",
             ritht: "32px",
             zIndex: 40,
-            background:
-              "linear-gradient(135deg, var(--accent-violet) 0%, #8b5cf6 100%)",
-            color: "white",
+            backgroundColor: "var(--accent-violet)",
+            // background:
+            //   "linear-gradient(135deg, var(--accent-violet) 0%, #8b5cf6 100%)",
+            // color: "white",
             border: "none",
             // boxShadow: "0 10px 30px rgba(124, 58, 237, 0.4)",
             padding: "14px 24px",
@@ -738,7 +740,7 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
             gap: "8px",
             transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
           }}
-          className="hover:scale-105 lg:bottom-[32px] bottom-[92px] active:scale-95 "
+          className="hover:scale-105 text-[var(--accent-text-solid)] lg:bottom-[32px] bottom-[92px] active:scale-95 "
         >
           <PlusIcon />
           <span>إضافة يوم جديد</span>
