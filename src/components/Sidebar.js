@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Avatar, Tooltip, message } from "antd";
@@ -586,6 +586,88 @@ export default function Sidebar() {
   const isShopAdmin = pathname && pathname.startsWith("/shopadmin");
   const activeMenuItems = isShopAdmin ? shopMenuItems : gymMenuItems;
 
+  // ── Proximity Hover Navigation Logic ──
+  const listRef = useRef(null);
+  const itemRefs = useRef([]);
+  const targetsRef = useRef([]);
+  const currentRef = useRef([]);
+  const rafRef = useRef(null);
+  const lastRef = useRef(0);
+
+  const runFrame = useCallback((now) => {
+    const dt = Math.min((now - lastRef.current) / 1000, 0.05);
+    lastRef.current = now;
+    const tau = 80 / 1000; // 80ms smoothing
+    const k = 1 - Math.exp(-dt / tau);
+
+    let moving = false;
+    const items = itemRefs.current;
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      if (!el) continue;
+      const target = targetsRef.current[i] || 0;
+      const cur = currentRef.current[i] || 0;
+      const next = cur + (target - cur) * k;
+      const settled = Math.abs(target - next) < 0.0015;
+      const value = settled ? target : next;
+      currentRef.current[i] = value;
+      el.style.setProperty("--effect", value.toFixed(4));
+      if (!settled) moving = true;
+    }
+
+    rafRef.current = moving ? requestAnimationFrame(runFrame) : null;
+  }, []);
+
+  const startLoop = useCallback(() => {
+    if (rafRef.current != null) return;
+    lastRef.current = performance.now();
+    rafRef.current = requestAnimationFrame(runFrame);
+  }, [runFrame]);
+
+  const handlePointerMove = useCallback(
+    (e) => {
+      const list = listRef.current;
+      if (!list) return;
+      const pointerY = e.clientY; // Viewport-relative Y coordinate of pointer
+      
+      const items = itemRefs.current;
+      for (let i = 0; i < items.length; i++) {
+        const el = items[i];
+        if (!el) continue;
+        const elRect = el.getBoundingClientRect();
+        const center = elRect.top + elRect.height / 2; // Viewport-relative Y center of element
+        const distance = Math.abs(pointerY - center);
+        const p = Math.max(0, 1 - distance / 100); // 100px proximity radius
+        targetsRef.current[i] = p * p * (3 - 2 * p); // smooth falloff
+      }
+      startLoop();
+    },
+    [startLoop]
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    targetsRef.current = targetsRef.current.map(() => 0);
+    startLoop();
+  }, [startLoop]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current != null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    itemRefs.current = [];
+    targetsRef.current = [];
+    currentRef.current = [];
+    if (rafRef.current != null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, [isShopAdmin, sidebarCollapsed]);
+
   const handleLogout = () => {
     setLogoutConfirmOpen(true);
   };
@@ -744,6 +826,9 @@ export default function Sidebar() {
         )}
         <AnimatePresence mode="wait">
           <motion.div
+            ref={sidebarCollapsed ? undefined : listRef}
+            onPointerMove={sidebarCollapsed ? undefined : handlePointerMove}
+            onPointerLeave={sidebarCollapsed ? undefined : handlePointerLeave}
             key={isShopAdmin ? "shop" : "gym"}
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -751,7 +836,7 @@ export default function Sidebar() {
             transition={{ duration: 0.25, ease: "easeInOut" }}
             className="flex flex-col gap-1"
           >
-            {activeMenuItems.map((item) => {
+            {activeMenuItems.map((item, index) => {
               // const isActive = activeItem === item.id;
               const isActive =
                 item.key === "/" || item.key === "/shopadmin"
@@ -759,6 +844,9 @@ export default function Sidebar() {
                   : pathname.startsWith(item.key);
               const linkContent = (
                 <Link
+                  ref={sidebarCollapsed ? undefined : (el) => {
+                    itemRefs.current[index] = el;
+                  }}
                   href={item.href}
                   key={item.id}
                   onClick={() => setActiveItem(item.id)}
@@ -776,18 +864,39 @@ export default function Sidebar() {
                       : "text-[var(--text-secondary)] hover:text-[var(--accent-violet-light)]"
                   }`}
                 >
-                  <span
-                    className={`flex-shrink-0 transition-colors duration-200 ${
-                      isActive
-                        ? "text-[var(--accent-violet-light)]"
-                        : "text-[var(--text-muted)] group-hover/nav:text-[var(--accent-violet-light)]"
-                    }`}
-                  >
-                    {item.icon}
-                  </span>
-                  {!sidebarCollapsed && (
-                    <span className="flex-1 text-[17px] text-right animate-fadeIn truncate">
-                      {item.label}
+                  {sidebarCollapsed ? (
+                    <span
+                      className={`flex-shrink-0 transition-colors duration-200 ${
+                        isActive
+                          ? "text-[var(--accent-violet-light)]"
+                          : "text-[var(--text-muted)] group-hover/nav:text-[var(--accent-violet-light)]"
+                      }`}
+                    >
+                      {item.icon}
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        transform: "translateX(calc(-1 * var(--effect, 0) * 30px))",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "12px",
+                        width: "100%",
+                      }}
+                      className="w-full"
+                    >
+                      <span
+                        className={`flex-shrink-0 transition-colors duration-200 ${
+                          isActive
+                            ? "text-[var(--accent-violet-light)]"
+                            : "text-[var(--text-muted)] group-hover/nav:text-[var(--accent-violet-light)]"
+                        }`}
+                      >
+                        {item.icon}
+                      </span>
+                      <span className="flex-1 text-[17px] text-right animate-fadeIn truncate">
+                        {item.label}
+                      </span>
                     </span>
                   )}
                 </Link>
