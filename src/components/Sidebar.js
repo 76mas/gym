@@ -970,7 +970,7 @@ export default function Sidebar() {
                 >
                   {/* Gym Tab */}
                   <button
-                    onClick={() => router.push("/members")}
+                    onClick={() => router.push("/")}
                     className={`flex-1 h-full rounded-xl flex items-center justify-center gap-1.5 cursor-pointer z-10 relative transition-colors duration-300 ${
                       !isShopAdmin
                         ? "text-[var(--accent-text-solid)] font-bold"
