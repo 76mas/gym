@@ -927,8 +927,15 @@ export default function AnalysisPage() {
             </p>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <table className="w-full text-right text-xs">
+          <div className="w-full relative overflow-x-auto">
+            <table className="w-full text-right  text-xs">
+              <div className="absolute z-1 bottom-[50%] left-[50%]  translate-x-[-50%] translate-y-[50%] opacity-10">
+                <img
+                  src="https://3mh43jqkxu.ucarecd.net/77db6b9b-89f9-4bd9-bbd2-c7b52e870f87/-/preview/608x900/"
+                  alt="chart"
+                  className="w-[500px] "
+                />
+              </div>
               <thead>
                 <tr className="border-b border-[var(--border-color)] text-[var(--text-muted)] font-bold">
                   <th className="pb-3 pt-1">اسم اللاعب</th>
@@ -996,8 +1003,15 @@ export default function AnalysisPage() {
             </p>
           </div>
 
-          <div className="w-full overflow-x-auto">
+          <div className="w-full overflow-x-auto relative">
             <table className="w-full text-right text-xs">
+              <div className="absolute z-1 bottom-0 left-0  ">
+                <img
+                  src="https://3mh43jqkxu.ucarecd.net/bfdc0f87-168a-4d87-a675-8cb4bfc2f85f/-/preview/511x626/"
+                  alt="chart"
+                  className="w-[900px] opacity-8"
+                />
+              </div>
               <thead>
                 <tr className="border-b border-[var(--border-color)] text-[var(--text-muted)] font-bold">
                   <th className="pb-3 pt-1 w-12">الترتيب</th>

@@ -328,6 +328,39 @@ const LogoutIcon = () => (
   </svg>
 );
 
+const GymTabIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    fill="none"
+    viewBox="0 0 24 24"
+    strokeWidth={2.2}
+    stroke="currentColor"
+    className="w-[17px] h-[17px]"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
+    />
+  </svg>
+);
+
+const StoreTabIcon = ({ sidebarCollapsed }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={sidebarCollapsed ? "1.1em" : "1.5em"}
+    height={sidebarCollapsed ? "1.1em" : "1.5em"}
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="currentColor" fillRule="evenodd" clipRule="evenodd">
+      <path d="M23.948 7.466A10.2 10.2 0 0 0 22.27 2.99a9.7 9.7 0 0 0-1.439-1.359c-.879-.639-14.024-.589-17.21-.09a.34.34 0 0 0 .1.67c.759-.1 1.877-.17 3.166-.21a19.4 19.4 0 0 0-1 4.635l-1.507.35c-1.15.1-2.218-.18-3.407.07c.43-1.5.985-2.96 1.659-4.366a.3.3 0 0 0-.19-.35c-.25-.09-.43.09-.78.91C.855 5.119-.114 6.986.075 8.914c.28 2.917 3.826 3.556 5.574 1.13l.24-.36a2.647 2.647 0 0 0 2.827 2.547a3.89 3.89 0 0 0 3.336-2.168c1.159 2.697 4.775 3.536 5.904 0a3.356 3.356 0 0 0 5.993-2.597m-7.352-5.354c.019 1.531.14 3.06.36 4.575c-.81 0-3.716-.07-4.355-.1a31 31 0 0 0 0-4.605c1.418.01 2.796.07 3.995.13m-8.99-.12h4.355a28 28 0 0 0-.42 4.555c-2.576-.17-3.366-.36-4.524-.13c.17-.899.589-4.425.589-4.425M5.608 8.445c-.62.939-.999 1.768-1.998 2.138a1.998 1.998 0 0 1-2.806-1.75q-.075-.584 0-1.168a.2.2 0 0 0 .08 0c1.068-.19 2.387.19 3.556.12l1.358-.17a1.8 1.8 0 0 1-.15.819zm5.354 1.338c-.849 1.489-2.996 1.928-3.766.7a5.1 5.1 0 0 1-.409-2.997c1.798-.23 2.108.06 4.775.15c.05.849.16.44-.6 2.147m4.615 1.459a2.6 2.6 0 0 1-2.427-1.479c-.23-.41-.32-1.058-.73-1.448c-.09-.05-.09.07 0-.63c1.529 0 2.678 0 4.675-.11c.23 1.2-.409 3.497-1.528 3.667zm7.062-2.258a2.258 2.258 0 0 1-3.506.69a3.2 3.2 0 0 1-1.109-2.148l2.358-.1a.34.34 0 1 0 0-.68h-2.377a25 25 0 0 0-.69-4.554c1 .06 1.768.12 2.328.19c.29 0 .57.22.629.13a5.26 5.26 0 0 1 1.998 2.696c.42 1.23.889 2.558.37 3.776M3.021 14.428a.38.38 0 0 0-.58.27c0 .08-.279 2.757-.239 3.486c0 .42 0 .85.37 1.069c1.678.909 3.696.32 5.354.51c.769.07 1.868.289 2.327-.39c.32-.47.06-1.269.05-1.678c0-1.609.27-4.126-.999-4.276c0 0-2.997.06-3.915-.07c-.73-.01-1.46.051-2.178.18a.31.31 0 0 0-.2.34c.08.65 1.199 0 2.258.25c.27 0 .539.08.809.11c-.07.469-.16 1.268-.18 1.847a16 16 0 0 0-2.927.25v-.32c.08-1.678.11-1.488.05-1.578m6.333 4.345c-.05.14-1.129-.13-1.318-.15h-1.21q.116-.714.14-1.438c2.068-.14 2.058-.06 2.208-.09c-.06.566.001 1.138.18 1.678m-.21-4.345a9 9 0 0 1 .08 1.948a10 10 0 0 0-2.257-.25a16 16 0 0 0-.29-1.848c2.208.15 2.288.33 2.467.15m-3.176 2.787c0 .23.06.47.08.7c.12.759.12.699.1.789a6.76 6.76 0 0 1-3.177-.21v-1.558c.09.04 2.467.26 2.997.28m8.69 1.118c-.869-.41-.999 2.098-.25 2.098a.34.34 0 0 0 .34-.34c.36-1.119-.01-1.718-.09-1.758" />
+      <path d="M13.03 20.821c.09-.999.19-2.247.36-3.246a2.547 2.547 0 0 1 2.567-2.188c2.297-.07 2.367 2.507 2.657 4.585c.13 1.049 1.089 1.289.999 0s-.31-2.088-.36-2.277a5.6 5.6 0 0 0-1.298-2.667a3.386 3.386 0 0 0-4.436.12c-1.148.998-1.278 2.167-1.428 3.606c-.08.749.07.819 0 1.388c-.13 1.049.68 1.528.939.68" />
+      <path d="M23.538 16.296c-.08-1.828-.37-2.917-.39-4.765a.34.34 0 0 0-.678 0c0 1.878.709 7.202.06 9.29c0 .14-.32.55-.2.66c-.1 0-14.604.28-16.562.29c-.999 0-3.906 0-4.775-.12c-.27-4.436-.31-1.619-.27-10.51a.3.3 0 1 0-.599 0c0 1.859-.28 7.303 0 8.99c0 .38-.06 1.779.22 2.169c.82 1.128 21.736.14 21.886.13c1.119-.1.999-.74 1.189-1.33c.18-.818.25-1.727.12-4.804" />
+    </g>
+  </svg>
+);
+
 const SettingsIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -368,6 +401,21 @@ const CartIcon = () => (
       <path d="M8.441 13.508a.31.31 0 0 0-.39-.16c-.679.07-.409 2.887.25 2.737c.66-.15.39-2.008.14-2.577m6.424 2.378c.12 0 .21-.07.33-.17c.509-.46.479-2.508-.08-2.568a.29.29 0 0 0-.39.15a4.43 4.43 0 0 0-.2 2.248a.34.34 0 0 0 .34.34m-6.214 2.747c.48.512 1.048.932 1.678 1.239a4 4 0 0 0 4.336-1.08c.25-.24.999-.759.999-1.188a.34.34 0 0 0-.34-.34a9.6 9.6 0 0 1-2.907 1.638c-2.577.62-3.716-1.608-3.906-1.658a.32.32 0 0 0-.47.27c-.05.27.47.979.61 1.119" />
       <path d="M21.238 12.4a44 44 0 0 1-.64 5.294a10.8 10.8 0 0 1-.888 2.867a1.4 1.4 0 0 1-.66.74a18.2 18.2 0 0 1-5.394.778a52 52 0 0 1-8.341-.37c-1.3-.17-1.998-1.648-2.398-3.376a29 29 0 0 1-.69-5.934c-.07-.69-.659-.6-.599 0c-.08 2.478.2 4.955.83 7.353c.519 1.578 1.408 2.717 2.707 2.937c2.825.4 5.68.55 8.531.45a18.7 18.7 0 0 0 5.704-.95c.78-.33 1.409-1.568 1.788-3.227c.421-2.164.662-4.359.72-6.563c-.14-.53-.54-.35-.67 0M4.256 6.715q.166-.446.39-.87q.233-.396.519-.758q.29-.358.62-.68a7.2 7.2 0 0 1 1.388-1.049c.05.217.16.414.32.57c.218.218.48.388.769.5c.405.14.83.214 1.258.22l4.206.08q.694.036 1.389 0a2.7 2.7 0 0 0 1.058-.27a1.39 1.39 0 0 0 .85-1v-.08a4.2 4.2 0 0 1 1.698.88q.379.343.68.759q.3.422.509.899q.15.391.25.799c.27 1.119.789.999.898 0c-.026-.39-.1-.776-.22-1.149a4.5 4.5 0 0 0-.569-1.169a4.1 4.1 0 0 0-.929-.939a4.53 4.53 0 0 0-2.417-.739a2.45 2.45 0 0 0-.59-.869a3.65 3.65 0 0 0-1.348-.74a9 9 0 0 0-2.178-.279h-1.538c-.54 0-1 0-1.529.06a.29.29 0 0 0-.27.29a.29.29 0 0 0 .29.27h1.499c.499 0 .999.06 1.498.11A8.3 8.3 0 0 1 14.665 2c.372.125.713.33.999.6a1 1 0 0 1 .35.619c0 .14-.09.24-.28.33a2 2 0 0 1-.68.16q-.649.036-1.298 0l-4.206.119a3.4 3.4 0 0 1-.839-.08a1.4 1.4 0 0 1-.72-.37a.7.7 0 0 1-.1-.749c.1-.32.304-.598.58-.789a.32.32 0 0 0-.31-.55a2.27 2.27 0 0 0-.998 1.38a6.4 6.4 0 0 0-1.998.998a4.3 4.3 0 0 0-.81.79a4.6 4.6 0 0 0-.569.998c-.179.403-.31.826-.39 1.259c-.05 1.019.6.81.86 0m19.719 3.007a2.18 2.18 0 0 0-.999-1.509a19.6 19.6 0 0 0-3.486-.22c-2.807 0-6.523.1-7.852.14c-8.94.31-3.466-.35-11.128.17a.28.28 0 1 0 0 .56h3.316c2.667 0 5.464.13 7.832.13h7.812a21 21 0 0 1 3.117.17q.169.212.26.469q.055.227.08.46q-.451.163-.93.22c-.589.07-1.238.06-1.718.07l-17.572.379a4 4 0 0 1-1.518 0a1 1 0 0 1-.52-.65a.4.4 0 0 1 0-.19v-.499a.31.31 0 0 0-.27-.35a.33.33 0 0 0-.339.29c0 .2-.06.41-.06.61a.9.9 0 0 0 .07.36a1.6 1.6 0 0 0 .85.998c.289.13 20.648.09 21.197 0a4 4 0 0 0 1.329-.35a1.21 1.21 0 0 0 .53-1.258" />
     </g>
+  </svg>
+);
+
+const GymIcon = ({ sidebarCollapsed }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={sidebarCollapsed ? "1.1em" : "1.5em"}
+    height={sidebarCollapsed ? "1.1em" : "1.5em"}
+    viewBox="0 0 50 50"
+  >
+    <path d="M0 0h50v50H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M17.96 44.87c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L1.68 34.64c-.37-.4-.35-1.04.05-1.42l2.17-2.03a.996.996 0 0 1 1.41.05zM34.1 19.22c.37.4.35 1.04-.05 1.42L20.38 33.41c-.4.38-1.04.35-1.41-.05l-3.26-3.52c-.37-.4-.35-1.04.05-1.42l13.67-12.77c.4-.37 1.04-.35 1.41.05l3.27 3.52zm-11.49 21.3c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L6.34 30.29c-.37-.4-.35-1.04.05-1.42l2.17-2.03c.4-.37 1.04-.35 1.41.05l12.65 13.63zm21.06-20.81c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L27.4 9.48c-.37-.4-.35-1.04.05-1.42l2.18-2.03c.4-.37 1.04-.35 1.41.05l12.64 13.63zm4.64-4.34c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L32.04 5.14c-.37-.4-.35-1.04.05-1.42l2.17-2.03a.997.997 0 0 1 1.41.05l12.64 13.64z"
+    />
   </svg>
 );
 
@@ -714,33 +762,26 @@ export default function Sidebar() {
                   href={item.href}
                   key={item.id}
                   onClick={() => setActiveItem(item.id)}
-                  style={
-                    isActive
-                      ? {
-                          background:
-                            "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)",
-                          // border: "1.5px solid var(--border-bright)",
-                          color: "var(--accent-violet-light)",
-                          // boxShadow: "0 2px 16px rgba(99, 102, 241, 0.1)",
-                        }
-                      : {
-                          background: "transparent",
-                          // border: "0.5px solid transparent",
-                          color: "var(--text-secondary)",
-                          cursor: "pointer",
-                        }
-                  }
-                  className={`nav-item w-full flex items-center    gap-3 py-3 rounded-[18px] text-sm font-semibold transition-all duration-200 ${
+                  style={{
+                    background: isActive
+                      ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
+                      : "transparent",
+                    cursor: "pointer",
+                  }}
+                  className={`nav-item w-full flex items-center gap-3 py-3 rounded-[18px] text-sm font-semibold transition-all duration-200 group/nav ${
                     sidebarCollapsed ? "justify-center px-0" : "px-4 text-right"
+                  } ${
+                    isActive
+                      ? "text-[var(--accent-violet-light)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--accent-violet-light)]"
                   }`}
                 >
                   <span
-                    style={{
-                      color: isActive
-                        ? "var(--accent-violet-light)"
-                        : "var(--text-muted)",
-                    }}
-                    className="flex-shrink-0"
+                    className={`flex-shrink-0 transition-colors duration-200 ${
+                      isActive
+                        ? "text-[var(--accent-violet-light)]"
+                        : "text-[var(--text-muted)] group-hover/nav:text-[var(--accent-violet-light)]"
+                    }`}
                   >
                     {item.icon}
                   </span>
@@ -768,7 +809,7 @@ export default function Sidebar() {
 
       {/* ── Brand Logo ── */}
       {!sidebarCollapsed && (
-        <div className="absolute bottom-[125px] left-0 right-0 w-full flex items-center justify-center p-5 pointer-events-none">
+        <div className="absolute bottom-[127px] left-0 right-0 w-full flex items-center justify-center p-5 pointer-events-none">
           <AnimatePresence mode="wait">
             <motion.img
               key={isShopAdmin ? "shop-logo" : "gym-logo"}
@@ -791,112 +832,201 @@ export default function Sidebar() {
       {/* ── Sidebar Footer ── */}
       <div className="px-4 pb-4">
         {/* ── Theme Toggle & Logout ── */}
-        <div className="mb-3">
-          {sidebarCollapsed ? (
-            <div className="flex flex-col gap-2 w-full">
-              <Tooltip title="تبديل المظهر" placement="left">
-                <button
-                  onClick={toggleTheme}
-                  style={{
-                    background: "var(--avatar-bg)",
-                    border: "1px solid var(--border-bright)",
-                    color: "var(--text-secondary)",
-                    borderRadius: "14px",
-                    width: "100%",
-                    padding: "10px 0",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                  }}
-                  className="hover:bg-white/5 active:scale-98"
-                >
-                  <span
-                    style={{ color: "var(--accent-violet-light)" }}
-                    className="flex items-center"
-                  >
-                    {isDarkMode ? <SunIcon /> : <MoonIcon />}
-                  </span>
-                </button>
-              </Tooltip>
-              <Tooltip title="تسجيل الخروج" placement="left">
-                <button
-                  onClick={handleLogout}
-                  style={{
-                    background: "rgba(239, 68, 68, 0.06)",
-                    border: "1px solid rgba(239, 68, 68, 0.15)",
-                    color: "rgba(239, 68, 68, 0.8)",
-                    borderRadius: "14px",
-                    width: "100%",
-                    padding: "10px 0",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                  }}
-                  className="hover:bg-red-500/5 active:scale-98"
-                >
-                  <span className="flex items-center">
-                    <LogoutIcon />
-                  </span>
-                </button>
-              </Tooltip>
-            </div>
-          ) : (
-            <div className="flex  gap-2 w-full">
-              <button
-                onClick={toggleTheme}
-                style={{
-                  background: "var(--avatar-bg)",
-                  border: "1px solid var(--border-bright)",
-                  color: "var(--text-secondary)",
-                  borderRadius: "14px",
-                  flex: 1,
-                  padding: "10px 14px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
-                }}
-                className="hover:bg-white/5 z-[1000] active:scale-98"
+        <div className="mb-1">
+          <AnimatePresence mode="wait">
+            {sidebarCollapsed ? (
+              <motion.div
+                key="collapsed-switcher"
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={{ duration: 0.15 }}
+                className="flex flex-col gap-3 w-full items-center"
               >
-                <span className="text-[13px] font-bold">
-                  {isDarkMode ? "مضيء" : "مظلم"}
-                </span>
-                <span
-                  style={{ color: "var(--accent-violet-light)" }}
-                  className="flex items-center"
+                {/* Vertical Sliding Tab Switcher between Gym & Store */}
+                <div
+                  style={{
+                    background: "var(--bg-elevated)",
+                    border: "1px solid var(--border-color)",
+                    padding: "4px",
+                    borderRadius: "9999px",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    position: "relative",
+                    width: "44px",
+                    height: "82px",
+                    margin: "0 auto",
+                  }}
+                  className="select-none"
                 >
-                  {isDarkMode ? <SunIcon /> : <MoonIcon />}
-                </span>
-              </button>
+                  {/* Gym Tab (Top) */}
+                  <Tooltip title="لوحة النادي" placement="left">
+                    <button
+                      onClick={() => router.push("/")}
+                      className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer z-10 relative transition-colors duration-300 ${
+                        !isShopAdmin
+                          ? "text-[var(--accent-text-solid)] font-bold"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      }`}
+                      style={{ background: "transparent", border: "none" }}
+                    >
+                      {!isShopAdmin && (
+                        <motion.div
+                          layoutId="activeDashboardTabCollapsed"
+                          style={{ background: "var(--accent-violet)" }}
+                          className="absolute inset-0 rounded-full z-0"
+                          transition={{
+                            type: "spring",
+                            stiffness: 380,
+                            damping: 30,
+                          }}
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center justify-center">
+                        <GymIcon sidebarCollapsed={true} />
+                      </span>
+                    </button>
+                  </Tooltip>
 
-              <button
-                onClick={handleLogout}
-                style={{
-                  background: "rgba(239, 68, 68, 0.06)",
-                  border: "1px solid rgba(239, 68, 68, 0.15)",
-                  color: "rgba(239, 68, 68, 0.8)",
-                  borderRadius: "14px",
-                  padding: "10px 12px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
-                }}
-                className="hover:bg-red-500/5 active:scale-98"
-                title="تسجيل الخروج"
+                  {/* Store Tab (Bottom) */}
+                  <Tooltip title="لوحة المتجر" placement="left">
+                    <button
+                      onClick={() => router.push("/shopadmin")}
+                      className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer z-10 relative transition-colors duration-300 ${
+                        isShopAdmin
+                          ? "text-[var(--accent-text-solid)] font-bold"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      }`}
+                      style={{ background: "transparent", border: "none" }}
+                    >
+                      {isShopAdmin && (
+                        <motion.div
+                          layoutId="activeDashboardTabCollapsed"
+                          style={{ background: "var(--accent-violet)" }}
+                          className="absolute inset-0 rounded-full z-0"
+                          transition={{
+                            type: "spring",
+                            stiffness: 380,
+                            damping: 30,
+                          }}
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center justify-center">
+                        <StoreTabIcon sidebarCollapsed={true} />
+                      </span>
+                    </button>
+                  </Tooltip>
+                </div>
+
+                {/* Logout Button */}
+                <Tooltip title="تسجيل الخروج" placement="left">
+                  <button
+                    onClick={handleLogout}
+                    style={{
+                      background: "rgba(239, 68, 68, 0.06)",
+                      border: "1px solid rgba(239, 68, 68, 0.15)",
+                      color: "rgba(239, 68, 68, 0.8)",
+                      borderRadius: "14px",
+                      width: "44px",
+                      height: "44px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      margin: "0 auto",
+                    }}
+                    className="hover:bg-red-500/12 active:scale-95"
+                  >
+                    <span className="flex items-center">
+                      <LogoutIcon />
+                    </span>
+                  </button>
+                </Tooltip>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="expanded-switcher"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.15 }}
+                className="flex flex-col gap-3 w-full"
               >
-                <span className="flex items-center">
-                  <LogoutIcon />
-                </span>
-              </button>
-            </div>
-          )}
+                {/* Sliding Tab Switcher between Gym & Store */}
+                <div
+                  style={{
+                    background: "var(--bg-elevated)",
+                    border: "1px solid var(--border-color)",
+                    padding: "4px",
+                    borderRadius: "16px",
+                    display: "flex",
+                    alignItems: "center",
+                    position: "relative",
+                    height: "46px",
+                  }}
+                  className="w-full select-none"
+                >
+                  {/* Gym Tab */}
+                  <button
+                    onClick={() => router.push("/members")}
+                    className={`flex-1 h-full rounded-xl flex items-center justify-center gap-1.5 cursor-pointer z-10 relative transition-colors duration-300 ${
+                      !isShopAdmin
+                        ? "text-[var(--accent-text-solid)] font-bold"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                    style={{ background: "transparent", border: "none" }}
+                  >
+                    {!isShopAdmin && (
+                      <motion.div
+                        layoutId="activeDashboardTab"
+                        style={{ background: "var(--accent-violet)" }}
+                        className="absolute inset-0 rounded-xl z-0"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                        }}
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-1.5 text-[12.5px]">
+                      <GymIcon sidebarCollapsed={sidebarCollapsed} />
+                      <span>النادي</span>
+                    </span>
+                  </button>
+
+                  {/* Store Tab */}
+                  <button
+                    onClick={() => router.push("/shopadmin")}
+                    className={`flex-1 h-full rounded-xl flex items-center justify-center gap-1.5 cursor-pointer z-10 relative transition-colors duration-300 ${
+                      isShopAdmin
+                        ? "text-[var(--accent-text-solid)] font-bold"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                    style={{ background: "transparent", border: "none" }}
+                  >
+                    {isShopAdmin && (
+                      <motion.div
+                        layoutId="activeDashboardTab"
+                        style={{ background: "var(--accent-violet)" }}
+                        className="absolute inset-0 rounded-xl z-0"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                        }}
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-1.5 text-[12.5px]">
+                      <StoreTabIcon sidebarCollapsed={sidebarCollapsed} />
+                      <span>المتجر</span>
+                    </span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* ── Divider ── */}
@@ -906,75 +1036,113 @@ export default function Sidebar() {
         />
 
         {/* ── User Profile ── */}
-        <div
-          className={`flex items-center  gap-3 ${sidebarCollapsed ? "justify-center" : ""}`}
-        >
-          {sidebarCollapsed ? (
-            <Tooltip
-              title={`${gymInfo.managerName} - مدير الصالة`}
-              placement="left"
-            >
-              <Avatar
-                src={gymInfo.logoUrl}
-                size="sm"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--accent-violet), var(--accent-violet-light))",
-                  color: "white",
-                  fontWeight: "bold",
-                  fontSize: "11px",
-                  flexShrink: 0,
-                  border: "2px solid var(--border-bright)",
-                }}
+        <div className="relative min-h-[50px] w-full flex items-center">
+          <AnimatePresence mode="wait">
+            {sidebarCollapsed ? (
+              <motion.div
+                key="collapsed-profile"
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={{ duration: 0.15 }}
+                className="flex items-center justify-center w-full"
               >
-                {gymInfo.managerName
-                  ? gymInfo.managerName
-                      .split(" ")
-                      .map((w) => w[0])
-                      .join("")
-                      .substring(0, 2)
-                  : "ك م"}
-              </Avatar>
-            </Tooltip>
-          ) : (
-            <>
-              <Avatar
-                src={gymInfo.logoUrl}
-                size="sm"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--accent-violet), var(--accent-violet-light))",
-                  color: "white",
-                  fontWeight: "bold",
-                  fontSize: "11px",
-                  flexShrink: 0,
-                  border: "2px solid var(--border-bright)",
-                }}
+                <Tooltip
+                  title={`${gymInfo.managerName} - مدير الصالة`}
+                  placement="left"
+                >
+                  <Avatar
+                    src={gymInfo.logoUrl}
+                    size="sm"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, var(--accent-violet), var(--accent-violet-light))",
+                      color: "white",
+                      fontWeight: "bold",
+                      fontSize: "11px",
+                      flexShrink: 0,
+                      border: "2px solid var(--border-bright)",
+                    }}
+                  >
+                    {gymInfo.managerName
+                      ? gymInfo.managerName
+                          .split(" ")
+                          .map((w) => w[0])
+                          .join("")
+                          .substring(0, 2)
+                      : "ك م"}
+                  </Avatar>
+                </Tooltip>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="expanded-profile"
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 10 }}
+                transition={{ duration: 0.15 }}
+                className="flex items-center gap-3 w-full"
               >
-                {gymInfo.managerName
-                  ? gymInfo.managerName
-                      .split(" ")
-                      .map((w) => w[0])
-                      .join("")
-                      .substring(0, 2)
-                  : "ك م"}
-              </Avatar>
-              <div className="flex-1 min-w-0 animate-fadeIn">
-                <h4
-                  style={{ color: "var(--text-primary)" }}
-                  className="font-bold text-[15px] truncate"
+                <Avatar
+                  src={gymInfo.logoUrl}
+                  size="sm"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, var(--accent-violet), var(--accent-violet-light))",
+                    color: "white",
+                    fontWeight: "bold",
+                    fontSize: "11px",
+                    flexShrink: 0,
+                    border: "2px solid var(--border-bright)",
+                  }}
                 >
-                  {gymInfo.managerName}
-                </h4>
-                <p
-                  style={{ color: "var(--text-muted)" }}
-                  className="text-[13px] truncate"
-                >
-                  مدير الصالة
-                </p>
-              </div>
-            </>
-          )}
+                  {gymInfo.managerName
+                    ? gymInfo.managerName
+                        .split(" ")
+                        .map((w) => w[0])
+                        .join("")
+                        .substring(0, 2)
+                    : "ك م"}
+                </Avatar>
+                <div className="flex-1 min-w-0 animate-fadeIn font-right">
+                  <h4
+                    style={{ color: "var(--text-primary)" }}
+                    className="font-bold text-[15px] truncate"
+                  >
+                    {gymInfo.managerName}
+                  </h4>
+                  <p
+                    style={{ color: "var(--text-muted)" }}
+                    className="text-[13px] truncate"
+                  >
+                    مدير الصالة
+                  </p>
+                </div>
+                <Tooltip title="تسجيل الخروج" placement="top">
+                  <button
+                    onClick={handleLogout}
+                    style={{
+                      background: "rgba(239, 68, 68, 0.06)",
+                      border: "1px solid rgba(239, 68, 68, 0.15)",
+                      color: "rgba(239, 68, 68, 0.8)",
+                      borderRadius: "10px",
+                      width: "34px",
+                      height: "34px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      flexShrink: 0,
+                    }}
+                    className="hover:bg-red-500/12 active:scale-95"
+                  >
+                    <LogoutIcon />
+                  </button>
+                </Tooltip>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* ── بصمة النظام (System Identity) ── */}

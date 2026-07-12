@@ -564,17 +564,20 @@ export default function WorkoutsPage() {
                       )}
 
                       {/* Decorative loading bar mimicking the widget bar */}
-                      <div className="w-full h-1 bg-black/15 dark:bg-white/15 rounded-full mt-3 relative overflow-hidden">
-                        <div
-                          style={{
-                            width: `${Math.min((plan.days.length / 35) * 100, 100)}%`,
-                            background: "currentColor",
-                          }}
-                          className="absolute top-0 right-0 h-full rounded-full opacity-60"
-                        />
-                      </div>
-
-                      <div className="flex absolute left-4 bottom-4">
+                      <Tooltip title="نسبة إكمال المنهاج للاعب" arrow>
+                        <div className="w-full h-3 flex items-center mt-3 cursor-pointer group/timeline">
+                          <div className="w-full h-[3px] bg-black/20 dark:bg-white/15 rounded-full relative transition-all duration-300 ease-in-out group-hover/timeline:h-[6px] group-hover/timeline:bg-black/30 dark:group-hover/timeline:bg-white/25 overflow-hidden">
+                            <div
+                              style={{
+                                width: `${Math.min((plan.days.length / 35) * 100, 100)}%`,
+                                background: "currentColor",
+                              }}
+                              className="absolute top-0 right-0 h-full rounded-full opacity-70 transition-all duration-300 ease-in-out group-hover/timeline:opacity-100"
+                            />
+                          </div>
+                        </div>
+                      </Tooltip>
+                      <div className="flex absolute left-4 bottom-5">
                         {/* 35/12 */}
                         <p className="font-bold text-[11px]">
                           {Math.min((plan.days.length / 35) * 100, 100).toFixed(
