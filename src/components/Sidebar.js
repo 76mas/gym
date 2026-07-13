@@ -629,7 +629,7 @@ export default function Sidebar() {
       const list = listRef.current;
       if (!list) return;
       const pointerY = e.clientY; // Viewport-relative Y coordinate of pointer
-      
+
       const items = itemRefs.current;
       for (let i = 0; i < items.length; i++) {
         const el = items[i];
@@ -844,21 +844,21 @@ export default function Sidebar() {
                   : pathname.startsWith(item.key);
               const linkContent = (
                 <Link
-                  ref={sidebarCollapsed ? undefined : (el) => {
-                    itemRefs.current[index] = el;
-                  }}
+                  ref={
+                    sidebarCollapsed
+                      ? undefined
+                      : (el) => {
+                          itemRefs.current[index] = el;
+                        }
+                  }
                   href={item.href}
                   key={item.id}
                   onClick={() => setActiveItem(item.id)}
                   style={{
-                    background: isActive
-                      ? isDarkMode
-                        ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
-                        : "linear-gradient(135deg, color-mix(in srgb, var(--accent-violet) 15%, transparent) 0%, color-mix(in srgb, var(--accent-violet) 3%, transparent) 100%)"
-                      : "transparent",
+                    background: "transparent",
                     cursor: "pointer",
                   }}
-                  className={`nav-item w-full flex items-center gap-3 py-3 rounded-[18px] text-sm font-semibold transition-all duration-200 group/nav ${
+                  className={`nav-item relative overflow-hidden w-full flex items-center gap-3 py-3 rounded-[18px] text-sm font-semibold transition-all duration-200 group/nav ${
                     sidebarCollapsed ? "justify-center px-0" : "px-4 text-right"
                   } ${
                     isActive
@@ -866,9 +866,21 @@ export default function Sidebar() {
                       : "text-[var(--text-secondary)] hover:text-[var(--accent-violet-light)]"
                   }`}
                 >
+                  {/* Active Background Overlay Span — transitions opacity smoothly */}
+                  <span
+                    style={{
+                      background: isDarkMode
+                        ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
+                        : "linear-gradient(135deg, color-mix(in srgb, var(--accent-violet) 15%, transparent) 0%, color-mix(in srgb, var(--accent-violet) 3%, transparent) 100%)",
+                    }}
+                    className={`absolute inset-0 rounded-[18px] transition-opacity duration-300 ease-in-out pointer-events-none z-0 ${
+                      isActive ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+
                   {sidebarCollapsed ? (
                     <span
-                      className={`flex-shrink-0 transition-colors duration-200 ${
+                      className={`flex-shrink-0 relative z-10 transition-colors duration-200 ${
                         isActive
                           ? "text-[var(--accent-violet-light)]"
                           : "text-[var(--text-muted)] group-hover/nav:text-[var(--accent-violet-light)]"
@@ -879,11 +891,14 @@ export default function Sidebar() {
                   ) : (
                     <span
                       style={{
-                        transform: "translateX(calc(-1 * var(--effect, 0) * 30px))",
+                        transform:
+                          "translateX(calc(-1 * var(--effect, 0) * 30px))",
                         display: "flex",
                         alignItems: "center",
                         gap: "12px",
                         width: "100%",
+                        position: "relative",
+                        zIndex: 10,
                       }}
                       className="w-full"
                     >

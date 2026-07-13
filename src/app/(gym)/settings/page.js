@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { message } from "antd";
+import { motion } from "framer-motion";
 import { getSettings, saveSettings, saveGymImage } from "./action";
 import SettingsLoading from "@/components/loadingpages/settings";
 
@@ -510,31 +511,44 @@ export default function SettingsPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                style={
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  position: "relative",
+                }}
+                className={`flex-shrink-0 lg:w-full flex items-center justify-center lg:justify-start gap-2 sm:gap-3 px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-[13.5px] sm:text-[15px] font-bold transition-all text-right cursor-pointer select-none outline-none ${
                   isActive
-                    ? {
-                        background: "var(--accent-violet)",
-                        // border: "1px solid rgba(124,58,237,0.3)",
-                        // color: "white",
-                      }
-                    : {
-                        background: "transparent",
-                        // border: "1px solid transparent",
-                        color: "var(--text-secondary)",
-                      }
-                }
-                className="flex-shrink-0 text-[var(--accent-text-solid)] lg:w-full flex items-center justify-center lg:justify-start gap-2 sm:gap-3 px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-[13.5px] sm:text-[15px] font-bold transition-all text-right cursor-pointer"
+                    ? "text-[var(--accent-text-solid)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
               >
+                {isActive && (
+                  <motion.div
+                    layoutId="activeSettingsTab"
+                    style={{ background: "var(--accent-violet)" }}
+                    className="absolute inset-0 rounded-xl sm:rounded-2xl z-0"
+                    transition={{
+                      type: "spring",
+                      stiffness: 380,
+                      damping: 30,
+                    }}
+                  />
+                )}
                 <span
-                  className={
-                    isActive
-                      ? "text-[var(--accent-text-solid)]"
-                      : "text-[var(--text-muted)]"
-                  }
+                  style={{ position: "relative", zIndex: 10 }}
+                  className="flex items-center gap-2 sm:gap-3 w-full"
                 >
-                  {tab.icon}
+                  <span
+                    className={
+                      isActive
+                        ? "text-[var(--accent-text-solid)]"
+                        : "text-[var(--text-muted)]"
+                    }
+                  >
+                    {tab.icon}
+                  </span>
+                  <span>{tab.label}</span>
                 </span>
-                <span>{tab.label}</span>
               </button>
             );
           })}
