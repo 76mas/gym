@@ -197,128 +197,125 @@ function StatMini({ icon, label, value, accent, showBorder }) {
 function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
   return (
     <div
-      className="stat-card flex flex-col"
+      className="stat-card flex flex-col p-3 transition-all duration-300 hover:-translate-y-1"
       style={{
-        borderRadius: "24px",
+        borderRadius: "28px",
         background: "var(--bg-card)",
         border: "1px solid var(--border-color)",
         boxShadow: "var(--shadow-main)",
+        gap: "12px",
       }}
     >
-      <div className="p-4 sm:p-6 flex flex-col gap-4 sm:gap-5 flex-1">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div
-              style={{
-                background: `${theme.color}12`,
-                border: `1px solid ${theme.color}25`,
-                color: theme.color,
-              }}
-              className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center flex-shrink-0"
-            >
-              <PackageIcon />
-            </div>
-            <div>
-              <h3
-                style={{ color: "var(--text-primary)" }}
-                className="text-[14px] sm:text-[16px] font-black leading-tight line-clamp-1"
-              >
-                {pkg.name}
-              </h3>
-            </div>
-          </div>
+      {/* Upper Block */}
+      <div
+        style={{
+          background: "var(--accent-violet", // Solid neutral elevated background
+          border: "1px solid var(--border-color)",
+          borderRadius: "24px",
+          padding: "24px 20px",
+          position: "relative",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+        className="relative overflow-hidden animate-fadeIn"
+      >
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 p-1">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/b6bb6852-3967-438f-bdfa-e0a30cf74d67/-/preview/650x459/"
+            alt="new"
+            className="w-[120%] z-1 opacity-10 dark:opacity-30"
+          />
+        </div>
+        {/* Corner decorative rivets/screws (Solid theme color) */}
+        <div
+          style={{ background: "var(--bg-card)" }}
+          className="absolute top-3.5 left-3.5 w-1.5 h-1.5 rounded-full "
+        />
+        <div
+          style={{ background: "var(--bg-card)" }}
+          className="absolute top-3.5 right-3.5 w-1.5 h-1.5 rounded-full "
+        />
+        <div
+          style={{ background: "var(--bg-card)" }}
+          className="absolute bottom-3.5 left-3.5 w-1.5 h-1.5 rounded-full "
+        />
+        <div
+          style={{ background: "var(--bg-card)" }}
+          className="absolute bottom-3.5 right-3.5 w-1.5 h-1.5 rounded-full "
+        />
 
-          <span
-            style={{
-              background: `${theme.color}08`,
-              border: `1px solid ${theme.color}20`,
-              color: theme.color,
-              fontSize: "10px",
-              fontWeight: 800,
-              padding: "3px 8px",
-              borderRadius: "8px",
-            }}
-            className="sm:px-2.5 sm:py-1 sm:text-[11px]"
-          >
-            #{index + 1}
+        {/* 1. Overlapping Badges (Solid theme.color) */}
+        <div className="flex items-center -space-x-2.5 rtl:space-x-reverse justify-center mb-4 select-none"></div>
+
+        {/* 2. Package Name */}
+        <h3
+          style={{ color: "var(--accent-text-solid)" }}
+          className="text-[17px] font-black text-center mb-1 leading-tight line-clamp-1"
+        >
+          {pkg.name}
+        </h3>
+
+        {/* 3. Price Amount */}
+        <div className="flex z-10 items-baseline justify-center gap-1 mt-0.5">
+          <span className="text-[28px] font-black text-[var(--accent-text-solid)] leading-none tracking-tight">
+            {pkg.price.toLocaleString("ar-IQ")}
+          </span>
+          <span className="text-[12px] text-[var(--accent-text-solid)] font-bold ">
+            د.ع
           </span>
         </div>
 
-        {/* Large Prominent Price Tag at the Top */}
-        <div className="flex flex-col gap-0.5 py-0.5">
-          <span className="text-[9.5px] sm:text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
-            سعر الاشتراك
-          </span>
-          <div className="flex items-baseline gap-1">
-            <span className="text-[22px] sm:text-[30px] font-black text-[var(--text-primary)] leading-none">
-              {pkg.price.toLocaleString("ar-IQ")}
-            </span>
-            <span className="text-[11px] sm:text-[13px] font-bold text-[var(--text-secondary)]">
-              د.ع
-            </span>
-          </div>
+        {/* 4. Duration as growth indicator */}
+        <div
+          style={{
+            background: "var(--bg-card)", // Solid theme color
+            borderRadius: "8px",
+            padding: "3px 10px",
+            fontSize: "11px",
+            fontWeight: "800",
+            color: "var(--text-primary)",
+          }}
+          className="mt-2.5 z-10 flex items-center gap-1 select-none"
+        >
+          <span>المدة:</span>
+          <span>{formatDuration(pkg.durationDays)}</span>
         </div>
 
-        {/* Detail Rows (Duration and Members count) */}
-        <div className="flex flex-col gap-2.5 sm:gap-3.5 pt-3 sm:pt-4 border-t border-[var(--border-color)] mt-auto">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <CalendarIcon />
-              <span className="text-[11px] sm:text-[13px] font-bold">
-                المدة
-              </span>
-            </div>
-            <span className="text-[11.5px] sm:text-[13.5px] font-black text-[var(--text-primary)]">
-              {formatDuration(pkg.durationDays)}{" "}
-              <span className="hidden sm:inline">({pkg.durationDays} يوم)</span>
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <UsersIcon />
-              <span className="text-[11px] sm:text-[13px] font-bold">
-                المشتركون
-              </span>
-            </div>
-            <span className="text-[11.5px] sm:text-[13.5px] font-black text-[var(--text-primary)]">
-              {memberCount} لاعب
-            </span>
-          </div>
+        {/* 5. Subscribed Players Count */}
+        <div className="text-[11.5px] font-bold z-10 text-[var(--accent-text-solid)] text-center mt-2.5 opacity-80">
+          {memberCount} لاعب مشترك حالياً
         </div>
+      </div>
 
-        {/* Actions buttons inside the card */}
-        <div className="flex items-center gap-2 mt-3 sm:mt-4 border-t border-[var(--border-color)] pt-3 sm:pt-4">
-          <button
-            onClick={() => onEdit(pkg)}
-            style={{
-              background: `linear-gradient(135deg, ${theme.color} 0%, ${theme.color}dd 100%)`,
-              color: "white",
-              // boxShadow: `0 4px 14px ${theme.color}35`,
-              border: "none",
-              transition: "all 0.2s ease",
-            }}
-            className="flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] sm:text-[13px] font-extrabold cursor-pointer hover:brightness-110 active:scale-[0.97] flex items-center justify-center gap-1.5"
-          >
-            <EditIcon />
-            تعديل الباقة
-          </button>
+      {/* Lower Actions Section */}
+      <div className="flex items-center justify-between border-t border-[var(--border-color)] pt-3.5 pb-1">
+        <button
+          onClick={() => onEdit(pkg)}
+          className="flex-1 flex items-center justify-center gap-2 text-[var(--text-secondary)] hover:text-[var(--accent-violet-light)] transition-colors cursor-pointer py-1.5 text-[13px] font-extrabold"
+          style={{ background: "none", border: "none" }}
+        >
+          <EditIcon />
+          <span>تعديل الباقة</span>
+        </button>
 
-          <button
-            onClick={() => onDelete(pkg)}
-            title="حذف الباقة"
-            style={{
-              background: "rgba(239, 68, 68, 0.06)",
-              border: "1px solid rgba(239, 68, 68, 0.18)",
-              color: "#f87171",
-              transition: "all 0.2s ease",
-            }}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-red-500 hover:text-white hover:border-red-500 active:scale-[0.97] flex-shrink-0"
-          >
-            <TrashIcon />
-          </button>
-        </div>
+        <div
+          style={{
+            width: "1px",
+            height: "16px",
+            background: "var(--border-color)",
+          }}
+        />
+
+        <button
+          onClick={() => onDelete(pkg)}
+          className="flex-1 flex items-center justify-center gap-2 text-[var(--text-secondary)] hover:text-red-500 transition-colors cursor-pointer py-1.5 text-[13px] font-extrabold"
+          style={{ background: "none", border: "none" }}
+        >
+          <TrashIcon />
+          <span>حذف الباقة</span>
+        </button>
       </div>
     </div>
   );
@@ -560,7 +557,7 @@ export default function PackagesPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
           {packages.map((pkg, i) => (
             <PackageCard
               key={pkg.id}

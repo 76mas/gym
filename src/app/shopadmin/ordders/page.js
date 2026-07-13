@@ -133,7 +133,7 @@ const OrdersPage = () => {
           <Text strong>#{record.id}</Text>
           <div>
             <img
-              src="https://3mh43jqkxu.ucarecd.net/447d800b-5dca-437c-aac7-54db9b749013/-/preview/1000x1000/"
+              src="https://i.pinimg.com/736x/48/f4/c8/48f4c8f6cb4b46fe0bd687b1c3f019e9.jpg"
               alt={name}
               className="w-10 h-10 rounded-full object-cover"
             />
@@ -289,7 +289,11 @@ const OrdersPage = () => {
           }}
           onPressEnter={() => fetchOrders(searchText, statusFilter)}
           allowClear
-          prefix={<SearchOutlined style={{ color: "var(--text-secondary)", marginLeft: 6 }} />}
+          prefix={
+            <SearchOutlined
+              style={{ color: "var(--text-secondary)", marginLeft: 6 }}
+            />
+          }
           style={{
             flex: 1,
             borderRadius: 10,
@@ -430,14 +434,18 @@ const OrdersPage = () => {
                         transition: "all 0.2s ease",
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.background = "var(--accent-violet)";
+                        e.currentTarget.style.background =
+                          "var(--accent-violet)";
                         e.currentTarget.style.color = "white";
-                        e.currentTarget.style.borderColor = "var(--accent-violet)";
+                        e.currentTarget.style.borderColor =
+                          "var(--accent-violet)";
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.background = "rgba(124, 58, 237, 0.08)";
+                        e.currentTarget.style.background =
+                          "rgba(124, 58, 237, 0.08)";
                         e.currentTarget.style.color = "var(--accent-violet)";
-                        e.currentTarget.style.borderColor = "rgba(124, 58, 237, 0.18)";
+                        e.currentTarget.style.borderColor =
+                          "rgba(124, 58, 237, 0.18)";
                       }}
                       className="active:scale-[0.97]"
                     >
@@ -454,7 +462,9 @@ const OrdersPage = () => {
                   variant="borderless"
                   style={{ textAlign: "center", padding: 40, borderRadius: 16 }}
                 >
-                  <Text type="secondary">لا توجد طلبات تطابق معايير التصفية</Text>
+                  <Text type="secondary">
+                    لا توجد طلبات تطابق معايير التصفية
+                  </Text>
                 </Card>
               </Col>
             )}

@@ -440,23 +440,12 @@ function StatusPill({ status }) {
 /** Member avatar / initials box */
 function MemberAvatar({ name }) {
   return (
-    <div
-      style={{
-        background: "var(--avatar-bg)",
-        border: "1px solid var(--avatar-border)",
-        color: "var(--avatar-text)",
-        width: "36px",
-        height: "36px",
-        borderRadius: "10px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: "11px",
-        fontWeight: "800",
-        flexShrink: 0,
-      }}
-    >
-      {getInitials(name)}
+    <div>
+      <img
+        src="https://i.pinimg.com/1200x/83/2b/f6/832bf63be4175af72475ebc9313cec97.jpg"
+        alt={name}
+        className="w-10 h-10 rounded-full object-cover"
+      />
     </div>
   );
 }
