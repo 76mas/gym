@@ -33,10 +33,50 @@ export async function getGymAndMembers() {
       },
       members: JSON.parse(JSON.stringify(members)),
     };
-  } catch (error) {
+} catch (error) {
     console.error("getGymAndMembers error:", error);
     if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
     return { success: false, error: "حدث خطأ أثناء تحميل بيانات الصالة واللاعبين" };
+  }
+}
+
+/**
+ * البحث عن اللاعبين من الباك إند (يدعم الفلترة باسم اللاعب ورقم الهاتف) - يستثني المحذوفين
+ */
+export async function searchMembers(query = "") {
+  try {
+    const admin = await verifyAuth();
+
+    const where = {
+      gymId: admin.id,
+      deletedAt: null, // استثناء اللاعبين المحذوفين
+    };
+
+    if (query) {
+      where.OR = [
+        { name: { contains: query, mode: "insensitive" } },
+        { phone: { contains: query, mode: "insensitive" } },
+      ];
+    }
+
+    const members = await prisma.member.findMany({
+      where,
+      take: 20, // جلب 20 لاعب كحد أقصى عشان السرعة
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        phone: true,
+      },
+    });
+
+    return {
+      success: true,
+      members: JSON.parse(JSON.stringify(members)),
+    };
+  } catch (error) {
+    console.error("searchMembers error:", error);
+    return { success: false, error: "حدث خطأ أثناء البحث عن المشتركين", members: [] };
   }
 }
 

@@ -112,13 +112,7 @@ const ClockIcon = () => (
 );
 
 const EditIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -128,13 +122,7 @@ const EditIcon = () => (
 );
 
 const RenewIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -144,29 +132,20 @@ const RenewIcon = () => (
 );
 
 const FreezeIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <path d="M0 0h48v48H0z" fill="none" />
     <path
+      fill="none"
+      stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      d="M12 3v18m0-18 3 3m-3-3-3 3m3 12 3-3m-3 3-3-3M3 12h18M3 12l3 3m-3-3 3-3m12 6 3-3m-3 3 3 3"
+      d="m29.535 33.562l-5.534-1.833l-5.535 1.833l-1.176-5.697L12.931 24l4.359-3.865l1.176-5.697L24 16.272l5.535-1.833l1.175 5.697l4.36 3.865l-4.359 3.864ZM24 31.73V2.5m-6.339 4.651l6.34 3.028m6.339-3.028L24 10.179m0 21.551V45.5m6.34-4.65L24 37.822m-6.339 3.028l6.34-3.028m-6.711-9.957L42.668 13.25M35.46 10.1l.54 6.99m5.8 3.962l-5.799-3.962M17.29 27.865L5.333 34.75m7.207 3.152l-.54-6.99M6.202 26.95L12 30.911m18.71-3.046l11.958 6.886M41.8 26.95l-5.798 3.962m-.542 6.99l.54-6.99m-5.29-3.047L5.334 13.25m.868 7.802L12 17.09m.54-6.99L12 17.09"
     />
   </svg>
 );
 
 const TrashIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -499,76 +478,71 @@ export default function ClientProfile({ initialMember, packages }) {
 
       {/* Action Buttons Toolbar */}
       <div className="flex flex-wrap items-center gap-3">
+        {/* Renew Button */}
         <button
           onClick={() => setRenewOpen(true)}
-          style={{
-            background: "rgba(16,185,129,0.08)",
-            border: "1px solid rgba(16,185,129,0.15)",
-            color: "var(--accent-emerald)",
-          }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer hover:bg-green-500/15 transition-all"
+          className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[150px] hover:rounded-[50px] hover:bg-emerald-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
         >
-          <RenewIcon />
-          <span>تجديد الاشتراك</span>
+          <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[360deg] group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0 text-emerald-500">
+            <RenewIcon />
+          </span>
+          <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+            تجديد الاشتراك
+          </span>
         </button>
 
+        {/* Freeze / Unfreeze Button */}
         <button
           onClick={() => setFreezeConfirmOpen(true)}
           disabled={currentStatus === "EXPIRED"}
-          style={{
-            background:
-              member.status === "SUSPENDED"
-                ? "rgba(59,130,246,0.08)"
-                : currentStatus === "EXPIRED"
-                ? "rgba(156,163,175,0.1)"
-                : "rgba(245,158,11,0.08)",
-            border:
-              member.status === "SUSPENDED"
-                ? "1px solid rgba(59,130,246,0.15)"
-                : currentStatus === "EXPIRED"
-                ? "1px solid rgba(156,163,175,0.2)"
-                : "1px solid rgba(245,158,11,0.15)",
-            color:
-              member.status === "SUSPENDED" 
-                ? "#60a5fa" 
-                : currentStatus === "EXPIRED"
-                ? "var(--text-muted)"
-                : "var(--accent-amber)",
-            opacity: currentStatus === "EXPIRED" ? 0.6 : 1,
-            cursor: currentStatus === "EXPIRED" ? "not-allowed" : "pointer"
-          }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all hover:opacity-80"
+          className={`group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] overflow-hidden transition-all duration-300 select-none
+            ${
+              currentStatus === "EXPIRED"
+                ? "opacity-50 cursor-not-allowed"
+                : `cursor-pointer hover:w-[160px] hover:rounded-[50px] hover:border-transparent ${
+                    member.status === "SUSPENDED"
+                      ? "hover:bg-blue-500"
+                      : "hover:bg-cyan-500"
+                  }`
+            }`}
         >
-          <FreezeIcon />
-          <span>
+          <span
+            className={`w-[16px] h-[16px] group-hover:rotate-[180deg] group-hover:w-[30px] group-hover:mt-[5px] group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0
+          
+              ${member.status === "SUSPENDED" ? "text-blue-400" : "text-cyan-500"}`}
+          >
+            {/* لون ثلجي */}
+            <FreezeIcon />
+          </span>
+          <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
             {member.status === "SUSPENDED" ? "إلغاء التجميد" : "تجميد الاشتراك"}
           </span>
         </button>
 
+        {/* Edit Button */}
         <button
           onClick={() => setEditOpen(true)}
-          style={{
-            background: "rgba(124,58,237,0.08)",
-            border: "1px solid rgba(124,58,237,0.15)",
-            color: "#a78bfa",
-          }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer hover:bg-[var(--accent-violet)]/15 transition-all"
+          className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[140px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
         >
-          <EditIcon />
-          <span>تعديل البيانات</span>
+          <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+            <EditIcon />
+          </span>
+          <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+            تعديل البيانات
+          </span>
         </button>
 
+        {/* Delete Button */}
         <button
           onClick={() => setDeleteOpen(true)}
-          style={{
-            background: "rgba(239,68,68,0.08)",
-            border: "1px solid rgba(239,68,68,0.15)",
-            color: "#f87171",
-          }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer hover:bg-red-500/15 transition-all marginRight-auto"
+          className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[130px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
         >
-          <TrashIcon />
-          <span>حذف المشترك</span>
+          <span className="w-[16px]  group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-500 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
+            <TrashIcon />
+          </span>
+          <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+            حذف المشترك
+          </span>
         </button>
       </div>
 
@@ -859,7 +833,11 @@ export default function ClientProfile({ initialMember, packages }) {
           setFreezeConfirmOpen(false);
           handleFreezeToggle();
         }}
-        title={member.status === "SUSPENDED" ? "إلغاء تجميد الاشتراك" : "تجميد الاشتراك"}
+        title={
+          member.status === "SUSPENDED"
+            ? "إلغاء تجميد الاشتراك"
+            : "تجميد الاشتراك"
+        }
         description={
           member.status === "SUSPENDED"
             ? `هل أنت متأكد من إلغاء تجميد اشتراك اللاعب "${member.name}"؟ سيتم استئناف فترة اشتراكه وتمديد تاريخ الانتهاء بمقدار أيام التجميد.`

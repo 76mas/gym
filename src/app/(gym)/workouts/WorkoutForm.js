@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Form, Input, Select, message } from "antd";
+import { useEffect, useState, useRef } from "react";
+import { Form, Input, Select, message, Spin } from "antd";
 import ConfirmModal from "@/components/ConfirmModal";
+import { searchMembers } from "./action";
 
 const BackIcon = () => (
   <svg
@@ -91,7 +92,32 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
   const [dayToDelete, setDayToDelete] = useState(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
+  // -- Async Search State
+  const [memberOptions, setMemberOptions] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const debounceTimer = useRef(null);
+
+  const handleSearchMembers = async (value) => {
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+
+    debounceTimer.current = setTimeout(async () => {
+      setSearchLoading(true);
+      const res = await searchMembers(value);
+      if (res.success) {
+        setMemberOptions(res.members);
+      }
+      setSearchLoading(false);
+    }, 500); // 500ms debounce
+  };
+
   useEffect(() => {
+    // Initial options load (to show current member or top members passed from parent)
+    if (planToEdit?.member) {
+      setMemberOptions([planToEdit.member]);
+    } else {
+      setMemberOptions(members || []);
+    }
+
     if (planToEdit) {
       form.setFieldsValue({
         memberId: planToEdit.member?.id || planToEdit.memberId,
@@ -358,20 +384,15 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
               <Select
                 placeholder="ابحث عن لاعب..."
                 showSearch
-                optionFilterProp="children"
-                filterOption={(input, option) =>
-                  (option?.children || "")
-                    .toLowerCase()
-                    .includes(input.toLowerCase())
-                }
+                filterOption={false}
+                onSearch={handleSearchMembers}
+                notFoundContent={searchLoading ? <Spin size="small" /> : "لا توجد نتائج"}
                 style={{ width: "100%" }}
-              >
-                {members.map((m) => (
-                  <Select.Option key={m.id} value={m.id}>
-                    {m.name} ({m.phone})
-                  </Select.Option>
-                ))}
-              </Select>
+                options={memberOptions.map((m) => ({
+                  label: `${m.name} (${m.phone || "بدون رقم"})`,
+                  value: m.id,
+                }))}
+              />
             </Form.Item>
 
             <Form.Item
