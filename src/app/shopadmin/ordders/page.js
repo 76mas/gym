@@ -17,16 +17,30 @@ import {
   Input,
 } from "antd";
 import {
-  EyeOutlined,
-  PrinterOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
   CloseCircleOutlined,
   UserOutlined,
   ReloadOutlined,
-  LoadingOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
+
+const EyeIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+    >
+      <path d="M12 17c4.227 0 6.334-3.491 6.913-4.64a.8.8 0 0 0 0-.722C18.334 10.49 16.227 7 12 7s-6.334 3.49-6.913 4.638a.8.8 0 0 0 0 .723C5.666 13.509 7.773 17 12 17" />
+      <circle cx="12" cy="11.999" r="2" />
+      <path d="M21.5 7.5c-.091-1.846-.365-2.997-1.184-3.816c-.819-.818-1.97-1.092-3.816-1.184m-14 5c.092-1.847.365-2.998 1.184-3.816c.819-.82 1.97-1.093 3.816-1.184m14 14c-.091 1.846-.365 2.997-1.184 3.816s-1.97 1.092-3.816 1.184m-14-5c.092 1.847.365 2.998 1.184 3.817c.819.818 1.97 1.092 3.816 1.184" />
+    </g>
+  </svg>
+);
 import { useRouter } from "next/navigation";
 import { getOrders, updateOrderStatus } from "./action";
 import ShopOrdersLoading from "@/components/loadingpages/shoporders";
@@ -190,38 +204,22 @@ const OrdersPage = () => {
     {
       title: "الإجراءات",
       key: "action",
+      width: 140,
       render: (_, record) => (
-        <button
-          onClick={() => router.push(`/shopadmin/ordders/${record.id}`)}
-          style={{
-            background: "rgba(124, 58, 237, 0.08)",
-            border: "1px solid rgba(124, 58, 237, 0.18)",
-            color: "var(--accent-violet)",
-            padding: "6px 14px",
-            borderRadius: "10px",
-            fontSize: "12px",
-            fontWeight: "700",
-            cursor: "pointer",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "6px",
-            transition: "all 0.2s ease",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = "var(--accent-violet)";
-            e.currentTarget.style.color = "white";
-            e.currentTarget.style.borderColor = "var(--accent-violet)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "rgba(124, 58, 237, 0.08)";
-            e.currentTarget.style.color = "var(--accent-violet)";
-            e.currentTarget.style.borderColor = "rgba(124, 58, 237, 0.18)";
-          }}
-          className="active:scale-[0.97]"
-        >
-          <EyeOutlined style={{ fontSize: "14px" }} />
-          عرض التفاصيل
-        </button>
+        <div className="flex items-center justify-center gap-1.5">
+          {/* View Button */}
+          <button
+            onClick={() => router.push(`/shopadmin/ordders/${record.id}`)}
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+          >
+            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[8px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+              <EyeIcon />
+            </span>
+            <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              عرض
+            </span>
+          </button>
+        </div>
       ),
     },
   ];
@@ -419,38 +417,14 @@ const OrdersPage = () => {
                     />
                     <button
                       onClick={() => router.push(`/shopadmin/ordders/${r.id}`)}
-                      style={{
-                        background: "rgba(124, 58, 237, 0.08)",
-                        border: "1px solid rgba(124, 58, 237, 0.18)",
-                        color: "var(--accent-violet)",
-                        padding: "6px 14px",
-                        borderRadius: "10px",
-                        fontSize: "12px",
-                        fontWeight: "700",
-                        cursor: "pointer",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "6px",
-                        transition: "all 0.2s ease",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background =
-                          "var(--accent-violet)";
-                        e.currentTarget.style.color = "white";
-                        e.currentTarget.style.borderColor =
-                          "var(--accent-violet)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(124, 58, 237, 0.08)";
-                        e.currentTarget.style.color = "var(--accent-violet)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(124, 58, 237, 0.18)";
-                      }}
-                      className="active:scale-[0.97]"
+                      className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
                     >
-                      <EyeOutlined style={{ fontSize: "14px" }} />
-                      عرض التفاصيل
+                      <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[8px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+                        <EyeIcon />
+                      </span>
+                      <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+                        عرض
+                      </span>
                     </button>
                   </div>
                 </Card>
@@ -482,7 +456,67 @@ const OrdersPage = () => {
               columns={columns}
               dataSource={data}
               pagination={{ pageSize: 10 }}
-              locale={{ emptyText: "لا توجد طلبات تطابق معايير التصفية" }}
+              locale={{
+                emptyText: () => (
+                  <div
+                    style={{
+                      gridColumn: "1 / -1",
+
+                      borderRadius: "22px",
+                      minHeight: "350px",
+                      padding: "48px",
+                      textAlign: "center",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "flex-start",
+                    }}
+                    className="overflow-hidden relative animate-fadeIn"
+                  >
+                    <div
+                      style={{
+                        marginTop: "20px",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: "8px",
+                        zIndex: 2,
+                      }}
+                    >
+                      <h3
+                        style={{
+                          color: "var(--text-primary)",
+                          fontSize: "19px",
+                          fontWeight: "400",
+                          margin: 0,
+                        }}
+                      >
+                        لا توجد طلبات تطابق بحثك
+                      </h3>
+                    </div>
+
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "50%",
+                        left: "50%",
+                        transform: "translate(-50%, -40%)",
+                        zIndex: 1,
+                        pointerEvents: "none",
+                      }}
+                    >
+                      <img
+                        src="https://3mh43jqkxu.ucarecd.net/16fe3c0e-4a97-4a8c-b616-b9bf1311149c/-/preview/562x1000/"
+                        alt="No plans found"
+                        style={{
+                          width: "300px",
+                        }}
+                        className=" opacity-25"
+                      />
+                    </div>
+                  </div>
+                ),
+              }}
             />
           </Card>
         )}

@@ -138,7 +138,7 @@ const TrashIcon = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    className="w-4 h-4"
+    // className="w-4 h-4"
   >
     <path
       strokeLinecap="round"
@@ -154,7 +154,7 @@ const RenewIcon = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    className="w-4 h-4"
+    // className="w-4 h-4"
   >
     <path
       strokeLinecap="round"
@@ -167,8 +167,8 @@ const RenewIcon = () => (
 const EyeIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1em"
-    height="1em"
+    // width="1em"
+    // height="1em"
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
@@ -989,10 +989,10 @@ export default function MembersPage() {
           {/* Renew Button */}
           <button
             onClick={() => handleRenewClick(member)}
-            title="تجديد الاشتراك"
+            // title="تجديد الاشتراك"
             className="group relative active:scale-90 flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-emerald)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
-            <span className="w-[16px]  group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg]  group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
               <RenewIcon />
             </span>
             <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
@@ -1006,10 +1006,10 @@ export default function MembersPage() {
             onClick={() => {
               router.push(`/members/${member.id}`);
             }}
-            title="سجل الاشتراكات والمدفوعات"
+            // title="سجل الاشتراكات والمدفوعات"
             className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
-            <span className="w-[16px] group-hover:text-[20px]  group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[8px] group-hover:rotate-[180deg] group-hover:text-[20px]  group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
               <EyeIcon />
             </span>
             <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
@@ -1020,10 +1020,10 @@ export default function MembersPage() {
           {/* Edit Button */}
           <button
             onClick={() => handleEditClick(member)}
-            title="تعديل"
+            // title="تعديل"
             className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
-            <span className="w-[16px] group-hover:text-[20px]  group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
               <EditIcon />
             </span>
             <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
@@ -1034,18 +1034,13 @@ export default function MembersPage() {
           {/* Delete Button */}
           <button
             onClick={() => handleDeleteClick(member)}
-            title="حذف"
+            // title="حذف"
             className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
-            <svg
-              viewBox="0 0 448 512"
-              className="w-[12px] h-[14px]  group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0"
-            >
-              <path
-                fill="currentColor"
-                d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"
-              ></path>
-            </svg>
+            <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
+              <TrashIcon />
+            </span>
+
             <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
               حذف
             </span>
@@ -1270,7 +1265,7 @@ export default function MembersPage() {
                       margin: 0,
                     }}
                   >
-                    لا توجد مناهج تدريبية تطابق بحثك
+                    لا توجد نتائج تطابق بحثك
                   </h3>
                 </div>
 

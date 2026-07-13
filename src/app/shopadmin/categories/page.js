@@ -12,18 +12,30 @@ import {
   Row,
   Col,
   message,
-  Tooltip,
   Tag,
-  Popconfirm,
-  Spin,
 } from "antd";
-import {
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  AppstoreOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { PlusOutlined, AppstoreOutlined } from "@ant-design/icons";
+import ConfirmModal from "@/components/ConfirmModal";
+
+const EditIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"
+    />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+    />
+  </svg>
+);
 import {
   getCategories,
   createCategory,
@@ -88,6 +100,7 @@ const CategoriesPage = () => {
   const [isPending, startTransition] = useTransition();
   const [form] = Form.useForm();
   const [isMobile, setIsMobile] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null); // { id, name }
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -162,15 +175,17 @@ const CategoriesPage = () => {
   };
 
   // ─── حذف ─────────────────────────────────────────────────
-  const handleDelete = (id) => {
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
     startTransition(async () => {
-      const res = await deleteCategory(id);
+      const res = await deleteCategory(deleteTarget.id);
       if (res.success) {
         message.success(res.message);
         fetchCategories();
       } else {
         message.error(res.message);
       }
+      setDeleteTarget(null);
     });
   };
 
@@ -219,33 +234,35 @@ const CategoriesPage = () => {
     {
       title: "الإجراءات",
       key: "action",
+      width: 200,
       render: (_, record) => (
-        <Space>
-          <Tooltip title="تعديل">
-            <Button
-              type="text"
-              icon={<EditOutlined style={{ color: "#1677ff" }} />}
-              onClick={() => openEdit(record)}
-            />
-          </Tooltip>
-          <Popconfirm
-            title="حذف الفئة"
-            description={`هل أنت متأكد من حذف فئة "${record.name}"؟`}
-            onConfirm={() => handleDelete(record.id)}
-            okText="نعم، احذف"
-            cancelText="إلغاء"
-            okButtonProps={{ danger: true }}
-            placement="topLeft"
+        <div className="flex items-center justify-center gap-1.5">
+          {/* Edit Button */}
+          <button
+            onClick={() => openEdit(record)}
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
-            <Tooltip title="حذف">
-              <Button
-                type="text"
-                icon={<DeleteOutlined style={{ color: "#ff4d4f" }} />}
-                loading={isPending}
-              />
-            </Tooltip>
-          </Popconfirm>
-        </Space>
+            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+              <EditIcon />
+            </span>
+            <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              تعديل
+            </span>
+          </button>
+
+          {/* Delete Button */}
+          <button
+            onClick={() => setDeleteTarget({ id: record.id, name: record.name })}
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+          >
+            <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
+              <TrashIcon />
+            </span>
+            <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              حذف
+            </span>
+          </button>
+        </div>
       ),
     },
   ];
@@ -349,27 +366,33 @@ const CategoriesPage = () => {
                       </div>
                     </Space>
 
-                    <Space>
-                      <Button
-                        type="text"
-                        icon={<EditOutlined style={{ color: "#1677ff" }} />}
+                    <div className="flex items-center gap-1.5">
+                      {/* Edit Button */}
+                      <button
                         onClick={() => openEdit(c)}
-                        style={{ background: "#f0f7ff", borderRadius: 8 }}
-                      />
-                      <Popconfirm
-                        title="حذف الفئة"
-                        onConfirm={() => handleDelete(c.id)}
-                        okText="حذف"
-                        cancelText="إلغاء"
-                        okButtonProps={{ danger: true }}
+                        className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
                       >
-                        <Button
-                          type="text"
-                          icon={<DeleteOutlined style={{ color: "#ff4d4f" }} />}
-                          style={{ background: "#fff1f0", borderRadius: 8 }}
-                        />
-                      </Popconfirm>
-                    </Space>
+                        <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+                          <EditIcon />
+                        </span>
+                        <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+                          تعديل
+                        </span>
+                      </button>
+
+                      {/* Delete Button */}
+                      <button
+                        onClick={() => setDeleteTarget({ id: c.id, name: c.name })}
+                        className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+                      >
+                        <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
+                          <TrashIcon />
+                        </span>
+                        <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+                          حذف
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 </Card>
               </Col>
@@ -439,6 +462,16 @@ const CategoriesPage = () => {
           </Text>
         </Form>
       </Modal>
+
+      {/* Confirm Delete Modal */}
+      <ConfirmModal
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        loading={isPending}
+        title="تأكيد حذف الفئة"
+        description={`هل أنت متأكد من حذف فئة "${deleteTarget?.name}"؟ لا يمكن التراجع عن هذا الإجراء.`}
+      />
 
       <style jsx global>{`
         .ant-modal-title {

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useEffect, useTransition, useCallback } from "react";
 import {
   Table,
   Button,
@@ -25,13 +25,29 @@ import {
 } from "antd";
 import {
   PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  LoadingOutlined,
-  MinusCircleOutlined,
   SearchOutlined,
   ShoppingOutlined,
 } from "@ant-design/icons";
+
+const EditIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"
+    />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+    />
+  </svg>
+);
 import {
   getProducts,
   createProduct,
@@ -40,6 +56,7 @@ import {
   getCategoriesList,
 } from "./action";
 import ProductsLoading from "@/components/loadingpages/products";
+import ConfirmModal from "@/components/ConfirmModal";
 // import LoadingOutlined from '@ant-design/icons';
 
 import ProductsForm from "./productsForm";
@@ -85,6 +102,7 @@ const ProductPage = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
+  const [deleteTarget, setDeleteTarget] = useState(null); // { id, name }
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -189,13 +207,15 @@ const ProductPage = () => {
   };
 
   // ─── حذف ─────────────────────────────────────────────────
-  const handleDelete = (id) => {
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
     startTransition(async () => {
-      const res = await deleteProduct(id);
+      const res = await deleteProduct(deleteTarget.id);
       if (res.success) {
         message.success(res.message);
         fetchProductsData(searchText, categoryFilter);
       } else message.error(res.message);
+      setDeleteTarget(null);
     });
   };
 
@@ -297,32 +317,35 @@ const ProductPage = () => {
     {
       title: "الإجراءات",
       key: "action",
+      width: 200,
       render: (_, r) => (
-        <Space>
-          <Tooltip title="تعديل">
-            <Button
-              type="text"
-              icon={<EditOutlined style={{ color: "#1677ff" }} />}
-              onClick={() => openEdit(r)}
-            />
-          </Tooltip>
-          <Popconfirm
-            title="حذف المنتج"
-            description={`هل أنت متأكد من حذف "${r.name}"؟`}
-            onConfirm={() => handleDelete(r.id)}
-            okText="نعم، احذف"
-            cancelText="إلغاء"
-            okButtonProps={{ danger: true }}
-            placement="topLeft"
+        <div className="flex items-center justify-center gap-1.5">
+          {/* Edit Button */}
+          <button
+            onClick={() => openEdit(r)}
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
-            <Tooltip title="حذف">
-              <Button
-                type="text"
-                icon={<DeleteOutlined style={{ color: "#ff4d4f" }} />}
-              />
-            </Tooltip>
-          </Popconfirm>
-        </Space>
+            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+              <EditIcon />
+            </span>
+            <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              تعديل
+            </span>
+          </button>
+
+          {/* Delete Button */}
+          <button
+            onClick={() => setDeleteTarget({ id: r.id, name: r.name })}
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+          >
+            <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
+              <TrashIcon />
+            </span>
+            <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              حذف
+            </span>
+          </button>
+        </div>
       ),
     },
   ];
@@ -554,31 +577,35 @@ const ProductPage = () => {
                             {r.isAvailable ? "متوفر" : "غير متوفر"}
                           </Tag>
                         </Space>
-                        <Space size={4}>
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<EditOutlined style={{ color: "#1677ff" }} />}
+                        <div className="flex items-center gap-1.5">
+                          {/* Edit Button */}
+                          <button
                             onClick={() => openEdit(r)}
-                            style={{ background: "#f0f7ff" }}
-                          />
-                          <Popconfirm
-                            title="حذف المنتج"
-                            onConfirm={() => handleDelete(r.id)}
-                            okText="حذف"
-                            cancelText="إلغاء"
-                            okButtonProps={{ danger: true }}
+                            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
                           >
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={
-                                <DeleteOutlined style={{ color: "#ff4d4f" }} />
-                              }
-                              style={{ background: "#fff1f0" }}
-                            />
-                          </Popconfirm>
-                        </Space>
+                            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+                              <EditIcon />
+                            </span>
+                            <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+                              تعديل
+                            </span>
+                          </button>
+
+                          {/* Delete Button */}
+                          <button
+                            onClick={() =>
+                              setDeleteTarget({ id: r.id, name: r.name })
+                            }
+                            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+                          >
+                            <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
+                              <TrashIcon />
+                            </span>
+                            <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+                              حذف
+                            </span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -611,11 +638,81 @@ const ProductPage = () => {
               columns={columns}
               dataSource={products}
               pagination={{ pageSize: 10 }}
-              locale={{ emptyText: "لا توجد منتجات تطابق معايير التصفية" }}
+              locale={{
+                emptyText: () => (
+                  <div
+                    style={{
+                      gridColumn: "1 / -1",
+
+                      borderRadius: "22px",
+                      minHeight: "350px",
+                      padding: "48px",
+                      textAlign: "center",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "flex-start",
+                    }}
+                    className="overflow-hidden relative animate-fadeIn"
+                  >
+                    <div
+                      style={{
+                        marginTop: "20px",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: "8px",
+                        zIndex: 2,
+                      }}
+                    >
+                      <h3
+                        style={{
+                          color: "var(--text-primary)",
+                          fontSize: "19px",
+                          fontWeight: "400",
+                          margin: 0,
+                        }}
+                      >
+                        لا توجد منتجات تطابق بحثك
+                      </h3>
+                    </div>
+
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "50%",
+                        left: "50%",
+                        transform: "translate(-50%, -40%)",
+                        zIndex: 1,
+                        pointerEvents: "none",
+                      }}
+                    >
+                      <img
+                        src="https://3mh43jqkxu.ucarecd.net/16fe3c0e-4a97-4a8c-b616-b9bf1311149c/-/preview/562x1000/"
+                        alt="No plans found"
+                        style={{
+                          width: "300px",
+                        }}
+                        className=" opacity-25"
+                      />
+                    </div>
+                  </div>
+                ),
+              }}
             />
           </Card>
         )}
       </div>
+
+      {/* Confirm Delete Modal */}
+      <ConfirmModal
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        loading={isPending}
+        title="تأكيد حذف المنتج"
+        description={`هل أنت متأكد من حذف منتج "${deleteTarget?.name}"؟ لا يمكن التراجع عن هذا الإجراء.`}
+      />
     </div>
   );
 };

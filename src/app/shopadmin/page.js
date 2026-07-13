@@ -25,9 +25,25 @@ import {
   ClockCircleOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
-  EyeOutlined,
   ReloadOutlined,
 } from "@ant-design/icons";
+
+const EyeIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+    >
+      <path d="M12 17c4.227 0 6.334-3.491 6.913-4.64a.8.8 0 0 0 0-.722C18.334 10.49 16.227 7 12 7s-6.334 3.49-6.913 4.638a.8.8 0 0 0 0 .723C5.666 13.509 7.773 17 12 17" />
+      <circle cx="12" cy="11.999" r="2" />
+      <path d="M21.5 7.5c-.091-1.846-.365-2.997-1.184-3.816c-.819-.818-1.97-1.092-3.816-1.184m-14 5c.092-1.847.365-2.998 1.184-3.816c.819-.82 1.97-1.093 3.816-1.184m14 14c-.091 1.846-.365 2.997-1.184 3.816s-1.97 1.092-3.816 1.184m-14-5c.092 1.847.365 2.998 1.184 3.817c.819.818 1.97 1.092 3.816 1.184" />
+    </g>
+  </svg>
+);
 import { useRouter } from "next/navigation";
 import { getDashboardStats } from "./action";
 import ShopDashboardLoading from "@/components/loadingpages/shopdashboard";
@@ -314,12 +330,21 @@ export default function DashboardPage() {
     {
       title: "الإجراءات",
       key: "action",
+      width: 130,
       render: (_, record) => (
-        <Button
-          type="text"
-          icon={<EyeOutlined />}
-          onClick={() => router.push(`/shopadmin/ordders/${record.id}`)}
-        />
+        <div className="flex items-center justify-center">
+          <button
+            onClick={() => router.push(`/shopadmin/ordders/${record.id}`)}
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+          >
+            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[8px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+              <EyeIcon />
+            </span>
+            <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              عرض
+            </span>
+          </button>
+        </div>
       ),
     },
   ];
@@ -359,40 +384,40 @@ export default function DashboardPage() {
           href={getStoreUrl()}
           target="_blank"
           rel="noopener noreferrer"
-          style={{
-            height: "42px",
-            padding: "0 16px",
-            borderRadius: "14px",
-            background: "var(--bg-card)", // Restored solid card background
-            // border: "1px solid var(--border-color)",
-            color: "var(--text-primary)",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "10px",
-            fontWeight: "700",
-            fontSize: "14px",
-            textDecoration: "none",
-            transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
-            position: "relative",
-          }}
-          className="group border hover:text-[var(--accent-violet)] border-[var(--border-color)] hover:border-[var(--accent-violet)] hover:bg-[var(--bg-elevated)] active:scale-98 select-none"
+          className="group relative inline-flex items-center gap-2.5 select-none active:scale-[0.96] cursor-pointer overflow-hidden
+            h-[42px] px-4 rounded-[14px]
+            bg-[var(--bg-card)] border border-[var(--border-color)]
+            hover:border-[var(--accent-violet)]
+            hover:ring-2 hover:ring-[var(--accent-violet)]/20
+            text-[var(--text-primary)] hover:text-[var(--accent-violet-light)]
+            transition-all duration-300 no-underline font-bold text-[14px]"
+          style={{ textDecoration: "none" }}
         >
-          {/* Live pulsing status dot */}
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-violet)] opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent-violet)]"></span>
+          {/* Live pulsing dot — grows + turns green on hover */}
+          <span className="relative flex h-2 w-2 flex-shrink-0 transition-all duration-300 group-hover:scale-150">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-violet)] opacity-75 transition-colors duration-300 group-hover:bg-emerald-400"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent-violet)] transition-colors duration-300 group-hover:bg-emerald-400"></span>
           </span>
 
-          <span className="tracking-wide">معاينة المتجر</span>
+          {/* Text — slides left slightly on hover */}
+          <span className="tracking-wide transition-all duration-300 group-hover:-translate-x-0.5">
+            معاينة المتجر
+          </span>
 
-          {/* Software Badge Detail (Theme Color) */}
-          <span className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md bg-[var(--accent-violet)]/12 text-[var(--accent-violet-light)] tracking-widest border border-[var(--accent-violet)]/20 transition-colors duration-200 group-hover:bg-[var(--accent-violet)]/20 group-hover:border-[var(--accent-violet)]/45">
+          {/* LIVE badge — fills solid violet on hover */}
+          <span
+            className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md tracking-widest border
+            bg-[var(--accent-violet)]/12 text-[var(--accent-violet-light)] border-[var(--accent-violet)]/20
+            transition-all duration-300
+            group-hover:bg-[var(--accent-violet)] group-hover:text-[var(--accent-text-solid)] group-hover:border-[var(--accent-violet)] group-hover:scale-110"
+          >
             LIVE
           </span>
 
-          {/* Clean external link icon (diagonal arrow) */}
-          <LinkIcon />
+          {/* Link icon — jumps diagonally up-right + rotates 45deg on hover */}
+          <span className="flex items-center transition-all duration-300 group-hover:translate-x-[5px] group-hover:-translate-y-[5px] group-hover:rotate-[-45deg] group-hover:scale-110 group-hover:text-[var(--accent-violet-light)]">
+            <LinkIcon />
+          </span>
         </a>
       </div>
 
