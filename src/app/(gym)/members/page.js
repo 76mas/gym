@@ -2,7 +2,9 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { Select, message } from "antd";
+import { Select, message, Table, Input } from "antd";
+import { useRouter } from "next/navigation";
+import { SearchOutlined } from "@ant-design/icons";
 import MemberModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
 import RenewModal from "./renewModal";
@@ -83,22 +85,6 @@ const STATUS_OPTIONS = [
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
 
-const SearchIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-    />
-  </svg>
-);
-
 const PlusIcon = () => (
   <svg
     viewBox="0 0 24 24"
@@ -136,7 +122,7 @@ const EditIcon = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    className="w-4 h-4"
+    // className="w-4 h-4"
   >
     <path
       strokeLinecap="round"
@@ -727,16 +713,19 @@ function AlertCard({
 // ─── Main Page ───────────────────────────────────────────────────────────────
 
 export default function MembersPage() {
+  const router = useRouter();
   const [members, setMembers] = useState([]);
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [tableLoading, setTableLoading] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [renewLoading, setRenewLoading] = useState(false);
   const [sendingAlertId, setSendingAlertId] = useState(null);
 
-  const [search, setSearch] = useState("");
+  const [searchText, setSearchText] = useState("");
+  const [searchTriggered, setSearchTriggered] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [totalCount, setTotalCount] = useState(0);
   const [recentlyExpired, setRecentlyExpired] = useState([]);
@@ -768,17 +757,19 @@ export default function MembersPage() {
     loadPackages();
   }, []);
 
-  // Load members dynamically when page, search, or statusFilter changes
+  // Load members dynamically when page, searchTriggered, or statusFilter changes
   useEffect(() => {
     async function loadMembers() {
       if (initialLoading) {
         setLoading(true);
+      } else {
+        setTableLoading(true);
       }
       try {
         const resMembers = await getMembers(
           currentPage,
           pageSize,
-          search,
+          searchTriggered,
           statusFilter
         );
         if (resMembers.success) {
@@ -794,19 +785,13 @@ export default function MembersPage() {
         message.error("حدث خطأ في الاتصال بالخادم");
       } finally {
         setLoading(false);
+        setTableLoading(false);
         setInitialLoading(false);
       }
     }
 
-    const debounceFetch = setTimeout(
-      () => {
-        loadMembers();
-      },
-      search ? 400 : 0
-    );
-
-    return () => clearTimeout(debounceFetch);
-  }, [currentPage, search, statusFilter, refreshTrigger]);
+    loadMembers();
+  }, [currentPage, searchTriggered, statusFilter, refreshTrigger]);
 
   // Modal states
   const [modalOpen, setModalOpen] = useState(false);
@@ -818,10 +803,10 @@ export default function MembersPage() {
   const [renewOpen, setRenewOpen] = useState(false);
   const [memberToRenew, setMemberToRenew] = useState(null);
 
-  // Reset pagination when search or filter changes
+  // Reset pagination when searchTriggered or filter changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, statusFilter]);
+  }, [searchTriggered, statusFilter]);
 
   // Pagination & mapping wrappers for database pagination compatibility
   const paginatedMembers = members;
@@ -945,6 +930,131 @@ export default function MembersPage() {
     }
   };
 
+  const columns = [
+    {
+      title: "اللاعب",
+      key: "name",
+      render: (_, member) => (
+        <div className="flex items-center gap-3">
+          <MemberAvatar name={member.name} />
+          <div>
+            <Link
+              href={`/members/${member.id}`}
+              className="hover:underline decoration-violet-500 font-bold block"
+              style={{ color: "var(--text-primary)", fontSize: "14.5px" }}
+            >
+              {member.name}
+            </Link>
+            <span style={{ color: "var(--text-secondary)", fontSize: "13px" }}>
+              {member.phone}
+            </span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "الباقة",
+      key: "packageName",
+      render: (_, member) => (
+        <span style={{ color: "var(--text-secondary)", fontWeight: "500" }}>
+          {member.package?.name || "—"}
+        </span>
+      ),
+    },
+    {
+      title: "تاريخ الانتهاء",
+      key: "endDate",
+      render: (_, member) => (
+        <span style={{ color: "var(--text-muted)", fontSize: "13.5px" }}>
+          {formatDate(member.endDate)}
+        </span>
+      ),
+    },
+    {
+      title: "الأيام المتبقية",
+      key: "daysLeft",
+      render: (_, member) => <DaysLeftBadge days={daysLeft(member.endDate)} />,
+    },
+    {
+      title: "الحالة",
+      key: "status",
+      render: (_, member) => <StatusPill status={member.status} />,
+    },
+    {
+      title: "إجراءات",
+      key: "actions",
+      width: 220,
+      render: (_, member) => (
+        <div className="flex items-center gap-1.5 w-[215px] justify-end">
+          {/* Renew Button */}
+          <button
+            onClick={() => handleRenewClick(member)}
+            title="تجديد الاشتراك"
+            className="group relative active:scale-90 flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-emerald)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+          >
+            <span className="w-[16px]  group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+              <RenewIcon />
+            </span>
+            <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              تجديد
+            </span>
+          </button>
+
+          {/* View Button */}
+          <button
+            // href={`/members/${member.id}`}
+            onClick={() => {
+              router.push(`/members/${member.id}`);
+            }}
+            title="سجل الاشتراكات والمدفوعات"
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+          >
+            <span className="w-[16px] group-hover:text-[20px]  group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+              <EyeIcon />
+            </span>
+            <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              عرض
+            </span>
+          </button>
+
+          {/* Edit Button */}
+          <button
+            onClick={() => handleEditClick(member)}
+            title="تعديل"
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+          >
+            <span className="w-[16px] group-hover:text-[20px]  group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+              <EditIcon />
+            </span>
+            <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              تعديل
+            </span>
+          </button>
+
+          {/* Delete Button */}
+          <button
+            onClick={() => handleDeleteClick(member)}
+            title="حذف"
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+          >
+            <svg
+              viewBox="0 0 448 512"
+              className="w-[12px] h-[14px]  group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0"
+            >
+              <path
+                fill="currentColor"
+                d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"
+              ></path>
+            </svg>
+            <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+              حذف
+            </span>
+          </button>
+        </div>
+      ),
+    },
+  ];
+
   if (loading) {
     return <MembersLoading />;
   }
@@ -1027,45 +1137,33 @@ export default function MembersPage() {
       {/* ── Filters Row ──────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row gap-3 w-full items-stretch">
         {/* Search */}
-        <div className="relative flex-1 w-full">
-          <span
-            style={{
-              color: "var(--text-muted)",
-              position: "absolute",
-              top: "50%",
-              right: "14px",
-              transform: "translateY(-50%)",
-              pointerEvents: "none",
-            }}
-          >
-            <SearchIcon />
-          </span>
-          <input
-            type="text"
-            placeholder="البحث بالاسم أو رقم الهاتف..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{
-              background: "var(--bg-glass)",
-              border: "1px solid var(--border-color)",
-              color: "var(--text-primary)",
-              width: "100%",
-              padding: "11px 42px 11px 16px",
-              borderRadius: "14px",
-              fontSize: "13px",
-              outline: "none",
-              transition: "all 0.2s",
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = "var(--border-bright)";
-              e.target.style.boxShadow = "0 0 0 2px rgba(124,58,237,0.1)";
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = "var(--border-color)";
-              e.target.style.boxShadow = "none";
-            }}
-          />
-        </div>
+        <Input
+          placeholder="البحث بالاسم أو رقم الهاتف واضغط Enter..."
+          value={searchText}
+          onChange={(e) => {
+            const val = e.target.value;
+            setSearchText(val);
+            if (!val) {
+              setSearchTriggered("");
+            }
+          }}
+          onPressEnter={() => setSearchTriggered(searchText)}
+          allowClear
+          prefix={
+            <SearchOutlined
+              style={{ color: "var(--text-secondary)", marginLeft: 6 }}
+            />
+          }
+          style={{
+            flex: 1,
+            borderRadius: 14,
+            height: 44,
+            border: "1px solid var(--border-color)",
+            background: "var(--bg-glass)",
+            color: "var(--text-primary)",
+          }}
+          className="custom-search-input"
+        />
 
         {/* Status filter & Result Count (Side-by-side on mobile, in-line on desktop) */}
         <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -1131,291 +1229,74 @@ export default function MembersPage() {
           boxShadow: "var(--shadow-main)",
         }}
       >
-        {/* Table head */}
-        <div
-          style={{
-            background: "var(--bg-elevated)",
-            borderBottom: "1px solid var(--border-color)",
-            display: "grid",
-            gridTemplateColumns: "2.3fr 1.5fr 1.2fr 1.1fr 1fr 150px",
-            padding: "14px 20px",
-            gap: "8px",
-          }}
-        >
-          {[
-            "اللاعب",
-            "الباقة",
-            "تاريخ الانتهاء",
-            "الأيام المتبقية",
-            "الحالة",
-            "إجراءات",
-          ].map((col) => (
-            <span
-              key={col}
-              style={{
-                color: "var(--text-secondary)",
-                fontSize: "15px",
-                fontWeight: "800",
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
-              }}
-            >
-              {col}
-            </span>
-          ))}
-        </div>
+        <Table
+          loading={tableLoading}
+          columns={columns}
+          dataSource={members}
+          rowKey="id"
+          pagination={false}
+          locale={{
+            emptyText: () => (
+              <div
+                style={{
+                  gridColumn: "1 / -1",
 
-        {/* Table rows */}
-        <div>
-          {filtered.length === 0 ? (
-            <div style={{ padding: "48px 0", textAlign: "center" }}>
-              <p style={{ color: "var(--text-secondary)", fontSize: "13px" }}>
-                لا توجد نتائج تطابق البحث
-              </p>
-            </div>
-          ) : (
-            paginatedMembers.map((member, idx) => {
-              const days = daysLeft(member.endDate);
-              return (
+                  borderRadius: "22px",
+                  minHeight: "350px",
+                  padding: "48px",
+                  textAlign: "center",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                }}
+                className="overflow-hidden relative animate-fadeIn"
+              >
                 <div
-                  key={member.id}
                   style={{
-                    display: "grid",
-                    gridTemplateColumns: "2.3fr 1.5fr 1.2fr 1.1fr 1fr 150px",
-                    padding: "14px 20px",
-                    gap: "8px",
+                    marginTop: "20px",
+                    display: "flex",
+                    flexDirection: "column",
                     alignItems: "center",
-                    borderBottom:
-                      idx < paginatedMembers.length - 1
-                        ? "1px solid rgba(139,92,246,0.06)"
-                        : "none",
-                    transition: "background 0.15s",
-                    cursor: "default",
+                    gap: "8px",
+                    zIndex: 2,
                   }}
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.background = "rgba(139,92,246,0.04)")
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.background = "transparent")
-                  }
                 >
-                  {/* Name */}
-                  <div
+                  <h3
                     style={{
-                      display: "flex",
-                      fontSize: "16px",
-                      alignItems: "center",
-                      gap: "12px",
-                      minWidth: 0,
-                    }}
-                  >
-                    <MemberAvatar name={member.name} />
-                    <div style={{ minWidth: 0 }}>
-                      <Link
-                        href={`/members/${member.id}`}
-                        className="hover:underline decoration-violet-500"
-                      >
-                        <p
-                          style={{
-                            color: "var(--text-primary)",
-                            fontSize: "15px",
-                            fontWeight: "700",
-                            margin: 0,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {member.name}
-                        </p>
-                      </Link>
-                      <p
-                        style={{
-                          color: "var(--text-secondary)",
-                          fontSize: "14px",
-                          margin: 0,
-                        }}
-                      >
-                        {member.phone}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Package */}
-                  <p
-                    style={{
-                      color: "var(--text-secondary)",
-                      fontSize: "14px",
-                      fontWeight: "500",
-                      margin: 0,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {member.package?.name || "—"}
-                  </p>
-
-                  {/* End date */}
-                  <p
-                    style={{
-                      color: "var(--text-muted)",
-                      fontSize: "14px",
+                      color: "var(--text-primary)",
+                      fontSize: "19px",
+                      fontWeight: "400",
                       margin: 0,
                     }}
                   >
-                    {formatDate(member.endDate)}
-                  </p>
-
-                  {/* Days left */}
-                  <div>
-                    <DaysLeftBadge days={days} />
-                  </div>
-
-                  {/* Status */}
-                  <div>
-                    <StatusPill status={member.status} />
-                  </div>
-
-                  {/* Actions */}
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "6px",
-                    }}
-                  >
-                    <button
-                      onClick={() => handleRenewClick(member)}
-                      title="تجديد الاشتراك"
-                      style={{
-                        background: "rgba(16,185,129,0.08)",
-                        border: "1px solid rgba(16,185,129,0.15)",
-                        color: "var(--accent-emerald)",
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "9px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer",
-                        transition: "all 0.2s",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(16,185,129,0.15)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(16,185,129,0.3)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(16,185,129,0.08)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(16,185,129,0.15)";
-                      }}
-                    >
-                      <RenewIcon />
-                    </button>
-
-                    <Link
-                      href={`/members/${member.id}`}
-                      title="سجل الاشتراكات والمدفوعات"
-                      style={{
-                        background: "rgba(59,130,246,0.08)",
-                        border: "1px solid rgba(59,130,246,0.15)",
-                        color: "#60a5fa",
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "9px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer",
-                        transition: "all 0.2s",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(59,130,246,0.15)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(59,130,246,0.3)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(59,130,246,0.08)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(59,130,246,0.15)";
-                      }}
-                    >
-                      <EyeIcon />
-                    </Link>
-                    <button
-                      onClick={() => handleEditClick(member)}
-                      title="تعديل"
-                      style={{
-                        background: "rgba(124,58,237,0.1)",
-                        border: "1px solid rgba(124,58,237,0.2)",
-                        color: "#a78bfa",
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "9px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer",
-                        transition: "all 0.2s",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(124,58,237,0.2)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(124,58,237,0.4)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(124,58,237,0.1)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(124,58,237,0.2)";
-                      }}
-                    >
-                      <EditIcon />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteClick(member)}
-                      title="حذف"
-                      style={{
-                        background: "rgba(239,68,68,0.08)",
-                        border: "1px solid rgba(239,68,68,0.15)",
-                        color: "#f87171",
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "9px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer",
-                        transition: "all 0.2s",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(239,68,68,0.15)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(239,68,68,0.3)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(239,68,68,0.08)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(239,68,68,0.15)";
-                      }}
-                    >
-                      <TrashIcon />
-                    </button>
-                  </div>
+                    لا توجد مناهج تدريبية تطابق بحثك
+                  </h3>
                 </div>
-              );
-            })
-          )}
-        </div>
+
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "50%",
+                    left: "50%",
+                    transform: "translate(-50%, -40%)",
+                    zIndex: 1,
+                    pointerEvents: "none",
+                  }}
+                >
+                  <img
+                    src="https://3mh43jqkxu.ucarecd.net/16fe3c0e-4a97-4a8c-b616-b9bf1311149c/-/preview/562x1000/"
+                    alt="No plans found"
+                    style={{
+                      width: "300px",
+                    }}
+                    className=" opacity-25"
+                  />
+                </div>
+              </div>
+            ),
+          }}
+        />
       </div>
 
       {/* ── Members Cards (Mobile Only) ──────────────────────────────────────────────── */}

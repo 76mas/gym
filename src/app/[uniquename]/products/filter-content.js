@@ -1,6 +1,7 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { getShopCategories } from "./action";
+import AnimatedList from "@/components/itmes";
 
 export const FilterIcon = ({color="currentColor"}) => (
 <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
@@ -21,18 +22,7 @@ const FilterContent = ({
   onApply,
 }) => {
   const [categories, setCategories] = useState([]);
-  const [showTopGradient, setShowTopGradient] = useState(false);
-  const [showBottomGradient, setShowBottomGradient] = useState(false);
-  const scrollRef = useRef(null);
   const MAX = 200000;
-
-  const checkScroll = () => {
-    if (scrollRef.current) {
-      const { scrollTop, scrollHeight, clientHeight } = scrollRef.current;
-      setShowTopGradient(scrollTop > 2);
-      setShowBottomGradient(scrollHeight > clientHeight && scrollTop + clientHeight < scrollHeight - 5);
-    }
-  };
 
   useEffect(() => {
     if (uniquename) {
@@ -42,31 +32,16 @@ const FilterContent = ({
     }
   }, [uniquename]);
 
-  useEffect(() => {
-    checkScroll();
-    const timer = setTimeout(checkScroll, 100);
-    return () => clearTimeout(timer);
-  }, [categories]);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-
-    const observer = new ResizeObserver(() => {
-      checkScroll();
-    });
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [categories]);
-
-  const handleScroll = () => {
-    checkScroll();
-  };
-
   const allCount = categories.reduce((s, c) => s + (c._count?.products ?? 0), 0);
+
+  const listItems = [
+    { id: null, name: "الكل", count: allCount },
+    ...categories.map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      count: cat._count?.products ?? 0,
+    })),
+  ];
 
   return (
     <>
@@ -78,73 +53,58 @@ const FilterContent = ({
 
       {/* Categories */}
       <div className="relative">
-        {/* Top gradient overlay */}
-        <div 
-          className={`absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-white to-transparent pointer-events-none z-10 transition-opacity duration-300 ${
-            showTopGradient ? "opacity-100" : "opacity-0"
-          }`} 
-        />
-
-        <div 
-          ref={scrollRef}
-          onScroll={handleScroll}
-          className="flex flex-col max-h-[300px] overflow-y-auto scrollbar-hide gap-3 pb-6"
-        >
-          {/* "الكل" option */}
-          <div
-            onClick={() => onCategoryChange?.(null)}
-            className="flex justify-between items-center group cursor-pointer py-1"
-          >
-            <div className="flex items-center gap-3">
-              <div className={`w-5 h-5 border rounded-[6px] transition-all flex items-center justify-center ${selectedCategory === null ? "border-black" : "border-[#88888855] group-hover:border-black"}`}>
-                <div className={`w-2.5 h-2.5 bg-black rounded-[2px] transition-opacity ${selectedCategory === null ? "opacity-100" : "opacity-0 group-hover:opacity-20"}`} />
+        {categories.length === 0 ? (
+          <div className="flex flex-col gap-3 animate-pulse px-1">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="flex justify-between items-center py-1">
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 bg-gray-100 rounded-[6px]" />
+                  <div className="h-4 w-24 bg-gray-100 rounded-full" />
+                </div>
+                <div className="h-6 w-10 bg-gray-100 rounded-full" />
               </div>
-              <span className="text-black font-medium">الكل</span>
-            </div>
-            <span className="text-xs text-black bg-[#f5f5f5] px-4 py-2 rounded-full font-bold">{allCount}</span>
+            ))}
           </div>
-
-          {/* Dynamic categories */}
-          {categories.map((cat) => (
-            <div
-              key={cat.id}
-              onClick={() => onCategoryChange?.(cat.id)}
-              className="flex justify-between items-center group cursor-pointer py-1"
-            >
-              <div className="flex items-center gap-3">
-                <div className={`w-5 h-5 border rounded-[6px] transition-all flex items-center justify-center ${selectedCategory === cat.id ? "border-black" : "border-[#88888855] group-hover:border-black"}`}>
-                  <div className={`w-2.5 h-2.5 bg-black rounded-[2px] transition-opacity ${selectedCategory === cat.id ? "opacity-100" : "opacity-0 group-hover:opacity-20"}`} />
-                </div>
-                <span className="text-black group-hover:text-black transition-colors font-medium">{cat.name}</span>
-              </div>
-              <span className="text-xs text-black bg-[#f5f5f5] px-4 py-2 rounded-full font-bold">
-                {cat._count?.products ?? 0}
-              </span>
-            </div>
-          ))}
-
-          {/* Skeleton if loading */}
-          {categories.length === 0 && (
-            <div className="flex flex-col gap-3 animate-pulse">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex justify-between items-center py-1">
+        ) : (
+          <AnimatedList
+            items={listItems}
+            onItemSelect={(item) => onCategoryChange?.(item.id)}
+            showGradients={true}
+            gradientColor="white"
+            enableArrowNavigation={false}
+            displayScrollbar="custom"
+            containerClassName="flex flex-col max-h-[300px] gap-3 pb-6 scrollbar-hide px-1"
+            itemClassName="w-full"
+            renderItem={(item) => {
+              const isSelected = selectedCategory === item.id;
+              return (
+                <div className="flex justify-between items-center group cursor-pointer py-1">
                   <div className="flex items-center gap-3">
-                    <div className="w-5 h-5 bg-gray-100 rounded-[6px]" />
-                    <div className="h-4 w-24 bg-gray-100 rounded-full" />
+                    <div
+                      className={`w-5 h-5 border rounded-[6px] transition-all flex items-center justify-center ${
+                        isSelected
+                          ? "border-black"
+                          : "border-[#88888855] group-hover:border-black"
+                      }`}
+                    >
+                      <div
+                        className={`w-2.5 h-2.5 bg-black rounded-[2px] transition-opacity ${
+                          isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-20"
+                        }`}
+                      />
+                    </div>
+                    <span className="text-black group-hover:text-black transition-colors font-medium">
+                      {item.name}
+                    </span>
                   </div>
-                  <div className="h-6 w-10 bg-gray-100 rounded-full" />
+                  <span className="text-xs text-black bg-[#f5f5f5] px-4 py-2 rounded-full font-bold">
+                    {item.count}
+                  </span>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Bottom gradient overlay */}
-        <div 
-          className={`absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white to-transparent pointer-events-none z-10 transition-opacity duration-300 ${
-            showBottomGradient ? "opacity-100" : "opacity-0"
-          }`} 
-        />
+              );
+            }}
+          />
+        )}
       </div>
 
       {/* Price Range */}

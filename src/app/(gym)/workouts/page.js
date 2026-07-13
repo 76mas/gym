@@ -341,19 +341,57 @@ export default function WorkoutsPage() {
                 background: "var(--bg-glass)",
                 border: "1px solid var(--border-color)",
                 borderRadius: "22px",
+                minHeight: "450px",
                 padding: "48px",
                 textAlign: "center",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "flex-start",
               }}
+              className="overflow-hidden relative animate-fadeIn"
             >
-              <p
+              <div
                 style={{
-                  color: "var(--text-secondary)",
-                  fontSize: "14px",
-                  margin: 0,
+                  marginTop: "30px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "8px",
+                  zIndex: 2,
                 }}
               >
-                لا توجد مناهج تدريبية تطابق بحثك.
-              </p>
+                <h3
+                  style={{
+                    color: "var(--text-primary)",
+                    fontSize: "22px",
+                    fontWeight: "900",
+                    margin: 0,
+                  }}
+                >
+                  لا توجد مناهج تدريبية تطابق بحثك
+                </h3>
+              </div>
+
+              <div
+                style={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  transform: "translate(-50%, -40%)",
+                  zIndex: 1,
+                  pointerEvents: "none",
+                }}
+              >
+                <img
+                  src="https://3mh43jqkxu.ucarecd.net/16fe3c0e-4a97-4a8c-b616-b9bf1311149c/-/preview/562x1000/"
+                  alt="No plans found"
+                  style={{
+                    width: "300px",
+                  }}
+                  className=" opacity-25"
+                />
+              </div>
             </div>
           ) : (
             plans.map((plan) => (
