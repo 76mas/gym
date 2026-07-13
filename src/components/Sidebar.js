@@ -852,7 +852,9 @@ export default function Sidebar() {
                   onClick={() => setActiveItem(item.id)}
                   style={{
                     background: isActive
-                      ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
+                      ? isDarkMode
+                        ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
+                        : "linear-gradient(135deg, color-mix(in srgb, var(--accent-violet) 15%, transparent) 0%, color-mix(in srgb, var(--accent-violet) 3%, transparent) 100%)"
                       : "transparent",
                     cursor: "pointer",
                   }}
