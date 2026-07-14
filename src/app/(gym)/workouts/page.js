@@ -14,6 +14,7 @@ import ConfirmModal from "@/components/ConfirmModal";
 import { message, Tooltip } from "antd";
 import WorkoutsLoading from "@/components/loadingpages/workouts";
 import PrintModalVew from "./printModalVew";
+import Link from "next/link";
 // import NewPrintModalVew from "./newPrintModal";
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
@@ -39,7 +40,9 @@ const PlusIcon = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth={2}
-    className="w-4 h-4"
+    width="1.5em"
+    height="1.5em"
+    // className="w-4 h-4"
   >
     <path
       strokeLinecap="round"
@@ -52,8 +55,8 @@ const PlusIcon = () => (
 const EditIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1em"
-    height="1em"
+    width="1.5em"
+    height="1.5em"
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
@@ -65,13 +68,31 @@ const EditIcon = () => (
   </svg>
 );
 
+const CourseIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="none"
+      stroke="currentColor"
+      d="M17.5 13.599a13 13 0 0 0-1-.099a3 3 0 0 0-3 3v1h4.677a1.323 1.323 0 0 0 1.276-1.67L18 10.436M7 20.5h17m-17 3c-1 0-1.75-1.5-1.75-1.5c-.75-1.5-.75-2.5-.75-4v-1l-4-3.25v-.25l1.789-5.009A3 3 0 0 1 5.114 6.5H6.5v3.446a1.554 1.554 0 0 0 2.378 1.318L12.5 9M.5 23.75S2 21 2 17.5m21.85-3.118a400 400 0 0 1-3.612-.439zM11.5 15.9s-1 1.6-2.25 1.6a1.75 1.75 0 0 1-1.75-1.75c0-.966.783-1.746 1.75-1.746c1.25 0 2.25 1.596 2.25 1.596zm6-5.4a2 2 0 1 1 0-4a2 2 0 0 1 0 4Zm-10.4-6s-1.6-1-1.6-2.25a1.747 1.747 0 1 1 3.496 0C8.996 3.5 7.4 4.5 7.4 4.5z"
+    />
+  </svg>
+);
+
 const TrashIcon = () => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    className="w-4 h-4"
+    width="1.5em"
+    height="1.5em"
+    // className="w-4 h-4"
   >
     <path
       strokeLinecap="round"
@@ -84,8 +105,8 @@ const TrashIcon = () => (
 const PrintIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1em"
-    height="1em"
+    width="1.5em"
+    height="1.5em"
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
@@ -444,6 +465,18 @@ export default function WorkoutsPage() {
                     >
                       <PrintIcon />
                     </button>
+                  </Tooltip>
+                  <Tooltip title="عرض  المنهاج التفاعلي" arrow>
+                    <Link
+                      href={`/view/${plan.id}`}
+                      target="_blank"
+                      style={{
+                        background: "rgba(255, 255, 255, 0.03)",
+                      }}
+                      className="w-8 h-8 rounded-lg flex border border-[var(--border-color)]  hover:border-[var(--accent-violet)]  items-center justify-center text-[var(--text-muted)]  hover:text-[var(--accent-violet)] transition-all cursor-pointer"
+                    >
+                      <CourseIcon />
+                    </Link>
                   </Tooltip>
 
                   {/* Action: Edit */}

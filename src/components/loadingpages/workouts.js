@@ -27,7 +27,7 @@ function WorkoutPlanCardSkeleton() {
           borderTopLeftRadius: "16px",
           borderTopRightRadius: "28px",
           height: "44px",
-          width: "140px",
+          width: "180px",
           position: "absolute",
           top: "-43px",
           right: "-1px",
@@ -41,8 +41,8 @@ function WorkoutPlanCardSkeleton() {
         {/* Skeleton Action buttons */}
         <div className="w-8 h-8 rounded-lg skeleton-box" />
         <div className="w-8 h-8 rounded-lg skeleton-box" />
+        <div className="w-8 h-8 rounded-lg skeleton-box" />{" "}
         <div className="w-8 h-8 rounded-lg skeleton-box" />
-
         {/* Fillet curve connecting left of the tab to the card top */}
         <div
           style={{
@@ -59,7 +59,6 @@ function WorkoutPlanCardSkeleton() {
             pointerEvents: "none",
           }}
         />
-
         {/* Inner shadow overlay or line to mask the border underneath */}
         <div
           style={{ background: "var(--bg-card)" }}
@@ -148,7 +147,10 @@ function WorkoutPlanCardSkeleton() {
 // ─── Main Workouts Loading Component ──────────────────────────────────────────
 export default function WorkoutsLoading() {
   return (
-    <div className="w-full max-w-7xl mx-auto pb-16 select-none" style={{ direction: "rtl" }}>
+    <div
+      className="w-full max-w-7xl mx-auto pb-16 select-none"
+      style={{ direction: "rtl" }}
+    >
       <div className="flex flex-col gap-7">
         {/* Page Header */}
         <div className="flex items-center justify-between gap-4 flex-wrap">

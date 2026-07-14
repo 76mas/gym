@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import FlotingTimerModalButton from "./flootingbt";
 import TrainEnd from "./trainEnd";
+import Link from "next/link";
 
 const Musclus = () => (
   <svg
@@ -303,6 +304,11 @@ const slideUpStyle = `
     from { opacity: 0; transform: translateY(80px); }
     to   { opacity: 1; transform: translateY(0); }
   }
+  @keyframes shopPulse {
+    0%   { box-shadow: 0 0 8px #00f5d420;  border-color: #00f5d430; }
+    50%  { box-shadow: 0 0 18px #00f5d455; border-color: #00f5d470; }
+    100% { box-shadow: 0 0 8px #00f5d420;  border-color: #00f5d430; }
+  }
 `;
 
 export default function ClientWorkoutView({ plan }) {
@@ -314,6 +320,18 @@ export default function ClientWorkoutView({ plan }) {
   const [doneSet, setDoneSet] = useState(new Set());
   const [showCelebration, setShowCelebration] = useState(false);
   const [dismissedDays, setDismissedDays] = useState(new Set());
+  const [domainname, setDomainname] = useState("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      // الحصول على الدومين الأساسي (مثلاً alkhashin.site) من الرابط الحالي
+      const host = window.location.host; // يجيب الدومين مع البورت لو كان لوكال
+      const hostParts = host.split(".");
+      // إذا كان الرابط فيه subdomain (مثل admin.alkhashin.site)، نأخذ الدومين الأساسي فقط
+      const baseDomain = hostParts.length > 2 ? hostParts.slice(1).join(".") : host;
+      setDomainname(baseDomain);
+    }
+  }, []);
 
   const handleRestClick = (seconds) => {
     timerRef.current?.openWithDuration(seconds);
@@ -422,14 +440,36 @@ export default function ClientWorkoutView({ plan }) {
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-3 mt-10">
+        <div className="flex flex-col items-center gap-3 mt-5">
           <Constainer>
             <div className="flex flex-col w-full ">
-              <h4 className="text-xl font-semibold text-[#00f5d4] ">
-                المنهاج التدريبي
-              </h4>
+              {/* <!-- From Uiverse.io by Masoodaykhan -->  */}
+
+              <div className="flex mb-5 justify-between items-center w-full">
+                <h4 className="text-xl flex font-semibold text-[#00f5d4] ">
+                  المنهاج التدريبي
+                </h4>
+                <a
+                  href={`http${window?.location?.hostname === 'localhost' ? '' : 's'}://${plan.gym.uniquename}.${domainname}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-sans transition duration-300 hover:duration-300 active:scale-90 active:bg-gradient-to-r active:from-[#00f5d4] active:to-[#00f5d4] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#0A0D2D] backdrop-blur-md lg:font-semibold isolation-auto before:absolute before:w-full before:transition-all before:duration-700 before:hover:w-full before:-left-full before:hover:left-0 before:rounded-full before:bg-emerald-500 hover:text-gray-50 before:-z-10 before:aspect-square before:hover:scale-150 before:hover:duration-700 relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 16 19"
+                    className="w-8 h-8 justify-end bg-gray-50 group-hover:rotate-90 group-hover:bg-gray-50 text-gray-50 ease-linear duration-300 rounded-full border border-gray-700 group-hover:border-none p-2 rotate-45"
+                  >
+                    <path
+                      className="fill-gray-800 group-hover:fill-gray-800"
+                      d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"
+                    />
+                  </svg>
+                  متجر المكملات
+                  </a>
+              </div>
+
               <h1 className="text-4xl font-semibold text-white">
-                {" "}
                 أهلا البطل {plan.member?.name}
               </h1>
               <p className="text-[#757575] text-lg">

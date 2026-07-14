@@ -84,7 +84,10 @@ const CheckoutPage = () => {
   // ── Submit ────────────────────────────────────────────────
   // ── Submit (Send OTP) ──────────────────────────────────────
   const handleSubmit = async () => {
-    if (!validate()) return;
+    if (!validate()) {
+      setIsSummaryOpen(false);
+      return;
+    }
     setSubmitting(true);
     setErrors({});
     setOtpError("");
