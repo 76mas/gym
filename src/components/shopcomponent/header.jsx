@@ -69,7 +69,7 @@ const Header = ({ gymName, logoUrl }) => {
   };
 
   return (
-    <header className="w-full  text-black rounded-b-2xl md:rounded-none bg-white fixed top-0 z-50  shadow-sm">
+    <header className="w-full  text-black rounded-b-2xl md:rounded-none bg-white fixed top-0 z-50  shop-font shadow-sm">
       <div className="bg-white rounded-b-2xl md:rounded-none border-b border-black/5 w-full">
         <Container className="flex items-center justify-between h-[72px] gap-4 mx-auto w-full relative">
 

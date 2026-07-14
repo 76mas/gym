@@ -6,7 +6,12 @@ import { Drawer } from "@base-ui/react/drawer";
 import styles from "../products/drawer.module.css";
 import { useCart } from "@/context/cart-context";
 import { useRouter, useParams } from "next/navigation";
-import { createOrder, buildWhatsAppUrl, getDeliveryPrice, sendOTPCode } from "./action";
+import {
+  createOrder,
+  buildWhatsAppUrl,
+  getDeliveryPrice,
+  sendOTPCode,
+} from "./action";
 
 const CheckoutPage = () => {
   const {
@@ -92,6 +97,7 @@ const CheckoutPage = () => {
       return;
     }
     setOtpSent(true);
+    setIsSummaryOpen(false);
     setTimer(60);
   };
 
@@ -532,13 +538,13 @@ const CheckoutPage = () => {
           <Drawer.Backdrop className={styles.Backdrop} />
           <Drawer.Viewport className={styles.Viewport}>
             <Drawer.Popup
-              className={`${styles.Popup} flex flex-col h-[85vh]`}
+              className={`${styles.Popup} flex flex-col h-[85vh] shop-font`}
               dir="rtl"
             >
-              <div className={styles.DragArea}>
+              <div className={`${styles.DragArea} shop-font`}>
                 <div className={styles.Handle} />
               </div>
-              <Drawer.Content className={`${styles.Scroll} p-8`}>
+              <Drawer.Content className={`${styles.Scroll} p-8 shop-font`}>
                 <SummaryContent
                   cartItems={cartItems}
                   removeItem={removeItem}
@@ -577,7 +583,16 @@ const CheckoutPage = () => {
                 onClick={() => setOtpSent(false)}
                 className="absolute top-6 left-6 text-gray-400 hover:text-black transition-colors cursor-pointer"
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <line x1="18" y1="6" x2="6" y2="18"></line>
                   <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
@@ -585,7 +600,16 @@ const CheckoutPage = () => {
 
               {/* Icon */}
               <div className="w-16 h-16 bg-green-50 text-green-500 rounded-full flex items-center justify-center mb-6">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                   <polyline points="22 4 12 14.01 9 11.01"></polyline>
                 </svg>
@@ -595,7 +619,12 @@ const CheckoutPage = () => {
               <p className="text-gray-500 text-sm font-bold mb-8 leading-relaxed max-w-[280px]">
                 لقد أرسلنا رمز تحقق مكون من 6 أرقام إلى حساب الواتساب الخاص بك:
                 <br />
-                <span className="text-black font-black mt-1 inline-block" dir="ltr">{phoneNumber}</span>
+                <span
+                  className="text-black font-black mt-1 inline-block"
+                  dir="ltr"
+                >
+                  {phoneNumber}
+                </span>
               </p>
 
               {/* OTP Input Fields */}
@@ -615,7 +644,17 @@ const CheckoutPage = () => {
                 className="w-full bg-black text-white hover:bg-black/90 py-5 rounded-[20px] font-black text-lg transition-all active:scale-[0.98] shadow-xl shadow-black/10 flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed mb-6 cursor-pointer"
               >
                 {otpLoading ? (
-                  <svg className="animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    className="animate-spin"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M21 12a9 9 0 1 1-6.219-8.56" />
                   </svg>
                 ) : (
@@ -627,7 +666,8 @@ const CheckoutPage = () => {
               <div className="text-sm font-bold">
                 {timer > 0 ? (
                   <span className="text-gray-400">
-                    يمكنك إعادة الإرسال بعد <span className="text-black font-black">{timer}</span> ثانية
+                    يمكنك إعادة الإرسال بعد{" "}
+                    <span className="text-black font-black">{timer}</span> ثانية
                   </span>
                 ) : (
                   <button
@@ -956,7 +996,11 @@ const OTPInput = ({ length = 6, value, onChange }) => {
 
   const handlePaste = (e) => {
     e.preventDefault();
-    const pasteData = e.clipboardData.getData("text").trim().replace(/\D/g, "").slice(0, length);
+    const pasteData = e.clipboardData
+      .getData("text")
+      .trim()
+      .replace(/\D/g, "")
+      .slice(0, length);
     if (pasteData) {
       onChange(pasteData);
       const targetIndex = Math.min(pasteData.length, length - 1);

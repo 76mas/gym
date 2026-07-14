@@ -152,10 +152,10 @@ export default function CartDrawer() {
             </Drawer.Content>
 
             {/* Footer Actions */}
-            <div className="bg-gray-50/50 border-t border-gray-100">
+            <div className="bg-gray-50/50 shop-font border-t border-gray-100">
               <Container className="mx-auto p-6 flex flex-col gap-4">
                 <div className="flex justify-between items-center px-2">
-                  <span className="font-bold text-gray-500">المجموع الكلي</span>
+                  <span className="font-bold  text-gray-500">المجموع الكلي</span>
                   <span className="text-xl font-black text-black">{total.toLocaleString()} د.ع</span>
                 </div>
                 <button

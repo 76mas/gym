@@ -71,7 +71,7 @@ const ProductDetailsContent = ({
 
   return (
     <div
-      className="flex flex-col shop-font lg:flex-row gap-8 lg:gap-12 w-full text-black px-1"
+      className="flex flex-col  shop-font lg:flex-row gap-8 lg:gap-12 w-full text-black px-1"
       dir="rtl"
     >
       {/* Gallery Section */}

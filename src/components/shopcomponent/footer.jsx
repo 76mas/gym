@@ -24,7 +24,7 @@ const Footer = ({ gymName , shopInfo}) => {
   const tiktokLink = tiktokVal;
 
   return (
-    <footer className="bg-[#F0F0F0] flex justify-center pt-10 pb-6 text-black">
+    <footer className="bg-[#F0F0F0] shop-font flex justify-center pt-10 pb-6 text-black">
       <Container>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
           {/* العمود الأول: اللوغو والوصف */}

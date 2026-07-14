@@ -78,9 +78,10 @@ export default function ProductDrawer({ product, open, onOpenChange }) {
       open={open}
       onOpenChange={onOpenChange}
       snapPoints={snapPoints}
+      className={"shop-font"}
       dismissible={true}
     >
-      <Drawer.Portal>
+      <Drawer.Portal className={"shop-font"}>
         <Drawer.Backdrop className={styles.Backdrop} />
         <Drawer.Viewport className={styles.Viewport}>
           <Drawer.Popup className={`${styles.Popup} flex flex-col shop-font`} dir="rtl">

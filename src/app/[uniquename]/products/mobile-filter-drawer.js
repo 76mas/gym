@@ -18,19 +18,21 @@ export default function MobileFilterDrawer({
 }) {
   return (
     <Drawer.Root snapPoints={snapPoints} dismissible={true}>
-      <Drawer.Trigger className="flex lg:hidden items-center gap-2 bg-[#F0F0F0] px-5 py-2.5 rounded-full font-bold text-sm hover:bg-[#e5e5e5] transition-all cursor-pointer">
-        فلترة <FilterIcon  color="#000000"/>
+      <Drawer.Trigger className="flex lg:hidden shop-font items-center gap-2 bg-[#F0F0F0] px-5 py-2.5 rounded-full font-bold text-sm hover:bg-[#e5e5e5] transition-all cursor-pointer">
+        فلترة <FilterIcon color="#000000" />
       </Drawer.Trigger>
       <Drawer.Portal>
         <Drawer.Backdrop className={styles.Backdrop} />
         <Drawer.Viewport className={styles.Viewport}>
-          <Drawer.Popup className={styles.Popup} dir="rtl">
-            <div className={styles.DragArea}>
+          <Drawer.Popup className={`${styles.Popup} shop-font`} dir="rtl">
+            <div className={`${styles.DragArea} shop-font`}>
               <div className={styles.Handle} />
-              <Drawer.Title className={styles.Title}>الفلاتر</Drawer.Title>
+              <Drawer.Title className={`${styles.Title} shop-font`}>
+                الفلاتر
+              </Drawer.Title>
             </div>
-            <Drawer.Content className={styles.Scroll}>
-              <div className={styles.Content}>
+            <Drawer.Content className={`${styles.Scroll} shop-font`}>
+              <div className={`${styles.Content} shop-font`}>
                 <FilterContent
                   uniquename={uniquename}
                   minPrice={minPrice}

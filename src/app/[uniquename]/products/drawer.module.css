@@ -10,12 +10,12 @@
   outline: none;
   position: relative; /* Contain absolute children */
   overflow: hidden; /* Keep it clean */
-  
+
   /* Critical for native-feel dragging */
   transform: translateY(
     calc(var(--drawer-snap-point-offset) + var(--drawer-swipe-movement-y))
   );
-  
+
   transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -30,10 +30,10 @@
   background-color: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(4px);
   z-index: 100;
-  
+
   /* Fade backdrop based on swipe progress */
   opacity: calc(1 - var(--drawer-swipe-progress));
-  
+
   transition: opacity 0.4s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -73,7 +73,9 @@
   background-color: #bbb;
   border-radius: 99px;
   margin-bottom: 12px;
-  transition: transform 0.2s, background-color 0.2s;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
   touch-action: none;
 }
 
@@ -149,11 +151,16 @@
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid rgba(0, 0, 0, 0.05);
   z-index: 50;
-  
+
   /* Counteract the drawer's displacement to stay at viewport bottom */
   bottom: var(--drawer-snap-point-offset);
   transform: translateY(var(--drawer-swipe-movement-y));
-  
+
   /* Smooth transition when snapping between points */
   transition: bottom 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.shop-font {
+  --font-sans: "Playpen Sans Arabic", cursive;
+  font-family: "Playpen Sans Arabic", cursive;
 }
