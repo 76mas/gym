@@ -13,6 +13,18 @@ export async function getDashboardStats() {
 
     const whereClause = { gymId };
 
+    // جلب سعر التوصيل — هو ليس إيراداً للمتجر بل يعود لشركة التوصيل
+    const shopInfo = await prisma.shopInfo.findUnique({
+      where: { gymId },
+      select: { deliveryPrice: true },
+    });
+    const deliveryPrice = Number(shopInfo?.deliveryPrice || 0);
+
+    // حدود الشهر الحالي
+    const today = new Date();
+    const startOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1, 0, 0, 0, 0);
+    const endOfCurrentMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59, 999);
+
     const [
       totalOrders,
       pendingOrders,
@@ -20,7 +32,8 @@ export async function getDashboardStats() {
       cancelledOrders,
       totalProducts,
       totalCategories,
-      revenueResult,
+      completedOrdersList,
+      completedOrdersThisMonthList,
       recentOrders,
       gym,
     ] = await Promise.all([
@@ -30,9 +43,19 @@ export async function getDashboardStats() {
       prisma.order.count({ where: { ...whereClause, status: 'CANCELLED' } }),
       prisma.product.count({ where: { ...whereClause, deleteAt: null } }),
       prisma.category.count({ where: whereClause }),
-      prisma.order.aggregate({
+      // كل الطلبات المكتملة (للإيراد الكلي)
+      prisma.order.findMany({
         where: { ...whereClause, status: 'COMPLETED' },
-        _sum: { totalPrice: true },
+        select: { totalPrice: true },
+      }),
+      // طلبات هذا الشهر المكتملة فقط (للإيراد الشهري)
+      prisma.order.findMany({
+        where: {
+          ...whereClause,
+          status: 'COMPLETED',
+          createdAt: { gte: startOfCurrentMonth, lte: endOfCurrentMonth },
+        },
+        select: { totalPrice: true },
       }),
       prisma.order.findMany({
         where: whereClause,
@@ -52,6 +75,18 @@ export async function getDashboardStats() {
       }),
     ]);
 
+    // الإيراد الصافي الكلي (بعد خصم التوصيل)
+    const totalRevenue = completedOrdersList.reduce(
+      (sum, o) => sum + Math.max(0, Number(o.totalPrice) - deliveryPrice),
+      0
+    );
+
+    // إيرادات هذا الشهر الصافية فقط
+    const revenueThisMonth = completedOrdersThisMonthList.reduce(
+      (sum, o) => sum + Math.max(0, Number(o.totalPrice) - deliveryPrice),
+      0
+    );
+
     return {
       success: true,
       data: {
@@ -61,12 +96,13 @@ export async function getDashboardStats() {
         cancelledOrders,
         totalProducts,
         totalCategories,
-        totalRevenue: Number(revenueResult._sum.totalPrice ?? 0),
+        totalRevenue,
+        revenueThisMonth,
         uniquename: gym?.uniquename ?? '',
         recentOrders: recentOrders.map((o) => ({
           ...o,
           totalPrice: Number(o.totalPrice),
-          createdAt:  o.createdAt?.toISOString?.() ?? String(o.createdAt),
+          createdAt: o.createdAt?.toISOString?.() ?? String(o.createdAt),
         })),
       },
     };
@@ -78,4 +114,3 @@ export async function getDashboardStats() {
     return { success: false, message: 'حدث خطأ أثناء جلب الإحصائيات' };
   }
 }
-

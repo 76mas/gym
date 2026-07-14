@@ -25,7 +25,16 @@ export async function getDashboard() {
     });
 
     const totalExpiredMembers = await prisma.member.count({
-      where: { gymId: admin.id, status: "EXPIRED", deletedAt: null },
+      where: {
+        gymId: admin.id,
+        status: "EXPIRED",
+        deletedAt: null,
+        // نعرض فقط المنتهيين خلال آخر 30 يوم — ما قبلها قديم وليس عاجلاً
+        endDate: {
+          gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+          lte: new Date(),
+        },
+      },
     });
 
     // 2. Calculate revenue from all historical subscriptions and payments

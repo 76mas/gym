@@ -928,14 +928,14 @@ export default function AnalysisPage() {
           </div>
 
           <div className="w-full relative overflow-x-auto">
+            <div className="absolute z-1 bottom-[50%] left-[50%]  translate-x-[-50%] translate-y-[50%] opacity-10">
+              <img
+                src="https://3mh43jqkxu.ucarecd.net/77db6b9b-89f9-4bd9-bbd2-c7b52e870f87/-/preview/608x900/"
+                alt="chart"
+                className="w-[500px] "
+              />
+            </div>
             <table className="w-full text-right  text-xs">
-              <div className="absolute z-1 bottom-[50%] left-[50%]  translate-x-[-50%] translate-y-[50%] opacity-10">
-                <img
-                  src="https://3mh43jqkxu.ucarecd.net/77db6b9b-89f9-4bd9-bbd2-c7b52e870f87/-/preview/608x900/"
-                  alt="chart"
-                  className="w-[500px] "
-                />
-              </div>
               <thead>
                 <tr className="border-b border-[var(--border-color)] text-[var(--text-muted)] font-bold">
                   <th className="pb-3 pt-1">اسم اللاعب</th>
@@ -993,7 +993,15 @@ export default function AnalysisPage() {
         </div>
 
         {/* الجدول الثاني: اللاعبون الأكثر تجديداً للاشتراك */}
-        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col h-full">
+        <div className="bg-[var(--bg-card)] relative border border-[var(--border-color)] rounded-2xl p-5 flex flex-col h-full">
+          <div className="absolute z-1 left-[50%] top-[50%] transform translate-x-[-50%] translate-y-[-50%] ">
+            <img
+              src="https://3mh43jqkxu.ucarecd.net/bfdc0f87-168a-4d87-a675-8cb4bfc2f85f/-/preview/511x626/"
+              alt="chart"
+              className="w-[900px] opacity-8"
+            />
+          </div>
+
           <div className="mb-4">
             <h3 className="font-black text-lg text-[var(--text-primary)]">
               أكثر اللاعبين تجديداً للاشتراك
@@ -1005,13 +1013,6 @@ export default function AnalysisPage() {
 
           <div className="w-full overflow-x-auto relative">
             <table className="w-full text-right text-xs">
-              <div className="absolute z-1 bottom-0 left-0  ">
-                <img
-                  src="https://3mh43jqkxu.ucarecd.net/bfdc0f87-168a-4d87-a675-8cb4bfc2f85f/-/preview/511x626/"
-                  alt="chart"
-                  className="w-[900px] opacity-8"
-                />
-              </div>
               <thead>
                 <tr className="border-b border-[var(--border-color)] text-[var(--text-muted)] font-bold">
                   <th className="pb-3 pt-1 w-12">الترتيب</th>

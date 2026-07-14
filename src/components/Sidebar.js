@@ -565,6 +565,13 @@ export const shopMenuItems = [
     href: "/shopadmin/bannars",
   },
   {
+    id: "shop-analysis",
+    label: "التقارير",
+    key: "/shopadmin/analysis",
+    icon: <CahrtIcon />,
+    href: "/shopadmin/analysis",
+  },
+  {
     id: "shop-settings",
     label: "الإعدادات",
     icon: <SettingsIcon />,

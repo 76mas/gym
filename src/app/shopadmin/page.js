@@ -480,15 +480,15 @@ export default function DashboardPage() {
                 style={{ color: "var(--text-secondary)" }}
                 className="text-base md:text-lg font-medium max-w-xl leading-relaxed"
               >
-                مرحباً بك مجدداً. إجمالي مبيعات المتجر بلغ{" "}
+                مرحباً بك مجدداً. مبيعات هذا الشهر بلغت{" "}
                 <span className="font-bold text-[var(--accent-violet-light)]">
-                  {stats.totalRevenue.toLocaleString()} د.ع
+                  {(stats.revenueThisMonth ?? stats.totalRevenue).toLocaleString()} د.ع
                 </span>{" "}
                 مع وجود{" "}
-                <span className="font-bold text-emerald-500">
-                  {stats.completedOrders}
+                <span className="font-bold text-amber-500">
+                  {stats.pendingOrders}
                 </span>{" "}
-                طلب مكتمل.
+                طلب قيد الانتظار يحتاج مراجعة.
               </p>
             </div>
 

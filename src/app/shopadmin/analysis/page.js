@@ -1,0 +1,1141 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import { message } from "antd";
+import { getShopAnalysisData } from "./action";
+import { useTheme } from "@/components/ThemeProvider";
+import AnalysisLoading from "@/components/loadingpages/analysis";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  PointElement,
+  LineElement,
+  ArcElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler,
+} from "chart.js";
+import { Bar, Line, Doughnut } from "react-chartjs-2";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  PointElement,
+  LineElement,
+  ArcElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler
+);
+
+// ─── Medal Icons ──────────────────────────────────────────────────────────────
+const First = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 128 128"
+  >
+    <path d="M0 0h128v128H0z" fill="none" />
+    <path
+      fill="#176CC7"
+      d="M69.09 4.24c-1.08.96-9.48 17.63-9.48 17.63l-6.25 25.21l24.32-2.23S97.91 7.23 98.32 6.36c.73-1.58 1.12-2.23-1.67-2.23c-2.79-.01-26.55-.79-27.56.11"
+    />
+    <path
+      fill="#FCC417"
+      d="M81.68 43.29c-1.21-.65-36.85-1.21-37.69 0c-.76 1.1-.65 6.13-.28 6.78s12.35 6.22 12.35 6.22l-.01 2.03s.66 1.59 7.34 1.59s7.37-1.35 7.37-1.35l.06-2.05s10.49-5.24 11.04-5.7c.56-.47 1.03-6.87-.18-7.52M70.7 51.62s-.03-1.4-.72-1.75s-11.8-.29-12.74-.24s-.94 1.73-.94 1.73l-7.6-3.7v-.74l28.3.2l.05.84z"
+    />
+    <path
+      fill="#FDFFFF"
+      d="M59.26 51.17c-.94 0-1.48.98-1.48 2.67c0 1.58.54 2.91 1.73 2.81c.98-.08 1.32-1.58 1.23-2.91c-.09-1.58-.29-2.57-1.48-2.57"
+    />
+    <path
+      fill="#FCC417"
+      d="M28.98 90.72c0 23.96 21.66 34.63 36.06 34.12c15.88-.57 34.9-12.95 33.75-35.81C97.7 67.37 79.48 57.1 63.7 57.21c-18.34.13-34.72 12.58-34.72 33.51"
+    />
+    <path
+      fill="#FA912C"
+      d="M64.53 120.67c-.25 0-.51 0-.76-.01c-7.5-.25-14.91-3.41-20.33-8.66c-5.8-5.62-8.98-13.22-8.94-21.39c.09-19.95 17.53-29.2 29.36-29.2h.1c16.03.07 29.19 12.53 29.56 29.42c.16 7.52-2.92 15.41-8.96 21.35c-5.64 5.53-13.12 8.49-20.03 8.49m-.69-55.94c-10.61 0-26.3 8.68-26.34 25.88c-.03 12.86 9.93 26.08 26.52 26.64c6.32.2 12.83-2.22 18.09-7.39c5.46-5.37 8.53-12.29 8.42-18.99c-.24-14.53-12.12-26.09-26.54-26.15c-.04 0-.12.01-.15.01"
+    />
+    <path
+      fill="#FEFFFA"
+      d="M57.82 60.61c-.69-.95-8.51-.77-15.9 6.45c-7.13 6.97-7.9 13.54-6.53 13.92c1.55.43 3.44-6.53 9.97-12.38c6-5.36 13.84-6.1 12.46-7.99m30.25 25.87c-2.41.34.09 7.56-5.5 15.64c-4.85 7.01-10.35 9.55-9.71 11.09c.86 2.06 9.67-3.07 13.75-11.43c3.7-7.57 3.26-15.56 1.46-15.3"
+    />
+    <path
+      fill="#FA912C"
+      d="M55.85 77.02c-.52.77-.05 7.52.26 7.82c.6.6 5.16-1.55 5.16-1.55l-.17 18.05s-3.35-.04-3.7.09c-.69.26-.6 7.22-.09 7.56s14.18.52 14.7-.17s.39-6.78.15-7.06c-.43-.52-3.7-.31-3.7-.31s.28-26.58.19-27.43s-1.03-1.38-2.15-1.12s-10.32 3.62-10.65 4.12"
+    />
+    <path
+      fill="#2E9DF4"
+      d="M25.51 3.72c-.63.58 23.46 43.48 23.46 43.48s4.04.52 13.06.6s13.49-.52 13.49-.52S56.79 4.15 55.67 3.72c-.55-.22-7.97-.3-15.22-.38c-7.26-.09-14.34-.18-14.94.38"
+    />
+  </svg>
+);
+
+const Second = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 128 128"
+  >
+    <path d="M0 0h128v128H0z" fill="none" />
+    <path
+      fill="#176CC7"
+      d="M69.09 4.24c-1.08.96-9.48 17.63-9.48 17.63l-6.25 25.21l24.32-2.23S97.91 7.23 98.32 6.36c.73-1.58 1.12-2.23-1.67-2.23c-2.79-.01-26.55-.79-27.56.11"
+    />
+    <path
+      fill="#CECDD2"
+      d="M81.68 43.29c-1.21-.65-36.85-1.21-37.69 0c-.76 1.1-.33 6.87-.04 7.56c.52 1.2 12.03 6.43 12.03 6.43l-.22 2.38s.94.24 7.63.24s8.01-.34 8.01-.34l.02-2.15s10.36-5.04 10.88-5.74c.44-.58.59-7.73-.62-8.38m-10.61 9.12s.33-1.47-.36-1.81c-.69-.35-12.53-.19-13.47-.14s-.94 1.73-.94 1.73l-7.6-4.53v-.74l28.3.2l.05.84z"
+    />
+    <path
+      fill="#FDFFFF"
+      d="M59.26 51.17c-.94 0-1.48.98-1.48 2.67c0 1.58.54 2.91 1.73 2.81c.98-.08 1.32-1.58 1.23-2.91c-.09-1.58-.29-2.57-1.48-2.57"
+    />
+    <path
+      fill="#CECDD2"
+      d="M28.97 91.89c0 23.96 22.05 34.13 36.46 33.7c16.79-.5 34.51-13.24 33.36-36.1C97.7 67.83 79.33 58.2 63.55 58.31c-18.34.14-34.58 12.65-34.58 33.58"
+    />
+    <path
+      fill="#9B9B9D"
+      d="M64.53 121.13c-.25 0-.51 0-.76-.01c-7.5-.25-14.91-3.41-20.33-8.66c-5.8-5.62-8.98-13.22-8.94-21.39c.09-19.95 17.53-29.2 29.36-29.2h.1c16.03.07 29.19 12.53 29.56 29.42c.16 7.52-2.92 15.41-8.96 21.35c-5.64 5.53-13.12 8.49-20.03 8.49m-.69-55.94c-10.61 0-26.3 8.68-26.34 25.88c-.03 12.86 9.93 26.08 26.52 26.64c6.32.2 12.83-2.22 18.09-7.39c5.46-5.37 8.53-12.29 8.42-18.99c-.26-14.53-12.14-26.09-26.56-26.16c-.02 0-.1.02-.13.02"
+    />
+    <path
+      fill="#FEFFFA"
+      d="M58.09 61.47c-.69-.95-7.76-.68-15.37 5.87c-7.56 6.51-8.69 13.71-7.33 14.09c1.55.43 3.44-6.53 9.97-12.38c6-5.35 14.1-5.69 12.73-7.58m29.79 26.25c-2.41.34.09 7.56-5.5 15.64c-4.85 7.01-10.35 9.55-9.71 11.09c.86 2.06 9.67-3.07 13.75-11.43c3.69-7.56 3.25-15.55 1.46-15.3"
+    />
+    <path
+      fill="#2E9DF4"
+      d="M25.51 3.72c-.63.58 23.46 43.48 23.46 43.48s4.04.52 13.06.6s13.49-.52 13.49-.52S56.79 4.15 55.67 3.72c-.55-.22-7.97-.3-15.22-.38c-7.26-.09-14.34-.18-14.94.38"
+    />
+    <path
+      fill="#9B9B9D"
+      d="M56.85 86.35c1.04.01 1.97-1.4 2.83-2.26c1.83-1.84 3.75-3.3 5.94-1.32C71 87.66 60.2 92.62 56.1 99.4c-3.06 5.06-3.68 8.95-2.83 9.99s21.54.99 21.82.47s.57-7.45.09-7.78s-10.65-.14-10.65-.14s.85-1.98 4.34-5c3.83-3.31 6.9-7.86 6.08-13.24c-1.7-11.12-12.9-11.53-17.75-7.66c-4.73 3.77-3.71 10.27-.35 10.31"
+    />
+  </svg>
+);
+
+const Third = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 128 128"
+  >
+    <path d="M0 0h128v128H0z" fill="none" />
+    <path
+      fill="#176CC7"
+      d="M69.09 4.24c-1.08.96-9.48 17.63-9.48 17.63l-6.25 25.21l24.32-2.23S97.91 7.23 98.32 6.36c.73-1.58 1.12-2.23-1.67-2.23c-2.79-.01-26.55-.79-27.56.11"
+    />
+    <path
+      fill="#F79429"
+      d="M81.68 43.29c-1.21-.65-36.85-1.21-37.69 0c-.76 1.1-.33 6.87-.04 7.56c.52 1.2 12.03 6.43 12.03 6.43l-.22 2.38s.94.24 7.63.24s8.01-.34 8.01-.34l.02-2.15s10.36-5.04 10.88-5.74c.44-.58.59-7.73-.62-8.38m-10.61 9.12s.33-1.47-.36-1.81c-.69-.35-12.53-.19-13.47-.14s-.94 1.73-.94 1.73l-7.46-3.84l-.14-1.43l28.3.2l-.1 1.35z"
+    />
+    <path
+      fill="#FDFFFF"
+      d="M59.26 51.89c-.94 0-1.48.98-1.48 2.67c0 1.58.54 2.91 1.73 2.81c.98-.08 1.32-1.58 1.23-2.91c-.09-1.59-.29-2.57-1.48-2.57"
+    />
+    <path
+      fill="#F79429"
+      d="M29.31 92.09c0 23.96 21.71 33.93 36.12 33.5c16.79-.5 34.85-13.24 33.36-36.1c-1.4-21.45-19.46-31.29-35.24-31.18c-18.34.14-34.24 12.85-34.24 33.78"
+    />
+    <path
+      fill="#D25116"
+      d="M64.67 121.97c-.25 0-.51 0-.76-.01c-7.5-.25-14.91-3.41-20.33-8.66c-5.8-5.62-8.98-13.22-8.94-21.39c.09-19.95 17.53-29.2 29.36-29.2h.1c16.03.07 29.19 12.53 29.56 29.42c.16 7.52-2.24 15-8.28 20.94c-5.64 5.52-13.8 8.9-20.71 8.9m-.69-55.94c-10.61 0-26.3 8.68-26.34 25.88c-.03 12.86 9.93 26.08 26.52 26.64c6.32.2 13.45-2.14 18.7-7.3c5.46-5.37 7.91-12.37 7.8-19.07c-.24-14.53-12.12-26.09-26.54-26.15c-.03-.02-.11 0-.14 0"
+    />
+    <path
+      fill="#FEFFFA"
+      d="M58.09 61.47c-.69-.95-7.76-.68-15.37 5.87c-7.56 6.51-8.69 13.71-7.33 14.09c1.55.43 3.44-6.53 9.97-12.38c6-5.35 14.1-5.69 12.73-7.58m30.39 26.17c-2.41.34.09 7.56-5.5 15.64c-4.85 7.01-10.35 9.55-9.71 11.09c.86 2.06 9.67-3.07 13.75-11.43c3.69-7.57 3.25-15.56 1.46-15.3"
+    />
+    <path
+      fill="#2E9DF4"
+      d="M25.51 3.72c-.63.58 23.46 43.48 23.46 43.48s4.04.52 13.06.6s13.49-.52 13.49-.52S56.79 4.15 55.67 3.72c-.55-.22-7.97-.3-15.22-.38c-7.26-.09-14.34-.18-14.94.38"
+    />
+    <path
+      fill="#D25116"
+      d="M74.95 83.71c-1.16-10.05-12.86-10.89-17.71-7.03c-4.72 3.76-4.27 9-.96 9.61c2.61.48 3.29-1.59 4.05-2.54c1.72-2.13 4.46-2.33 6.25-.62c2.03 1.95.78 6.61-2.27 6.8c-2.27.14-3.42.02-3.71.41c-.41.55-.35 4.88.07 5.36c.48.55 2.4.21 4.05.27c2.27.09 4.68 3.45 3.09 5.97c-1.65 2.61-6.04 1.44-7.62-.14c-2.09-2.09-4.18-.89-4.88-.07c-1.1 1.3-2.27 4.26 1.79 7.14c4.05 2.88 16.34 3.43 18.82-5.49c2.16-7.79-2.88-10.99-2.88-10.99s2.57-2.95 1.91-8.68"
+    />
+  </svg>
+);
+
+// ─── Format Currency (IQD) ────────────────────────────────────────────────────
+const formatCurrency = (val) =>
+  typeof val === "number"
+    ? val
+        .toLocaleString("ar-IQ", {
+          style: "currency",
+          currency: "IQD",
+          maximumFractionDigits: 0,
+        })
+        .replace("د.ع.‏", "د.ع")
+    : "0 د.ع";
+
+// ─── SVG Icons ────────────────────────────────────────────────────────────────
+const RevenueIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="currentColor" fillRule="evenodd" clipRule="evenodd">
+      <path d="M19.773 8.259c.998-1.947 2.856-5.652.689-5.941a33 33 0 0 0-5.222-.36q.072-.446.07-.898C15.25-.238 13.493.02 12.983.02a4.9 4.9 0 0 0-1.487.16C8.13.91 8.36.75 7.272 1.02a10.2 10.2 0 0 0-2.566.998a1.19 1.19 0 0 0-.45 1.198c0 .24.74 3.485.89 4.064c.259 1.058.369 1.228.908 3.415c.07.29.08.799.51.839a.3.3 0 0 0 .329-.27c0-.33-.51-1.588-1.119-5.681c1.219.29 3.505-1.987 3.216-3.814c2.995-.57 2.765-.85 3.993-.89c.39 0 1.348-.219 1.588.1c.1.13 0 .83.05 1c-.52 0-3.235.159-3.595.548a3.47 3.47 0 0 0-.499 1.887c-.06.46-.639 5.422-.559 5.861a.32.32 0 0 0 .38.31c.16 0 .848-4.573.858-4.653a2.49 2.49 0 0 0 2.247-.49a3.07 3.07 0 0 0 1.318-2.356h2.476a2.686 2.686 0 0 0 2.486 3.325c-.2.5-.42.999-.649 1.508l-.3.829c-.13.4.49.729.66.34c.05-.14-.04.09.329-.83" />
+      <path d="M22.509 14.799c-.26-1.129-.949-1.997-2.107-1.868c-.14-.24.42-2.396-1.258-3.145a2.1 2.1 0 0 0-.67-.2c-.48-.07-.97.03-1.387.28c-.53.25-2.766.919-2.766.939c-.469.12-4.992.928-6.26.998c-1.458.05-3.874-.15-2.936-1.288a.31.31 0 0 0 0-.42c-.389-.329-.858.54-.828 1.06c.07 1.287 2.506 1.657 3.794 1.707c4.194.15 9.326-2.077 9.565-2.557c1.498.25 1.827 1.418 2.067 2.996c-.53.749-1.138.37-2.806.729c-1.248.27-1.997.878-1.927 2.156a2.37 2.37 0 0 0 1.488 2.147q.441.143.899.22a5.4 5.4 0 0 0 2.526-.05c-.1 2.775-.41 2.766-1.997 3.305c-2.566.838-10.744 1.727-12.98.34c-1.378-.76-1.598-2.158-1.927-3.585a26.8 26.8 0 0 1-.76-5.691c-.049-3.066.16-3.096 1.998-4.424a.34.34 0 0 0-.39-.549C1.85 9.287 1.491 9.507 1.431 12.891a27 27 0 0 0 .57 5.891c.369 1.788.618 3.325 2.236 4.334c3.185 1.997 14.438.25 15.766-1.668a6 6 0 0 0 .509-3.145a3.055 3.055 0 0 0 1.997-3.505m-4.903 2.665a2.65 2.65 0 0 1-1.108-.359c-.53-.43-.729-1.508-.14-1.887c1.398-.889 3.215-.14 3.994-1.618c.09 0 1.158-.31 1.408 1.348c.26 2.047-2.197 2.976-4.154 2.516" />
+    </g>
+  </svg>
+);
+
+const OrdersIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.6"
+    >
+      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+      <rect width="6" height="4" x="9" y="3" rx="1" />
+      <path d="m9 12l2 2l4-4" />
+    </g>
+  </svg>
+);
+
+const AvgIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.6"
+    >
+      <path d="M3 3v18h18" />
+      <path d="m7 16l4-4l4 4l4-4" />
+    </g>
+  </svg>
+);
+
+const CustomersIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 32 32"
+  >
+    <path d="M0 0h32v32H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M21.066 20.667c1.227-.682 1.068-3.31-.354-5.874c-.61-1.104-1.36-1.998-2.11-2.623a5.23 5.23 0 0 1-3.1 1.03a5.23 5.23 0 0 1-3.105-1.03c-.75.625-1.498 1.52-2.11 2.623c-1.423 2.563-1.58 5.192-.35 5.874c.548.312 1.126.078 1.722-.496a10.5 10.5 0 0 0-.167 1.874c0 2.938 1.14 5.312 2.543 5.312c.846 0 1.265-.865 1.466-2.188c.2 1.314.62 2.188 1.46 2.188c1.397 0 2.546-2.375 2.546-5.312c0-.66-.062-1.29-.168-1.873c.6.575 1.176.813 1.726.497zM15.5 12.2a4.279 4.279 0 1 0-.003-8.557A4.279 4.279 0 0 0 15.5 12.2"
+    />
+  </svg>
+);
+
+const DownloadIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-5 h-5"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
+    />
+  </svg>
+);
+
+const BoxIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.6"
+    >
+      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+      <path d="m3.3 7l8.7 5l8.7-5M12 22V12" />
+    </g>
+  </svg>
+);
+
+// ─── Order status helpers ─────────────────────────────────────────────────────
+const statusConfig = {
+  PENDING: {
+    label: "قيد الانتظار",
+    className: "text-amber-500 bg-amber-500/10",
+  },
+  COMPLETED: {
+    label: "مكتمل",
+    className: "text-emerald-500 bg-emerald-500/10",
+  },
+  CANCELLED: {
+    label: "ملغي",
+    className: "text-rose-500 bg-rose-500/10",
+  },
+};
+
+export default function ShopAnalysisPage() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const { isDarkMode, colorTheme, themes } = useTheme();
+  const reportRef = useRef(null);
+
+  async function fetchData() {
+    setLoading(true);
+    try {
+      const res = await getShopAnalysisData();
+      if (res.success) {
+        setData(res.data);
+      } else {
+        message.error(res.error || "فشل تحميل التحليلات");
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("حدث خطأ أثناء الاتصال بالخادم");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    setMounted(true);
+    fetchData();
+  }, []);
+
+  // ─── Excel Export ─────────────────────────────────────────────────────────
+  const handleExportExcel = async () => {
+    if (!data) return;
+    setExporting(true);
+    try {
+      const XLSX = await import("xlsx");
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: Summary
+      const summaryData = [
+        ["تقرير تحليلات متجر الجيم"],
+        [],
+        ["ملخص المؤشرات الإحصائية للشهر الحالي"],
+        [
+          "إيرادات الشهر الحالي (د.ع)",
+          "إجمالي الطلبات هذا الشهر",
+          "متوسط قيمة الطلب (د.ع)",
+          "الزبائن المسجلون",
+          "إجمالي الطلبات الكلي",
+        ],
+        [
+          data.summary.revenueThisMonth,
+          data.summary.totalOrdersThisMonth,
+          Math.round(data.summary.avgOrderValue),
+          data.summary.totalCustomers,
+          data.summary.totalOrdersAll,
+        ],
+        [],
+        ["توزيع حالات الطلبات (كلي)"],
+        ["قيد الانتظار", "مكتملة", "ملغاة"],
+        [
+          data.orderStatusDistribution.pendingCount,
+          data.orderStatusDistribution.completedCount,
+          data.orderStatusDistribution.cancelledCount,
+        ],
+        [],
+        ["نمو إيرادات المتجر وعدد الطلبات (آخر 6 أشهر)"],
+        ["الشهر", "السنة", "الإيرادات (د.ع)", "عدد الطلبات"],
+        ...data.monthlyStats.map((s) => [
+          s.month,
+          s.year,
+          s.revenue,
+          s.ordersCount,
+        ]),
+        [],
+        ["أكثر 5 منتجات مبيعاً"],
+        ["اسم المنتج", "الكمية المباعة", "سعر المنتج (د.ع)"],
+        ...data.topProducts.map((p) => [p.name, p.soldQty, p.price]),
+      ];
+      const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+      ws1["!views"] = [{ RTL: true }];
+
+      // Sheet 2: Latest Orders
+      const ordersHeaders = [
+        [
+          "اسم العميل",
+          "رقم الهاتف",
+          "إجمالي السعر (د.ع)",
+          "عدد المنتجات",
+          "الحالة",
+          "تاريخ الطلب",
+        ],
+      ];
+      const ordersRows = data.latestOrders.map((o) => [
+        o.name,
+        o.phoneNumber,
+        o.totalPrice,
+        o.itemsCount,
+        statusConfig[o.status]?.label || o.status,
+        new Date(o.createdAt)
+          .toLocaleDateString("ar-IQ", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+          .replace(/\u200f/g, ""),
+      ]);
+      const ws2 = XLSX.utils.aoa_to_sheet([...ordersHeaders, ...ordersRows]);
+      ws2["!views"] = [{ RTL: true }];
+
+      // Autofit columns
+      const autofitColumns = (ws) => {
+        const ref = ws["!ref"];
+        if (!ref) return;
+        const range = XLSX.utils.decode_range(ref);
+        const cols = [];
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+          let maxLen = 10;
+          for (let R = range.s.r; R <= range.e.r; ++R) {
+            const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+            if (cell?.v) {
+              const len = String(cell.v).length;
+              if (len > maxLen) maxLen = len;
+            }
+          }
+          cols.push({ wch: Math.min(maxLen + 4, 40) });
+        }
+        ws["!cols"] = cols;
+      };
+      autofitColumns(ws1);
+      autofitColumns(ws2);
+
+      XLSX.utils.book_append_sheet(wb, ws1, "ملخص التحليلات");
+      XLSX.utils.book_append_sheet(wb, ws2, "آخر الطلبات");
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      XLSX.writeFile(wb, `تقرير_متجر_الجيم_${dateStr}.xlsx`);
+      message.success("تم تحميل تقرير Excel بنجاح!");
+    } catch (err) {
+      console.error("Excel Export error:", err);
+      message.error("حدث خطأ أثناء تصدير ملف Excel.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  if (!mounted) return <div className="min-h-screen bg-[var(--bg-primary)]" />;
+  if (loading) return <AnalysisLoading />;
+  if (!data) return null;
+
+  // ─── Theme colors ─────────────────────────────────────────────────────────
+  const textSecondaryColor = isDarkMode ? "#9ca3af" : "#475569";
+  const gridColor = isDarkMode
+    ? "rgba(255, 255, 255, 0.07)"
+    : "rgba(15, 23, 42, 0.06)";
+  const currentTheme = themes[colorTheme] || themes.indigo;
+  const themeAccentColor = isDarkMode
+    ? currentTheme.darkVars?.["--accent-violet"] || currentTheme.primary?.dark
+    : currentTheme.lightVars?.["--accent-violet"] ||
+      currentTheme.primary?.light;
+
+  // ─── Bar Chart — Monthly Revenue ─────────────────────────────────────────
+  const barChartData = {
+    labels: data.monthlyStats.map((s) => s.month),
+    datasets: [
+      {
+        label: "الإيرادات (د.ع)",
+        data: data.monthlyStats.map((s) => s.revenue),
+        backgroundColor: themeAccentColor + "bf",
+        borderColor: themeAccentColor,
+        borderWidth: 1.5,
+        borderRadius: 12,
+        borderSkipped: false,
+        hoverBackgroundColor: themeAccentColor + "f2",
+      },
+    ],
+  };
+
+  const barChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        rtl: true,
+        titleFont: { family: "Cairo, sans-serif", size: 13 },
+        bodyFont: { family: "Cairo, sans-serif", size: 12 },
+        callbacks: { label: (ctx) => `الإيرادات: ${formatCurrency(ctx.raw)}` },
+      },
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: {
+          color: textSecondaryColor,
+          font: { family: "Cairo, sans-serif", size: 11 },
+        },
+      },
+      y: {
+        grid: { color: gridColor },
+        ticks: {
+          color: textSecondaryColor,
+          font: { family: "Cairo, sans-serif", size: 10 },
+          callback: (v) =>
+            v >= 1000000 ? `${v / 1000000}م` : v.toLocaleString(),
+        },
+      },
+    },
+  };
+
+  // ─── Doughnut Chart — Order Status ───────────────────────────────────────
+  const doughnutData = {
+    labels: ["قيد الانتظار", "مكتمل", "ملغي"],
+    datasets: [
+      {
+        data: [
+          data.orderStatusDistribution.pendingCount,
+          data.orderStatusDistribution.completedCount,
+          data.orderStatusDistribution.cancelledCount,
+        ],
+        backgroundColor: [
+          "rgba(245, 158, 11, 0.8)",
+          "rgba(16, 185, 129, 0.8)",
+          "rgba(239, 68, 68, 0.8)",
+        ],
+        borderColor: isDarkMode ? "#111827" : "#ffffff",
+        borderWidth: 2,
+        borderRadius: 8,
+        spacing: 4,
+        hoverOffset: 8,
+      },
+    ],
+  };
+
+  const doughnutOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: "bottom",
+        rtl: true,
+        labels: {
+          color: textSecondaryColor,
+          font: { family: "Cairo, sans-serif", size: 12 },
+          padding: 16,
+          usePointStyle: true,
+          pointStyle: "circle",
+        },
+      },
+      tooltip: {
+        rtl: true,
+        titleFont: { family: "Cairo, sans-serif", size: 13 },
+        bodyFont: { family: "Cairo, sans-serif", size: 12 },
+        callbacks: {
+          label: (ctx) =>
+            ` العدد: ${ctx.raw} طلب (${
+              data.orderStatusDistribution.totalOrdersAll > 0
+                ? Math.round(
+                    (ctx.raw / data.orderStatusDistribution.totalOrdersAll) *
+                      100
+                  )
+                : 0
+            }%)`,
+        },
+      },
+    },
+    cutout: "70%",
+  };
+
+  // ─── Line Chart — Monthly Orders Count ───────────────────────────────────
+  const lineChartData = {
+    labels: data.monthlyStats.map((s) => s.month),
+    datasets: [
+      {
+        fill: true,
+        label: "عدد الطلبات",
+        data: data.monthlyStats.map((s) => s.ordersCount),
+        borderColor: "rgba(16, 185, 129, 1)",
+        backgroundColor: (ctx) => {
+          const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 0, 300);
+          gradient.addColorStop(0, "rgba(16, 185, 129, 0.35)");
+          gradient.addColorStop(1, "rgba(16, 185, 129, 0.0)");
+          return gradient;
+        },
+        borderWidth: 3.5,
+        tension: 0.4,
+        pointBackgroundColor: "rgba(16, 185, 129, 1)",
+        pointBorderColor: "#fff",
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+      },
+    ],
+  };
+
+  const lineChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        rtl: true,
+        titleFont: { family: "Cairo, sans-serif", size: 13 },
+        bodyFont: { family: "Cairo, sans-serif", size: 12 },
+        callbacks: { label: (ctx) => `عدد الطلبات: ${ctx.raw}` },
+      },
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: {
+          color: textSecondaryColor,
+          font: { family: "Cairo, sans-serif", size: 11 },
+        },
+      },
+      y: {
+        grid: { color: gridColor },
+        ticks: {
+          color: textSecondaryColor,
+          font: { family: "Cairo, sans-serif", size: 11 },
+          stepSize: 1,
+        },
+      },
+    },
+  };
+
+  // ─── Top products max quantity (for progress bars) ────────────────────────
+  const maxSoldQty = Math.max(...data.topProducts.map((p) => p.soldQty), 1);
+  const productColors = [
+    "bg-indigo-500",
+    "bg-emerald-500",
+    "bg-amber-500",
+    "bg-pink-500",
+    "bg-slate-400",
+  ];
+
+  return (
+    <div
+      className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-16 select-none"
+      ref={reportRef}
+    >
+      {/* ─── Header ─── */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[var(--border-color)] pb-6">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight text-[var(--text-primary)]">
+            تحليلات المتجر
+          </h1>
+          <p className="text-sm text-[var(--text-muted)] mt-1">
+            تقرير مالي وإحصائي شامل لأداء متجرك لآخر 6 أشهر
+          </p>
+        </div>
+
+        <button
+          onClick={handleExportExcel}
+          disabled={exporting}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white font-bold bg-[var(--accent-violet)] hover:bg-[var(--accent-violet-light)] transition-all cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+        >
+          {exporting ? (
+            <>
+              <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+              <span>جاري التصدير...</span>
+            </>
+          ) : (
+            <>
+              <DownloadIcon />
+              <span>تصدير البيانات إلى Excel</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* ─── Stat Cards ─── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* Card 1: Revenue This Month */}
+        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
+            alt="pattern"
+            style={{ opacity: "var(--pattern-opacity, 0.09)" }}
+            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+          />
+          <div className="flex justify-between items-start relative z-10">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              إيرادات الشهر الحالي
+            </span>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[rgba(99,102,241,0.1)] text-[var(--accent-violet)] border border-[rgba(99,102,241,0.15)]">
+              <RevenueIcon />
+            </div>
+          </div>
+          <div className="mt-4 relative z-10">
+            <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
+              {formatCurrency(data.summary.revenueThisMonth)}
+            </h3>
+            <p className="text-[11px] text-emerald-500 font-medium mt-1">
+              من الطلبات المكتملة فقط
+            </p>
+          </div>
+        </div>
+
+        {/* Card 2: Orders This Month */}
+        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
+            alt="pattern"
+            style={{ opacity: "var(--pattern-opacity, 0.09)" }}
+            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+          />
+          <div className="flex justify-between items-start relative z-10">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              الطلبات (هذا الشهر)
+            </span>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[rgba(245,158,11,0.1)] text-[var(--accent-amber)] border border-[rgba(245,158,11,0.15)]">
+              <OrdersIcon />
+            </div>
+          </div>
+          <div className="mt-4 relative z-10">
+            <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
+              {data.summary.totalOrdersThisMonth} طلب
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] font-medium mt-1">
+              إجمالي الطلبات الواردة هذا الشهر
+            </p>
+          </div>
+        </div>
+
+        {/* Card 3: Avg Order Value */}
+        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
+            alt="pattern"
+            style={{ opacity: "var(--pattern-opacity, 0.09)" }}
+            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+          />
+          <div className="flex justify-between items-start relative z-10">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              متوسط قيمة الطلب
+            </span>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[rgba(16,185,129,0.1)] text-emerald-500 border border-[rgba(16,185,129,0.15)]">
+              <AvgIcon />
+            </div>
+          </div>
+          <div className="mt-4 relative z-10">
+            <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
+              {formatCurrency(Math.round(data.summary.avgOrderValue))}
+            </h3>
+            <p className="text-[11px] text-emerald-500 font-medium mt-1">
+              للطلبات المكتملة كلياً
+            </p>
+          </div>
+        </div>
+
+        {/* Card 4: Registered Customers */}
+        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
+            alt="pattern"
+            style={{ opacity: "var(--pattern-opacity, 0.09)" }}
+            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+          />
+          <div className="flex justify-between items-start relative z-10">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              الزبائن المسجلون
+            </span>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[rgba(99,102,241,0.1)] text-[var(--accent-violet)] border border-[rgba(99,102,241,0.15)]">
+              <CustomersIcon />
+            </div>
+          </div>
+          <div className="mt-4 relative z-10">
+            <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
+              {data.summary.totalCustomers} زبون
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] font-medium mt-1">
+              مسجلون عبر OTP في المتجر
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ─── Charts Row 1: Revenue Bar + Order Status Doughnut ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Bar Chart */}
+        <div className="lg:col-span-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
+          <div className="mb-4">
+            <h3 className="font-black text-lg text-[var(--text-primary)]">
+              نمو إيرادات المتجر (آخر 6 أشهر)
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+              مجموع إيرادات الطلبات المكتملة شهرياً
+            </p>
+          </div>
+          <div className="flex-1 min-h-[250px] relative">
+            <Bar data={barChartData} options={barChartOptions} />
+          </div>
+        </div>
+
+        {/* Doughnut Chart */}
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px] relative group">
+          <div className="mb-4">
+            <h3 className="font-black text-lg text-[var(--text-primary)]">
+              توزيع حالات الطلبات
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+              نسبة الطلبات حسب حالتها الحالية
+            </p>
+          </div>
+
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "49.7%",
+              transform: "translate(-50%, -50%)",
+              width: "360px",
+              height: "360px",
+              pointerEvents: "none",
+              zIndex: 0,
+            }}
+            className="opacity-[0.04] dark:opacity-[0.08] transition-all duration-500 group-hover:opacity-[0.06] dark:group-hover:opacity-[0.11]"
+          >
+            <img
+              src="https://3mh43jqkxu.ucarecd.net/4ffb3bb5-d0c2-45dd-85b7-fa6425ad824e/-/preview/562x1000/"
+              alt="watermark"
+              className="w-full h-full object-contain dark:invert"
+            />
+          </div>
+
+          <div className="flex-1 min-h-[200px] relative flex items-center justify-center">
+            <Doughnut data={doughnutData} options={doughnutOptions} />
+            <div className="absolute flex flex-col items-center justify-center pointer-events-none mt-[-20px]">
+              <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                إجمالي الطلبات
+              </span>
+              <span className="text-3xl font-black text-[var(--text-primary)] mt-1">
+                {data.orderStatusDistribution.totalOrdersAll}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ─── Charts Row 2: Orders Line + Top Products ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Line Chart */}
+        <div className="lg:col-span-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
+          <div className="mb-4">
+            <h3 className="font-black text-lg text-[var(--text-primary)]">
+              عدد الطلبات الشهرية (آخر 6 أشهر)
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+              معدل الطلبات الواردة شهرياً على المتجر
+            </p>
+          </div>
+          <div className="flex-1 min-h-[250px] relative">
+            <Line data={lineChartData} options={lineChartOptions} />
+          </div>
+        </div>
+
+        {/* Top Products */}
+        <div className="bg-[var(--bg-card)] relative border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
+          <div className="mb-4">
+            <h3 className="font-black text-lg text-[var(--text-primary)]">
+              أكثر المنتجات مبيعاً
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+              ترتيب المنتجات بناءً على الكمية المباعة
+            </p>
+          </div>
+
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "58%",
+              transform: "translate(-50%, -50%)",
+              width: "360px",
+              height: "360px",
+              pointerEvents: "none",
+              zIndex: 0,
+            }}
+            className="opacity-[0.04] dark:opacity-[0.08] transition-all duration-500 group-hover:opacity-[0.06] dark:group-hover:opacity-[0.11]"
+          >
+            <img
+              src="https://3mh43jqkxu.ucarecd.net/4217608f-2c18-481f-8f9c-2c0ae30a0584/-/preview/1000x1000/"
+              alt="watermark"
+              className="w-full h-full object-contain dark:invert"
+            />
+          </div>
+
+          <div className="flex-1 flex flex-col gap-4 justify-center relative z-10">
+            {data.topProducts.length > 0 ? (
+              data.topProducts.map((product, idx) => {
+                const percentage = Math.round(
+                  (product.soldQty / maxSoldQty) * 100
+                );
+                const color = productColors[idx] || "bg-indigo-400";
+                return (
+                  <div
+                    key={product.productId}
+                    className="flex flex-col gap-1.5 w-full"
+                  >
+                    <div className="flex justify-between items-center text-xs font-bold">
+                      <span className="text-[var(--text-primary)] truncate max-w-[150px]">
+                        {product.name}
+                      </span>
+                      <span className="text-[var(--text-muted)] shrink-0">
+                        {product.soldQty} قطعة
+                      </span>
+                    </div>
+                    <div className="w-full bg-[var(--bg-primary)] h-2.5 rounded-full overflow-hidden">
+                      <div
+                        style={{ width: `${percentage}%` }}
+                        className={`h-full ${color} rounded-full transition-all duration-500`}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="text-center py-8 text-xs text-[var(--text-muted)]">
+                لا توجد مبيعات مسجلة حالياً.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ─── Tables Row: Latest Orders + Top Customers ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Latest Orders Table */}
+        <div className="bg-[var(--bg-card)] relative border border-[var(--border-color)] rounded-2xl p-5 flex flex-col h-full">
+          <div className="absolute z-1 bottom-[50%] left-[50%] translate-x-[-50%] translate-y-[50%] opacity-10">
+            <img
+              src="https://3mh43jqkxu.ucarecd.net/77db6b9b-89f9-4bd9-bbd2-c7b52e870f87/-/preview/608x900/"
+              alt="chart"
+              className="w-[500px]"
+            />
+          </div>
+          <div className="mb-4">
+            <h3 className="font-black text-lg text-[var(--text-primary)]">
+              آخر الطلبات الواردة
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+              آخر 10 طلبات تم استلامها على المتجر
+            </p>
+          </div>
+
+          <div className="w-full relative overflow-x-auto">
+            <table className="w-full text-right text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border-color)] text-[var(--text-muted)] font-bold">
+                  <th className="pb-3 pt-1">العميل</th>
+                  <th className="pb-3 pt-1">الهاتف</th>
+                  <th className="pb-3 pt-1">المبلغ</th>
+                  <th className="pb-3 pt-1">المنتجات</th>
+                  <th className="pb-3 pt-1">الحالة</th>
+                  <th className="pb-3 pt-1">التاريخ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.latestOrders.length > 0 ? (
+                  data.latestOrders.map((order) => {
+                    const sc =
+                      statusConfig[order.status] || statusConfig.PENDING;
+                    return (
+                      <tr
+                        key={order.id}
+                        className="border-b border-[var(--border-color)] table-row-hover text-[var(--text-primary)] font-medium"
+                      >
+                        <td className="py-3.5 font-bold">{order.name}</td>
+                        <td className="py-3.5 text-[var(--text-secondary)]">
+                          {order.phoneNumber}
+                        </td>
+                        <td className="py-3.5 font-black text-[var(--accent-violet)]">
+                          {formatCurrency(order.totalPrice)}
+                        </td>
+                        <td className="py-3.5 text-center text-[var(--text-secondary)]">
+                          {order.itemsCount}
+                        </td>
+                        <td className="py-3.5">
+                          <span
+                            className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${sc.className}`}
+                          >
+                            {sc.label}
+                          </span>
+                        </td>
+                        <td className="py-3.5 text-[var(--text-muted)]">
+                          {new Date(order.createdAt).toLocaleDateString(
+                            "ar-IQ",
+                            {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            }
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="text-center py-8 text-[var(--text-muted)] font-semibold"
+                    >
+                      لا توجد طلبات مسجلة حالياً.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Top Customers Table */}
+        <div className="bg-[var(--bg-card)] relative border border-[var(--border-color)] rounded-2xl p-5 flex flex-col h-full">
+          <div className="mb-4">
+            <h3 className="font-black text-lg text-[var(--text-primary)]">
+              أكثر الزبائن شراءً
+            </h3>
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+              ترتيب الزبائن المسجلين حسب عدد الطلبات وإجمالي المدفوعات
+            </p>
+          </div>
+
+          <div className="absolute z-1 left-[50%] top-[50%] transform translate-x-[-50%] translate-y-[-50%]">
+            <img
+              src="https://3mh43jqkxu.ucarecd.net/bfdc0f87-168a-4d87-a675-8cb4bfc2f85f/-/preview/511x626/"
+              alt="chart"
+              className="w-[900px] opacity-30"
+            />
+          </div>
+
+          <div className="w-full overflow-x-auto relative">
+            <table className="w-full text-right text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border-color)] text-[var(--text-muted)] font-bold">
+                  <th className="pb-3 pt-1 w-12">الترتيب</th>
+                  <th className="pb-3 pt-1">الزبون</th>
+                  <th className="pb-3 pt-1">الهاتف</th>
+                  <th className="pb-3 pt-1 text-center">الطلبات</th>
+                  <th className="pb-3 pt-1">إجمالي المدفوعات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.topCustomers && data.topCustomers.length > 0 ? (
+                  data.topCustomers.map((customer, idx) => {
+                    const rank = idx + 1;
+                    let rowBg = "transparent";
+                    let badgeStyle = {
+                      background: "var(--bg-primary)",
+                      color: "var(--text-secondary)",
+                      border: "1px solid var(--border-color)",
+                    };
+                    if (rank === 1) {
+                      rowBg = "rgba(245, 158, 11, 0.03)";
+                      badgeStyle = {
+                        background: "rgba(245, 158, 11, 0.15)",
+                        color: "#d97706",
+                        border: "1px solid rgba(245, 158, 11, 0.3)",
+                      };
+                    } else if (rank === 2) {
+                      rowBg = "rgba(156, 163, 175, 0.02)";
+                      badgeStyle = {
+                        background: "rgba(156, 163, 175, 0.15)",
+                        color: "#4b5563",
+                        border: "1px solid rgba(156, 163, 175, 0.3)",
+                      };
+                    } else if (rank === 3) {
+                      rowBg = "rgba(180, 83, 9, 0.02)";
+                      badgeStyle = {
+                        background: "rgba(180, 83, 9, 0.15)",
+                        color: "#b45309",
+                        border: "1px solid rgba(180, 83, 9, 0.3)",
+                      };
+                    }
+                    return (
+                      <tr
+                        key={customer.userId}
+                        style={{ backgroundColor: rowBg }}
+                        className="border-b border-[var(--border-color)] table-row-hover text-[var(--text-primary)] font-medium"
+                      >
+                        <td className="py-3">
+                          <span
+                            style={badgeStyle}
+                            className="w-6 h-6 rounded-full flex items-center justify-center font-black text-[11px]"
+                          >
+                            {rank === 1 ? (
+                              <First />
+                            ) : rank === 2 ? (
+                              <Second />
+                            ) : rank === 3 ? (
+                              <Third />
+                            ) : (
+                              rank
+                            )}
+                          </span>
+                        </td>
+                        <td className="py-3">
+                          <div className="flex flex-col">
+                            <span className="font-bold">{customer.name}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 text-[var(--text-secondary)]">
+                          {customer.phone || "—"}
+                        </td>
+                        <td className="py-3 text-center">
+                          <span className="bg-indigo-500/10 text-[var(--accent-violet)] px-2.5 py-1 rounded-lg font-black">
+                            {customer.orderCount}
+                          </span>
+                        </td>
+                        <td className="py-3 font-black text-[var(--accent-emerald)]">
+                          {formatCurrency(customer.totalPaid)}
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="text-center py-8 text-[var(--text-muted)] font-semibold"
+                    >
+                      لا توجد بيانات كافية لعرض ترتيب الزبائن.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
