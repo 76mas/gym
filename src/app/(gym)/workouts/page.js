@@ -146,8 +146,20 @@ export default function WorkoutsPage() {
   const [showNotes, setShowNotes] = useState(true);
 
   const [mounted, setMounted] = useState(false);
+  const [initialMemberId, setInitialMemberId] = useState(null);
+
   useEffect(() => {
     setMounted(true);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("create") === "true") {
+        setView("form");
+        setPlanToEdit(null);
+        if (params.get("memberId")) {
+          setInitialMemberId(params.get("memberId"));
+        }
+      }
+    }
   }, []);
 
   // Get active plans based on client search (in case we want client search or trigger fetch)
@@ -255,10 +267,16 @@ export default function WorkoutsPage() {
         onCancel={() => {
           setView("list");
           setPlanToEdit(null);
+          setInitialMemberId(null);
+          // Optional: clear URL params
+          if (typeof window !== "undefined") {
+            window.history.replaceState(null, "", "/workouts");
+          }
         }}
         onSave={handleSavePlan}
         planToEdit={planToEdit}
         members={members}
+        initialMemberId={initialMemberId}
       />
     );
   }

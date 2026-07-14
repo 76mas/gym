@@ -684,7 +684,7 @@ export default function ClientProfile({ initialMember, packages }) {
                   مناهج التدريب الخاصة باللاعب
                 </span>
                 <Link
-                  href={`/workouts`}
+                  href={`/workouts?create=true&memberId=${member.id}`}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-violet)] text-white hover:opacity-90 font-bold text-xs transition-all"
                 >
                   <PlusIcon />

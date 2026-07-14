@@ -85,7 +85,13 @@ const arabicNumbers = [
   "العاشر",
 ];
 
-export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
+export default function WorkoutForm({
+  onCancel,
+  onSave,
+  planToEdit,
+  members,
+  initialMemberId,
+}) {
   const [form] = Form.useForm();
   const isEdit = !!planToEdit;
   const [days, setDays] = useState([]);
@@ -138,6 +144,9 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
       setDays(restoredDays);
     } else {
       form.resetFields();
+      if (initialMemberId) {
+        form.setFieldsValue({ memberId: initialMemberId });
+      }
       setDays([
         {
           id: crypto.randomUUID(),
@@ -386,7 +395,9 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                 showSearch
                 filterOption={false}
                 onSearch={handleSearchMembers}
-                notFoundContent={searchLoading ? <Spin size="small" /> : "لا توجد نتائج"}
+                notFoundContent={
+                  searchLoading ? <Spin size="small" /> : "لا توجد نتائج"
+                }
                 style={{ width: "100%" }}
                 options={memberOptions.map((m) => ({
                   label: `${m.name} (${m.phone || "بدون رقم"})`,
@@ -479,9 +490,9 @@ export default function WorkoutForm({ onCancel, onSave, planToEdit, members }) {
                         <span
                           style={{
                             background: "var(--accent-violet)",
-                            color: "white",
+                            color: "var(--accent-text-solid)",
                           }}
-                          className="w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center font-mono"
+                          className="w-7 h-7  rounded-lg text-xs font-black flex items-center justify-center font-mono"
                         >
                           {String(dayIndex + 1).padStart(2, "0")}
                         </span>
