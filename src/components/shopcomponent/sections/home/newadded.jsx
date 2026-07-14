@@ -229,25 +229,49 @@ const NewAdded = ({ fetchedProducts = [] }) => {
           ref={emblaRef}
         >
           <div className="flex gap-6 md:gap-8">
-            {displayProducts.map((product) => (
+            {displayProducts.map((product) => {
+              const isAvailable = product.isAvailable !== false;
+              return (
               <div
                 key={product.id}
                 onClick={() => handleProductClick(product)}
-                className="flex-[0_0_85%] active:scale-[0.97] transition-all duration-500 sm:flex-[0_0_45%] lg:flex-[0_0_23%] min-w-0 group cursor-pointer"
+                className={`flex-[0_0_85%] active:scale-[0.97] transition-all duration-500 sm:flex-[0_0_45%] lg:flex-[0_0_23%] min-w-0 group cursor-pointer ${!isAvailable ? "opacity-80" : ""}`}
               >
                 {/* حاوية الصورة */}
                 <div className="relative aspect-square bg-[#F0EEED] rounded-[24px] overflow-hidden mb-5">
-                  {product.discount && (
+                  {product.discount && isAvailable && (
                     <span className="absolute top-4 right-4 bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-bold z-10">
                       {product.discount}
                     </span>
                   )}
+
+                  {/* Out of stock overlay */}
+                  {!isAvailable && (
+                    <>
+                      {/* Diagonal stripes */}
+                      <div
+                        className="absolute inset-0 z-20 pointer-events-none"
+                        style={{
+                          background:
+                            "repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 2px, transparent 2px, transparent 12px)",
+                        }}
+                      />
+                      {/* Badge */}
+                      <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
+                        <span className="bg-black/80 text-white text-xs font-black px-4 py-2 rounded-full tracking-wider backdrop-blur-sm">
+                          غير متوفر
+                        </span>
+                      </div>
+                    </>
+                  )}
+
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform duration-500"
+                    className={`w-full h-full object-contain p-4 transition-transform duration-500 ${isAvailable ? "group-hover:scale-110" : "grayscale-[30%]"}`}
                   />
 
+                  {isAvailable && (
                   <motion.div
                     style={{
                       maskImage: `url(${product.image})`,
@@ -271,10 +295,12 @@ const NewAdded = ({ fetchedProducts = [] }) => {
                       ease: "linear",
                       repeatDelay: 1,
                     }}
-                    className="absolute inset-0 p-0 z-20 pointer-events-none  w-full h-auto"
+                    className="absolute inset-0 p-0 z-20 pointer-events-none w-full h-auto"
                   />
+                  )}
 
                   {/* Quick Add Button */}
+                  {isAvailable && (
                   <div className="absolute inset-0 bg-black/5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-end justify-center p-4 z-30">
                     <button
                       onClick={(e) => handleQuickAdd(e, product)}
@@ -283,6 +309,7 @@ const NewAdded = ({ fetchedProducts = [] }) => {
                       إضافة للسلة
                     </button>
                   </div>
+                  )}
                 </div>
 
                 {/* تفاصيل المنتج */}
@@ -309,7 +336,8 @@ const NewAdded = ({ fetchedProducts = [] }) => {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

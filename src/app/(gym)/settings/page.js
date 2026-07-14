@@ -54,7 +54,9 @@ const GeneralIcon = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    className="w-5 h-5"
+    width="1.5em"
+    height="1.5em"
+    // className="w-5 h-5"
   >
     <path
       strokeLinecap="round"
@@ -66,32 +68,73 @@ const GeneralIcon = () => (
 
 const BrandingIcon = () => (
   <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-5 h-5"
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 48 48"
   >
+    <path d="M0 0h48v48H0z" fill="none" />
     <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      d="M18.934 32.448h10.132"
+    />
+    <circle
+      cx="12.581"
+      cy="25.151"
+      r="5.617"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeMiterlimit="10"
+    />
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      d="M6.534 19.534h9.958A1.91 1.91 0 0 0 17.51 16"
+    />
+    <circle
+      cx="35.647"
+      cy="25.151"
+      r="5.617"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeMiterlimit="10"
+    />
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      d="M29.6 19.534h9.958A1.91 1.91 0 0 0 40.576 16"
+    />
+    <circle
+      cx="24"
+      cy="24"
+      r="21.5"
+      fill="none"
+      stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      d="M9.53 16.122a3 3 0 0 0-3.078 0L3.72 17.815a.75.75 0 0 0-.372.648v1.037a.75.75 0 0 0 .75.75h15.75a.75.75 0 0 0 .75-.75V18.463a.75.75 0 0 0-.372-.648l-2.732-1.693a3 3 0 0 0-3.078 0L12 17.25l-2.47-1.128ZM12 13.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z"
     />
+    <circle cx="12.581" cy="25.151" r=".75" fill="currentColor" />
+    <circle cx="35.647" cy="25.151" r=".75" fill="currentColor" />
   </svg>
 );
 
 const SecurityIcon = () => (
   <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-5 h-5"
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 28 32"
   >
+    <path d="M0 0h28v32H0z" fill="none" />
     <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
+      fill="currentColor"
+      d="M14 0C8.486 0 4 4.486 4 10v3H2.5A2.503 2.503 0 0 0 0 15.5v14C0 30.878 1.122 32 2.5 32h23c1.378 0 2.5-1.122 2.5-2.5v-14c0-1.378-1.122-2.5-2.5-2.5H24v-3c0-5.514-4.486-10-10-10M5 10c0-4.962 4.038-9 9-9s9 4.038 9 9v3h-3v-3c0-3.309-2.691-6-6-6s-6 2.691-6 6v3H5zm14 3H9v-3c0-2.757 2.243-5 5-5s5 2.243 5 5zm-6.707 8l-5 5H2.707l5-5zm6 0l-5 5H8.707l5-5zm6 0l-5 5h-4.586l5-5zM27 21v5h-6.293l5-5zM1.293 26H1v-5h5.293zM25.5 31h-23c-.827 0-1.5-.673-1.5-1.5V27h26v2.5c0 .827-.673 1.5-1.5 1.5M27 15.5V20H1v-4.5c0-.827.673-1.5 1.5-1.5h23c.827 0 1.5.673 1.5 1.5"
     />
   </svg>
 );
