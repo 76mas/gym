@@ -94,6 +94,11 @@ export async function getOrderById(id) {
     const order = await prisma.order.findFirst({
       where: { id: Number(id), gymId },
       include: {
+        gym: {
+          select: {
+            name: true,
+          },
+        },
         items: {
           include: {
             product: {
@@ -370,6 +375,60 @@ export async function removeOrderItem(orderId, itemId) {
     }
     console.error('[removeOrderItem]', error);
     return { success: false, message: 'حدث خطأ أثناء حذف المنتج' };
+  }
+}
+
+// ─────────────────────────────────────────────
+//  UPDATE ITEMS — تحديث كميات العناصر للطلب
+// ─────────────────────────────────────────────
+export async function updateOrderItems(orderId, itemsToUpdate) {
+  // itemsToUpdate: [{ id: number, quantity: number }]
+  if (!orderId || !Array.isArray(itemsToUpdate)) {
+    return { success: false, message: 'البيانات غير مكتملة' };
+  }
+
+  try {
+    const admin = await verifyAuth();
+    const gymId = admin.id;
+
+    const orderBefore = await prisma.order.findFirst({
+      where: { id: Number(orderId), gymId },
+      include: { items: true },
+    });
+    if (!orderBefore) {
+      return { success: false, message: 'الطلب غير موجود أو غير مصرح لك بتعديله' };
+    }
+
+    const prevSubtotal = orderBefore.items.reduce((s, i) => s + Number(i.price) * i.quantity, 0);
+    const shipping = Number(orderBefore.totalPrice) - prevSubtotal;
+
+    // تحديث كل عنصر في قاعدة البيانات
+    let newSubtotal = 0;
+    for (const item of orderBefore.items) {
+      const updateData = itemsToUpdate.find(x => x.id === item.id);
+      const qty = updateData ? Number(updateData.quantity) : item.quantity;
+      if (updateData && updateData.quantity !== item.quantity) {
+        await prisma.orderItem.update({
+          where: { id: item.id },
+          data: { quantity: qty }
+        });
+      }
+      newSubtotal += Number(item.price) * qty;
+    }
+
+    await prisma.order.update({
+      where: { id: Number(orderId) },
+      data: { totalPrice: newSubtotal + shipping }
+    });
+
+    revalidatePath(`/shopadmin/ordders/${orderId}`);
+    return { success: true, message: 'تم تحديث كميات المنتجات بنجاح' };
+  } catch (error) {
+    if (error.digest?.startsWith("NEXT_REDIRECT")) {
+      throw error;
+    }
+    console.error('[updateOrderItems]', error);
+    return { success: false, message: 'حدث خطأ أثناء تحديث الكميات' };
   }
 }
 
