@@ -20,14 +20,27 @@ const Star = () => (
   </svg>
 );
 
-const stats = [
-  { value: 200, label: "ماركة عالمية" },
-  { value: 2000, label: "منتج أصلي" },
-  { value: 3000, label: "زبون ممنون" },
-];
-
-const MainSection = () => {
+const MainSection = ({ name, countUp , shopInfo}) => {
   const router = useRouter();
+  console.log('gym', name);
+  console.log('shopInfo', shopInfo);
+
+  // Derive stats dynamically from countUp prop or use default fallback values
+  const stats = [
+    {
+      value: (countUp && countUp.brandsCount !== undefined && countUp.brandsCount !== null && countUp.brandsCount !== '') ? Number(countUp.brandsCount) : 200,
+      label: (countUp && countUp.brandsLabel) || "ماركة عالمية",
+    },
+    {
+      value: (countUp && countUp.productsCount !== undefined && countUp.productsCount !== null && countUp.productsCount !== '') ? Number(countUp.productsCount) : 2000,
+      label: (countUp && countUp.productsLabel) || "منتج أصلي",
+    },
+    {
+      value: (countUp && countUp.clientsCount !== undefined && countUp.clientsCount !== null && countUp.clientsCount !== '') ? Number(countUp.clientsCount) : 3000,
+      label: (countUp && countUp.clientsLabel) || "زبون ممنون",
+    },
+  ];
+
   return (
     <>
       <div className="flex flex-col w-full min-h-screen pb-0 mb-0 pt-28 md:pt-32 lg:pt-26 items-center justify-center bg-[#F2F0F1] overflow-hidden">
@@ -42,16 +55,15 @@ const MainSection = () => {
             >
               <div className="w-full space-y-4 md:space-y-6">
                 <span className="text-black/40 text-xs md:text-base font-medium tracking-[0.2em] block uppercase">
-                 افضل المكملات الغذائية الرياضية 
+                 افضل المكملات الغذائية و المستلزمات  الرياضية 
                 </span>
 
-                <h1 className="text-[40px] md:text-[75px] lg:text-[85px] font-black leading-[1.1] tracking-tight">
-                  الخشن <br />
+                <h1 className="text-[40px] md:text-[65px] lg:text-[75px] font-black leading-[1.1] tracking-tight">
+                  {name} <br />
                 </h1>
 
                 <p className="text-gray-500 text-base md:text-xl max-w-[550px] mx-auto lg:mx-0 leading-relaxed">
-                  نقدم تشكلة واسعة من المكملات الغذائية الرياضية من افضل
-                  الماركات العالمية
+                {shopInfo?.description}
                 </p>
               </div>
 

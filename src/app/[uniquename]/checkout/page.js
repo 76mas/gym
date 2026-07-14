@@ -1,12 +1,12 @@
 "use client";
 import Container from "@/components/shopcomponent/container";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Drawer } from "@base-ui/react/drawer";
 import styles from "../products/drawer.module.css";
 import { useCart } from "@/context/cart-context";
 import { useRouter, useParams } from "next/navigation";
-import { createOrder, buildWhatsAppUrl, getDeliveryPrice } from "./action";
+import { createOrder, buildWhatsAppUrl, getDeliveryPrice, sendOTPCode } from "./action";
 
 const CheckoutPage = () => {
   const {
@@ -28,6 +28,23 @@ const CheckoutPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
   const [deliveryPrice, setDeliveryPrice] = useState(5000);
+
+  // ── OTP verification state ─────────────────────────────────
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState("");
+  const [timer, setTimer] = useState(60);
+
+  useEffect(() => {
+    let interval;
+    if (otpSent && timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [otpSent, timer]);
 
   // ── Load delivery price from DB ───────────────────────────
   useEffect(() => {
@@ -60,9 +77,42 @@ const CheckoutPage = () => {
   };
 
   // ── Submit ────────────────────────────────────────────────
+  // ── Submit (Send OTP) ──────────────────────────────────────
   const handleSubmit = async () => {
     if (!validate()) return;
     setSubmitting(true);
+    setErrors({});
+    setOtpError("");
+    setOtpCode("");
+
+    const res = await sendOTPCode(phoneNumber, uniquename);
+    setSubmitting(false);
+    if (!res.success) {
+      setErrors({ form: res.message });
+      return;
+    }
+    setOtpSent(true);
+    setTimer(60);
+  };
+
+  // ── Resend OTP ─────────────────────────────────────────────
+  const handleResendOTP = async () => {
+    setOtpError("");
+    setTimer(60);
+    const res = await sendOTPCode(phoneNumber, uniquename);
+    if (!res.success) {
+      setOtpError(res.message);
+    }
+  };
+
+  // ── Confirm OTP & Create Order ─────────────────────────────
+  const handleConfirmOTP = async () => {
+    if (otpCode.length !== 6) {
+      setOtpError("يرجى إدخال رمز التحقق المكون من 6 أرقام");
+      return;
+    }
+    setOtpLoading(true);
+    setOtpError("");
 
     const payload = {
       name,
@@ -77,26 +127,45 @@ const CheckoutPage = () => {
         flavor: i.flavor,
         size: i.size,
       })),
+      otpCode,
     };
 
     if (paymentMethod === "whatsapp") {
-      // ── واتساب ─────────────────────────────────────────
-      const res = await buildWhatsAppUrl(payload, uniquename);
-      setSubmitting(false);
-      if (!res.success) {
-        setErrors({ form: res.message });
+      // ── واتساب مباشر ─────────────────────────────────────
+      const dbRes = await createOrder(payload, uniquename);
+      if (!dbRes.success) {
+        setOtpLoading(false);
+        setOtpError(dbRes.message);
         return;
       }
-      window.open(res.url, "_blank");
-    } else {
-      // ── إنشاء طلب في DB ────────────────────────────────
-      const res = await createOrder(payload, uniquename);
-      setSubmitting(false);
-      if (!res.success) {
-        setErrors({ form: res.message });
+
+      const waRes = await buildWhatsAppUrl(payload, uniquename);
+      setOtpLoading(false);
+      if (!waRes.success) {
+        setOtpError(waRes.message);
         return;
       }
+
+      setOtpSent(false);
       clearCart();
+      window.open(waRes.url, "_blank");
+
+      const targetUrl = window.location.pathname.startsWith(`/${uniquename}`)
+        ? `/${uniquename}/checkout/success?orderId=${dbRes.orderId}`
+        : `/checkout/success?orderId=${dbRes.orderId}`;
+      router.push(targetUrl);
+    } else {
+      // ── الدفع عند الاستلام (عبر المتجر) ────────────────────
+      const res = await createOrder(payload, uniquename);
+      setOtpLoading(false);
+      if (!res.success) {
+        setOtpError(res.message);
+        return;
+      }
+
+      setOtpSent(false);
+      clearCart();
+
       const targetUrl = window.location.pathname.startsWith(`/${uniquename}`)
         ? `/${uniquename}/checkout/success?orderId=${res.orderId}`
         : `/checkout/success?orderId=${res.orderId}`;
@@ -487,6 +556,92 @@ const CheckoutPage = () => {
           </Drawer.Viewport>
         </Drawer.Portal>
       </Drawer.Root>
+
+      {/* OTP verification Modal Overlay */}
+      <AnimatePresence>
+        {otpSent && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="bg-white rounded-[32px] p-8 md:p-10 max-w-md w-full shadow-2xl border border-gray-100 flex flex-col items-center text-center relative overflow-hidden text-black"
+            >
+              {/* Close Button */}
+              <button
+                onClick={() => setOtpSent(false)}
+                className="absolute top-6 left-6 text-gray-400 hover:text-black transition-colors cursor-pointer"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+
+              {/* Icon */}
+              <div className="w-16 h-16 bg-green-50 text-green-500 rounded-full flex items-center justify-center mb-6">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+
+              <h3 className="text-2xl font-black mb-3">تأكيد رقم الهاتف</h3>
+              <p className="text-gray-500 text-sm font-bold mb-8 leading-relaxed max-w-[280px]">
+                لقد أرسلنا رمز تحقق مكون من 6 أرقام إلى حساب الواتساب الخاص بك:
+                <br />
+                <span className="text-black font-black mt-1 inline-block" dir="ltr">{phoneNumber}</span>
+              </p>
+
+              {/* OTP Input Fields */}
+              <OTPInput length={6} value={otpCode} onChange={setOtpCode} />
+
+              {/* OTP Error Messages */}
+              {otpError && (
+                <div className="mb-6 text-red-500 font-bold text-xs bg-red-50 px-4 py-2.5 rounded-[12px] border border-red-100 w-full">
+                  {otpError}
+                </div>
+              )}
+
+              {/* Confirm button */}
+              <button
+                onClick={handleConfirmOTP}
+                disabled={otpLoading}
+                className="w-full bg-black text-white hover:bg-black/90 py-5 rounded-[20px] font-black text-lg transition-all active:scale-[0.98] shadow-xl shadow-black/10 flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed mb-6 cursor-pointer"
+              >
+                {otpLoading ? (
+                  <svg className="animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                  </svg>
+                ) : (
+                  "تأكيد الرمز وإتمام الطلب"
+                )}
+              </button>
+
+              {/* Resend code */}
+              <div className="text-sm font-bold">
+                {timer > 0 ? (
+                  <span className="text-gray-400">
+                    يمكنك إعادة الإرسال بعد <span className="text-black font-black">{timer}</span> ثانية
+                  </span>
+                ) : (
+                  <button
+                    onClick={handleResendOTP}
+                    className="text-black underline hover:opacity-80 transition-opacity cursor-pointer"
+                  >
+                    إعادة إرسال الرمز
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -760,5 +915,77 @@ const SummaryContent = ({
     </div>
   </div>
 );
+
+// Self-contained 6-digit OTP input component
+const OTPInput = ({ length = 6, value, onChange }) => {
+  const inputsRef = useRef([]);
+
+  const handleChange = (e, index) => {
+    const val = e.target.value;
+    if (!val) return;
+
+    // Take only digits
+    const cleanVal = val.replace(/\D/g, "");
+    if (!cleanVal) return;
+
+    const char = cleanVal.slice(-1);
+    const newValue = value.split("");
+    newValue[index] = char;
+    const combinedValue = newValue.join("").slice(0, length);
+    onChange(combinedValue);
+
+    if (index < length - 1 && char) {
+      inputsRef.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyDown = (e, index) => {
+    if (e.key === "Backspace") {
+      if (!value[index] && index > 0) {
+        inputsRef.current[index - 1]?.focus();
+        const newValue = value.split("");
+        newValue[index - 1] = "";
+        onChange(newValue.join(""));
+      } else {
+        const newValue = value.split("");
+        newValue[index] = "";
+        onChange(newValue.join(""));
+      }
+    }
+  };
+
+  const handlePaste = (e) => {
+    e.preventDefault();
+    const pasteData = e.clipboardData.getData("text").trim().replace(/\D/g, "").slice(0, length);
+    if (pasteData) {
+      onChange(pasteData);
+      const targetIndex = Math.min(pasteData.length, length - 1);
+      inputsRef.current[targetIndex]?.focus();
+    }
+  };
+
+  return (
+    <div className="flex gap-3 justify-center mb-8" dir="ltr">
+      {Array.from({ length }).map((_, index) => {
+        const char = value[index] || "";
+        return (
+          <input
+            key={index}
+            ref={(el) => (inputsRef.current[index] = el)}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={1}
+            value={char}
+            onChange={(e) => handleChange(e, index)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
+            onPaste={handlePaste}
+            className="w-12 h-14 text-center text-2xl font-black border-2 border-gray-300 rounded-[16px] bg-gray-50 focus:bg-white focus:border-black outline-none transition-all duration-200 shadow-sm"
+          />
+        );
+      })}
+    </div>
+  );
+};
 
 export default CheckoutPage;

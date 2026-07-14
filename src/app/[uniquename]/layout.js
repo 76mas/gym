@@ -30,7 +30,7 @@ export default async function ShopLayout({ children, params }) {
           <Header gymName={gymName} logoUrl={logoUrl} />
         </Suspense>
         <main className="flex-grow">{children}</main>
-        <Footer gymName={gymName} />
+        <Footer gymName={gymName} shopInfo={gym.shopInfo} />
         <CartDrawer />
         <CartNotification />
       </div>

@@ -54,6 +54,7 @@ export async function updateShopInfo(formData) {
     deliveryPrice,
     acceptOrders,
     soicalLinks,
+    countUp,
   } = formData ?? {};
 
   try {
@@ -72,6 +73,7 @@ export async function updateShopInfo(formData) {
       ...(deliveryPrice !== undefined && { deliveryPrice: Number(deliveryPrice) }),
       ...(acceptOrders !== undefined && { acceptOrders: Boolean(acceptOrders) }),
       ...(soicalLinks !== undefined && { soicalLinks: Array.isArray(soicalLinks) ? soicalLinks : [] }),
+      ...(countUp !== undefined && { countUp }),
     };
 
     if (info) {
@@ -87,6 +89,7 @@ export async function updateShopInfo(formData) {
           deliveryPrice: Number(deliveryPrice) || 5000,
           acceptOrders: acceptOrders ?? true,
           logo: logo || '',
+          countUp: countUp || null,
         },
       });
     }

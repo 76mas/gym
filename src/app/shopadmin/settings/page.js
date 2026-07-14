@@ -57,10 +57,18 @@ const SettingsPage = () => {
     if (res.success && res.data) {
       const d = res.data;
       const links = Array.isArray(d.soicalLinks) ? d.soicalLinks : [];
+      const countUp = d.countUp && typeof d.countUp === 'object' ? d.countUp : {};
+
       shopForm.setFieldsValue({
         storeName: d.name || "",
         storeDescription: d.description || "",
         storePhone: d.phoneNumbers || "",
+        brandsCount: countUp.brandsCount ?? 200,
+        brandsLabel: countUp.brandsLabel || "ماركة عالمية",
+        productsCount: countUp.productsCount ?? 2000,
+        productsLabel: countUp.productsLabel || "منتج أصلي",
+        clientsCount: countUp.clientsCount ?? 3000,
+        clientsLabel: countUp.clientsLabel || "زبون ممنون",
       });
       shippingForm.setFieldsValue({
         shippingFee: Number(d.deliveryPrice) || 5000,
@@ -95,6 +103,15 @@ const SettingsPage = () => {
         social.tiktok || "",
       ];
 
+      const countUp = {
+        brandsCount: Number(shop.brandsCount) || 0,
+        brandsLabel: shop.brandsLabel || "",
+        productsCount: Number(shop.productsCount) || 0,
+        productsLabel: shop.productsLabel || "",
+        clientsCount: Number(shop.clientsCount) || 0,
+        clientsLabel: shop.clientsLabel || "",
+      };
+
       const res = await updateShopInfo({
         name: shop.storeName,
         description: shop.storeDescription,
@@ -102,6 +119,7 @@ const SettingsPage = () => {
         deliveryPrice: shipping.shippingFee,
         acceptOrders: shipping.orderEnabled,
         soicalLinks,
+        countUp,
       });
 
       if (res.success) {
@@ -164,6 +182,37 @@ const SettingsPage = () => {
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item label="رقم هاتف المتجر الرسمي" name="storePhone">
+                  <Input size="large" />
+                </Form.Item>
+              </Col>
+            </Row>
+            
+            <Divider style={{ margin: "24px 0 16px 0" }}>إحصائيات المتجر (عداد الأرقام)</Divider>
+            
+            <Row gutter={24}>
+              <Col xs={24} md={8}>
+                <Form.Item label="عدد الماركات (مثال: 200)" name="brandsCount">
+                  <InputNumber style={{ width: "100%" }} size="large" />
+                </Form.Item>
+                <Form.Item label="عنوان الماركات" name="brandsLabel">
+                  <Input size="large" />
+                </Form.Item>
+              </Col>
+              
+              <Col xs={24} md={8}>
+                <Form.Item label="عدد المنتجات (مثال: 2000)" name="productsCount">
+                  <InputNumber style={{ width: "100%" }} size="large" />
+                </Form.Item>
+                <Form.Item label="عنوان المنتجات" name="productsLabel">
+                  <Input size="large" />
+                </Form.Item>
+              </Col>
+              
+              <Col xs={24} md={8}>
+                <Form.Item label="عدد الزبائن (مثال: 3000)" name="clientsCount">
+                  <InputNumber style={{ width: "100%" }} size="large" />
+                </Form.Item>
+                <Form.Item label="عنوان الزبائن" name="clientsLabel">
                   <Input size="large" />
                 </Form.Item>
               </Col>

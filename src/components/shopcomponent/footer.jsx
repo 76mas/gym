@@ -2,7 +2,27 @@
 import Image from "next/image";
 import Container from "./container";
 
-const Footer = ({ gymName }) => {
+const Footer = ({ gymName , shopInfo}) => {
+  const socialLinks = Array.isArray(shopInfo?.soicalLinks) ? shopInfo.soicalLinks : [];
+  const whatsappVal = socialLinks[0] || "";
+  const instagramVal = socialLinks[1] || "";
+  const facebookVal = socialLinks[2] || "";
+  const tiktokVal = socialLinks[3] || "";
+
+  const formatWhatsappLink = (val) => {
+    if (!val) return "";
+    if (val.startsWith("http://") || val.startsWith("https://")) {
+      return val;
+    }
+    const cleanNumber = val.replace(/[^\d]/g, "");
+    return `https://wa.me/${cleanNumber}`;
+  };
+
+  const whatsappLink = formatWhatsappLink(whatsappVal);
+  const instagramLink = instagramVal;
+  const facebookLink = facebookVal;
+  const tiktokLink = tiktokVal;
+
   return (
     <footer className="bg-[#F0F0F0] flex justify-center pt-10 pb-6 text-black">
       <Container>
@@ -25,17 +45,29 @@ const Footer = ({ gymName }) => {
             {/* أيقونات التواصل الاجتماعي */}
             <div className="flex justify-center gap-3 mt-1">
               {/* فيسبوك */}
-              <a href="#" className="w-10 h-10 bg-white border border-black/10 rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-all duration-300">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-              </a>
+              {facebookLink && (
+                <a href={facebookLink} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white border border-black/10 rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-all duration-300">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                </a>
+              )}
               {/* إنستغرام */}
-              <a href="#" className="w-10 h-10 bg-white border border-black/10 rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-all duration-300">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-              </a>
+              {instagramLink && (
+                <a href={instagramLink} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white border border-black/10 rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-all duration-300">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                </a>
+              )}
               {/* واتساب */}
-              <a href="#" className="w-10 h-10 bg-white border border-black/10 rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-all duration-300">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              </a>
+              {whatsappLink && (
+                <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white border border-black/10 rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-all duration-300">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </a>
+              )}
+              {/* تيك توك */}
+              {tiktokLink && (
+                <a href={tiktokLink} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white border border-black/10 rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-all duration-300">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 3 15.68a6.33 6.33 0 0 0 10.14 5.06V8.56a8.27 8.27 0 0 0 6.45 2.14V6.69z"/></svg>
+                </a>
+              )}
             </div>
           </div>
 
