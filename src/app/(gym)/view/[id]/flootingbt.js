@@ -144,7 +144,10 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
       }
 
       // Vibration pattern: vibrate 200ms, pause 100ms, vibrate 200ms
-      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      if (
+        typeof navigator !== "undefined" &&
+        typeof navigator.vibrate === "function"
+      ) {
         navigator.vibrate([200, 100, 200]);
       }
     }
@@ -214,7 +217,7 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
         {!openModal ? (
           /* ---- FIX 3: Collapsed pill — row layout (icon + time side by side) ---- */
           <>
-            <div className="flex justify-center text-[#00f5d4] items-center border-[#00f5d468] border-2 p-[6px] rounded-full shrink-0">
+            <div className="flex justify-center text-[#bbff00] items-center border-[#bbff0068] border-2 p-[6px] rounded-full shrink-0">
               <AlarmClockICon />
             </div>
             <span className="text-base font-bold text-white whitespace-nowrap">
@@ -246,7 +249,7 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
                   cy="70"
                   r={radius}
                   fill="none"
-                  stroke="#00f5d4"
+                  stroke="#bbff00"
                   strokeWidth="8"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
@@ -265,8 +268,8 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
                 className="flex-1 cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
                 style={{
                   background: "#161717",
-                  color: "#00f5d4",
-                  border: "1.5px solid #00f5d468",
+                  color: "#bbff00",
+                  border: "1.5px solid #bbff0068",
                 }}
               >
                 {running ? (
@@ -300,7 +303,7 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
             onClick={(e) => e.stopPropagation()}
             className="flex flex-col items-center gap-3 px-4 w-full"
           >
-            <span className="text-[#00f5d4] font-semibold text-sm tracking-widest uppercase">
+            <span className="text-[#bbff00] font-semibold text-sm tracking-widest uppercase">
               راحة
             </span>
             <div className="grid grid-cols-2 gap-2 w-full">
@@ -310,9 +313,9 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
                   onClick={() => setSelectedTime(d)}
                   className="py-2 rounded-xl text-sm font-bold transition-all duration-200"
                   style={{
-                    background: selectedTime === d ? "#00f5d4" : "#161717",
-                    color: selectedTime === d ? "#0b0b0b" : "#00f5d4",
-                    border: `1.5px solid ${selectedTime === d ? "#00f5d4" : "#323535"}`,
+                    background: selectedTime === d ? "#bbff00" : "#161717",
+                    color: selectedTime === d ? "#0b0b0b" : "#bbff00",
+                    border: `1.5px solid ${selectedTime === d ? "#bbff00" : "#323535"}`,
                   }}
                 >
                   {d}s
@@ -324,7 +327,7 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
               disabled={!selectedTime}
               className="w-full py-2 rounded-xl flex  items-center gap-2 justify-center font-bold text-sm transition-all duration-200"
               style={{
-                background: selectedTime ? "#00f5d4" : "#1a2a2a",
+                background: selectedTime ? "#bbff00" : "#1a2a2a",
                 color: selectedTime ? "#0b0b0b" : "#3a5a5a",
                 cursor: selectedTime ? "pointer" : "not-allowed",
               }}

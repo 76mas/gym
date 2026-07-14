@@ -218,7 +218,7 @@ const TrainCard = ({
       style={{
         opacity: done ? 0.55 : 1,
         transition: "opacity 0.35s ease",
-        border: `1px solid ${done ? "#00f5d444" : "#323535"}`,
+        border: `1px solid ${done ? "#bbff0044" : "#323535"}`,
         height: "224px",
         animation: completing ? "cardFlash 0.48s ease forwards" : "none",
       }}
@@ -229,9 +229,9 @@ const TrainCard = ({
           <span
             className="text-xs font-bold px-2 py-[2px] rounded-full"
             style={{
-              background: done ? "#00f5d422" : "#00f5d415",
-              color: done ? "#00f5d4" : "#00f5d488",
-              border: "1px solid #00f5d430",
+              background: done ? "#bbff0022" : "#bbff0015",
+              color: done ? "#bbff00" : "#bbff0088",
+              border: "1px solid #bbff0030",
               letterSpacing: "0.05em",
             }}
           >
@@ -239,10 +239,10 @@ const TrainCard = ({
           </span>
           <h1 className="text-xl font-semibold text-[#fff]">{name}</h1>
           <div className="text-sm flex gap-3">
-            <p className="text-[#00f5d4] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
+            <p className="text-[#bbff00] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
               سيتات : {sets}
             </p>
-            <p className="text-[#00f5d4] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
+            <p className="text-[#bbff00] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
               تكرار : {reps}
             </p>
           </div>
@@ -253,8 +253,8 @@ const TrainCard = ({
           onClick={handleCheck}
           className="cursor-pointer border-2 rounded-xl w-[50px] h-[50px] flex items-center justify-center transition-all duration-300"
           style={{
-            background: done || completing ? "#00f5d4" : "#161717",
-            borderColor: done || completing ? "#00f5d4" : "#323535",
+            background: done || completing ? "#bbff00" : "#161717",
+            borderColor: done || completing ? "#bbff00" : "#323535",
             color: done || completing ? "#0b0b0b" : "#323535",
             animation: completing
               ? "checkPop 0.48s cubic-bezier(0.36,0.07,0.19,0.97) forwards"
@@ -267,7 +267,7 @@ const TrainCard = ({
 
       <div
         onClick={() => onRestClick && onRestClick(rest)}
-        className="flex w-full text-xl cursor-pointer active:opacity-70 bg-[#202222] text-[#00f5d4] h-[50px] rounded-2xl items-center justify-center gap-1"
+        className="flex w-full text-xl cursor-pointer active:opacity-70 bg-[#202222] text-[#bbff00] h-[50px] rounded-2xl items-center justify-center gap-1"
       >
         <AlarmClockICon />
         راحة {rest} ثانية
@@ -288,10 +288,10 @@ const slideUpStyle = `
     }
   }
   @keyframes cardFlash {
-    0%   { box-shadow: 0 0 0 0 #00f5d400; border-color: #323535; }
-    30%  { box-shadow: 0 0 0 12px #00f5d430; border-color: #00f5d4; }
-    70%  { box-shadow: 0 0 0 6px #00f5d418; border-color: #00f5d488; }
-    100% { box-shadow: 0 0 0 0 #00f5d400; border-color: #00f5d444; }
+    0%   { box-shadow: 0 0 0 0 #bbff0000; border-color: #323535; }
+    30%  { box-shadow: 0 0 0 12px #bbff0030; border-color: #bbff00; }
+    70%  { box-shadow: 0 0 0 6px #bbff0018; border-color: #bbff0088; }
+    100% { box-shadow: 0 0 0 0 #bbff0000; border-color: #bbff0044; }
   }
   @keyframes checkPop {
     0%   { transform: scale(1); }
@@ -305,9 +305,9 @@ const slideUpStyle = `
     to   { opacity: 1; transform: translateY(0); }
   }
   @keyframes shopPulse {
-    0%   { box-shadow: 0 0 8px #00f5d420;  border-color: #00f5d430; }
-    50%  { box-shadow: 0 0 18px #00f5d455; border-color: #00f5d470; }
-    100% { box-shadow: 0 0 8px #00f5d420;  border-color: #00f5d430; }
+    0%   { box-shadow: 0 0 8px #bbff0020;  border-color: #bbff0030; }
+    50%  { box-shadow: 0 0 18px #bbff0055; border-color: #bbff0070; }
+    100% { box-shadow: 0 0 8px #bbff0020;  border-color: #bbff0030; }
   }
 `;
 
@@ -328,7 +328,8 @@ export default function ClientWorkoutView({ plan }) {
       const host = window.location.host; // يجيب الدومين مع البورت لو كان لوكال
       const hostParts = host.split(".");
       // إذا كان الرابط فيه subdomain (مثل admin.alkhashin.site)، نأخذ الدومين الأساسي فقط
-      const baseDomain = hostParts.length > 2 ? hostParts.slice(1).join(".") : host;
+      const baseDomain =
+        hostParts.length > 2 ? hostParts.slice(1).join(".") : host;
       setDomainname(baseDomain);
     }
   }, []);
@@ -431,7 +432,7 @@ export default function ClientWorkoutView({ plan }) {
         {!isAllDone && <FlotingTimerModalButton ref={timerRef} />}
         <div className=" w-full bg-[#161717]  ">
           <div className="flex justify-between items-center max-w-[500px] mx-auto px-4 py-4">
-            <h1 className="text-2xl font-semibold text-[#00f5d4]">
+            <h1 className="text-2xl font-semibold text-[#bbff00]">
               {plan.gym.name}
             </h1>
             <div className="flex w-10 h-10 rounded-full overflow-hidden">
@@ -446,19 +447,21 @@ export default function ClientWorkoutView({ plan }) {
               {/* <!-- From Uiverse.io by Masoodaykhan -->  */}
 
               <div className="flex mb-5 justify-between items-center w-full">
-                <h4 className="text-xl flex font-semibold text-[#00f5d4] ">
+                <h4 className="text-xl flex font-semibold text-[#bbff00] ">
                   المنهاج التدريبي
                 </h4>
                 <a
-                  href={`http${window?.location?.hostname === 'localhost' ? '' : 's'}://${plan.gym.uniquename}.${domainname}`}
+                  href={`http${window?.location?.hostname === "localhost" ? "" : "s"}://${plan.gym.uniquename}.${domainname}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-sans transition duration-300 hover:duration-300 active:scale-90 active:bg-gradient-to-r active:from-[#00f5d4] active:to-[#00f5d4] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#0A0D2D] backdrop-blur-md lg:font-semibold isolation-auto before:absolute before:w-full before:transition-all before:duration-700 before:hover:w-full before:-left-full before:hover:left-0 before:rounded-full before:bg-emerald-500 hover:text-gray-50 before:-z-10 before:aspect-square before:hover:scale-150 before:hover:duration-700 relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group"
+                  draggable={false}
+                  style={{ WebkitTouchCallout: "none" }}
+                  className="select-none font-sans transition duration-300 hover:duration-300 active:text-[var(--accent-text-solid)] active:scale-90 active:bg-gradient-to-r active:from-[#bbff00] active:to-[#bbff00] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold isolation-auto before:absolute before:w-full before:transition-all before:duration-700 before:hover:w-full before:-left-full before:hover:left-0 before:rounded-full before:bg-emerald-500 hover:text-gray-50 before:-z-10 before:aspect-square before:hover:scale-150 before:hover:duration-700 relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 16 19"
-                    className="w-8 h-8 justify-end bg-gray-50 group-hover:rotate-90 group-hover:bg-gray-50 text-gray-50 ease-linear duration-300 rounded-full border border-gray-700 group-hover:border-none p-2 rotate-45"
+                    className="w-8 h-8 justify-end bg-gray-50 group-hover:rotate-90 group-active:rotate-90 group-hover:bg-gray-50 text-gray-50 ease-linear duration-300 rounded-full border border-gray-700 group-hover:border-none p-2 rotate-45"
                   >
                     <path
                       className="fill-gray-800 group-hover:fill-gray-800"
@@ -466,7 +469,7 @@ export default function ClientWorkoutView({ plan }) {
                     />
                   </svg>
                   متجر المكملات
-                  </a>
+                </a>
               </div>
 
               <h1 className="text-4xl font-semibold text-white">
@@ -483,8 +486,8 @@ export default function ClientWorkoutView({ plan }) {
                 </h4>
                 <p className="text-white">{plan.createdAt.slice(0, 10)}</p>
               </div>
-              <div className=" w-full h-[100px] gap-4 border border-[#00f5d466] bg-[#00f5d408] rounded-xl flex  items-center  px-4">
-                <div className="w-[10%] text-[#00f5d4]">
+              <div className=" w-full h-[100px] gap-4 border border-[#bbff0066] bg-[#bbff0008] rounded-xl flex  items-center  px-4">
+                <div className="w-[10%] text-[#bbff00]">
                   <Musclus />
                 </div>
                 <div className="w-full h-full text-start py-4">
@@ -511,8 +514,8 @@ export default function ClientWorkoutView({ plan }) {
                   }}
                   className="flex shrink-0 min-w-max h-12 px-4 border rounded-2xl items-center justify-center transition-all duration-200"
                   style={{
-                    background: active ? "#00f5d4" : "#161717",
-                    borderColor: active ? "#00f5d4" : "#323535",
+                    background: active ? "#bbff00" : "#161717",
+                    borderColor: active ? "#bbff00" : "#323535",
                     color: active ? "#0b0b0b" : "#ffffff",
                   }}
                 >
@@ -589,7 +592,7 @@ export default function ClientWorkoutView({ plan }) {
               background: "#1a1c1c",
               border: "1px solid #2d3030",
               borderRadius: "24px",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px #00f5d420",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px #bbff0020",
               animation:
                 "slideUpBar 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both",
               backdropFilter: "blur(12px)",
@@ -628,8 +631,8 @@ export default function ClientWorkoutView({ plan }) {
                 transition: "border-color 0.2s, color 0.2s",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "#00f5d455";
-                e.currentTarget.style.color = "#00f5d4";
+                e.currentTarget.style.borderColor = "#bbff0055";
+                e.currentTarget.style.color = "#bbff00";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "#2d3030";
