@@ -754,9 +754,9 @@ export default function Sidebar() {
       `}
     >
       {/* ── Brand ── */}
-      <div className="p-5 pb-0">
+      <div className="p-4 pb-0">
         <div
-          className={`flex items-center  scrollbar-hide gap-3 mb-6 ${sidebarCollapsed ? "justify-center" : ""}`}
+          className={`flex items-center  scrollbar-hide gap-3 mb-4 ${sidebarCollapsed ? "justify-center" : ""}`}
         >
           <div
             style={{
@@ -815,14 +815,12 @@ export default function Sidebar() {
         {/* ── Divider ── */}
         <div
           style={{ height: "1px", background: "var(--border-color)" }}
-          className="mb-4"
+          className="mb-3"
         />
       </div>
 
       {/* ── Navigation ── */}
-      <nav
-        className={`flex-1 scrollbar-hide px-3 overflow-y-auto ${sidebarCollapsed ? "" : "pb-36"}`}
-      >
+      <nav className="flex-1 scrollbar-hide px-3 overflow-y-auto pb-4">
         {!sidebarCollapsed && (
           <p
             style={{ color: "var(--text-muted)" }}

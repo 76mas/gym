@@ -370,7 +370,7 @@ export default function Dashboard() {
                 style={{ color: "var(--hero-text-title)" }}
                 className="text-3xl md:text-5xl font-black leading-tight mb-4"
               >
-                مرحباً، الكابتن {gym?.managerName || "المسؤول"} 👋
+                مرحباً، الكابتن {gym?.managerName || "المسؤول"}
               </h1>
               <p
                 style={{ color: "var(--text-secondary)" }}
@@ -380,7 +380,7 @@ export default function Dashboard() {
                 <span className="font-bold text-[var(--accent-violet)] dark:text-[var(--accent-violet-light)]">
                   {stats?.active}
                 </span>{" "}
-                مشترك نشط اليوم، و{" "}
+                مشترك نشط هذا الشهر و{" "}
                 <span className="font-bold text-red-500">{stats?.expired}</span>{" "}
                 اشتراكات منتهية تحتاج لمتابعتك.
               </p>
@@ -403,31 +403,27 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Left Side: Out-of-the-box futuristic Control Widget */}
-          <div className="flex items-center lg:w-[380px] flex-shrink-0">
+          {/* Left Side: Out-of-the-box futuristic Control Widget - Redesigned to be compact and sleek */}
+          <div className="flex items-center lg:w-[280px] w-full flex-shrink-0">
             <div
-              className="w-full flex items-center gap-5 p-5 rounded-2xl transition-all duration-300 border backdrop-blur-[1px] relative overflow-hidden group hover:border-[var(--accent-violet-light)]/30"
+              className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl transition-all duration-300 border backdrop-blur-[3px] relative overflow-hidden group hover:border-[var(--accent-violet-light)]/30"
               style={{
                 background: isDarkMode
-                  ? "rgba(17, 24, 39, 0.2)"
-                  : "rgba(255, 255, 255, 0.2)",
+                  ? "rgba(17, 24, 39, 0.15)"
+                  : "rgba(255, 255, 255, 0.22)",
                 borderColor: isDarkMode
-                  ? "rgba(255, 255, 255, 0.06)"
+                  ? "rgba(255, 255, 255, 0.05)"
                   : "rgba(99, 102, 241, 0.1)",
               }}
             >
-              {/* Animated glowing backdrop pattern inside the widget */}
-              {/* <div className="absolute -top-12 -left-12 w-24 h-24 rounded-full bg-[var(--accent-violet)] opacity-[0.08] blur-xl group-hover:scale-150 transition-transform duration-700 pointer-events-none" /> */}
-
-              {/* Sleek Logo Showcase */}
+              {/* Sleek Compact Logo Showcase */}
               <div
-                className="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden flex items-center justify-center border transition-all duration-500 group-hover:scale-105 group-hover:rotate-3 flex-shrink-0 relative z-10"
+                className="w-12 h-12 md:w-14 md:h-14 rounded-xl overflow-hidden flex items-center justify-center border transition-all duration-500 group-hover:scale-105 group-hover:rotate-3 flex-shrink-0 relative z-10"
                 style={{
                   background: isDarkMode ? "rgba(31, 41, 55, 0.4)" : "#ffffff",
                   borderColor: isDarkMode
                     ? "rgba(255, 255, 255, 0.08)"
                     : "rgba(99, 102, 241, 0.08)",
-                  // boxShadow: "0 8px 24px rgba(0,0,0,0.06)",
                 }}
               >
                 <img
@@ -441,25 +437,25 @@ export default function Dashboard() {
               <div className="flex-1 flex flex-col justify-center select-none text-right relative z-10">
                 <span
                   style={{ color: "var(--accent-violet-light)" }}
-                  className="text-[10px] md:text-[11px] font-black uppercase tracking-widest mb-1.5"
+                  className="text-[9px] font-black uppercase tracking-widest mb-1"
                 >
                   محرك إدارة الصالة
                 </span>
 
                 <h2
                   style={{ color: "var(--hero-text-title)" }}
-                  className="text-xl md:text-2xl font-black leading-tight tracking-tight mb-2"
+                  className="text-base md:text-lg font-black leading-tight tracking-tight mb-1"
                 >
                   نظام الخشن
                 </h2>
 
-                <div className="flex flex-wrap items-center gap-2 mt-1">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[8.5px] font-bold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    متصل وجاهز
+                    متصل
                   </span>
 
-                  <span className="inline-block px-2 py-0.5 text-[9px] font-bold rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                  <span className="inline-block px-1.5 py-0.5 text-[8.5px] font-bold rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                     v1.0.0
                   </span>
                 </div>

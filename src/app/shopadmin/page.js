@@ -482,8 +482,12 @@ export default function DashboardPage() {
               >
                 مرحباً بك مجدداً. مبيعات هذا الشهر بلغت{" "}
                 <span className="font-bold text-[var(--accent-violet-light)]">
-                  {(stats.revenueThisMonth ?? stats.totalRevenue).toLocaleString()} د.ع
+                  {(
+                    stats.revenueThisMonth ?? stats.totalRevenue
+                  ).toLocaleString()}{" "}
+                  د.ع
                 </span>{" "}
+                <br />
                 مع وجود{" "}
                 <span className="font-bold text-amber-500">
                   {stats.pendingOrders}

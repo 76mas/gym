@@ -303,6 +303,7 @@ export default function WorkoutForm({
               justifyContent: "center",
             }}
             title="رجوع"
+            className="hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]!"
           >
             <BackIcon />
           </button>

@@ -481,7 +481,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
                 border: "1px solid var(--border-color)",
                 color: "var(--text-muted)",
               }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+              className="w-10 hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]! h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
               <ToggleIcon collapsed={sidebarCollapsed} />
             </button>
@@ -617,7 +617,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
                 border: "1px solid var(--border-color)",
                 color: "var(--text-muted)",
               }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+              className="w-10 h-10 rounded-xl hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]! flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
               <ColorIcon />
             </button>
@@ -631,7 +631,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
                 border: "1px solid var(--border-color)",
                 color: "var(--text-muted)",
               }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+              className="w-10 h-10 rounded-xl hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]! flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
             >
               {isDarkMode ? <SunIcon /> : <MoonIcon />}
             </button>

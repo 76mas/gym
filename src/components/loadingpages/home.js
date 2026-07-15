@@ -56,36 +56,48 @@ export default function HomeLoading() {
           }}
         />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span
-                className="pulse-dot w-2 h-2 rounded-full inline-block"
-                style={{
-                  background: "#10b981",
-                  boxShadow: "0 0 6px rgba(16,185,129,0.7)",
-                }}
-              />
-              <div className="h-4 w-36 skeleton-box opacity-75" />
+        <div className="relative z-10 flex flex-col lg:flex-row items-stretch justify-between gap-8">
+          {/* Right Side: Greeting & Dynamic Welcome Info */}
+          <div className="flex-1 flex flex-col justify-between py-2 text-right">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <span
+                  className="pulse-dot w-2 h-2 rounded-full inline-block"
+                  style={{
+                    background: "#10b981",
+                    boxShadow: "0 0 6px rgba(16,185,129,0.7)",
+                  }}
+                />
+                <div className="h-4 w-36 skeleton-box opacity-75" />
+              </div>
+              <div className="h-10 w-[320px] max-w-full skeleton-box mb-4" />
+              <div className="h-5 w-[260px] max-w-full skeleton-box" />
             </div>
-            <div className="h-10 w-[320px] max-w-full skeleton-box mb-4" />
-            <div className="h-5 w-[260px] max-w-full skeleton-box" />
+
+            {/* Quick Action inside the hero banner */}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <div className="h-9 w-28 rounded-2xl skeleton-box" />
+            </div>
           </div>
 
-          <div className="flex gap-4 max-h-[180px]">
+          {/* Left Side: Out-of-the-box futuristic Control Widget */}
+          <div className="flex items-center lg:w-[280px] w-full flex-shrink-0">
             <div
               style={{
                 background: "var(--bg-glass-bright)",
                 border: "1px solid var(--border-bright)",
                 backdropFilter: "blur(12px)",
               }}
-              className="h-full flex items-center gap-4 px-5 py-4 rounded-3xl"
+              className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl"
             >
-              <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl skeleton-box" />
-              <div className="flex flex-col justify-center gap-2 select-none text-right">
-                <div className="h-3 w-28 skeleton-box" />
-                <div className="h-5 w-20 skeleton-box" />
-                <div className="h-2 w-12 skeleton-box mt-1" />
+              <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl skeleton-box flex-shrink-0" />
+              <div className="flex-1 flex flex-col justify-center gap-1.5 select-none text-right">
+                <div className="h-2.5 w-24 skeleton-box" />
+                <div className="h-4 w-16 skeleton-box" />
+                <div className="flex gap-1.5 mt-0.5">
+                  <div className="h-3.5 w-8 rounded-full skeleton-box" />
+                  <div className="h-3.5 w-10 rounded-full skeleton-box" />
+                </div>
               </div>
             </div>
           </div>

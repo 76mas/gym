@@ -15,6 +15,18 @@ import {
   unfreezeMember,
 } from "../action";
 
+function MemberAvatar({ name }) {
+  return (
+    <div className="w-20 h-20 relative">
+      <img
+        src="https://i.pinimg.com/1200x/83/2b/f6/832bf63be4175af72475ebc9313cec97.jpg"
+        alt={name}
+        className="w-20 h-20 rounded-full object-cover"
+      />
+    </div>
+  );
+}
+
 const PlusIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -369,7 +381,7 @@ export default function ClientProfile({ initialMember, packages }) {
       >
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 min-w-0 flex-1">
           {/* Avatar */}
-          <div
+          {/* <div
             style={{
               background: "var(--avatar-bg)",
               border: "1px solid var(--avatar-border)",
@@ -380,7 +392,8 @@ export default function ClientProfile({ initialMember, packages }) {
             className="flex items-center justify-center flex-shrink-0"
           >
             <UserIcon />
-          </div>
+          </div> */}
+          <MemberAvatar name={member.name} />
 
           {/* Name & Phone */}
           <div className="flex-1 min-w-0 text-center sm:text-right">
