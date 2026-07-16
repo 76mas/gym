@@ -211,6 +211,17 @@ function StatCard({
     </div>
   );
 }
+function MemberAvatar({ name }) {
+  return (
+    <div className="w-10 h-10 relative">
+      <img
+        src="https://i.pinimg.com/1200x/83/2b/f6/832bf63be4175af72475ebc9313cec97.jpg"
+        alt={name}
+        className="w-10 h-10 rounded-full object-cover"
+      />
+    </div>
+  );
+}
 
 // ─── Mini Sparkline (fake) ────────────────────────────────────────────────────
 function MiniBar({ percent, color, theme }) {
@@ -588,7 +599,7 @@ export default function Dashboard() {
                   >
                     {/* Name + Avatar */}
                     <div className="flex items-center gap-3">
-                      <div
+                      {/* <div
                         style={{
                           background: "var(--avatar-bg)",
                           border: "1px solid var(--avatar-border)",
@@ -605,7 +616,8 @@ export default function Dashboard() {
                         }}
                       >
                         {initials}
-                      </div>
+                      </div> */}
+                      <MemberAvatar name={member.name} />
                       <div>
                         <Link
                           href={`/members/${member.id}`}

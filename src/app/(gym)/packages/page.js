@@ -252,7 +252,7 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
         {/* 2. Package Name */}
         <h3
           style={{ color: "var(--accent-text-solid)" }}
-          className="text-[17px] font-black text-center mb-1 leading-tight line-clamp-1"
+          className="text-[17px] z-10 font-black text-center mb-1 leading-tight line-clamp-1"
         >
           {pkg.name}
         </h3>

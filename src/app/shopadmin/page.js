@@ -474,7 +474,7 @@ export default function DashboardPage() {
                 className="text-3xl md:text-5xl font-black leading-tight mb-4"
                 style={{ color: "var(--text-primary)" }}
               >
-                لوحة تحكم المتجر 👋
+                لوحة تحكم المتجر
               </h1>
               <p
                 style={{ color: "var(--text-secondary)" }}
