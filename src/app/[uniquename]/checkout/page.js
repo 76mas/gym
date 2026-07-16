@@ -184,7 +184,7 @@ const CheckoutPage = () => {
 
   return (
     <div
-      className="w-full text-black py-24 md:py-40 flex justify-center bg-[#FAFAFA] min-h-screen relative"
+      className="w-full text-black py-24 flex justify-center bg-[#FAFAFA] min-h-screen relative"
       dir="rtl"
     >
       <Container>
@@ -891,7 +891,7 @@ const SummaryContent = ({
       <button
         onClick={handleSubmit}
         disabled={submitting}
-        className={`w-full py-6 rounded-[28px] font-black text-xl transition-all active:scale-[0.98] shadow-2xl flex items-center justify-center gap-4 disabled:opacity-60 disabled:cursor-not-allowed ${
+        className={`w-full py-6 rounded-[28px] cursor-pointer font-black text-xl transition-all active:scale-[0.98] shadow-2xl flex items-center justify-center gap-4 disabled:opacity-60 disabled:cursor-not-allowed ${
           paymentMethod === "store"
             ? "bg-black text-white hover:bg-black/90 shadow-black/20"
             : "bg-green-500 text-white hover:bg-green-600 shadow-green-500/20"
