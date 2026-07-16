@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
 import { autoExpireMembers } from "../members/action";
+import { sendWhatsAppMessage } from "@/lib/whatsapp";
 
 /**
  * جلب تفاصيل الصالة الرياضية وقائمة جميع اللاعبين لعرضهم في فورم المناهج
@@ -271,3 +272,26 @@ export async function deleteWorkoutPlan(id) {
     return { success: false, error: "حدث خطأ أثناء حذف المنهج التدريبي" };
   }
 }
+
+/**
+ * إرسال رابط المنهج التدريبي للاعب عبر الواتساب
+ */
+export async function sendWorkoutWhatsApp(phone, memberName, planId, origin) {
+  try {
+    const admin = await verifyAuth(); // التأكد من أن المستخدم مصرح له
+
+    // بناء الرابط
+    const appUrl = (origin || process.env.NEXT_PUBLIC_APP_URL || "").replace(/\/$/, "");
+    const link = `${appUrl}/view/${planId}`;
+    
+    // تنسيق نص الرسالة
+    const text = `مرحباً ${memberName}! 👋\n\nإليك رابط الكورس التدريبي الخاص بك:\n${link}\n\nبالتوفيق! 💪🔥`;
+
+    const result = await sendWhatsAppMessage(phone, text);
+    return result;
+  } catch (error) {
+    console.error("sendWorkoutWhatsApp error:", error);
+    return { success: false, error: error.message || "حدث خطأ أثناء إرسال الرسالة" };
+  }
+}
+
