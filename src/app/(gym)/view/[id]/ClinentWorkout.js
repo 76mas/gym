@@ -212,6 +212,7 @@ const TrainCard = ({
   cardNumber,
   elRef,
   videoUrl,
+  primaryColor = "#1cf7d0",
 }) => {
   const [completing, setCompleting] = React.useState(false);
 
@@ -235,7 +236,7 @@ const TrainCard = ({
       style={{
         opacity: done ? 0.55 : 1,
         transition: "opacity 0.35s ease",
-        border: `1px solid ${done ? "#1cf7d044" : "#323535"}`,
+        border: `1px solid ${done ? `${primaryColor}44` : "#323535"}`,
         height: "224px",
         animation: completing ? "cardFlash 0.48s ease forwards" : "none",
       }}
@@ -246,9 +247,9 @@ const TrainCard = ({
           <span
             className="text-xs font-bold px-2 py-[2px] rounded-full"
             style={{
-              background: done ? "#1cf7d022" : "#1cf7d015",
-              color: done ? "#1cf7d0" : "#1cf7d088",
-              border: "1px solid #1cf7d030",
+              background: done ? `${primaryColor}22` : `${primaryColor}15`,
+              color: done ? primaryColor : `${primaryColor}88`,
+              border: `1px solid ${primaryColor}30`,
               letterSpacing: "0.05em",
             }}
           >
@@ -256,10 +257,16 @@ const TrainCard = ({
           </span>
           <h1 className="text-xl font-semibold text-[#fff]">{name}</h1>
           <div className="text-sm flex gap-3">
-            <p className="text-[#1cf7d0] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
+            <p
+              style={{ color: primaryColor }}
+              className="p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]"
+            >
               سيتات : {sets}
             </p>
-            <p className="text-[#1cf7d0] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
+            <p
+              style={{ color: primaryColor }}
+              className="p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]"
+            >
               تكرار : {reps}
             </p>
           </div>
@@ -270,8 +277,8 @@ const TrainCard = ({
           onClick={handleCheck}
           className="cursor-pointer border-2 rounded-xl w-[50px] h-[50px] flex items-center justify-center transition-all duration-300"
           style={{
-            background: done || completing ? "#1cf7d0" : "#161717",
-            borderColor: done || completing ? "#1cf7d0" : "#323535",
+            background: done || completing ? primaryColor : "#161717",
+            borderColor: done || completing ? primaryColor : "#323535",
             color: done || completing ? "#0b0b0b" : "#323535",
             animation: completing
               ? "checkPop 0.48s cubic-bezier(0.36,0.07,0.19,0.97) forwards"
@@ -285,8 +292,8 @@ const TrainCard = ({
       <div className="flex w-full gap-2">
         <div
           onClick={() => onRestClick && onRestClick(rest)}
-          className="flex text-xl cursor-pointer font-bold active:scale-90 trasation-all duration-300 active:opacity-70 bg-[#202222] text-[#1cf7d0] h-[50px] rounded-2xl items-center justify-center gap-1 transition-all"
-          style={{ width: videoUrl ? "50%" : "100%" }}
+          className="flex text-xl cursor-pointer font-bold active:scale-90 trasation-all duration-300 active:opacity-70 bg-[#202222] h-[50px] rounded-2xl items-center justify-center gap-1 transition-all"
+          style={{ width: videoUrl ? "50%" : "100%", color: primaryColor }}
         >
           <AlarmClockICon />
           <span>راحة {rest} ثانية</span>
@@ -296,11 +303,17 @@ const TrainCard = ({
             href={videoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex text-lg active:scale-90 trasation-all duration-300 active:opacity-70 bg-[#1cf7d0] border text-[#0e0f0f] h-[50px] rounded-2xl items-center justify-center gap-2 font-bold transition-all select-none"
-            style={{ width: "50%" }}
+            className="flex text-lg active:scale-90 trasation-all duration-300 active:opacity-70 border text-[#0e0f0f] h-[50px] rounded-2xl items-center justify-center gap-2 font-bold transition-all select-none"
+            style={{
+              width: "50%",
+              backgroundColor: primaryColor,
+              borderColor: primaryColor,
+              color: primaryColor === "#ae008e" ? "#fff" : "#0e0f0f",
+            }}
           >
-            <PlayIcon />
-            <span>شاهد التمرين</span>
+            <PlayIcon color={primaryColor === "#ae008e" ? "#fff" : "#0e0f0f"} />
+
+            {primaryColor === "#ae008e" ? "شاهدي التمرين" : "شاهد التمرين"}
           </a>
         )}
       </div>
@@ -308,42 +321,8 @@ const TrainCard = ({
   );
 };
 
-const slideUpStyle = `
-  @keyframes slideUpIn {
-    from {
-      opacity: 0;
-      transform: translateY(60px) scale(0.97);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-  @keyframes cardFlash {
-    0%   { box-shadow: 0 0 0 0 #1cf7d000; border-color: #323535; }
-    30%  { box-shadow: 0 0 0 12px #1cf7d030; border-color: #1cf7d0; }
-    70%  { box-shadow: 0 0 0 6px #1cf7d018; border-color: #1cf7d088; }
-    100% { box-shadow: 0 0 0 0 #1cf7d000; border-color: #1cf7d044; }
-  }
-  @keyframes checkPop {
-    0%   { transform: scale(1); }
-    35%  { transform: scale(1.35); }
-    60%  { transform: scale(0.88); }
-    80%  { transform: scale(1.12); }
-    100% { transform: scale(1); }
-  }
-  @keyframes slideUpBar {
-    from { opacity: 0; transform: translateY(80px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes shopPulse {
-    0%   { box-shadow: 0 0 8px #1cf7d020;  border-color: #1cf7d030; }
-    50%  { box-shadow: 0 0 18px #1cf7d055; border-color: #1cf7d070; }
-    100% { box-shadow: 0 0 8px #1cf7d020;  border-color: #1cf7d030; }
-  }
-`;
-
 export default function ClientWorkoutView({ plan }) {
+  const primaryColor = plan.member?.gender === "FEMALE" ? "#ae008e" : "#1cf7d0";
   // console.log(plan);
   const timerRef = useRef(null);
   const itemRefs = useRef({});
@@ -461,10 +440,15 @@ export default function ClientWorkoutView({ plan }) {
   return (
     <>
       <div className="w-full h-full bg-[#121414] min-h-screen relative pb-30">
-        {!isAllDone && <FlotingTimerModalButton ref={timerRef} />}
+        {!isAllDone && (
+          <FlotingTimerModalButton primaryColor={primaryColor} ref={timerRef} />
+        )}
         <div className=" w-full bg-[#161717]  ">
           <div className="flex justify-between items-center max-w-[500px] mx-auto px-4 py-4">
-            <h1 className="text-2xl font-semibold text-[#1cf7d0]">
+            <h1
+              style={{ color: primaryColor }}
+              className="text-2xl font-semibold"
+            >
               {plan.gym.name}
             </h1>
             <div className="flex w-10 h-10 rounded-full overflow-hidden">
@@ -479,7 +463,10 @@ export default function ClientWorkoutView({ plan }) {
               {/* <!-- From Uiverse.io by Masoodaykhan -->  */}
 
               <div className="flex mb-5 justify-between items-center w-full">
-                <h4 className="text-xl flex font-semibold text-[#1cf7d0] ">
+                <h4
+                  style={{ color: primaryColor }}
+                  className="text-xl flex font-semibold"
+                >
                   المنهاج التدريبي
                 </h4>
                 <a
@@ -488,7 +475,7 @@ export default function ClientWorkoutView({ plan }) {
                   rel="noopener noreferrer"
                   draggable={false}
                   style={{ WebkitTouchCallout: "none" }}
-                  className="select-none font-sans transition duration-300 hover:duration-300 active:text-[var(--accent-text-solid)] active:scale-90 active:bg-gradient-to-r active:from-[#1cf7d0] active:to-[#1cf7d0] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold isolation-auto before:absolute before:w-full before:transition-all before:duration-700 before:hover:w-full before:-left-full before:hover:left-0 before:rounded-full before:bg-emerald-500 hover:text-gray-50 before:-z-10 before:aspect-square before:hover:scale-150 before:hover:duration-700 relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group"
+                  className="select-none font-sans transition duration-300 hover:duration-300 flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group supplement-store-btn"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -505,7 +492,10 @@ export default function ClientWorkoutView({ plan }) {
               </div>
 
               <h1 className="text-4xl font-semibold text-white">
-                أهلا البطل {plan.member?.name}
+                {/* أهلا البطل {plan.member?.name} */}
+                {plan.member?.gender === "MALE"
+                  ? `أهلا البطل ${plan.member?.name}`
+                  : `أهلا البطلة ${plan.member?.name}`}
               </h1>
               <p className="text-[#757575] text-lg">
                 جاهز لبدأ حصة تدريبة قوية اليوم؟{" "}
@@ -518,8 +508,14 @@ export default function ClientWorkoutView({ plan }) {
                 </h4>
                 <p className="text-white">{plan.createdAt.slice(0, 10)}</p>
               </div>
-              <div className=" w-full h-[100px] gap-4 border border-[#1cf7d066] bg-[#1cf7d008] rounded-xl flex  items-center  px-4">
-                <div className="w-[10%] text-[#1cf7d0]">
+              <div
+                style={{
+                  borderColor: `${primaryColor}66`,
+                  backgroundColor: `${primaryColor}08`,
+                }}
+                className=" w-full h-[100px] gap-4 border rounded-xl flex  items-center  px-4"
+              >
+                <div style={{ color: primaryColor }} className="w-[10%]">
                   <Musclus />
                 </div>
                 <div className="w-full h-full text-start py-4">
@@ -546,9 +542,16 @@ export default function ClientWorkoutView({ plan }) {
                   }}
                   className="flex shrink-0 min-w-max h-12 px-4 border rounded-2xl items-center justify-center transition-all duration-200"
                   style={{
-                    background: active ? "#1cf7d0" : "#161717",
-                    borderColor: active ? "#1cf7d0" : "#323535",
-                    color: active ? "#0b0b0b" : "#ffffff",
+                    background: active ? primaryColor : "#161717",
+                    borderColor: active ? primaryColor : "#323535",
+                    // color: active ? "#0b0b0b" : "#ffffff",
+                    color: active
+                      ? primaryColor === "#ae008e"
+                        ? "#ffffff"
+                        : "#0b0b0b"
+                      : primaryColor === "#ae008e"
+                        ? "#0b0b0b"
+                        : "#ffffff",
                   }}
                 >
                   <p className="font-semibold text-xl">{day.dayName}</p>
@@ -557,7 +560,49 @@ export default function ClientWorkoutView({ plan }) {
             })}
           </div>
 
-          <style>{slideUpStyle}</style>
+          <style>{`
+            @keyframes slideUpIn {
+              from {
+                opacity: 0;
+                transform: translateY(60px) scale(0.97);
+              }
+              to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+              }
+            }
+            @keyframes cardFlash {
+              0%   { box-shadow: 0 0 0 0 ${primaryColor}00; border-color: #323535; }
+              30%  { box-shadow: 0 0 0 12px ${primaryColor}30; border-color: ${primaryColor}; }
+              70%  { box-shadow: 0 0 0 6px ${primaryColor}18; border-color: ${primaryColor}88; }
+              100% { box-shadow: 0 0 0 0 ${primaryColor}00; border-color: ${primaryColor}44; }
+            }
+            @keyframes checkPop {
+              0%   { transform: scale(1); }
+              35%  { transform: scale(1.35); }
+              60%  { transform: scale(0.88); }
+              80%  { transform: scale(1.12); }
+              100% { transform: scale(1); }
+            }
+            @keyframes slideUpBar {
+              from { opacity: 0; transform: translateY(80px); }
+              to   { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes shopPulse {
+              0%   { box-shadow: 0 0 8px ${primaryColor}20;  border-color: ${primaryColor}30; }
+              50%  { box-shadow: 0 0 18px ${primaryColor}55; border-color: ${primaryColor}70; }
+              100% { box-shadow: 0 0 8px ${primaryColor}20;  border-color: ${primaryColor}30; }
+            }
+            .supplement-store-btn {
+              border-color: #323535 !important;
+            }
+            .supplement-store-btn:active {
+              background: ${primaryColor} !important;
+              border-color: ${primaryColor} !important;
+              color: #0b0b0b !important;
+              transform: scale(0.9) !important;
+            }
+          `}</style>
           <Constainer>
             {sortedExercises.length > 0 ? (
               sortedExercises.map((item, idx) => (
@@ -583,6 +628,7 @@ export default function ClientWorkoutView({ plan }) {
                     onToggle={() => handleToggleDone(item._key)}
                     cardNumber={item._origIdx + 1}
                     videoUrl={item.videoUrl}
+                    primaryColor={primaryColor}
                   />
                 </div>
               ))
@@ -625,7 +671,7 @@ export default function ClientWorkoutView({ plan }) {
               background: "#1a1c1c",
               border: "1px solid #2d3030",
               borderRadius: "24px",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px #1cf7d020",
+              boxShadow: `0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px ${primaryColor}20`,
               animation:
                 "slideUpBar 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both",
               backdropFilter: "blur(12px)",
@@ -664,8 +710,8 @@ export default function ClientWorkoutView({ plan }) {
                 transition: "border-color 0.2s, color 0.2s",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "#1cf7d055";
-                e.currentTarget.style.color = "#1cf7d0";
+                e.currentTarget.style.borderColor = `${primaryColor}55`;
+                e.currentTarget.style.color = primaryColor;
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "#2d3030";

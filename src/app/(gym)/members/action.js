@@ -29,7 +29,8 @@ export async function getMembers(
   page = 1,
   limit = 10,
   search = "",
-  statusFilter = "ALL"
+  statusFilter = "ALL",
+  genderFilter = "ALL"
 ) {
   try {
     const admin = await verifyAuth();
@@ -54,6 +55,11 @@ export async function getMembers(
       where.status = statusFilter;
       where.deletedAt = null;
     }
+
+    if (genderFilter !== "ALL") {
+      where.gender = genderFilter;
+    }
+
 
     const skip = (page - 1) * limit;
 
@@ -179,6 +185,7 @@ export async function createMember(data) {
           startDate,
           endDate,
           status: initialStatus,
+          gender: data.gender || "MALE",
         },
         include: { package: true },
       });
@@ -284,6 +291,7 @@ export async function updateMember(memberId, data) {
       name: data.name,
       phone: data.phone,
       status: data.status,
+      gender: data.gender,
     };
 
     // If packageId is changing, recalculate dates and log a subscription

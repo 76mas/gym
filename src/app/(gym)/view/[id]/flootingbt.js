@@ -63,7 +63,7 @@ const Resume = () => (
   </svg>
 );
 
-const FlotingTimerModalButton = forwardRef((_, ref) => {
+const FlotingTimerModalButton = forwardRef(({ primaryColor = "#1cf7d0" }, ref) => {
   const [openModal, setOpenModal] = useState(false);
   const [selectedTime, setSelectedTime] = useState(null);
   const [running, setRunning] = useState(false);
@@ -217,7 +217,10 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
         {!openModal ? (
           /* ---- FIX 3: Collapsed pill — row layout (icon + time side by side) ---- */
           <>
-            <div className="flex justify-center text-[#1cf7d0] items-center border-[#1cf7d068] border-2 p-[6px] rounded-full shrink-0">
+            <div
+              style={{ color: primaryColor, borderColor: `${primaryColor}68` }}
+              className="flex justify-center items-center border-2 p-[6px] rounded-full shrink-0"
+            >
               <AlarmClockICon />
             </div>
             <span className="text-base font-bold text-white whitespace-nowrap">
@@ -241,7 +244,7 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
                   cy="70"
                   r={radius}
                   fill="none"
-                  stroke="#1a2a2a"
+                  stroke={`${primaryColor}20`}
                   strokeWidth="8"
                 />
                 <circle
@@ -249,7 +252,7 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
                   cy="70"
                   r={radius}
                   fill="none"
-                  stroke="#1cf7d0"
+                  stroke={primaryColor}
                   strokeWidth="8"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
@@ -268,8 +271,8 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
                 className="flex-1 cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
                 style={{
                   background: "#161717",
-                  color: "#1cf7d0",
-                  border: "1.5px solid #1cf7d068",
+                  color: primaryColor,
+                  border: `1.5px solid ${primaryColor}68`,
                 }}
               >
                 {running ? (
@@ -303,7 +306,10 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
             onClick={(e) => e.stopPropagation()}
             className="flex flex-col items-center gap-3 px-4 w-full"
           >
-            <span className="text-[#1cf7d0] font-semibold text-sm tracking-widest uppercase">
+            <span
+              style={{ color: primaryColor }}
+              className="font-semibold text-sm tracking-widest uppercase"
+            >
               راحة
             </span>
             <div className="grid grid-cols-2 gap-2 w-full">
@@ -313,9 +319,9 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
                   onClick={() => setSelectedTime(d)}
                   className="py-2 rounded-xl text-sm font-bold transition-all duration-200"
                   style={{
-                    background: selectedTime === d ? "#1cf7d0" : "#161717",
-                    color: selectedTime === d ? "#0b0b0b" : "#1cf7d0",
-                    border: `1.5px solid ${selectedTime === d ? "#1cf7d0" : "#323535"}`,
+                    background: selectedTime === d ? primaryColor : "#161717",
+                    color: selectedTime === d ? (primaryColor === "#ae008e" ? "#fff" : "#0b0b0b") : primaryColor,
+                    border: `1.5px solid ${selectedTime === d ? primaryColor : "#323535"}`,
                   }}
                 >
                   {d}s
@@ -327,8 +333,8 @@ const FlotingTimerModalButton = forwardRef((_, ref) => {
               disabled={!selectedTime}
               className="w-full py-2 rounded-xl flex  items-center gap-2 justify-center font-bold text-sm transition-all duration-200"
               style={{
-                background: selectedTime ? "#1cf7d0" : "#1a2a2a",
-                color: selectedTime ? "#0b0b0b" : "#3a5a5a",
+                background: selectedTime ? primaryColor : "#1a2a2a",
+                color: selectedTime ? (primaryColor === "#ae008e" ? "#fff" : "#0b0b0b") : "#3a5a5a",
                 cursor: selectedTime ? "pointer" : "not-allowed",
               }}
             >

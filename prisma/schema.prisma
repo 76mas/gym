@@ -73,7 +73,7 @@ model Member {
 
   gateUserId String? // الرقم المعرف للاعب داخل جهاز البصمة
   cardSdkId  String? // رقم كارت الـ RFID
-
+  gender     Gender? 
   packageId String?
   package   Package?  @relation(fields: [packageId], references: [id])
   startDate DateTime  @default(now())
@@ -292,6 +292,10 @@ enum MemberStatus {
   ACTIVE
   EXPIRED
   SUSPENDED
+}
+enum Gender {
+  MALE
+  FEMALE
 }
 
 enum OrderStatus {

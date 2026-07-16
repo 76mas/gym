@@ -41,6 +41,7 @@ export default function MemberModal({
           phone: memberToEdit.phone,
           packageId: memberToEdit.package?.id || "",
           status: memberToEdit.status,
+          gender: memberToEdit.gender || "MALE",
           startDate: memberToEdit.startDate
             ? dayjs(memberToEdit.startDate)
             : null,
@@ -54,6 +55,7 @@ export default function MemberModal({
         form.setFieldsValue({
           startDate: dayjs(),
           status: "ACTIVE",
+          gender: "MALE",
         });
       }
     }
@@ -96,6 +98,7 @@ export default function MemberModal({
         name: values.name.trim(),
         phone: values.phone.trim(),
         status: values.status,
+        gender: values.gender,
         package: selectedPkg || null,
         startDate:
           (customDates || isEdit) && values.startDate
@@ -196,6 +199,24 @@ export default function MemberModal({
           </Form.Item>
 
           <Form.Item
+            label="الجنس"
+            name="gender"
+            rules={[
+              {
+                required: true,
+                message: "يرجى اختيار الجنس",
+              },
+            ]}
+          >
+            <Select placeholder="اختر الجنس">
+              <Select.Option value="MALE">ذكر</Select.Option>
+              <Select.Option value="FEMALE">أنثى</Select.Option>
+            </Select>
+          </Form.Item>
+        </div>
+
+        <div className={isEdit ? "w-full" : "grid grid-cols-2 gap-4"}>
+          <Form.Item
             label="الحالة"
             name="status"
             rules={[
@@ -216,29 +237,29 @@ export default function MemberModal({
               )}
             </Select>
           </Form.Item>
-        </div>
 
-        {!isEdit && (
-          <Form.Item
-            label="المبلغ المدفوع (د.ع)"
-            name="pricePaid"
-            rules={[
-              {
-                required: true,
-                message: "يرجى إدخال المبلغ المدفوع",
-              },
-            ]}
-          >
-            <InputNumber
-              style={{ width: "100%" }}
-              formatter={(value) =>
-                `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-              }
-              parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
-              placeholder="المبلغ الفعلي المستحصل من اللاعب"
-            />
-          </Form.Item>
-        )}
+          {!isEdit && (
+            <Form.Item
+              label="المبلغ المدفوع (د.ع)"
+              name="pricePaid"
+              rules={[
+                {
+                  required: true,
+                  message: "يرجى إدخال المبلغ المدفوع",
+                },
+              ]}
+            >
+              <InputNumber
+                style={{ width: "100%" }}
+                formatter={(value) =>
+                  `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                }
+                parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
+                placeholder="المبلغ الفعلي المستحصل من اللاعب"
+              />
+            </Form.Item>
+          )}
+        </div>
 
         {!isEdit && (
           <Form.Item

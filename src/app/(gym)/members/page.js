@@ -83,6 +83,12 @@ const STATUS_OPTIONS = [
   { value: "EXPIRED", label: "منتهي" },
 ];
 
+const GENDER_OPTIONS = [
+  { value: "ALL", label: "كل الأجناس" },
+  { value: "MALE", label: "ذكر" },
+  { value: "FEMALE", label: "أنثى" },
+];
+
 // ─── Icons ───────────────────────────────────────────────────────────────────
 
 const PlusIcon = () => (
@@ -727,6 +733,7 @@ export default function MembersPage() {
   const [searchText, setSearchText] = useState("");
   const [searchTriggered, setSearchTriggered] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [genderFilter, setGenderFilter] = useState("ALL");
   const [totalCount, setTotalCount] = useState(0);
   const [recentlyExpired, setRecentlyExpired] = useState([]);
   const [expiringSoon, setExpiringSoon] = useState([]);
@@ -770,7 +777,8 @@ export default function MembersPage() {
           currentPage,
           pageSize,
           searchTriggered,
-          statusFilter
+          statusFilter,
+          genderFilter
         );
         if (resMembers.success) {
           setMembers(resMembers.members);
@@ -791,7 +799,13 @@ export default function MembersPage() {
     }
 
     loadMembers();
-  }, [currentPage, searchTriggered, statusFilter, refreshTrigger]);
+  }, [
+    currentPage,
+    searchTriggered,
+    statusFilter,
+    genderFilter,
+    refreshTrigger,
+  ]);
 
   // Modal states
   const [modalOpen, setModalOpen] = useState(false);
@@ -806,7 +820,7 @@ export default function MembersPage() {
   // Reset pagination when searchTriggered or filter changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTriggered, statusFilter]);
+  }, [searchTriggered, statusFilter, genderFilter]);
 
   // Pagination & mapping wrappers for database pagination compatibility
   const paginatedMembers = members;
@@ -958,6 +972,34 @@ export default function MembersPage() {
       render: (_, member) => (
         <span style={{ color: "var(--text-secondary)", fontWeight: "500" }}>
           {member.package?.name || "—"}
+        </span>
+      ),
+    },
+    {
+      title: "الجنس",
+      key: "gender",
+      render: (_, member) => (
+        <span
+          style={{
+            color: member.gender === "MALE" ? "#070900" : "#fff",
+            fontWeight: "700",
+            backgroundColor:
+              member.gender === "MALE"
+                ? "#00ffff"
+                : member.gender === "FEMALE"
+                  ? "#ff0099"
+                  : "var(--text-muted)",
+            padding: "2px 10px",
+            borderRadius: "5px",
+            width: "fit-content",
+            height: "fit-content",
+          }}
+        >
+          {member.gender === "MALE"
+            ? "ذكر"
+            : member.gender === "FEMALE"
+              ? "أنثى"
+              : "—"}
         </span>
       ),
     },
@@ -1161,7 +1203,7 @@ export default function MembersPage() {
         />
 
         {/* Status filter & Result Count (Side-by-side on mobile, in-line on desktop) */}
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap">
           {/* Status filter */}
           <div className="relative flex-1 sm:flex-initial sm:w-[170px]">
             <Select
@@ -1177,6 +1219,32 @@ export default function MembersPage() {
               className="custom-antd-select"
             >
               {STATUS_OPTIONS.map((opt) => (
+                <Select.Option
+                  key={opt.value}
+                  value={opt.value}
+                  className="custom-option"
+                >
+                  <span>{opt.label}</span>
+                </Select.Option>
+              ))}
+            </Select>
+          </div>
+
+          {/* Gender filter */}
+          <div className="relative flex-1 sm:flex-initial sm:w-[150px]">
+            <Select
+              value={genderFilter}
+              onChange={(value) => setGenderFilter(value)}
+              suffixIcon={
+                <ChevronDownIcon style={{ color: "var(--text-secondary)" }} />
+              }
+              style={{
+                width: "100%",
+                fontWeight: "600",
+              }}
+              className="custom-antd-select"
+            >
+              {GENDER_OPTIONS.map((opt) => (
                 <Select.Option
                   key={opt.value}
                   value={opt.value}
@@ -1366,7 +1434,7 @@ export default function MembersPage() {
                 />
 
                 {/* Middle: Package & Expiration info */}
-                <div className="grid grid-cols-2 gap-3 text-right">
+                <div className="grid grid-cols-3 gap-2 text-right">
                   <div>
                     <p
                       style={{ color: "var(--text-muted)" }}
@@ -1386,13 +1454,31 @@ export default function MembersPage() {
                       style={{ color: "var(--text-muted)" }}
                       className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
                     >
-                      تاريخ انتهاء الاشتراك
+                      تاريخ الانتهاء
                     </p>
                     <p
                       style={{ color: "var(--text-secondary)" }}
                       className="text-[13px] font-bold leading-tight"
                     >
                       {formatDate(member.endDate)}
+                    </p>
+                  </div>
+                  <div>
+                    <p
+                      style={{ color: "var(--text-muted)" }}
+                      className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
+                    >
+                      الجنس
+                    </p>
+                    <p
+                      style={{ color: "var(--text-secondary)" }}
+                      className="text-[13px] font-bold leading-tight"
+                    >
+                      {member.gender === "MALE"
+                        ? "ذكر"
+                        : member.gender === "FEMALE"
+                          ? "أنثى"
+                          : "—"}
                     </p>
                   </div>
                 </div>
