@@ -548,7 +548,7 @@ export default function ClientWorkoutView({ plan }) {
                     color: active
                       ? primaryColor === "#ae008e"
                         ? "#ffffff"
-                        : "#0b0b0b"
+                        : "#ffffff"
                       : primaryColor === "#ae008e"
                         ? "#0b0b0b"
                         : "#ffffff",
