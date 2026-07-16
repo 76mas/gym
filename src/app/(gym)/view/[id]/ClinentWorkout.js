@@ -308,12 +308,12 @@ const TrainCard = ({
               width: "50%",
               backgroundColor: primaryColor,
               borderColor: primaryColor,
-              color: primaryColor === "#ae008e" ? "#fff" : "#0e0f0f",
+              color: primaryColor === "#ff1cd5" ? "#fff" : "#0e0f0f",
             }}
           >
-            <PlayIcon color={primaryColor === "#ae008e" ? "#fff" : "#0e0f0f"} />
+            <PlayIcon color={primaryColor === "#ff1cd5" ? "#fff" : "#0e0f0f"} />
 
-            {primaryColor === "#ae008e" ? "شاهدي التمرين" : "شاهد التمرين"}
+            {primaryColor === "#ff1cd5" ? "شاهدي التمرين" : "شاهد التمرين"}
           </a>
         )}
       </div>
@@ -322,7 +322,7 @@ const TrainCard = ({
 };
 
 export default function ClientWorkoutView({ plan }) {
-  const primaryColor = plan.member?.gender === "FEMALE" ? "#ae008e" : "#1cf7d0";
+  const primaryColor = plan.member?.gender === "FEMALE" ? "#ff1cd5" : "#1cf7d0";
   // console.log(plan);
   const timerRef = useRef(null);
   const itemRefs = useRef({});
@@ -546,10 +546,10 @@ export default function ClientWorkoutView({ plan }) {
                     borderColor: active ? primaryColor : "#323535",
                     // color: active ? "#0b0b0b" : "#ffffff",
                     color: active
-                      ? primaryColor === "#ae008e"
+                      ? primaryColor === "#ff1cd5"
                         ? "#ffffff"
                         : "#0b0b0b"
-                      : primaryColor === "#ae008e"
+                      : primaryColor === "#ff1cd5"
                         ? "#ffffff"
                         : "#ffffff",
                   }}

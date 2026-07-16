@@ -63,287 +63,302 @@ const Resume = () => (
   </svg>
 );
 
-const FlotingTimerModalButton = forwardRef(({ primaryColor = "#1cf7d0" }, ref) => {
-  const [openModal, setOpenModal] = useState(false);
-  const [selectedTime, setSelectedTime] = useState(null);
-  const [running, setRunning] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(0);
-  const [pos, setPos] = useState({ top: 0, left: 0 });
-  const timerRef = useRef(null);
+const FlotingTimerModalButton = forwardRef(
+  ({ primaryColor = "#1cf7d0" }, ref) => {
+    const [openModal, setOpenModal] = useState(false);
+    const [selectedTime, setSelectedTime] = useState(null);
+    const [running, setRunning] = useState(false);
+    const [timeLeft, setTimeLeft] = useState(0);
+    const [pos, setPos] = useState({ top: 0, left: 0 });
+    const timerRef = useRef(null);
 
-  const durations = [30, 60, 90, 120];
+    const durations = [30, 60, 90, 120];
 
-  const totalTime = selectedTime || 1;
-  const progress = running || timeLeft > 0 ? timeLeft / totalTime : 1;
-  const radius = 54;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference * (1 - progress);
+    const totalTime = selectedTime || 1;
+    const progress = running || timeLeft > 0 ? timeLeft / totalTime : 1;
+    const radius = 54;
+    const circumference = 2 * Math.PI * radius;
+    const strokeDashoffset = circumference * (1 - progress);
 
-  const formatTime = (s) => {
-    const m = Math.floor(s / 60);
-    const sec = s % 60;
-    return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-  };
-
-  const pillPos = () => ({
-    top: window.innerHeight - 30 - PILL_H,
-    left: window.innerWidth - 40 - PILL_W,
-  });
-  const activeSize = () =>
-    openModal && (running || timeLeft > 0) ? BOX_SIZE_RUNNING : BOX_SIZE;
-  const centerPos = () => {
-    const size = activeSize();
-    return {
-      top: (window.innerHeight - size) / 2,
-      left: (window.innerWidth - size) / 2,
+    const formatTime = (s) => {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
     };
-  };
 
-  // Init position on mount + keep in sync on resize
-  useEffect(() => {
-    setPos(pillPos());
-    const onResize = () => setPos(openModal ? centerPos() : pillPos());
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+    const pillPos = () => ({
+      top: window.innerHeight - 30 - PILL_H,
+      left: window.innerWidth - 40 - PILL_W,
+    });
+    const activeSize = () =>
+      openModal && (running || timeLeft > 0) ? BOX_SIZE_RUNNING : BOX_SIZE;
+    const centerPos = () => {
+      const size = activeSize();
+      return {
+        top: (window.innerHeight - size) / 2,
+        left: (window.innerWidth - size) / 2,
+      };
+    };
 
-  // Fly to center or back when modal toggles
-  useEffect(() => {
-    setPos(openModal ? centerPos() : pillPos());
-  }, [openModal]);
+    // Init position on mount + keep in sync on resize
+    useEffect(() => {
+      setPos(pillPos());
+      const onResize = () => setPos(openModal ? centerPos() : pillPos());
+      window.addEventListener("resize", onResize);
+      return () => window.removeEventListener("resize", onResize);
+    }, []);
 
-  // يفضح openWithDuration للمكونات الأب
-  useImperativeHandle(ref, () => ({
-    openWithDuration(dur) {
-      clearTimeout(timerRef.current);
-      setSelectedTime(dur);
-      setTimeLeft(dur);
+    // Fly to center or back when modal toggles
+    useEffect(() => {
+      setPos(openModal ? centerPos() : pillPos());
+    }, [openModal]);
+
+    // يفضح openWithDuration للمكونات الأب
+    useImperativeHandle(ref, () => ({
+      openWithDuration(dur) {
+        clearTimeout(timerRef.current);
+        setSelectedTime(dur);
+        setTimeLeft(dur);
+        setRunning(true);
+        setOpenModal(true);
+      },
+    }));
+
+    const startTimer = () => {
+      if (!selectedTime) return;
+      setTimeLeft(selectedTime);
       setRunning(true);
-      setOpenModal(true);
-    },
-  }));
+    };
 
-  const startTimer = () => {
-    if (!selectedTime) return;
-    setTimeLeft(selectedTime);
-    setRunning(true);
-  };
+    useEffect(() => {
+      if (running && timeLeft > 0) {
+        timerRef.current = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
+      } else if (running && timeLeft === 0) {
+        setRunning(false);
 
-  useEffect(() => {
-    if (running && timeLeft > 0) {
-      timerRef.current = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
-    } else if (running && timeLeft === 0) {
+        // Play success sound from public folder
+        try {
+          const audio = new Audio("/sound/success.mp3");
+          audio.play().catch((err) => console.log("Audio play failed:", err));
+        } catch (err) {
+          console.log("Audio creation error:", err);
+        }
+
+        // Vibration pattern: vibrate 200ms, pause 100ms, vibrate 200ms
+        if (
+          typeof navigator !== "undefined" &&
+          typeof navigator.vibrate === "function"
+        ) {
+          navigator.vibrate([200, 100, 200]);
+        }
+      }
+      return () => clearTimeout(timerRef.current);
+    }, [running, timeLeft]);
+
+    const handleClose = () => setOpenModal(false);
+
+    // إيقاف: يوقف العداد، يبقى الموديل مفتوح
+    const handlePause = (e) => {
+      e.stopPropagation();
+      clearTimeout(timerRef.current);
       setRunning(false);
+    };
 
-      // Play success sound from public folder
-      try {
-        const audio = new Audio("/sound/success.mp3");
-        audio.play().catch((err) => console.log("Audio play failed:", err));
-      } catch (err) {
-        console.log("Audio creation error:", err);
-      }
+    // استئناف: يكمل العداد من حيث وقف
+    const handleResume = (e) => {
+      e.stopPropagation();
+      if (timeLeft > 0) setRunning(true);
+    };
 
-      // Vibration pattern: vibrate 200ms, pause 100ms, vibrate 200ms
-      if (
-        typeof navigator !== "undefined" &&
-        typeof navigator.vibrate === "function"
-      ) {
-        navigator.vibrate([200, 100, 200]);
-      }
-    }
-    return () => clearTimeout(timerRef.current);
-  }, [running, timeLeft]);
+    // الغاء: يصفر العداد ويطلع من الموديل
+    const handleCancel = (e) => {
+      e.stopPropagation();
+      clearTimeout(timerRef.current);
+      setRunning(false);
+      setTimeLeft(0);
+      setSelectedTime(null);
+      setOpenModal(false);
+    };
 
-  const handleClose = () => setOpenModal(false);
+    const displayTime =
+      running || timeLeft > 0 ? formatTime(timeLeft) : "00:00";
 
-  // إيقاف: يوقف العداد، يبقى الموديل مفتوح
-  const handlePause = (e) => {
-    e.stopPropagation();
-    clearTimeout(timerRef.current);
-    setRunning(false);
-  };
+    return (
+      <>
+        {/* Backdrop */}
+        {openModal && (
+          <div
+            onClick={handleClose}
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+          />
+        )}
 
-  // استئناف: يكمل العداد من حيث وقف
-  const handleResume = (e) => {
-    e.stopPropagation();
-    if (timeLeft > 0) setRunning(true);
-  };
-
-  // الغاء: يصفر العداد ويطلع من الموديل
-  const handleCancel = (e) => {
-    e.stopPropagation();
-    clearTimeout(timerRef.current);
-    setRunning(false);
-    setTimeLeft(0);
-    setSelectedTime(null);
-    setOpenModal(false);
-  };
-
-  const displayTime = running || timeLeft > 0 ? formatTime(timeLeft) : "00:00";
-
-  return (
-    <>
-      {/* Backdrop */}
-      {openModal && (
-        <div
-          onClick={handleClose}
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-        />
-      )}
-
-      {/* Floating Button / Expanded Modal */}
-      {/* FIX 2: always use inset-0+margin:auto when open so CSS animates from one
+        {/* Floating Button / Expanded Modal */}
+        {/* FIX 2: always use inset-0+margin:auto when open so CSS animates from one
            stable anchor. When closed, collapse back to bottom-right pill. */}
-      <div
-        onClick={!openModal ? () => setOpenModal(true) : undefined}
-        className="fixed z-50 transition-all duration-500 ease-in-out flex flex-row gap-2 justify-center items-center border border-[#323535] bg-[#0b0b0b] overflow-hidden"
-        style={{
-          top: pos.top,
-          left: pos.left,
-          width: openModal
-            ? running || timeLeft > 0
-              ? BOX_SIZE_RUNNING
-              : BOX_SIZE
-            : PILL_W,
-          height: openModal
-            ? running || timeLeft > 0
-              ? BOX_SIZE_RUNNING
-              : BOX_SIZE
-            : PILL_H,
-          borderRadius: openModal ? "20px" : "30px",
-          cursor: openModal ? "default" : "pointer",
-        }}
-      >
-        {!openModal ? (
-          /* ---- FIX 3: Collapsed pill — row layout (icon + time side by side) ---- */
-          <>
-            <div
-              style={{ color: primaryColor, borderColor: `${primaryColor}68` }}
-              className="flex justify-center items-center border-2 p-[6px] rounded-full shrink-0"
-            >
-              <AlarmClockICon />
-            </div>
-            <span className="text-base font-bold text-white whitespace-nowrap">
-              {displayTime}
-            </span>
-          </>
-        ) : running || timeLeft > 0 ? (
-          /* ---- Countdown circle ---- */
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="flex flex-col items-center gap-3"
-          >
-            <div className="relative flex items-center justify-center w-[140px] h-[140px]">
-              <svg
-                width="140"
-                height="140"
-                className="-rotate-90 absolute inset-0"
-              >
-                <circle
-                  cx="70"
-                  cy="70"
-                  r={radius}
-                  fill="none"
-                  stroke={`${primaryColor}20`}
-                  strokeWidth="8"
-                />
-                <circle
-                  cx="70"
-                  cy="70"
-                  r={radius}
-                  fill="none"
-                  stroke={primaryColor}
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
-                  style={{ transition: "stroke-dashoffset 1s linear" }}
-                />
-              </svg>
-              <span className="text-2xl font-bold text-white z-10">
-                {formatTime(timeLeft)}
-              </span>
-            </div>
-            {/* Pause & Cancel buttons */}
-            <div className="flex gap-2 w-full px-3">
-              <button
-                onClick={running ? handlePause : handleResume}
-                className="flex-1 cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
+        <div
+          onClick={!openModal ? () => setOpenModal(true) : undefined}
+          className="fixed z-50 transition-all duration-500 ease-in-out flex flex-row gap-2 justify-center items-center border border-[#323535] bg-[#0b0b0b] overflow-hidden"
+          style={{
+            top: pos.top,
+            left: pos.left,
+            width: openModal
+              ? running || timeLeft > 0
+                ? BOX_SIZE_RUNNING
+                : BOX_SIZE
+              : PILL_W,
+            height: openModal
+              ? running || timeLeft > 0
+                ? BOX_SIZE_RUNNING
+                : BOX_SIZE
+              : PILL_H,
+            borderRadius: openModal ? "20px" : "30px",
+            cursor: openModal ? "default" : "pointer",
+          }}
+        >
+          {!openModal ? (
+            /* ---- FIX 3: Collapsed pill — row layout (icon + time side by side) ---- */
+            <>
+              <div
                 style={{
-                  background: "#161717",
                   color: primaryColor,
-                  border: `1.5px solid ${primaryColor}68`,
+                  borderColor: `${primaryColor}68`,
                 }}
+                className="flex justify-center items-center border-2 p-[6px] rounded-full shrink-0"
               >
-                {running ? (
-                  <div className="flex gap-2 items-center">
-                    ايقاف <StopIcon />
-                  </div>
-                ) : (
-                  <div className="flex gap-2 items-center">
-                    استئناف <Resume />
-                  </div>
-                )}
-              </button>
-              <button
-                onClick={handleCancel}
-                className="flex-1 cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
-                style={{
-                  background: "#2a1010",
-                  color: "#ff4d4d",
-                  border: "1.5px solid #ff4d4d44",
-                }}
-              >
-                <div className="flex gap-2 items-center">
-                  الغاء <CancelIcon />
-                </div>
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* ---- Time selection ---- */
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="flex flex-col items-center gap-3 px-4 w-full"
-          >
-            <span
-              style={{ color: primaryColor }}
-              className="font-semibold text-sm tracking-widest uppercase"
+                <AlarmClockICon />
+              </div>
+              <span className="text-base font-bold text-white whitespace-nowrap">
+                {displayTime}
+              </span>
+            </>
+          ) : running || timeLeft > 0 ? (
+            /* ---- Countdown circle ---- */
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex flex-col items-center gap-3"
             >
-              راحة
-            </span>
-            <div className="grid grid-cols-2 gap-2 w-full">
-              {durations.map((d) => (
+              <div className="relative flex items-center justify-center w-[140px] h-[140px]">
+                <svg
+                  width="140"
+                  height="140"
+                  className="-rotate-90 absolute inset-0"
+                >
+                  <circle
+                    cx="70"
+                    cy="70"
+                    r={radius}
+                    fill="none"
+                    stroke={`${primaryColor}20`}
+                    strokeWidth="8"
+                  />
+                  <circle
+                    cx="70"
+                    cy="70"
+                    r={radius}
+                    fill="none"
+                    stroke={primaryColor}
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeDashoffset}
+                    style={{ transition: "stroke-dashoffset 1s linear" }}
+                  />
+                </svg>
+                <span className="text-2xl font-bold text-white z-10">
+                  {formatTime(timeLeft)}
+                </span>
+              </div>
+              {/* Pause & Cancel buttons */}
+              <div className="flex gap-2 w-full px-3">
                 <button
-                  key={d}
-                  onClick={() => setSelectedTime(d)}
-                  className="py-2 rounded-xl text-sm font-bold transition-all duration-200"
+                  onClick={running ? handlePause : handleResume}
+                  className="flex-1 cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
                   style={{
-                    background: selectedTime === d ? primaryColor : "#161717",
-                    color: selectedTime === d ? (primaryColor === "#ae008e" ? "#fff" : "#0b0b0b") : primaryColor,
-                    border: `1.5px solid ${selectedTime === d ? primaryColor : "#323535"}`,
+                    background: "#161717",
+                    color: primaryColor,
+                    border: `1.5px solid ${primaryColor}68`,
                   }}
                 >
-                  {d}s
+                  {running ? (
+                    <div className="flex gap-2 items-center">
+                      ايقاف <StopIcon />
+                    </div>
+                  ) : (
+                    <div className="flex gap-2 items-center">
+                      استئناف <Resume />
+                    </div>
+                  )}
                 </button>
-              ))}
+                <button
+                  onClick={handleCancel}
+                  className="flex-1 cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
+                  style={{
+                    background: "#2a1010",
+                    color: "#ff4d4d",
+                    border: "1.5px solid #ff4d4d44",
+                  }}
+                >
+                  <div className="flex gap-2 items-center">
+                    الغاء <CancelIcon />
+                  </div>
+                </button>
+              </div>
             </div>
-            <button
-              onClick={startTimer}
-              disabled={!selectedTime}
-              className="w-full py-2 rounded-xl flex  items-center gap-2 justify-center font-bold text-sm transition-all duration-200"
-              style={{
-                background: selectedTime ? primaryColor : "#1a2a2a",
-                color: selectedTime ? (primaryColor === "#ae008e" ? "#fff" : "#0b0b0b") : "#3a5a5a",
-                cursor: selectedTime ? "pointer" : "not-allowed",
-              }}
+          ) : (
+            /* ---- Time selection ---- */
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex flex-col items-center gap-3 px-4 w-full"
             >
-              بدأ <Resume />
-            </button>
-          </div>
-        )}
-      </div>
-    </>
-  );
-});
+              <span
+                style={{ color: primaryColor }}
+                className="font-semibold text-sm tracking-widest uppercase"
+              >
+                راحة
+              </span>
+              <div className="grid grid-cols-2 gap-2 w-full">
+                {durations.map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => setSelectedTime(d)}
+                    className="py-2 rounded-xl text-sm font-bold transition-all duration-200"
+                    style={{
+                      background: selectedTime === d ? primaryColor : "#161717",
+                      color:
+                        selectedTime === d
+                          ? primaryColor === "#ff1cd5"
+                            ? "#fff"
+                            : "#0b0b0b"
+                          : primaryColor,
+                      border: `1.5px solid ${selectedTime === d ? primaryColor : "#323535"}`,
+                    }}
+                  >
+                    {d}s
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={startTimer}
+                disabled={!selectedTime}
+                className="w-full py-2 rounded-xl flex  items-center gap-2 justify-center font-bold text-sm transition-all duration-200"
+                style={{
+                  background: selectedTime ? primaryColor : "#1a2a2a",
+                  color: selectedTime
+                    ? primaryColor === "#ff1cd5"
+                      ? "#fff"
+                      : "#0b0b0b"
+                    : "#3a5a5a",
+                  cursor: selectedTime ? "pointer" : "not-allowed",
+                }}
+              >
+                بدأ <Resume />
+              </button>
+            </div>
+          )}
+        </div>
+      </>
+    );
+  }
+);
 export default FlotingTimerModalButton;
