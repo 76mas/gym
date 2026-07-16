@@ -153,7 +153,7 @@ const STYLES = `
 .trainend-delay-5 { animation-delay: 0.4s; }
 `;
 
-export default function TrainEnd({ nextDayName, todayName, onClose }) {
+export default function TrainEnd({ nextDayName, todayName, onClose, primaryColor = "#1cf7d0" }) {
   const [mounted, setMounted] = useState(false);
   const [randomTip, setRandomTip] = useState("");
 
@@ -177,6 +177,8 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
   }, []);
 
   if (!mounted) return null;
+
+  const isFemale = primaryColor === "#ff1cd5";
 
   return (
     <div
@@ -221,12 +223,12 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
           style={{
             fontSize: "26px",
             fontWeight: 800,
-            color: "#1cf7d0",
+            color: primaryColor,
             margin: "0 0 6px",
             lineHeight: 1.2,
           }}
         >
-          تم التمرين يا وحش! 🔥
+          {isFemale ? "تم التمرين يا بطلة! 🔥" : "تم التمرين يا وحش! 🔥"}
         </h1>
 
         {/* Day done */}
@@ -235,7 +237,7 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
             className="trainend-item trainend-delay-2"
             style={{ color: "#8a8d90", fontSize: "14px", margin: "0 0 28px" }}
           >
-            أكملت تمارين {todayName} بنجاح
+            {isFemale ? `أكملتِ تمارين ${todayName} بنجاح` : `أكملت تمارين ${todayName} بنجاح`}
           </p>
         )}
 
@@ -256,7 +258,7 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = "scale(1.02)";
-                    e.currentTarget.style.borderColor = "#1cf7d055";
+                    e.currentTarget.style.borderColor = `${primaryColor}55`;
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = "scale(1)";
@@ -283,12 +285,12 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
                   </p>
                   <p
                     style={{
-                      color: "#1cf7d0",
+                      color: primaryColor,
                       fontSize: "12px",
                       marginTop: "4px",
                     }}
                   >
-                    استعد واحجز الموعد بذهنك
+                    {isFemale ? "استعدي واحجزي الموعد بذهنك" : "استعد واحجز الموعد بذهنك"}
                   </p>
                 </div>
               </div>
@@ -314,12 +316,12 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
                 >
                   <p
                     style={{
-                      color: "#1cf7d0",
+                      color: primaryColor,
                       fontSize: "16px",
                       fontWeight: 700,
                     }}
                   >
-                    🎯 أكملت جميع أيام التمرين!
+                    {isFemale ? "🎯 أكملتِ جميع أيام التمرين!" : "🎯 أكملت جميع أيام التمرين!"}
                   </p>
                   <p
                     style={{
@@ -328,7 +330,7 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
                       marginTop: "4px",
                     }}
                   >
-                    استرح واجلس، جسمك يستاهل
+                    {isFemale ? "استريحي واجلسي، جسمك يستاهل" : "استرح واجلس، جسمك يستاهل"}
                   </p>
                 </div>
               </div>
@@ -387,8 +389,8 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
           style={{
             width: "100%",
             padding: "16px",
-            background: "#1cf7d0",
-            color: "#121414",
+            background: primaryColor,
+            color: isFemale ? "#ffffff" : "#121414",
             border: "none",
             borderRadius: "16px",
             fontSize: "16px",
@@ -404,7 +406,7 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
             e.currentTarget.style.transform = "translateY(0)";
           }}
         >
-          عظيم! 💪
+          {isFemale ? "عظيم! 👑" : "عظيم! 💪"}
         </button>
       </div>
     </div>

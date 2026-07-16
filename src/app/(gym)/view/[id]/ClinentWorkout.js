@@ -644,6 +644,7 @@ export default function ClientWorkoutView({ plan }) {
           <TrainEnd
             todayName={currentDay?.dayName}
             nextDayName={plan.days[selectedDayIndex + 1]?.dayName}
+            primaryColor={primaryColor}
             onClose={() => {
               setDismissedDays((prev) => {
                 const next = new Set(prev);
