@@ -846,9 +846,12 @@ export default function ClientProfile({ initialMember, packages }) {
           setFreezeConfirmOpen(false);
           handleFreezeToggle();
         }}
+        confirmText={
+          member.status === "SUSPENDED" ? " إلغاء التجميد" : "تجميد "
+        }
         title={
           member.status === "SUSPENDED"
-            ? "إلغاء تجميد الاشتراك"
+            ? " إلغاء تجميد الاشتراك"
             : "تجميد الاشتراك"
         }
         description={
