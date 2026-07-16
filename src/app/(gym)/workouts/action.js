@@ -15,7 +15,7 @@ export async function getGymAndMembers() {
     await autoExpireMembers(admin.id);
 
     const members = await prisma.member.findMany({
-      where: { gymId: admin.id },
+      where: { gymId: admin.id, deletedAt: null },
       orderBy: { name: "asc" },
     });
 
@@ -33,10 +33,13 @@ export async function getGymAndMembers() {
       },
       members: JSON.parse(JSON.stringify(members)),
     };
-} catch (error) {
+  } catch (error) {
     console.error("getGymAndMembers error:", error);
     if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
-    return { success: false, error: "حدث خطأ أثناء تحميل بيانات الصالة واللاعبين" };
+    return {
+      success: false,
+      error: "حدث خطأ أثناء تحميل بيانات الصالة واللاعبين",
+    };
   }
 }
 
@@ -76,7 +79,11 @@ export async function searchMembers(query = "") {
     };
   } catch (error) {
     console.error("searchMembers error:", error);
-    return { success: false, error: "حدث خطأ أثناء البحث عن المشتركين", members: [] };
+    return {
+      success: false,
+      error: "حدث خطأ أثناء البحث عن المشتركين",
+      members: [],
+    };
   }
 }
 
@@ -110,7 +117,7 @@ export async function getWorkoutPlans(search = "") {
       include: {
         member: true,
         days: {
-          orderBy: { id: "asc" }
+          orderBy: { id: "asc" },
         },
       },
       orderBy: { createdAt: "desc" },
@@ -185,7 +192,10 @@ export async function updateWorkoutPlan(id, data) {
     });
 
     if (!existing) {
-      return { success: false, error: "المنهج التدريبي غير موجود أو لا تملك صلاحية تعديله" };
+      return {
+        success: false,
+        error: "المنهج التدريبي غير موجود أو لا تملك صلاحية تعديله",
+      };
     }
 
     // نستخدم transaction لحذف الأيام القديمة وإضافة الأيام الجديدة وتعديل تفاصيل الكورس
@@ -215,7 +225,7 @@ export async function updateWorkoutPlan(id, data) {
       include: {
         member: true,
         days: {
-          orderBy: { id: "asc" }
+          orderBy: { id: "asc" },
         },
       },
     });
@@ -244,7 +254,10 @@ export async function deleteWorkoutPlan(id) {
     });
 
     if (!existing) {
-      return { success: false, error: "المنهج التدريبي غير موجود أو لا تملك صلاحية حذفه" };
+      return {
+        success: false,
+        error: "المنهج التدريبي غير موجود أو لا تملك صلاحية حذفه",
+      };
     }
 
     await prisma.workoutPlan.delete({

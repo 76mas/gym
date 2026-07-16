@@ -221,7 +221,7 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
           style={{
             fontSize: "26px",
             fontWeight: 800,
-            color: "#bbff00",
+            color: "#1cf7d0",
             margin: "0 0 6px",
             lineHeight: 1.2,
           }}
@@ -256,7 +256,7 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = "scale(1.02)";
-                    e.currentTarget.style.borderColor = "#bbff0055";
+                    e.currentTarget.style.borderColor = "#1cf7d055";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = "scale(1)";
@@ -283,7 +283,7 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
                   </p>
                   <p
                     style={{
-                      color: "#bbff00",
+                      color: "#1cf7d0",
                       fontSize: "12px",
                       marginTop: "4px",
                     }}
@@ -314,7 +314,7 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
                 >
                   <p
                     style={{
-                      color: "#bbff00",
+                      color: "#1cf7d0",
                       fontSize: "16px",
                       fontWeight: 700,
                     }}
@@ -387,7 +387,7 @@ export default function TrainEnd({ nextDayName, todayName, onClose }) {
           style={{
             width: "100%",
             padding: "16px",
-            background: "#bbff00",
+            background: "#1cf7d0",
             color: "#121414",
             border: "none",
             borderRadius: "16px",

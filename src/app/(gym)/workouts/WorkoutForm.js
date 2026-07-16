@@ -139,6 +139,7 @@ export default function WorkoutForm({
           name: e.name,
           sets: e.sets,
           reps: e.reps,
+          videoUrl: e.videoUrl || "",
         })),
       }));
       setDays(restoredDays);
@@ -152,7 +153,13 @@ export default function WorkoutForm({
           id: crypto.randomUUID(),
           dayName: " صدر وباي",
           exercises: [
-            { id: crypto.randomUUID(), name: "", sets: "", reps: "" },
+            {
+              id: crypto.randomUUID(),
+              name: "",
+              sets: "",
+              reps: "",
+              videoUrl: "",
+            },
           ],
         },
       ]);
@@ -166,7 +173,15 @@ export default function WorkoutForm({
       {
         id: newDayId,
         dayName: "",
-        exercises: [{ id: crypto.randomUUID(), name: "", sets: "", reps: "" }],
+        exercises: [
+          {
+            id: crypto.randomUUID(),
+            name: "",
+            sets: "",
+            reps: "",
+            videoUrl: "",
+          },
+        ],
       },
     ]);
 
@@ -214,7 +229,13 @@ export default function WorkoutForm({
               ...d,
               exercises: [
                 ...d.exercises,
-                { id: crypto.randomUUID(), name: "", sets: "", reps: "" },
+                {
+                  id: crypto.randomUUID(),
+                  name: "",
+                  sets: "",
+                  reps: "",
+                  videoUrl: "",
+                },
               ],
             }
           : d
@@ -274,6 +295,7 @@ export default function WorkoutForm({
                 name: e.name.trim(),
                 sets: e.sets,
                 reps: e.reps,
+                videoUrl: e.videoUrl?.trim() || "",
               }))
               .filter((e) => e.name),
           }))
@@ -547,8 +569,8 @@ export default function WorkoutForm({
 
                       {/* Exercises Table/Grid */}
                       <div className="flex flex-col gap-3 mt-4">
-                        <div className="hidden md:grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-center text-[12px] font-bold text-[var(--text-secondary)] px-1">
-                          <span>اسم التمرين</span>
+                        <div className="hidden md:grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-start text-[12px] font-bold text-[var(--text-secondary)] px-1">
+                          <span>اسم التمرين / الرابط</span>
                           <span>الجولات</span>
                           <span>التكرار / الوزن</span>
                           <span></span>
@@ -557,19 +579,41 @@ export default function WorkoutForm({
                         {day.exercises.map((exercise) => (
                           <div key={exercise.id} className="w-full">
                             {/* Desktop Grid Layout */}
-                            <div className="hidden md:grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-center">
-                              <Input
-                                placeholder="اسم التمرين (مثال: بنش بريس مستوي)"
-                                value={exercise.name}
-                                onChange={(e) =>
-                                  updateExercise(
-                                    day.id,
-                                    exercise.id,
-                                    "name",
-                                    e.target.value
-                                  )
-                                }
-                              />
+                            <div className="hidden md:grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-start">
+                              <div className="flex flex-col gap-2">
+                                <Input
+                                  placeholder="اسم التمرين (مثال: بنش بريس مستوي)"
+                                  value={exercise.name}
+                                  onChange={(e) =>
+                                    updateExercise(
+                                      day.id,
+                                      exercise.id,
+                                      "name",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                                <Input
+                                  size="medium"
+                                  placeholder="🔗 أضف رابط فيديو توضيحي (اختياري)"
+                                  value={exercise.videoUrl || ""}
+                                  onChange={(e) =>
+                                    updateExercise(
+                                      day.id,
+                                      exercise.id,
+                                      "videoUrl",
+                                      e.target.value
+                                    )
+                                  }
+                                  style={{
+                                    fontSize: "11.5px",
+                                    background: "rgba(255, 255, 255, 0.02)",
+                                    borderColor: "rgba(255, 255, 255, 0.08)",
+                                    borderRadius: "8px",
+                                    color: "var(--text-secondary)",
+                                  }}
+                                />
+                              </div>
                               <Input
                                 placeholder="مثال: 4"
                                 value={exercise.sets}
@@ -615,6 +659,7 @@ export default function WorkoutForm({
                                   display: "flex",
                                   alignItems: "center",
                                   justifyContent: "center",
+                                  height: "38px",
                                 }}
                               >
                                 <TrashIcon />
@@ -673,6 +718,30 @@ export default function WorkoutForm({
                                     <TrashIcon />
                                   </button>
                                 )}
+                              </div>
+
+                              {/* Video URL Input under name */}
+                              <div className="flex flex-col gap-1.5">
+                                <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">
+                                  رابط فيديو التوضيحي
+                                </span>
+                                <Input
+                                  placeholder="🔗 مثال: https://youtube.com/watch?v=..."
+                                  value={exercise.videoUrl || ""}
+                                  onChange={(e) =>
+                                    updateExercise(
+                                      day.id,
+                                      exercise.id,
+                                      "videoUrl",
+                                      e.target.value
+                                    )
+                                  }
+                                  style={{
+                                    background: "rgba(255, 255, 255, 0.02)",
+                                    borderColor: "rgba(255, 255, 255, 0.08)",
+                                    borderRadius: "8px",
+                                  }}
+                                />
                               </div>
 
                               {/* Sets & Reps */}

@@ -27,21 +27,19 @@ const Musclus = () => (
 export const AlarmClockICon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1em"
-    height="1em"
-    viewBox="0 0 21 21"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 24 24"
   >
-    <path d="M0 0h21v21H0z" fill="none" />
-    <g
-      fill="none"
-      fillRule="evenodd"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M11.5 4.565h-2a6 6 0 0 0-6 6V12.5a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-1.935a6 6 0 0 0-6-6m3.032-1.068c.884-.639 2.089-.71 2.968.003c.906.734 1.258 1.96.822 2.969M6.532 3.544C5.642 2.862 4.4 2.77 3.5 3.5c-.906.734-1.258 1.96-.822 2.97" />
-      <path d="M10.5 7.5v4H14M5 17l-2 2m13-2l2 2" />
-    </g>
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M10.774 22.098a6.4 6.4 0 0 1 3.085-2.586c.88-.423 1.8-.758 2.746-.999c1.1-.363 2.247-.565 3.405-.599c.44-.07.4-.649-.12-.689a9.9 9.9 0 0 0-3.455.16q-.984.19-1.917.56a10 10 0 0 0-1.797.928a6.63 6.63 0 0 0-2.776 3.105c-.14.52.619.48.829.12"
+    />
+    <path
+      fill="currentColor"
+      d="M18.462 14.25a20.6 20.6 0 0 0-6.39-1.438v-.05a46 46 0 0 0 2.366-5.992a6.93 6.93 0 0 0-.06-4.892c-.459-.94-.2-.94-.649-1.349A2.36 2.36 0 0 0 12.022.01a8.5 8.5 0 0 0-2.097.44A18 18 0 0 0 6.19 2.337a25 25 0 0 0-3.335 2.426a.35.35 0 0 0 0 .48a.34.34 0 0 0 .48 0A25 25 0 0 1 6.63 3.076a16.7 16.7 0 0 1 3.574-1.618a7.6 7.6 0 0 1 1.878-.33c.313-.027.626.062.878.25c.06 0 0 .13 0 .2q-.06.191-.17.36a5 5 0 0 1-.519.639a15.3 15.3 0 0 1-3.335 1.917C6.45 5.692 3.594 6.89 3.464 6.92a6 6 0 0 1-.609.1h-.35c-.08 0 0-.23.08-.48a.3.3 0 0 0-.264-.426a.3.3 0 0 0-.285.177a1.79 1.79 0 0 0 0 1.658a7.7 7.7 0 0 0 3.086 3.355a18.9 18.9 0 0 0 5.702 2.277a24.2 24.2 0 0 0-2.487 6.4c-.31 1.548-.17 2.886.51 3.535a2.38 2.38 0 0 0 1.777.46a18.4 18.4 0 0 0 5.612-1.748a23 23 0 0 0 4.992-2.996c.72-.649.999-1.278.93-1.677c-.22-1.218-1.619-2.437-3.696-3.305m-12.92-3.585a7.14 7.14 0 0 1-2.907-2.996q.46.053.919 0a62 62 0 0 0 6.77-2.666A11 11 0 0 0 13.1 3.345c.294-.297.546-.633.75-.998c.364.995.423 2.076.169 3.105a32.7 32.7 0 0 1-2.676 6.85c-.07.16-.13.3-.17.42a18.2 18.2 0 0 1-5.632-2.057m14.738 7.848a25.6 25.6 0 0 1-5.812 3.216a16.2 16.2 0 0 1-3.664 1.088a1.74 1.74 0 0 1-1.189-.11c-.32-.18-.35-.669-.37-1.168a9.2 9.2 0 0 1 .33-2.356a25 25 0 0 1 1.997-5.203l.15-.27c2.165.155 4.29.66 6.291 1.498a5.63 5.63 0 0 1 2.886 2.157c.11.09.19.49-.62 1.148"
+    />
   </svg>
 );
 
@@ -185,6 +183,24 @@ const DoneIcon = () => (
     </g>
   </svg>
 );
+const PlayIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-width="1.5"
+      d="M3 12v6.967c0 2.31 2.534 3.769 4.597 2.648l3.203-1.742M3 8V5.033c0-2.31 2.534-3.769 4.597-2.648l12.812 6.968a2.998 2.998 0 0 1 0 5.294l-6.406 3.484"
+    />
+  </svg>
+);
+
 const TrainCard = ({
   name,
   sets,
@@ -195,6 +211,7 @@ const TrainCard = ({
   onToggle,
   cardNumber,
   elRef,
+  videoUrl,
 }) => {
   const [completing, setCompleting] = React.useState(false);
 
@@ -218,7 +235,7 @@ const TrainCard = ({
       style={{
         opacity: done ? 0.55 : 1,
         transition: "opacity 0.35s ease",
-        border: `1px solid ${done ? "#bbff0044" : "#323535"}`,
+        border: `1px solid ${done ? "#1cf7d044" : "#323535"}`,
         height: "224px",
         animation: completing ? "cardFlash 0.48s ease forwards" : "none",
       }}
@@ -229,9 +246,9 @@ const TrainCard = ({
           <span
             className="text-xs font-bold px-2 py-[2px] rounded-full"
             style={{
-              background: done ? "#bbff0022" : "#bbff0015",
-              color: done ? "#bbff00" : "#bbff0088",
-              border: "1px solid #bbff0030",
+              background: done ? "#1cf7d022" : "#1cf7d015",
+              color: done ? "#1cf7d0" : "#1cf7d088",
+              border: "1px solid #1cf7d030",
               letterSpacing: "0.05em",
             }}
           >
@@ -239,10 +256,10 @@ const TrainCard = ({
           </span>
           <h1 className="text-xl font-semibold text-[#fff]">{name}</h1>
           <div className="text-sm flex gap-3">
-            <p className="text-[#bbff00] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
+            <p className="text-[#1cf7d0] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
               سيتات : {sets}
             </p>
-            <p className="text-[#bbff00] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
+            <p className="text-[#1cf7d0] p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]">
               تكرار : {reps}
             </p>
           </div>
@@ -253,8 +270,8 @@ const TrainCard = ({
           onClick={handleCheck}
           className="cursor-pointer border-2 rounded-xl w-[50px] h-[50px] flex items-center justify-center transition-all duration-300"
           style={{
-            background: done || completing ? "#bbff00" : "#161717",
-            borderColor: done || completing ? "#bbff00" : "#323535",
+            background: done || completing ? "#1cf7d0" : "#161717",
+            borderColor: done || completing ? "#1cf7d0" : "#323535",
             color: done || completing ? "#0b0b0b" : "#323535",
             animation: completing
               ? "checkPop 0.48s cubic-bezier(0.36,0.07,0.19,0.97) forwards"
@@ -265,12 +282,27 @@ const TrainCard = ({
         </div>
       </div>
 
-      <div
-        onClick={() => onRestClick && onRestClick(rest)}
-        className="flex w-full text-xl cursor-pointer active:opacity-70 bg-[#202222] text-[#bbff00] h-[50px] rounded-2xl items-center justify-center gap-1"
-      >
-        <AlarmClockICon />
-        راحة {rest} ثانية
+      <div className="flex w-full gap-2">
+        <div
+          onClick={() => onRestClick && onRestClick(rest)}
+          className="flex text-xl cursor-pointer font-bold active:scale-90 trasation-all duration-300 active:opacity-70 bg-[#202222] text-[#1cf7d0] h-[50px] rounded-2xl items-center justify-center gap-1 transition-all"
+          style={{ width: videoUrl ? "50%" : "100%" }}
+        >
+          <AlarmClockICon />
+          <span>راحة {rest} ثانية</span>
+        </div>
+        {videoUrl && (
+          <a
+            href={videoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex text-lg active:scale-90 trasation-all duration-300 active:opacity-70 bg-[#1cf7d0] border text-[#0e0f0f] h-[50px] rounded-2xl items-center justify-center gap-2 font-bold transition-all select-none"
+            style={{ width: "50%" }}
+          >
+            <PlayIcon />
+            <span>شاهد التمرين</span>
+          </a>
+        )}
       </div>
     </div>
   );
@@ -288,10 +320,10 @@ const slideUpStyle = `
     }
   }
   @keyframes cardFlash {
-    0%   { box-shadow: 0 0 0 0 #bbff0000; border-color: #323535; }
-    30%  { box-shadow: 0 0 0 12px #bbff0030; border-color: #bbff00; }
-    70%  { box-shadow: 0 0 0 6px #bbff0018; border-color: #bbff0088; }
-    100% { box-shadow: 0 0 0 0 #bbff0000; border-color: #bbff0044; }
+    0%   { box-shadow: 0 0 0 0 #1cf7d000; border-color: #323535; }
+    30%  { box-shadow: 0 0 0 12px #1cf7d030; border-color: #1cf7d0; }
+    70%  { box-shadow: 0 0 0 6px #1cf7d018; border-color: #1cf7d088; }
+    100% { box-shadow: 0 0 0 0 #1cf7d000; border-color: #1cf7d044; }
   }
   @keyframes checkPop {
     0%   { transform: scale(1); }
@@ -305,9 +337,9 @@ const slideUpStyle = `
     to   { opacity: 1; transform: translateY(0); }
   }
   @keyframes shopPulse {
-    0%   { box-shadow: 0 0 8px #bbff0020;  border-color: #bbff0030; }
-    50%  { box-shadow: 0 0 18px #bbff0055; border-color: #bbff0070; }
-    100% { box-shadow: 0 0 8px #bbff0020;  border-color: #bbff0030; }
+    0%   { box-shadow: 0 0 8px #1cf7d020;  border-color: #1cf7d030; }
+    50%  { box-shadow: 0 0 18px #1cf7d055; border-color: #1cf7d070; }
+    100% { box-shadow: 0 0 8px #1cf7d020;  border-color: #1cf7d030; }
   }
 `;
 
@@ -432,7 +464,7 @@ export default function ClientWorkoutView({ plan }) {
         {!isAllDone && <FlotingTimerModalButton ref={timerRef} />}
         <div className=" w-full bg-[#161717]  ">
           <div className="flex justify-between items-center max-w-[500px] mx-auto px-4 py-4">
-            <h1 className="text-2xl font-semibold text-[#bbff00]">
+            <h1 className="text-2xl font-semibold text-[#1cf7d0]">
               {plan.gym.name}
             </h1>
             <div className="flex w-10 h-10 rounded-full overflow-hidden">
@@ -447,7 +479,7 @@ export default function ClientWorkoutView({ plan }) {
               {/* <!-- From Uiverse.io by Masoodaykhan -->  */}
 
               <div className="flex mb-5 justify-between items-center w-full">
-                <h4 className="text-xl flex font-semibold text-[#bbff00] ">
+                <h4 className="text-xl flex font-semibold text-[#1cf7d0] ">
                   المنهاج التدريبي
                 </h4>
                 <a
@@ -456,7 +488,7 @@ export default function ClientWorkoutView({ plan }) {
                   rel="noopener noreferrer"
                   draggable={false}
                   style={{ WebkitTouchCallout: "none" }}
-                  className="select-none font-sans transition duration-300 hover:duration-300 active:text-[var(--accent-text-solid)] active:scale-90 active:bg-gradient-to-r active:from-[#bbff00] active:to-[#bbff00] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold isolation-auto before:absolute before:w-full before:transition-all before:duration-700 before:hover:w-full before:-left-full before:hover:left-0 before:rounded-full before:bg-emerald-500 hover:text-gray-50 before:-z-10 before:aspect-square before:hover:scale-150 before:hover:duration-700 relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group"
+                  className="select-none font-sans transition duration-300 hover:duration-300 active:text-[var(--accent-text-solid)] active:scale-90 active:bg-gradient-to-r active:from-[#1cf7d0] active:to-[#1cf7d0] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold isolation-auto before:absolute before:w-full before:transition-all before:duration-700 before:hover:w-full before:-left-full before:hover:left-0 before:rounded-full before:bg-emerald-500 hover:text-gray-50 before:-z-10 before:aspect-square before:hover:scale-150 before:hover:duration-700 relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -486,8 +518,8 @@ export default function ClientWorkoutView({ plan }) {
                 </h4>
                 <p className="text-white">{plan.createdAt.slice(0, 10)}</p>
               </div>
-              <div className=" w-full h-[100px] gap-4 border border-[#bbff0066] bg-[#bbff0008] rounded-xl flex  items-center  px-4">
-                <div className="w-[10%] text-[#bbff00]">
+              <div className=" w-full h-[100px] gap-4 border border-[#1cf7d066] bg-[#1cf7d008] rounded-xl flex  items-center  px-4">
+                <div className="w-[10%] text-[#1cf7d0]">
                   <Musclus />
                 </div>
                 <div className="w-full h-full text-start py-4">
@@ -514,8 +546,8 @@ export default function ClientWorkoutView({ plan }) {
                   }}
                   className="flex shrink-0 min-w-max h-12 px-4 border rounded-2xl items-center justify-center transition-all duration-200"
                   style={{
-                    background: active ? "#bbff00" : "#161717",
-                    borderColor: active ? "#bbff00" : "#323535",
+                    background: active ? "#1cf7d0" : "#161717",
+                    borderColor: active ? "#1cf7d0" : "#323535",
                     color: active ? "#0b0b0b" : "#ffffff",
                   }}
                 >
@@ -550,6 +582,7 @@ export default function ClientWorkoutView({ plan }) {
                     done={doneSet.has(item._key)}
                     onToggle={() => handleToggleDone(item._key)}
                     cardNumber={item._origIdx + 1}
+                    videoUrl={item.videoUrl}
                   />
                 </div>
               ))
@@ -592,7 +625,7 @@ export default function ClientWorkoutView({ plan }) {
               background: "#1a1c1c",
               border: "1px solid #2d3030",
               borderRadius: "24px",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px #bbff0020",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px #1cf7d020",
               animation:
                 "slideUpBar 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both",
               backdropFilter: "blur(12px)",
@@ -631,8 +664,8 @@ export default function ClientWorkoutView({ plan }) {
                 transition: "border-color 0.2s, color 0.2s",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "#bbff0055";
-                e.currentTarget.style.color = "#bbff00";
+                e.currentTarget.style.borderColor = "#1cf7d055";
+                e.currentTarget.style.color = "#1cf7d0";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "#2d3030";
