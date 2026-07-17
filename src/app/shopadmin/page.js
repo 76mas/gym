@@ -764,7 +764,7 @@ export default function DashboardPage() {
                         type="primary"
                         ghost
                         size="small"
-                        icon={<EyeOutlined />}
+                        icon={<EyeIcon />}
                         onClick={() =>
                           router.push(`/shopadmin/ordders/${order.id}`)
                         }

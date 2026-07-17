@@ -8,6 +8,20 @@ import { gymMenuItems, shopMenuItems } from "./Sidebar";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
+const GymIcon = ({ sidebarCollapsed }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={sidebarCollapsed ? "1.1em" : "1.5em"}
+    height={sidebarCollapsed ? "1.1em" : "1.5em"}
+    viewBox="0 0 50 50"
+  >
+    <path d="M0 0h50v50H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M17.96 44.87c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L1.68 34.64c-.37-.4-.35-1.04.05-1.42l2.17-2.03a.996.996 0 0 1 1.41.05zM34.1 19.22c.37.4.35 1.04-.05 1.42L20.38 33.41c-.4.38-1.04.35-1.41-.05l-3.26-3.52c-.37-.4-.35-1.04.05-1.42l13.67-12.77c.4-.37 1.04-.35 1.41.05l3.27 3.52zm-11.49 21.3c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L6.34 30.29c-.37-.4-.35-1.04.05-1.42l2.17-2.03c.4-.37 1.04-.35 1.41.05l12.65 13.63zm21.06-20.81c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L27.4 9.48c-.37-.4-.35-1.04.05-1.42l2.18-2.03c.4-.37 1.04-.35 1.41.05l12.64 13.63zm4.64-4.34c.37.4.35 1.04-.05 1.42l-2.17 2.03c-.4.38-1.04.35-1.41-.05L32.04 5.14c-.37-.4-.35-1.04.05-1.42l2.17-2.03a.997.997 0 0 1 1.41.05l12.64 13.64z"
+    />
+  </svg>
+);
 // === Icons ===
 const ToggleIcon = ({ collapsed }) => (
   <svg
@@ -385,6 +399,20 @@ export default function Header({ mobileOnly, desktopOnly }) {
             >
               <ColorIcon />
             </button>
+            {/* <Tooltip title={isShopAdmin ? "الصالة" : "المتجر"} placement="bottom"> */}
+            <Link
+              // target="_blanck"
+              href={isShopAdmin ? "/" : "/shopadmin"}
+              style={{
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-color)",
+                color: "var(--text-muted)",
+              }}
+              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+            >
+              {isShopAdmin ? <GymIcon /> : <ShopIcon />}
+            </Link>
+            {/* </Tooltip> */}
             <button
               onClick={toggleTheme}
               style={{
