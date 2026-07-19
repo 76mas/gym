@@ -15,6 +15,7 @@ import {
   Select,
   message,
   Input,
+  Pagination,
 } from "antd";
 import {
   CheckCircleOutlined,
@@ -87,6 +88,9 @@ const OrdersPage = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalOrders, setTotalOrders] = useState(0);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -95,18 +99,17 @@ const OrdersPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const fetchOrders = useCallback(async (search, status, isInitial = false) => {
+  const fetchOrders = useCallback(async (search, status, page = 1, limit = 10, isInitial = false) => {
     if (isInitial) {
       setInitialLoading(true);
     } else {
       setLoading(true);
     }
-    const res = await getOrders(search, status);
+    const res = await getOrders(search, status, page, limit);
     if (res.success) {
-      const sorted = res.data
-        .map((o) => ({ ...o, key: o.id }))
-        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      setData(sorted);
+      const formatted = res.data.map((o) => ({ ...o, key: o.id }));
+      setData(formatted);
+      setTotalOrders(res.totalCount || 0);
     } else {
       message.error(res.message || "حدث خطأ أثناء جلب الطلبات");
     }
@@ -115,7 +118,7 @@ const OrdersPage = () => {
   }, []);
 
   useEffect(() => {
-    fetchOrders("", "ALL", true);
+    fetchOrders("", "ALL", 1, 10, true);
   }, [fetchOrders]);
 
   const handleStatusChange = async (id, status) => {
@@ -280,7 +283,7 @@ const OrdersPage = () => {
         </div>
         <Button
           icon={<ReloadOutlined />}
-          onClick={() => fetchOrders(searchText, statusFilter)}
+          onClick={() => fetchOrders(searchText, statusFilter, currentPage, pageSize)}
           loading={loading}
           style={{ borderRadius: 10, height: 40 }}
         >
@@ -304,10 +307,14 @@ const OrdersPage = () => {
             const val = e.target.value;
             setSearchText(val);
             if (!val) {
-              fetchOrders("", statusFilter);
+              setCurrentPage(1);
+              fetchOrders("", statusFilter, 1, pageSize);
             }
           }}
-          onPressEnter={() => fetchOrders(searchText, statusFilter)}
+          onPressEnter={() => {
+            setCurrentPage(1);
+            fetchOrders(searchText, statusFilter, 1, pageSize);
+          }}
           allowClear
           prefix={
             <SearchOutlined
@@ -328,7 +335,8 @@ const OrdersPage = () => {
           value={statusFilter}
           onChange={(val) => {
             setStatusFilter(val);
-            fetchOrders(searchText, val);
+            setCurrentPage(1);
+            fetchOrders(searchText, val, 1, pageSize);
           }}
           style={{ width: isMobile ? "100%" : 180 }}
           className="status-filter-select"
@@ -487,6 +495,25 @@ const OrdersPage = () => {
                 </Card>
               </Col>
             )}
+            {data.length > 0 && (
+              <div style={{ display: "flex", justifyContent: "center", marginTop: 24, width: "100%" }}>
+                <Pagination
+                  current={currentPage}
+                  pageSize={pageSize}
+                  total={totalOrders}
+                  simple={isMobile}
+                  onChange={(page, size) => {
+                    setCurrentPage(page);
+                    setPageSize(size);
+                    fetchOrders(searchText, statusFilter, page, size);
+                  }}
+                  locale={{
+                    prev_page: "الصفحة السابقة",
+                    next_page: "الصفحة التالية",
+                  }}
+                />
+              </div>
+            )}
           </Row>
         ) : (
           <Card
@@ -500,7 +527,30 @@ const OrdersPage = () => {
               loading={loading}
               columns={columns}
               dataSource={data}
-              pagination={{ pageSize: 10 }}
+              pagination={{
+                current: currentPage,
+                pageSize: pageSize,
+                total: totalOrders,
+                showSizeChanger: true,
+                pageSizeOptions: ["5", "10", "20", "50"],
+                onChange: (page, size) => {
+                  setCurrentPage(page);
+                  setPageSize(size);
+                  fetchOrders(searchText, statusFilter, page, size);
+                },
+                locale: {
+                  items_per_page: "/ الصفحة",
+                  jump_to: "الذهاب إلى",
+                  jump_to_confirm: "تأكيد",
+                  page: "",
+                  prev_page: "الصفحة السابقة",
+                  next_page: "الصفحة التالية",
+                  prev_5: "5 صفحات سابقة",
+                  next_5: "5 صفحات تالية",
+                  prev_3: "3 صفحات سابقة",
+                  next_3: "3 صفحات تالية",
+                }
+              }}
               locale={{
                 emptyText: () => (
                   <div

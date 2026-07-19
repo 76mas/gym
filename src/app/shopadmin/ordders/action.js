@@ -26,7 +26,7 @@ function serializeOrder(order) {
 // ─────────────────────────────────────────────
 //  GET — جلب جميع الطلبات مع العناصر للجم الحالي
 // ─────────────────────────────────────────────
-export async function getOrders(search, status) {
+export async function getOrders(search, status, page = 1, limit = 10) {
   try {
     const admin = await verifyAuth();
     const gymId = admin.id;
@@ -52,26 +52,39 @@ export async function getOrders(search, status) {
       }
     }
 
-    const orders = await prisma.order.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      include: {
-        items: {
-          include: {
-            product: {
-              select: {
-                id: true,
-                name: true,
-                flavors: true,
-                sizes: true,
-                productImages: { select: { image: true }, take: 1 },
+    const skip = (Number(page) - 1) * Number(limit);
+    const take = Number(limit);
+
+    const [orders, totalCount] = await Promise.all([
+      prisma.order.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take,
+        include: {
+          items: {
+            include: {
+              product: {
+                select: {
+                  id: true,
+                  name: true,
+                  flavors: true,
+                  sizes: true,
+                  productImages: { select: { image: true }, take: 1 },
+                },
               },
             },
           },
         },
-      },
-    });
-    return { success: true, data: orders.map(serializeOrder) };
+      }),
+      prisma.order.count({ where }),
+    ]);
+
+    return {
+      success: true,
+      data: orders.map(serializeOrder),
+      totalCount,
+    };
   } catch (error) {
     if (error.digest?.startsWith("NEXT_REDIRECT")) {
       throw error;
