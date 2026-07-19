@@ -67,6 +67,7 @@ export async function getDashboardStats() {
           status: true,
           totalPrice: true,
           createdAt: true,
+          isRead: true,
         },
       }),
       prisma.gym.findUnique({

@@ -287,15 +287,47 @@ export default function DashboardPage() {
   const columns = [
     {
       title: "رقم الطلب",
+      width: 80,
       dataIndex: "id",
       key: "id",
-      render: (id) => <Text strong>#{id}</Text>,
+      render: (id, record) => (
+        <>
+          <Text strong>#{id}</Text>
+
+          {!record.isRead && (
+            <span
+              style={{
+                position: "absolute",
+                top: "9px",
+                right: "-6px",
+                background: "linear-gradient(135deg, #ff1a1a, #ff5e3a)",
+                color: "#fff",
+                fontSize: "9px",
+                fontWeight: "bold",
+                padding: "2px 6px",
+                borderRadius: "4px",
+                transform: "rotate(45deg)",
+                animation: "pulseGlow 1.8s infinite ease-in-out",
+                zIndex: 10,
+                boxShadow: "0 2px 6px rgba(255, 26, 26, 0.4)",
+                border: "1px solid rgba(255, 255, 255, 0.3)",
+              }}
+            >
+              جديد
+            </span>
+          )}
+        </>
+      ),
     },
     {
       title: "الزبون",
       dataIndex: "name",
       key: "name",
-      render: (name) => <Text>{name}</Text>,
+      render: (name, record) => (
+        <Space style={{ position: "relative" }}>
+          <Text>{name}</Text>
+        </Space>
+      ),
     },
     {
       title: "التاريخ",
@@ -713,8 +745,32 @@ export default function DashboardPage() {
                       display: "flex",
                       flexDirection: "column",
                       gap: 12,
+                      position: "relative",
                     }}
                   >
+                    {!order.isRead && (
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: "12px",
+                          left: "12px",
+                          background:
+                            "linear-gradient(135deg, #ff1a1a, #ff5e3a)",
+                          color: "#fff",
+                          fontSize: "9px",
+                          fontWeight: "bold",
+                          padding: "2px 6px",
+                          borderRadius: "4px",
+                          transform: "rotate(45deg)",
+                          animation: "pulseGlow 1.8s infinite ease-in-out",
+                          zIndex: 10,
+                          boxShadow: "0 2px 6px rgba(255, 26, 26, 0.4)",
+                          border: "1px solid rgba(255, 255, 255, 0.3)",
+                        }}
+                      >
+                        جديد
+                      </span>
+                    )}
                     <div
                       style={{
                         display: "flex",
@@ -798,6 +854,26 @@ export default function DashboardPage() {
           </Card>
         </Col>
       </Row>
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+        @keyframes pulseGlow {
+          0% {
+            transform: rotate(45deg) scale(0.92);
+            box-shadow: 0 0 0 0 rgba(255, 26, 26, 0.7);
+          }
+          70% {
+            transform: rotate(45deg) scale(1.08);
+            box-shadow: 0 0 0 8px rgba(255, 26, 26, 0);
+          }
+          100% {
+            transform: rotate(45deg) scale(0.92);
+            box-shadow: 0 0 0 0 rgba(255, 26, 26, 0);
+          }
+        }
+      `,
+        }}
+      />
     </div>
   );
 }

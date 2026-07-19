@@ -220,6 +220,8 @@ model Order {
   userId      String?     
   user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  isRead      Boolean     @default(false)
+  
   name        String      // اسم المستلم الحالي للطلب
   phoneNumber String      // رقم هاتف المستلم الحالي
   address     String      // عنوان التوصيل الحالي

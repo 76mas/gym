@@ -38,6 +38,7 @@ import {
   addOrderItem,
   removeOrderItem,
   updateOrderItems,
+  markOrderAsRead,
 } from "../action";
 import { getProducts } from "@/app/shopadmin/products/action";
 import ShopOrderDetailsLoading from "@/components/loadingpages/shoporderdetails";
@@ -176,6 +177,13 @@ const OrderDetailsPage = () => {
         phoneNumber: res.data.phoneNumber,
         address: res.data.address,
       });
+      if (!res.data.isRead) {
+        markOrderAsRead(orderId).then((readRes) => {
+          if (readRes.success) {
+            setOrder((prev) => prev ? { ...prev, isRead: true } : null);
+          }
+        });
+      }
     } else {
       message.error(res.message);
     }

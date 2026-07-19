@@ -142,9 +142,31 @@ const OrdersPage = () => {
       dataIndex: "name",
       key: "name",
       render: (name, record) => (
-        <Space>
+        <Space style={{ position: "relative" }}>
           {/* <Avatar icon={<UserOutlined />} style={{ backgroundColor: '#f0f2f5', color: '#595959' }} /> */}
           <Text strong>#{record.id}</Text>
+          {!record.isRead && (
+            <span
+              style={{
+                position: "absolute",
+                top: "-6px",
+                right: "-6px",
+                background: "linear-gradient(135deg, #ff1a1a, #ff5e3a)",
+                color: "#fff",
+                fontSize: "9px",
+                fontWeight: "bold",
+                padding: "2px 6px",
+                borderRadius: "4px",
+                transform: "rotate(45deg)",
+                animation: "pulseGlow 1.8s infinite ease-in-out",
+                zIndex: 10,
+                boxShadow: "0 2px 6px rgba(255, 26, 26, 0.4)",
+                border: "1px solid rgba(255, 255, 255, 0.3)",
+              }}
+            >
+              جديد
+            </span>
+          )}
           <div>
             <img
               src="https://i.pinimg.com/736x/48/f4/c8/48f4c8f6cb4b46fe0bd687b1c3f019e9.jpg"
@@ -330,9 +352,32 @@ const OrdersPage = () => {
                   style={{
                     borderRadius: 16,
                     boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+                    position: "relative",
                   }}
                   bodyStyle={{ padding: "16px" }}
                 >
+                  {!r.isRead && (
+                    <span
+                      style={{
+                        position: "absolute",
+                        top: "12px",
+                        left: "12px",
+                        background: "linear-gradient(135deg, #ff1a1a, #ff5e3a)",
+                        color: "#fff",
+                        fontSize: "9px",
+                        fontWeight: "bold",
+                        padding: "2px 6px",
+                        borderRadius: "4px",
+                        transform: "rotate(45deg)",
+                        animation: "pulseGlow 1.8s infinite ease-in-out",
+                        zIndex: 10,
+                        boxShadow: "0 2px 6px rgba(255, 26, 26, 0.4)",
+                        border: "1px solid rgba(255, 255, 255, 0.3)",
+                      }}
+                    >
+                      جديد
+                    </span>
+                  )}
                   <div
                     style={{
                       display: "flex",
@@ -522,7 +567,7 @@ const OrdersPage = () => {
         )}
       </div>
 
-      <style jsx global>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .ant-table-thead > tr > th {
           background: var(--bg-elevated) !important;
           color: var(--text-primary) !important;
@@ -530,7 +575,21 @@ const OrdersPage = () => {
           font-size: 12px !important;
           font-weight: 700 !important;
         }
-      `}</style>
+        @keyframes pulseGlow {
+          0% {
+            transform: rotate(45deg) scale(0.92);
+            box-shadow: 0 0 0 0 rgba(255, 26, 26, 0.7);
+          }
+          70% {
+            transform: rotate(45deg) scale(1.08);
+            box-shadow: 0 0 0 8px rgba(255, 26, 26, 0);
+          }
+          100% {
+            transform: rotate(45deg) scale(0.92);
+            box-shadow: 0 0 0 0 rgba(255, 26, 26, 0);
+          }
+        }
+      ` }} />
     </div>
   );
 };

@@ -432,3 +432,41 @@ export async function updateOrderItems(orderId, itemsToUpdate) {
   }
 }
 
+// ─────────────────────────────────────────────
+//  MARK AS READ — تحديث حالة قراءة الطلب
+// ─────────────────────────────────────────────
+export async function markOrderAsRead(id) {
+  if (!id) return { success: false, message: 'المعرف مطلوب' };
+
+  try {
+    const admin = await verifyAuth();
+    const gymId = admin.id;
+
+    const existing = await prisma.order.findFirst({
+      where: { id: Number(id), gymId },
+    });
+    if (!existing) {
+      return { success: false, message: 'الطلب غير موجود أو غير مصرح لك بتعديله' };
+    }
+
+    if (existing.isRead) {
+      return { success: true, message: 'الطلب مقروء بالفعل' };
+    }
+
+    const updated = await prisma.order.update({
+      where: { id: Number(id) },
+      data: { isRead: true },
+    });
+
+    revalidatePath('/shopadmin/ordders');
+    revalidatePath(`/shopadmin/ordders/${id}`);
+    return { success: true, data: updated, message: 'تم تحديث حالة القراءة بنجاح' };
+  } catch (error) {
+    if (error.digest?.startsWith("NEXT_REDIRECT")) {
+      throw error;
+    }
+    console.error('[markOrderAsRead]', error);
+    return { success: false, message: 'حدث خطأ أثناء تحديث حالة القراءة' };
+  }
+}
+
