@@ -64,30 +64,28 @@ export const themesData = {
     },
     lightVars: {
       ...defaultLightVars,
-      // === ألوان الهوية البصرية للثيم الملكي المضيء ===
-      "--accent-violet": "#4f46e5", // اللون الرئيسي للهوية (الأزرار الأساسية، الروابط النشطة، إلخ)
-      "--accent-violet-light": "#6366f1", // لون التحويم (Hover) والدرجة المضيئة المكملة للتدرجات
-      "--border-bright": "rgba(99, 102, 241, 0.25)", // حدود المدخلات النشطة والعناصر المحددة
-      "--avatar-bg": "rgba(99, 102, 241, 0.08)", // خلفية الأيقونات الرمزية وعنصر القائمة الجانبية النشط
-      "--avatar-border": "rgba(99, 102, 241, 0.15)", // حدود الأيقونات الرمزية والـ Active Item border
-      "--avatar-text": "#4f46e5", // نصوص الأيقونات الرمزية
-      "--hero-text-secondary": "#4f46e5", // نصوص المسميات داخل البطاقة الترحيبية
+      "--accent-violet": "#4f46e5",
+      "--accent-violet-light": "#6366f1",
+      "--border-bright": "rgba(99, 102, 241, 0.25)",
+      "--avatar-bg": "rgba(99, 102, 241, 0.08)",
+      "--avatar-border": "rgba(99, 102, 241, 0.15)",
+      "--avatar-text": "#4f46e5",
+      "--hero-text-secondary": "#4f46e5",
     },
     darkVars: {
       ...defaultDarkVars,
-      // === ألوان الهوية البصرية للثيم الملكي المظلم ===
-      "--bg-primary": "#09090b", // خلفية الصفحة العامة المظلمة (قريب جداً من السواد مع تلميح بنفسجي باهت)
-      "--accent-violet": "#5f55fa", // اللون الفوسفوري المميز بالأزرار النشطة والـ Focus بالوضع المظلم
-      "--accent-violet-light": "#818cf8", // لون التحويم للمدخلات والأيقونات بالوضع المظلم
-      "--border-bright": "rgba(99, 102, 241, 0.35)", // الحدود المضيئة للمدخلات المحددة بالوضع المظلم
-      "--avatar-bg": "rgba(99, 102, 241, 0.15)", // خلفية العنصر المختار بالقائمة الجانبية (Sidebar Active Item)
-      "--avatar-border": "rgba(99, 102, 241, 0.25)", // حدود العنصر المختار بالقائمة الجانبية
-      "--avatar-text": "#a5b4fc", // نصوص العنصر المختار وعنصر الـ Avatar بالوضع المظلم
+      "--bg-primary": "#09090b",
+      "--accent-violet": "#5f55fa",
+      "--accent-violet-light": "#818cf8",
+      "--border-bright": "rgba(99, 102, 241, 0.35)",
+      "--avatar-bg": "rgba(99, 102, 241, 0.15)",
+      "--avatar-border": "rgba(99, 102, 241, 0.25)",
+      "--avatar-text": "#a5b4fc",
       "--hero-bg": "#060809",
-      "--hero-border": "rgba(99, 102, 241, 0.2)", // حدود البطاقة الترحيبية
-      "--hero-text-secondary": "#818cf8", // نصوص البطاقة الترحيبية بالوضع المظلم
+      "--hero-border": "rgba(99, 102, 241, 0.2)",
+      "--hero-text-secondary": "#818cf8",
       "--hero-orb-1":
-        "radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%)", // الإضاءة التفاعلية الدائرية بالوضع المظلم
+        "radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%)",
     },
   },
 
@@ -97,25 +95,25 @@ export const themesData = {
     color: "#bbff00",
     primary: { light: "#bbff00", dark: "#bbff00" },
     waveColors: {
-      light: { primary: "#bbff00", secondary: "#7a9300" }, // ألوان داكنة للفسفوري لتظهر بوضوح تام على الخلفية البيضاء
+      light: { primary: "#bbff00", secondary: "#7a9300" },
       dark: { primary: "#bbff00", secondary: "#d4ff4d" },
     },
     lightVars: {
       ...defaultLightVars,
       "--accent-violet": "#bbff00",
-      "--accent-violet-light": "#9ecb00", // درجة أغمق قليلاً ومناسبة للقراءة في الوضع الفاتح
+      "--accent-violet-light": "#9ecb00",
       "--border-bright": "rgba(187, 255, 0, 0.3)",
       "--avatar-bg": "rgba(187, 255, 0, 0.12)",
       "--avatar-border": "rgba(187, 255, 0, 0.25)",
-      "--avatar-text": "#5c7e00", // لون نص داكن وواضح ومريح للعين على الخلفيات الفاتحة
+      "--avatar-text": "#5c7e00",
       "--hero-text-secondary": "#bbff00",
-      "--accent-text-solid": "#070900", // نص أسود للأزرار الصلبة لأن الخلفية فسفورية ساطعة
+      "--accent-text-solid": "#070900",
     },
     darkVars: {
       ...defaultDarkVars,
-      "--bg-primary": "#070900", // خلفية داكنة جداً مائلة للزيتوني الفاتم لتتماشى مع الهوية
+      "--bg-primary": "#070900",
       "--accent-violet": "#bbff00",
-      "--accent-violet-light": "#d4ff4d", // درجة أفتح تشع بوضوح في الوضع الداكن
+      "--accent-violet-light": "#d4ff4d",
       "--border-bright": "rgba(187, 255, 0, 0.4)",
       "--avatar-bg": "rgba(187, 255, 0, 0.2)",
       "--avatar-border": "rgba(187, 255, 0, 0.35)",
@@ -125,14 +123,91 @@ export const themesData = {
       "--hero-text-secondary": "#d4ff4d",
       "--hero-orb-1":
         "radial-gradient(circle, rgba(187, 255, 0, 0.15) 0%, transparent 70%)",
-      "--accent-text-solid": "#070900", // نص أسود للأزرار الصلبة حتى بالوضع الداكن
+      "--accent-text-solid": "#070900",
     },
   },
+
+  teal: {
+    id: "teal",
+    name: "التركواز النيون (Teal)",
+    color: "#1cf7d0",
+    primary: { light: "#0eb093", dark: "#1cf7d0" },
+    waveColors: {
+      light: { primary: "#1cf7d0", secondary: "#0d9488" },
+      dark: { primary: "#1cf7d0", secondary: "#5eead4" },
+    },
+    lightVars: {
+      ...defaultLightVars,
+      "--accent-violet": "#0fa98c",
+      "--accent-violet-light": "#1cf7d0",
+      "--border-bright": "rgba(28, 247, 208, 0.35)",
+      "--avatar-bg": "rgba(28, 247, 208, 0.12)",
+      "--avatar-border": "rgba(28, 247, 208, 0.25)",
+      "--avatar-text": "#065f50",
+      "--hero-text-secondary": "#0d9488",
+      // "--accent-text-solid": "#070900", // نص أسود داكن للأزرار الصلبة
+    },
+    darkVars: {
+      ...defaultDarkVars,
+      "--bg-primary": "#040a09",
+      "--accent-violet": "#1cf7d0",
+      "--accent-violet-light": "#5eead4",
+      "--border-bright": "rgba(28, 247, 208, 0.4)",
+      "--avatar-bg": "rgba(28, 247, 208, 0.2)",
+      "--avatar-border": "rgba(28, 247, 208, 0.35)",
+      "--avatar-text": "#1cf7d0",
+      "--hero-bg": "#020706",
+      "--hero-border": "rgba(28, 247, 208, 0.25)",
+      "--hero-text-secondary": "#5eead4",
+      "--hero-orb-1":
+        "radial-gradient(circle, rgba(28, 247, 208, 0.15) 0%, transparent 70%)",
+      "--accent-text-solid": "#070900", // نص أسود داكن للأزرار الصلبة
+    },
+  },
+
+  orange: {
+    id: "orange",
+    name: "البرتقالي الرياضي (Orange)",
+    color: "#df4e00",
+    primary: { light: "#df4e00", dark: "#ff5e0b" },
+    waveColors: {
+      light: { primary: "#df4e00", secondary: "#b33e00" },
+      dark: { primary: "#df4e00", secondary: "#ff7733" },
+    },
+    lightVars: {
+      ...defaultLightVars,
+      "--accent-violet": "#df4e00",
+      "--accent-violet-light": "#f96315",
+      "--border-bright": "rgba(223, 78, 0, 0.3)",
+      "--avatar-bg": "rgba(223, 78, 0, 0.1)",
+      "--avatar-border": "rgba(223, 78, 0, 0.25)",
+      "--avatar-text": "#802d00",
+      "--hero-text-secondary": "#df4e00",
+      "--accent-text-solid": "#160708", // نص داكن #411517 للأزرار الصلبة
+    },
+    darkVars: {
+      ...defaultDarkVars,
+      "--bg-primary": "#0a0604",
+      "--accent-violet": "#df4e00",
+      "--accent-violet-light": "#ff7733",
+      "--border-bright": "rgba(223, 78, 0, 0.4)",
+      "--avatar-bg": "rgba(223, 78, 0, 0.2)",
+      "--avatar-border": "rgba(223, 78, 0, 0.35)",
+      "--avatar-text": "#ff7733",
+      "--hero-bg": "#080403",
+      "--hero-border": "rgba(223, 78, 0, 0.25)",
+      "--hero-text-secondary": "#ff9966",
+      "--hero-orb-1":
+        "radial-gradient(circle, rgba(223, 78, 0, 0.15) 0%, transparent 70%)",
+      "--accent-text-solid": "#160708", // نص داكن #411517 للأزرار الصلبة
+    },
+  },
+
   "blood-red": {
     id: "blood-red",
     name: "الأحمر الدموي الداكن (Blood Red)",
-    color: "#800000", // اللون الظاهري في القائمة (ماروني/دموي متزن)
-    primary: { light: "#800000", dark: "#b30000" }, // درجة أفتح قليلاً في الداكن لتشع بوضوح
+    color: "#800000",
+    primary: { light: "#800000", dark: "#b30000" },
     waveColors: {
       light: { primary: "#e60000", secondary: "#a60000" },
       dark: { primary: "#e60000", secondary: "#ff4d4d" },
@@ -144,13 +219,13 @@ export const themesData = {
       "--border-bright": "rgba(128, 0, 0, 0.25)",
       "--avatar-bg": "rgba(128, 0, 0, 0.08)",
       "--avatar-border": "rgba(128, 0, 0, 0.2)",
-      "--avatar-text": "#4d0000", // نص دموي داكن جداً ومريح للقراءة
+      "--avatar-text": "#4d0000",
       "--hero-text-secondary": "#800000",
     },
     darkVars: {
       ...defaultDarkVars,
-      "--bg-primary": "#060807", // خلفية سوداء بلمحة دموية داكنة جداً
-      "--accent-violet": "#e60000", // أحمر قاني يشع في الظلام للـ accents
+      "--bg-primary": "#060807",
+      "--accent-violet": "#e60000",
       "--accent-violet-light": "#ff4d4d",
       "--border-bright": "rgba(230, 0, 0, 0.3)",
       "--avatar-bg": "rgba(230, 0, 0, 0.15)",
@@ -163,13 +238,14 @@ export const themesData = {
         "radial-gradient(circle, rgba(230, 0, 0, 0.12) 0%, transparent 70%)",
     },
   },
+
   mint: {
     id: "mint",
     name: "الأخضر الرياضي (Mint)",
     color: "#00d6a1",
     primary: { light: "#00a87e", dark: "#00d6a1" },
     waveColors: {
-      light: { primary: "#00d6a1", secondary: "#009670" }, // أخضر غامق مشبع للوضع المضيء
+      light: { primary: "#00d6a1", secondary: "#009670" },
       dark: { primary: "#00d6a1", secondary: "#47ffd0" },
     },
     lightVars: {
@@ -198,13 +274,14 @@ export const themesData = {
         "radial-gradient(circle, rgba(0, 214, 161, 0.15) 0%, transparent 70%)",
     },
   },
+
   rose: {
     id: "rose",
     name: "الوردي الناري (Rose)",
     color: "#d600af",
     primary: { light: "#ae008e", dark: "#d600af" },
     waveColors: {
-      light: { primary: "#9d0080", secondary: "#c2009e" }, // وردي غامق مشبع للوضع المضيء
+      light: { primary: "#9d0080", secondary: "#c2009e" },
       dark: { primary: "#d600af", secondary: "#f352d6" },
     },
     lightVars: {
@@ -233,13 +310,14 @@ export const themesData = {
         "radial-gradient(circle, rgba(214, 0, 175, 0.1) 0%, transparent 70%)",
     },
   },
+
   cyan: {
     id: "cyan",
     name: "الأزرق الجليدي (Cyan)",
     color: "#44bff3",
     primary: { light: "#0ea5e9", dark: "#44bff3" },
     waveColors: {
-      light: { primary: "#44bff3", secondary: "#44bff3" }, // أزرق غامق مشبع للوضع المضيء
+      light: { primary: "#44bff3", secondary: "#44bff3" },
       dark: { primary: "#44bff3", secondary: "#44bff3" },
     },
     lightVars: {
@@ -271,7 +349,7 @@ export const themesData = {
 };
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState("dark"); // Default is dark as requested
+  const [theme, setTheme] = useState("dark");
   const [colorTheme, setColorTheme] = useState("indigo");
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
   const pathname = usePathname();
@@ -365,7 +443,7 @@ export function ThemeProvider({ children }) {
             colorPrimary: primaryColor,
             borderRadius: 14,
             fontFamily: "inherit",
-            colorTextLightSolid: colorTheme === "lime" ? "#000000" : "#ffffff",
+            colorTextLightSolid: varsObj["--accent-text-solid"] || "#ffffff",
           },
           components: {
             Card: {

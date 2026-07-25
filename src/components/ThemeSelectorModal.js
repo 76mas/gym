@@ -30,15 +30,18 @@ export default function ThemeSelectorModal() {
       open={colorPickerOpen}
       onCancel={() => setColorPickerOpen(false)}
       footer={null}
-      width={380}
+      width={400}
       centered
     >
       <div className="py-3" dir="rtl">
         {/* Simple responsive grid of color squares */}
-        <div className="grid grid-cols-3 gap-4 justify-items-center">
+        <div className="grid grid-cols-4 gap-3.5 justify-items-center">
           {Object.values(themes).map((t) => {
             const isSelected = colorTheme === t.id;
-            const primaryColor = isDarkMode ? t.primary.dark : t.primary.light;
+            const checkColor =
+              (isDarkMode
+                ? t.darkVars?.["--accent-text-solid"]
+                : t.lightVars?.["--accent-text-solid"]) || "#ffffff";
 
             return (
               <Tooltip key={t.id} title={t.name} placement="top">
@@ -46,9 +49,6 @@ export default function ThemeSelectorModal() {
                   onClick={() => setColorTheme(t.id)}
                   style={{
                     background: `linear-gradient(135deg, ${t.primary.light} 0%, ${t.primary.dark} 100%)`,
-                    // boxShadow: isSelected
-                    //   ? `0 0 16px ${primaryColor}aa`
-                    //   : `0 4px 8px rgba(0, 0, 0, 0.15)`,
                     border: isSelected ? `3px solid var(--text-primary)` : ``,
                   }}
                   className={`w-14 h-14 rounded-2xl cursor-pointer hover:scale-108 active:scale-95 transition-all duration-200 flex items-center justify-center`}
@@ -60,7 +60,8 @@ export default function ThemeSelectorModal() {
                       fill="none"
                       stroke="currentColor"
                       strokeWidth={3.5}
-                      className="w-5 h-5 text-white drop-shadow-md"
+                      style={{ color: checkColor }}
+                      className="w-5 h-5 drop-shadow-md"
                     >
                       <path
                         strokeLinecap="round"
