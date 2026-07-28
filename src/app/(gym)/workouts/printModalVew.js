@@ -151,8 +151,8 @@ function buildPageHTML({
         <img src="${gym?.courseCoverUrl || "/workout-cover.png"}" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1;" crossorigin="anonymous"/>
         <div style="position: absolute; top: 0; right: 0; left: 0; bottom: 0; background: linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(${rgb}, 0.2) 100%); z-index: 2; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; color: white;">
           <div style="display: flex; align-items: center; gap: 10px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" style="width: 28px; height: 28px;">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" style="width: 28px; height: 28px;">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
             </svg>
             <div style="display: flex; flex-direction: column; text-align: right;">
               <span style="font-size: 16px; font-weight: 900; color: white; line-height: 1.1; letter-spacing: 0.5px;">
@@ -181,8 +181,8 @@ function buildPageHTML({
     headerHTML = `
       <div style="position: relative; height: 80px; width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 16px; box-sizing: border-box; background: linear-gradient(135deg, ${themeColor} 0%, #1f2937 100%); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; color: white;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" style="width: 28px; height: 28px;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" style="width: 28px; height: 28px;">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
           </svg>
           <div style="display: flex; flex-direction: column; text-align: right;">
             <span style="font-size: 16px; font-weight: 900; color: white; line-height: 1.1; letter-spacing: 0.5px;">
@@ -211,8 +211,8 @@ function buildPageHTML({
     headerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2.5px solid ${themeColor}; padding-bottom: 8px; margin-bottom: 16px; width: 100%; box-sizing: border-box;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="${themeColor}" stroke-width="3" style="width: 32px; height: 32px;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="${themeColor}" strokeWidth="3" style="width: 32px; height: 32px;">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
           </svg>
           <div style="display: flex; flex-direction: column; text-align: right;">
             <span style="font-size: 18px; font-weight: 900; color: ${themeColor}; line-height: 1.1; letter-spacing: 0.5px;">

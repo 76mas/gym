@@ -292,6 +292,14 @@ const statusConfig = {
     label: "قيد الانتظار",
     className: "text-amber-500 bg-amber-500/10",
   },
+  ACCEPTED: {
+    label: "تم القبول",
+    className: "text-cyan-500 bg-cyan-500/10",
+  },
+  DELIVERED: {
+    label: "شركة توصيل",
+    className: "text-purple-500 bg-purple-500/10",
+  },
   COMPLETED: {
     label: "مكتمل",
     className: "text-emerald-500 bg-emerald-500/10",
@@ -517,18 +525,22 @@ export default function ShopAnalysisPage() {
 
   // ─── Doughnut Chart — Order Status ───────────────────────────────────────
   const doughnutData = {
-    labels: ["قيد الانتظار", "مكتمل", "ملغي"],
+    labels: ["قيد الانتظار", "تم القبول", "شركة توصيل", "مكتمل", "ملغي"],
     datasets: [
       {
         data: [
           data.orderStatusDistribution.pendingCount,
+          data.orderStatusDistribution.acceptedCount || 0,
+          data.orderStatusDistribution.deliveredCount || 0,
           data.orderStatusDistribution.completedCount,
           data.orderStatusDistribution.cancelledCount,
         ],
         backgroundColor: [
-          "rgba(245, 158, 11, 0.8)",
-          "rgba(16, 185, 129, 0.8)",
-          "rgba(239, 68, 68, 0.8)",
+          "rgba(245, 158, 11, 0.85)",
+          "rgba(6, 182, 212, 0.85)",
+          "rgba(168, 85, 247, 0.85)",
+          "rgba(16, 185, 129, 0.85)",
+          "rgba(239, 68, 68, 0.85)",
         ],
         borderColor: isDarkMode ? "#111827" : "#ffffff",
         borderWidth: 2,

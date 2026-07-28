@@ -302,6 +302,8 @@ enum Gender {
 
 enum OrderStatus {
   PENDING
+  ACCEPTED
+  DELIVERED
   COMPLETED
   CANCELLED
 }

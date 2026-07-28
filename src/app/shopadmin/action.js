@@ -28,6 +28,8 @@ export async function getDashboardStats() {
     const [
       totalOrders,
       pendingOrders,
+      acceptedOrders,
+      deliveredOrders,
       completedOrders,
       cancelledOrders,
       totalProducts,
@@ -39,6 +41,8 @@ export async function getDashboardStats() {
     ] = await Promise.all([
       prisma.order.count({ where: whereClause }),
       prisma.order.count({ where: { ...whereClause, status: 'PENDING' } }),
+      prisma.order.count({ where: { ...whereClause, status: 'ACCEPTED' } }),
+      prisma.order.count({ where: { ...whereClause, status: 'DELIVERED' } }),
       prisma.order.count({ where: { ...whereClause, status: 'COMPLETED' } }),
       prisma.order.count({ where: { ...whereClause, status: 'CANCELLED' } }),
       prisma.product.count({ where: { ...whereClause, deleteAt: null } }),
@@ -93,6 +97,8 @@ export async function getDashboardStats() {
       data: {
         totalOrders,
         pendingOrders,
+        acceptedOrders,
+        deliveredOrders,
         completedOrders,
         cancelledOrders,
         totalProducts,

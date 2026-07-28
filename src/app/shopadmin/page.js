@@ -163,37 +163,59 @@ const StoreShortcutIcon = () => (
 const { Title, Text } = Typography;
 
 const getStatusTag = (status) => {
+  let label = "—";
+  let bg = "var(--text-muted)";
+  let textCol = "#fff";
+
   switch (status) {
     case "PENDING":
-      return (
-        <Tag color="warning">
-          <Space className="!flex! items-center! justify-center! gap-1">
-            <ClockIcon />
-            <span>قيد الانتظار</span>
-          </Space>
-        </Tag>
-      );
+      label = "قيد الانتظار";
+      bg = "#ffcc00";
+      textCol = "#070900";
+      break;
+    case "ACCEPTED":
+      label = "تم القبول";
+      bg = "#00e5ff";
+      textCol = "#070900";
+      break;
+    case "DELIVERED":
+      label = "تم التوصيل";
+      bg = "#a855f7";
+      textCol = "#ffffff";
+      break;
     case "COMPLETED":
-      return (
-        <Tag color="success">
-          <Space className="!flex! items-center! justify-center! gap-1">
-            <CheckCircleOutlined />
-            <span>مكتمل</span>
-          </Space>
-        </Tag>
-      );
+      label = "مكتمل";
+      bg = "#00e676";
+      textCol = "#070900";
+      break;
     case "CANCELLED":
-      return (
-        <Tag color="error">
-          <Space className="!flex! items-center! justify-center! gap-1">
-            <CloseCircleOutlined />
-            <span>ملغي</span>
-          </Space>
-        </Tag>
-      );
+      label = "ملغي";
+      bg = "#ff0055";
+      textCol = "#ffffff";
+      break;
     default:
-      return <Tag>{status}</Tag>;
+      label = status || "—";
   }
+
+  return (
+    <span
+      style={{
+        color: textCol,
+        fontWeight: "700",
+        backgroundColor: bg,
+        padding: "3px 10px",
+        borderRadius: "6px",
+        display: "inline-block",
+        width: "fit-content",
+        height: "fit-content",
+        fontSize: "12px",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {label}
+    </span>
+  );
 };
 
 export default function DashboardPage() {

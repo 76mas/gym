@@ -49,34 +49,67 @@ import ShopOrdersLoading from "@/components/loadingpages/shoporders";
 const { Title, Text } = Typography;
 
 const statusOptions = [
-  { value: "PENDING", label: "قيد الانتظار", color: "warning" },
-  { value: "COMPLETED", label: "مكتمل", color: "success" },
-  { value: "CANCELLED", label: "ملغي", color: "error" },
+  { value: "PENDING", label: "قيد الانتظار" },
+  { value: "ACCEPTED", label: "تم القبول" },
+  { value: "DELIVERED", label: "شركة توصيل" },
+  { value: "COMPLETED", label: "مكتمل" },
+  { value: "CANCELLED", label: "ملغي" },
 ];
 
-const getStatusTag = (status) => {
+const renderOrderStatusTag = (status) => {
+  let label = "—";
+  let bg = "var(--text-muted)";
+  let textCol = "#fff";
+
   switch (status) {
     case "PENDING":
-      return (
-        <Tag icon={<ClockCircleOutlined />} color="warning">
-          قيد الانتظار
-        </Tag>
-      );
+      label = "قيد الانتظار";
+      bg = "#ffcc00";
+      textCol = "#070900";
+      break;
+    case "ACCEPTED":
+      label = "تم القبول";
+      bg = "#00e5ff";
+      textCol = "#070900";
+      break;
+    case "DELIVERED":
+      label = "شركة توصيل";
+      bg = "#a855f7";
+      textCol = "#ffffff";
+      break;
     case "COMPLETED":
-      return (
-        <Tag icon={<CheckCircleOutlined />} color="success">
-          مكتمل
-        </Tag>
-      );
+      label = "مكتمل";
+      bg = "#00e676";
+      textCol = "#070900";
+      break;
     case "CANCELLED":
-      return (
-        <Tag icon={<CloseCircleOutlined />} color="error">
-          ملغي
-        </Tag>
-      );
+      label = "ملغي";
+      bg = "#ff0055";
+      textCol = "#ffffff";
+      break;
     default:
-      return <Tag>{status}</Tag>;
+      label = status || "—";
   }
+
+  return (
+    <span
+      style={{
+        color: textCol,
+        fontWeight: "700",
+        backgroundColor: bg,
+        padding: "3px 10px",
+        borderRadius: "6px",
+        display: "inline-block",
+        width: "fit-content",
+        height: "fit-content",
+        fontSize: "12px",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {label}
+    </span>
+  );
 };
 
 const OrdersPage = () => {
@@ -99,23 +132,26 @@ const OrdersPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const fetchOrders = useCallback(async (search, status, page = 1, limit = 10, isInitial = false) => {
-    if (isInitial) {
-      setInitialLoading(true);
-    } else {
-      setLoading(true);
-    }
-    const res = await getOrders(search, status, page, limit);
-    if (res.success) {
-      const formatted = res.data.map((o) => ({ ...o, key: o.id }));
-      setData(formatted);
-      setTotalOrders(res.totalCount || 0);
-    } else {
-      message.error(res.message || "حدث خطأ أثناء جلب الطلبات");
-    }
-    setInitialLoading(false);
-    setLoading(false);
-  }, []);
+  const fetchOrders = useCallback(
+    async (search, status, page = 1, limit = 10, isInitial = false) => {
+      if (isInitial) {
+        setInitialLoading(true);
+      } else {
+        setLoading(true);
+      }
+      const res = await getOrders(search, status, page, limit);
+      if (res.success) {
+        const formatted = res.data.map((o) => ({ ...o, key: o.id }));
+        setData(formatted);
+        setTotalOrders(res.totalCount || 0);
+      } else {
+        message.error(res.message || "حدث خطأ أثناء جلب الطلبات");
+      }
+      setInitialLoading(false);
+      setLoading(false);
+    },
+    []
+  );
 
   useEffect(() => {
     fetchOrders("", "ALL", 1, 10, true);
@@ -212,7 +248,13 @@ const OrdersPage = () => {
       ),
     },
     {
-      title: "الحالة",
+      title: "وسم الحالة",
+      dataIndex: "status",
+      key: "statusTag",
+      render: (status) => renderOrderStatusTag(status),
+    },
+    {
+      title: "تغيير الحالة",
       dataIndex: "status",
       key: "status",
       render: (status, record) => (
@@ -283,7 +325,9 @@ const OrdersPage = () => {
         </div>
         <Button
           icon={<ReloadOutlined />}
-          onClick={() => fetchOrders(searchText, statusFilter, currentPage, pageSize)}
+          onClick={() =>
+            fetchOrders(searchText, statusFilter, currentPage, pageSize)
+          }
           loading={loading}
           style={{ borderRadius: 10, height: 40 }}
         >
@@ -343,6 +387,8 @@ const OrdersPage = () => {
           options={[
             { value: "ALL", label: "كل الحالات" },
             { value: "PENDING", label: "قيد الانتظار" },
+            { value: "ACCEPTED", label: "تم القبول" },
+            { value: "DELIVERED", label: "شركة توصيل" },
             { value: "COMPLETED", label: "مكتمل" },
             { value: "CANCELLED", label: "ملغي" },
           ]}
@@ -454,20 +500,25 @@ const OrdersPage = () => {
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
+                      gap: 8,
+                      flexWrap: "wrap",
                     }}
                   >
-                    <Select
-                      value={r.status}
-                      size="middle"
-                      style={{ width: 130 }}
-                      loading={statusUpdating === r.id}
-                      onChange={(val) => handleStatusChange(r.id, val)}
-                      options={statusOptions.map(({ value, label }) => ({
-                        value,
-                        label,
-                      }))}
-                      className="mobile-status-select"
-                    />
+                    <Space size={8} align="center">
+                      {renderOrderStatusTag(r.status)}
+                      <Select
+                        value={r.status}
+                        size="small"
+                        style={{ width: 120 }}
+                        loading={statusUpdating === r.id}
+                        onChange={(val) => handleStatusChange(r.id, val)}
+                        options={statusOptions.map(({ value, label }) => ({
+                          value,
+                          label,
+                        }))}
+                        className="mobile-status-select"
+                      />
+                    </Space>
                     <button
                       onClick={() => router.push(`/shopadmin/ordders/${r.id}`)}
                       className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
@@ -496,7 +547,14 @@ const OrdersPage = () => {
               </Col>
             )}
             {data.length > 0 && (
-              <div style={{ display: "flex", justifyContent: "center", marginTop: 24, width: "100%" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  marginTop: 24,
+                  width: "100%",
+                }}
+              >
                 <Pagination
                   current={currentPage}
                   pageSize={pageSize}
@@ -549,7 +607,7 @@ const OrdersPage = () => {
                   next_5: "5 صفحات تالية",
                   prev_3: "3 صفحات سابقة",
                   next_3: "3 صفحات تالية",
-                }
+                },
               }}
               locale={{
                 emptyText: () => (
@@ -617,7 +675,9 @@ const OrdersPage = () => {
         )}
       </div>
 
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         .ant-table-thead > tr > th {
           background: var(--bg-elevated) !important;
           color: var(--text-primary) !important;
@@ -639,7 +699,9 @@ const OrdersPage = () => {
             box-shadow: 0 0 0 0 rgba(255, 26, 26, 0);
           }
         }
-      ` }} />
+      `,
+        }}
+      />
     </div>
   );
 };

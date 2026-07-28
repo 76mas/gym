@@ -59,12 +59,14 @@ export async function getShopAnalysisData() {
     });
 
     // ─── 3. الطلبات حسب الحالة (كلي — لحساب التوزيع للدوناتس) ───────────────
-    const [pendingCount, completedCount, cancelledCount] = await Promise.all([
+    const [pendingCount, acceptedCount, deliveredCount, completedCount, cancelledCount] = await Promise.all([
       prisma.order.count({ where: { gymId, status: "PENDING" } }),
+      prisma.order.count({ where: { gymId, status: "ACCEPTED" } }),
+      prisma.order.count({ where: { gymId, status: "DELIVERED" } }),
       prisma.order.count({ where: { gymId, status: "COMPLETED" } }),
       prisma.order.count({ where: { gymId, status: "CANCELLED" } }),
     ]);
-    const totalOrdersAll = pendingCount + completedCount + cancelledCount;
+    const totalOrdersAll = pendingCount + acceptedCount + deliveredCount + completedCount + cancelledCount;
 
     // ─── 4. متوسط قيمة الطلب الصافي (بعد خصم التوصيل) ──────────────────────
     const allCompletedOrders = await prisma.order.findMany({
@@ -223,6 +225,8 @@ export async function getShopAnalysisData() {
         },
         orderStatusDistribution: {
           pendingCount,
+          acceptedCount,
+          deliveredCount,
           completedCount,
           cancelledCount,
           totalOrdersAll,

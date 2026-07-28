@@ -144,7 +144,7 @@ export async function getOrderById(id) {
 //  UPDATE STATUS — تحديث حالة الطلب
 // ─────────────────────────────────────────────
 export async function updateOrderStatus(id, status) {
-  const validStatuses = ['PENDING', 'COMPLETED', 'CANCELLED'];
+  const validStatuses = ['PENDING', 'ACCEPTED', 'DELIVERED', 'COMPLETED', 'CANCELLED'];
   if (!id || !validStatuses.includes(status)) {
     return { success: false, message: 'المعرف أو الحالة غير صحيحة' };
   }

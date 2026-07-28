@@ -71,17 +71,17 @@ const DeliveryIcon = () => (
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
-    <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <g fill="none" stroke="currentColor" strokeWidth="1.5">
       <circle cx="17" cy="18" r="2" />
       <circle cx="7" cy="18" r="2" />
       <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         d="M5 17.972c-1.097-.054-1.78-.217-2.268-.704s-.65-1.171-.704-2.268M9 18h6m4-.028c1.097-.054 1.78-.217 2.268-.704C22 16.535 22 15.357 22 13v-2h-4.7c-.745 0-1.117 0-1.418-.098a2 2 0 0 1-1.284-1.284C14.5 9.317 14.5 8.945 14.5 8.2c0-1.117 0-1.675-.147-2.127a3 3 0 0 0-1.926-1.926C11.975 4 11.417 4 10.3 4H2m0 4h6m-6 3h4"
       />
       <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         d="M14.5 6h1.821c1.456 0 2.183 0 2.775.354c.593.353.938.994 1.628 2.276L22 11"
       />
     </g>
@@ -116,6 +116,62 @@ const MoneyIcon = () => (
 );
 
 const { Title, Text } = Typography;
+
+const renderOrderStatusTag = (status) => {
+  let label = "—";
+  let bg = "var(--text-muted)";
+  let textCol = "#fff";
+
+  switch (status) {
+    case "PENDING":
+      label = "قيد الانتظار";
+      bg = "#ffcc00";
+      textCol = "#070900";
+      break;
+    case "ACCEPTED":
+      label = "تم القبول";
+      bg = "#00e5ff";
+      textCol = "#070900";
+      break;
+    case "DELIVERED":
+      label = "شركة توصيل";
+      bg = "#a855f7";
+      textCol = "#ffffff";
+      break;
+    case "COMPLETED":
+      label = "مكتمل";
+      bg = "#00e676";
+      textCol = "#070900";
+      break;
+    case "CANCELLED":
+      label = "ملغي";
+      bg = "#ff0055";
+      textCol = "#ffffff";
+      break;
+    default:
+      label = status || "—";
+  }
+
+  return (
+    <span
+      style={{
+        color: textCol,
+        fontWeight: "700",
+        backgroundColor: bg,
+        padding: "3px 10px",
+        borderRadius: "6px",
+        display: "inline-block",
+        width: "fit-content",
+        height: "fit-content",
+        fontSize: "12px",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {label}
+    </span>
+  );
+};
 
 const OrderDetailsPage = () => {
   const params = useParams();
@@ -180,7 +236,7 @@ const OrderDetailsPage = () => {
       if (!res.data.isRead) {
         markOrderAsRead(orderId).then((readRes) => {
           if (readRes.success) {
-            setOrder((prev) => prev ? { ...prev, isRead: true } : null);
+            setOrder((prev) => (prev ? { ...prev, isRead: true } : null));
           }
         });
       }
@@ -455,22 +511,7 @@ const OrderDetailsPage = () => {
               <Title level={isMobile ? 3 : 2} style={{ margin: 0 }}>
                 تفاصيل الطلب #{orderId}
               </Title>
-              <Tag
-                color={
-                  order.status === "COMPLETED"
-                    ? "green"
-                    : order.status === "CANCELLED"
-                      ? "red"
-                      : "gold"
-                }
-                style={{ fontSize: 14, padding: "4px 12px", borderRadius: 8 }}
-              >
-                {order.status === "PENDING"
-                  ? "قيد الانتظار"
-                  : order.status === "COMPLETED"
-                    ? "مكتمل"
-                    : "ملغي"}
-              </Tag>
+              {renderOrderStatusTag(order.status)}
             </Space>
             <Space
               wrap
@@ -632,25 +673,17 @@ const OrderDetailsPage = () => {
               <p style={{ margin: "6px 0", fontSize: "13px" }}>
                 <strong>طريقة الدفع:</strong> الدفع عند الاستلام (COD)
               </p>
-              <p style={{ margin: "6px 0", fontSize: "13px" }}>
+              <p
+                style={{
+                  margin: "6px 0",
+                  fontSize: "13px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
                 <strong>حالة الطلب:</strong>{" "}
-                <span
-                  style={{
-                    fontWeight: "bold",
-                    color:
-                      order.status === "COMPLETED"
-                        ? "#52c41a"
-                        : order.status === "CANCELLED"
-                          ? "#f5222d"
-                          : "#faad14",
-                  }}
-                >
-                  {order.status === "PENDING"
-                    ? "قيد الانتظار"
-                    : order.status === "COMPLETED"
-                      ? "مكتمل"
-                      : "ملغي"}
-                </span>
+                {renderOrderStatusTag(order.status)}
               </p>
             </div>
           </div>
@@ -1121,9 +1154,9 @@ const OrderDetailsPage = () => {
                 onChange={handleStatusChange}
               >
                 <Select.Option value="PENDING">قيد الانتظار</Select.Option>
-                <Select.Option value="COMPLETED">
-                  مكتمل (تم التوصيل)
-                </Select.Option>
+                <Select.Option value="ACCEPTED">تم القبول</Select.Option>
+                <Select.Option value="DELIVERED">شركة توصيل</Select.Option>
+                <Select.Option value="COMPLETED">مكتمل</Select.Option>
                 <Select.Option value="CANCELLED">ملغي</Select.Option>
               </Select>
             </Card>
