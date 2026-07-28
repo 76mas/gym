@@ -131,21 +131,21 @@ export const themesData = {
     id: "teal",
     name: "التركواز النيون (Teal)",
     color: "#1cf7d0",
-    primary: { light: "#0eb093", dark: "#1cf7d0" },
+    primary: { light: "#15ebd3", dark: "#1cf7d0" },
     waveColors: {
-      light: { primary: "#1cf7d0", secondary: "#0d9488" },
+      light: { primary: "#1cf7d0", secondary: "#15ebd3" },
       dark: { primary: "#1cf7d0", secondary: "#5eead4" },
     },
     lightVars: {
       ...defaultLightVars,
-      "--accent-violet": "#0fa98c",
+      "--accent-violet": "#15ebd3",
       "--accent-violet-light": "#1cf7d0",
       "--border-bright": "rgba(28, 247, 208, 0.35)",
       "--avatar-bg": "rgba(28, 247, 208, 0.12)",
       "--avatar-border": "rgba(28, 247, 208, 0.25)",
-      "--avatar-text": "#065f50",
-      "--hero-text-secondary": "#0d9488",
-      // "--accent-text-solid": "#070900", // نص أسود داكن للأزرار الصلبة
+      "--avatar-text": "#078a76",
+      "--hero-text-secondary": "#15ebd3",
+      "--accent-text-solid": "#070900", // نص أسود داكن للأزرار الصلبة
     },
     darkVars: {
       ...defaultDarkVars,
