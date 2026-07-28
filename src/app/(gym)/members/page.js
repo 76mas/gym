@@ -9,6 +9,7 @@ import MemberModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
 import RenewModal from "./renewModal";
 import MembersLoading from "@/components/loadingpages/members";
+import AnimatedList from "@/components/itmes";
 import {
   getMembers,
   getPackages,
@@ -518,38 +519,38 @@ function AlertCard({
         </div>
       </div>
 
-      {/* List - هنا تم نقل كلاس السكرول وتحديد الـ flex-1 ليأخذ باقي المساحة */}
-      <div
-        style={{
-          padding: "12px 16px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "8px",
-        }}
-        className="flex-1 overflow-y-auto custom-scroll"
-      >
-        {members.length === 0 ? (
-          <div className="flex flex-col items-center justify-center flex-1 py-8">
-            <img
-              src="https://3mh43jqkxu.ucarecd.net/327102e4-2f64-4e3c-892a-23edbbf6b281/-/preview/992x1000/"
-              alt="No Members"
-              className="w-60 dark:invert absolute bottom-7 opacity-30  "
-            />
+      {/* List */}
+      {members.length === 0 ? (
+        <div className="flex flex-col items-center justify-center flex-1 py-8 relative">
+          <img
+            src="https://3mh43jqkxu.ucarecd.net/327102e4-2f64-4e3c-892a-23edbbf6b281/-/preview/992x1000/"
+            alt="No Members"
+            className="w-60 dark:invert absolute bottom-7 opacity-30  "
+          />
 
-            <p
-              style={{
-                color: "var(--text-muted)",
-                fontSize: "15px",
-                textAlign: "center",
-                fontWeight: "600",
-              }}
-              className="absolute bottom-5 "
-            >
-              لا يوجد لاعبون حالياً
-            </p>
-          </div>
-        ) : (
-          members.map((m) => {
+          <p
+            style={{
+              color: "var(--text-muted)",
+              fontSize: "15px",
+              textAlign: "center",
+              fontWeight: "600",
+            }}
+            className="absolute bottom-5 "
+          >
+            لا يوجد لاعبون حالياً
+          </p>
+        </div>
+      ) : (
+        <AnimatedList
+          items={members}
+          showGradients={false}
+          enableArrowNavigation={false}
+          displayScrollbar="custom"
+          className="flex-1 min-h-0 relative flex flex-col"
+          containerClassName="flex-1 overflow-y-auto custom-scroll p-4 flex flex-col gap-2"
+          itemClassName="w-full mb-0"
+          staggerDelay={0.04}
+          renderItem={(m) => {
             const days = daysLeft(m.endDate);
             const isAlerted =
               alertType === "EXPIRED"
@@ -572,9 +573,8 @@ function AlertCard({
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: "8px",
-                  // transition: "transform 1s",
                 }}
-                className="hover:scale-101  transition-all duration-300"
+                className="hover:scale-101 transition-all duration-300"
               >
                 <div
                   style={{
@@ -625,7 +625,10 @@ function AlertCard({
                   <DaysLeftBadge days={days} />
                   {onAlert && (
                     <button
-                      onClick={() => !isAlerted && !isSending && onAlert(m)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!isAlerted && !isSending) onAlert(m);
+                      }}
                       disabled={isAlerted || isSending}
                       title={
                         isSending
@@ -675,7 +678,10 @@ function AlertCard({
                   )}
                   {onRenew && (
                     <button
-                      onClick={() => onRenew(m)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRenew(m);
+                      }}
                       title="تجديد الاشتراك"
                       style={{
                         background: "rgba(16,185,129,0.08)",
@@ -709,9 +715,9 @@ function AlertCard({
                 </div>
               </div>
             );
-          })
-        )}
-      </div>
+          }}
+        />
+      )}
     </div>
   );
 }
