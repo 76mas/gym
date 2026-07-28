@@ -9,6 +9,7 @@ import MemberModal from "./(gym)/members/modal";
 import HomeLoading from "../components/loadingpages/home";
 import MagicRings from "@/components/homeanmiation";
 import { useTheme } from "@/components/ThemeProvider";
+import BorderGlow from "@/components/BorderGlow";
 
 // ─── Icon Components ───────────────────────────────────────────────────────────
 const UsersGroupIcon = () => (
@@ -146,6 +147,51 @@ const formatDate = (date) =>
     year: "numeric",
   });
 
+function getGlowColors(color) {
+  if (!color)
+    return {
+      glowColor: "270 80 60",
+      colors: ["#c084fc", "#f472b6", "#38bdf8"],
+    };
+  const hex = color.toLowerCase();
+  if (
+    hex.includes("a855f7") ||
+    hex.includes("7c3aed") ||
+    hex.includes("violet") ||
+    hex.includes("purple")
+  ) {
+    return {
+      glowColor: "270 85 65",
+      colors: ["#a855f7", "#c084fc", "#7c3aed"],
+    };
+  }
+  if (
+    hex.includes("10b981") ||
+    hex.includes("emerald") ||
+    hex.includes("green")
+  ) {
+    return {
+      glowColor: "160 84 50",
+      colors: ["#10b981", "#34d399", "#059669"],
+    };
+  }
+  if (
+    hex.includes("f59e0b") ||
+    hex.includes("amber") ||
+    hex.includes("orange") ||
+    hex.includes("yellow")
+  ) {
+    return { glowColor: "38 92 50", colors: ["#f59e0b", "#fbbf24", "#d97706"] };
+  }
+  if (hex.includes("ef4444") || hex.includes("red") || hex.includes("rose")) {
+    return { glowColor: "0 84 60", colors: ["#ef4444", "#f87171", "#dc2626"] };
+  }
+  return {
+    glowColor: "270 80 60",
+    colors: [color, "#f472b6", "#38bdf8"],
+  };
+}
+
 // ─── Stat Card ────────────────────────────────────────────────────────────────
 function StatCard({
   icon,
@@ -156,8 +202,21 @@ function StatCard({
   trend,
   trendColor,
 }) {
+  const { glowColor, colors } = getGlowColors(iconColor || trendColor);
+
   return (
-    <div className="stat-card p-5 flex shadow-sm flex-col gap-4 relative overflow-hidden">
+    <BorderGlow
+      edgeSensitivity={30}
+      glowColor={glowColor}
+      backgroundColor="var(--bg-glass)"
+      borderRadius={20}
+      glowRadius={35}
+      glowIntensity={0.9}
+      coneSpread={25}
+      animated={false}
+      colors={colors}
+      className="shadow-sm flex flex-col relative overflow-hidden transition-all duration-300"
+    >
       {/* Background pattern */}
       <img
         // src="https://3mh43jqkxu.ucarecd.net/b6bb6852-3967-438f-bdfa-e0a30cf74d67/-/preview/650x459/"
@@ -169,46 +228,49 @@ function StatCard({
         className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
       />
 
-      {/* Top row */}
-      <div className="flex items-start justify-between relative z-10">
-        <div
-          style={{
-            background: iconBg,
-            color: iconColor,
-            border: `1px solid ${iconColor}22`,
-          }}
-          className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0"
-        >
-          {icon}
+      {/* Inner Content with Padding */}
+      <div className="p-5 flex flex-col gap-4 relative z-10 h-full w-full">
+        {/* Top row */}
+        <div className="flex items-start justify-between w-full relative z-10">
+          <div
+            style={{
+              background: iconBg,
+              color: iconColor,
+              // border: `1px solid ${iconColor}22`,
+            }}
+            className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0"
+          >
+            {icon}
+          </div>
+          <div
+            style={{
+              color: trendColor,
+              background: `${trendColor}15`,
+              // border: `1px solid ${trendColor}25`,
+            }}
+            className="flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg"
+          >
+            <TrendUpIcon />
+            {trend}
+          </div>
         </div>
-        <div
-          style={{
-            color: trendColor,
-            background: `${trendColor}15`,
-            border: `1px solid ${trendColor}25`,
-          }}
-          className="flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg"
-        >
-          <TrendUpIcon />
-          {trend}
+        {/* Bottom */}
+        <div className="relative z-10">
+          <p
+            style={{ color: "var(--text-primary)" }}
+            className="text-[15px] font-semibold uppercase tracking-wider mb-1"
+          >
+            {label}
+          </p>
+          <h3
+            style={{ color: "var(--text-primary)" }}
+            className="text-3xl font-black"
+          >
+            {value}
+          </h3>
         </div>
       </div>
-      {/* Bottom */}
-      <div className="relative z-10">
-        <p
-          style={{ color: "var(--text-primary)" }}
-          className="text-[15px] font-semibold uppercase tracking-wider mb-1"
-        >
-          {label}
-        </p>
-        <h3
-          style={{ color: "var(--text-primary)" }}
-          className="text-3xl font-black"
-        >
-          {value}
-        </h3>
-      </div>
-    </div>
+    </BorderGlow>
   );
 }
 function MemberAvatar({ name, gender = "MALE" }) {
@@ -840,13 +902,17 @@ export default function Dashboard() {
         {/* Side Panel (1/3) */}
         <div className="flex flex-col gap-5">
           {/* Packages Card */}
-          <div
-            style={{
-              background: "var(--bg-glass)",
-              border: "1px solid var(--border-color)",
-              borderRadius: "20px",
-              overflow: "hidden",
-            }}
+          <BorderGlow
+            edgeSensitivity={30}
+            glowColor="270 80 60"
+            backgroundColor="var(--bg-glass)"
+            borderRadius={20}
+            glowRadius={40}
+            glowIntensity={1}
+            coneSpread={25}
+            animated={false}
+            colors={["#a855f7", "#10b981", "#f59e0b"]}
+            className="transition-all duration-300"
           >
             <div
               style={{
@@ -936,7 +1002,7 @@ export default function Dashboard() {
                 </p>
               )}
             </div>
-          </div>
+          </BorderGlow>
 
           {/* Date + Active Subscription Percentage Card */}
           <div className="flex flex-col gap-3">

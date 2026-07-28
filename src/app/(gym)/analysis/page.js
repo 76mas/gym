@@ -5,6 +5,7 @@ import { message } from "antd";
 import { getAnalysisData } from "./action";
 import { useTheme } from "@/components/ThemeProvider";
 import AnalysisLoading from "@/components/loadingpages/analysis";
+import BorderGlow from "@/components/BorderGlow";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -254,6 +255,72 @@ const DownloadIcon = () => (
     />
   </svg>
 );
+
+// ─── Reusable Stat Card with BorderGlow ──────────────────────────────────────
+function AnalysisStatCard({
+  title,
+  value,
+  subtitle,
+  subtitleColorClass = "text-[var(--text-muted)]",
+  icon,
+  iconBg,
+  iconColor,
+  iconBorder,
+  glowColor = "270 80 60",
+  colors = ["#a855f7", "#c084fc", "#7c3aed"],
+}) {
+  return (
+    <BorderGlow
+      edgeSensitivity={30}
+      glowColor={glowColor}
+      backgroundColor="var(--bg-glass)"
+      borderRadius={20}
+      glowRadius={35}
+      glowIntensity={0.9}
+      coneSpread={25}
+      animated={false}
+      colors={colors}
+      className="shadow-sm flex   min-h-[140px]  overflow-hidden transition-all duration-300"
+    >
+      {/* Background pattern */}
+      <img
+        src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
+        alt="pattern"
+        style={{
+          opacity: "var(--pattern-opacity, 0.09)",
+        }}
+        className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+      />
+
+      {/* Content Container */}
+      <div className="p-5 flex w-full flex-col justify-between min-h-[140px] relative z-10 h-full ">
+        <div className="flex  justify-between items-start w-full">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            {title}
+          </span>
+          <div
+            style={{
+              background: iconBg,
+              color: iconColor,
+              border: `1px solid ${iconBorder || iconColor + "25"}`,
+            }}
+            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+          >
+            {icon}
+          </div>
+        </div>
+        <div className="mt-4">
+          <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
+            {value}
+          </h3>
+          <p className={`text-[11px] font-medium mt-1 ${subtitleColorClass}`}>
+            {subtitle}
+          </p>
+        </div>
+      </div>
+    </BorderGlow>
+  );
+}
 
 export default function AnalysisPage() {
   const [data, setData] = useState(null);
@@ -645,272 +712,268 @@ export default function AnalysisPage() {
       {/* ─── كروت المؤشرات المالية والإدارية الأربعة ─── */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* كارت 1: الإيرادات الفعلية المحصلة */}
-        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
-          <img
-            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
-            alt="pattern"
-            style={{
-              opacity: "var(--pattern-opacity, 0.09)",
-            }}
-            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
-          />
-          <div className="flex justify-between items-start relative z-10">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              المدفوعات المستحصلة (هذا الشهر)
-            </span>
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[rgba(99,102,241,0.1)] text-[var(--accent-violet)] border border-[rgba(99,102,241,0.15)]">
-              <CurrencyIcon />
-            </div>
-          </div>
-          <div className="mt-4 relative z-10">
-            <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
-              {formatCurrency(data.summary.actualRevenue)}
-            </h3>
-            <p className="text-[11px] text-emerald-500 font-medium mt-1">
-              مبالغ الاشتراكات المقبوضة فعلياً
-            </p>
-          </div>
-        </div>
+        <AnalysisStatCard
+          title="المدفوعات المستحصلة (هذا الشهر)"
+          value={formatCurrency(data.summary.actualRevenue)}
+          subtitle="مبالغ الاشتراكات المقبوضة فعلياً"
+          subtitleColorClass="text-emerald-500"
+          icon={<CurrencyIcon />}
+          iconBg="rgba(99,102,241,0.1)"
+          iconColor="var(--accent-violet)"
+          iconBorder="rgba(99,102,241,0.15)"
+          glowColor="240 85 65"
+          colors={["#6366f1", "#818cf8", "#4f46e5"]}
+        />
 
         {/* كارت 2: الإيرادات المتوقعة */}
-        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
-          <img
-            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
-            alt="pattern"
-            style={{
-              opacity: "var(--pattern-opacity, 0.09)",
-            }}
-            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
-          />
-          <div className="flex justify-between items-start relative z-10">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              الإيرادات المتوقعة (تجديدات هذا الشهر)
-            </span>
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[rgba(245,158,11,0.1)] text-[var(--accent-amber)] border border-[rgba(245,158,11,0.15)]">
-              <ClockIcon />
-            </div>
-          </div>
-          <div className="mt-4 relative z-10">
-            <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
-              {formatCurrency(data.summary.expectedRevenue)}
-            </h3>
-            <p className="text-[11px] text-[var(--text-muted)] font-medium mt-1">
-              مبالغ متوقع تحصيلها من المنتهين والنشطين قريباً
-            </p>
-          </div>
-        </div>
+        <AnalysisStatCard
+          title="الإيرادات المتوقعة (تجديدات هذا الشهر)"
+          value={formatCurrency(data.summary.expectedRevenue)}
+          subtitle="مبالغ متوقع تحصيلها من المنتهين والنشطين قريباً"
+          subtitleColorClass="text-[var(--text-muted)]"
+          icon={<ClockIcon />}
+          iconBg="rgba(245,158,11,0.1)"
+          iconColor="var(--accent-amber)"
+          iconBorder="rgba(245,158,11,0.15)"
+          glowColor="38 92 50"
+          colors={["#f59e0b", "#fbbf24", "#d97706"]}
+        />
 
         {/* كارت 3: إجمالي الإيرادات المتوقعة كلياً */}
-        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
-          <img
-            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
-            alt="pattern"
-            style={{
-              opacity: "var(--pattern-opacity, 0.09)",
-            }}
-            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
-          />
-          <div className="flex justify-between items-start relative z-10">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              إجمالي الإيرادات المتوقعة للشهر
-            </span>
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[rgba(16,185,129,0.1)] text-emerald-500 border border-[rgba(16,185,129,0.15)]">
-              <TrendIcon />
-            </div>
-          </div>
-          <div className="mt-4 relative z-10">
-            <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
-              {formatCurrency(data.summary.totalProjectedRevenue)}
-            </h3>
-            <p className="text-[11px] text-emerald-500 font-medium mt-1">
-              الدخل الفعلي + المتوقع الإجمالي
-            </p>
-          </div>
-        </div>
+        <AnalysisStatCard
+          title="إجمالي الإيرادات المتوقعة للشهر"
+          value={formatCurrency(data.summary.totalProjectedRevenue)}
+          subtitle="الدخل الفعلي + المتوقع الإجمالي"
+          subtitleColorClass="text-emerald-500"
+          icon={<TrendIcon />}
+          iconBg="rgba(16,185,129,0.1)"
+          iconColor="#10b981"
+          iconBorder="rgba(16,185,129,0.15)"
+          glowColor="160 84 50"
+          colors={["#10b981", "#34d399", "#059669"]}
+        />
 
         {/* كارت 4: المسجلون الجدد */}
-        <div className="stat-card p-5 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
-          <img
-            src="https://3mh43jqkxu.ucarecd.net/41b6478d-1351-4958-94aa-c2e4a07a5841/-/preview/736x736/"
-            alt="pattern"
-            style={{
-              opacity: "var(--pattern-opacity, 0.09)",
-            }}
-            className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
-          />
-          <div className="flex justify-between items-start relative z-10">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              المشتركون الجدد (هذا الشهر)
-            </span>
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[rgba(99,102,241,0.1)] text-[var(--accent-violet)] border border-[rgba(99,102,241,0.15)]">
-              <UsersIcon />
-            </div>
-          </div>
-          <div className="mt-4 relative z-10">
-            <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
-              {data.summary.newMembersThisMonth} لاعب
-            </h3>
-            <p className="text-[11px] text-[var(--text-muted)] font-medium mt-1">
-              تمت إضافتهم مؤخراً إلى النظام
-            </p>
-          </div>
-        </div>
+        <AnalysisStatCard
+          title="المشتركون الجدد (هذا الشهر)"
+          value={`${data.summary.newMembersThisMonth} لاعب`}
+          subtitle="تمت إضافتهم مؤخراً إلى النظام"
+          subtitleColorClass="text-[var(--text-muted)]"
+          icon={<UsersIcon />}
+          iconBg="rgba(124,58,237,0.1)"
+          iconColor="var(--accent-violet)"
+          iconBorder="rgba(124,58,237,0.15)"
+          glowColor="270 85 65"
+          colors={["#a855f7", "#c084fc", "#7c3aed"]}
+        />
       </div>
 
       {/* ─── المخططات البيانية الرئيسية (الصف الأول) ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* مخطط نمو الإيرادات لآخر 6 أشهر */}
-        <div className="lg:col-span-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
-          <div className="mb-4">
-            <h3 className="font-black text-lg text-[var(--text-primary)]">
-              نمو الإيرادات المالية (آخر 6 أشهر)
-            </h3>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-              مجموع مبالغ الاشتراكات المحصلة شهرياً
-            </p>
-          </div>
-          <div className="flex-1 min-h-[250px] relative">
-            <Bar data={barChartData} options={barChartOptions} />
-          </div>
-        </div>
-
-        {/* مخطط توزيع حالات المشتركين */}
-        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px] relative group">
-          <div className="mb-4">
-            <h3 className="font-black text-lg text-[var(--text-primary)]">
-              توزيع حالة المشتركين
-            </h3>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-              توزيع المشتركين المقيدين حالياً في النظام
-            </p>
-          </div>
-
-          {/* Absolute Watermark Art (styled to float in the absolute center with hover effects) */}
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "49.7%", // Pushed slightly down to align with the center of the doughnut chart
-              transform: "translate(-50%, -50%)",
-              width: "360px",
-              height: "360px",
-              pointerEvents: "none",
-              zIndex: 0,
-            }}
-            className="opacity-[0.04] dark:opacity-[0.08] transition-all duration-500  group-hover:opacity-[0.06] dark:group-hover:opacity-[0.11]"
-          >
-            <img
-              src="https://3mh43jqkxu.ucarecd.net/4ffb3bb5-d0c2-45dd-85b7-fa6425ad824e/-/preview/562x1000/"
-              alt="No Members"
-              className="w-full h-full object-contain dark:invert"
-            />
-          </div>
-
-          <div className="flex-1 min-h-[200px] relative flex items-center justify-center">
-            <Doughnut data={doughnutChartData} options={doughnutChartOptions} />
-            <div className="absolute flex flex-col items-center justify-center pointer-events-none mt-[-20px]">
-              <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
-                إجمالي المشتركين
-              </span>
-              <span className="text-3xl font-black text-[var(--text-primary)] mt-1">
-                {data.summary.totalMembers}
-              </span>
+        <BorderGlow
+          edgeSensitivity={30}
+          glowColor="240 85 65"
+          backgroundColor="var(--bg-glass)"
+          borderRadius={20}
+          glowRadius={35}
+          glowIntensity={0.9}
+          coneSpread={25}
+          animated={false}
+          colors={["#6366f1", "#818cf8", "#4f46e5"]}
+          className="lg:col-span-2 shadow-sm transition-all duration-300"
+        >
+          <div className="p-5 flex flex-col justify-between min-h-[360px] h-full w-full">
+            <div className="mb-4">
+              <h3 className="font-black text-lg text-[var(--text-primary)]">
+                نمو الإيرادات المالية (آخر 6 أشهر)
+              </h3>
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                مجموع مبالغ الاشتراكات المحصلة شهرياً
+              </p>
+            </div>
+            <div className="flex-1 min-h-[250px] relative">
+              <Bar data={barChartData} options={barChartOptions} />
             </div>
           </div>
-        </div>
+        </BorderGlow>
+
+        {/* مخطط توزيع حالات المشتركين */}
+        <BorderGlow
+          edgeSensitivity={30}
+          glowColor="160 84 50"
+          backgroundColor="var(--bg-glass)"
+          borderRadius={20}
+          glowRadius={35}
+          glowIntensity={0.9}
+          coneSpread={25}
+          animated={false}
+          colors={["#10b981", "#f59e0b", "#ef4444"]}
+          className="shadow-sm transition-all duration-300 group"
+        >
+          <div className="p-5 flex flex-col justify-between min-h-[360px] h-full w-full relative">
+            <div className="mb-4">
+              <h3 className="font-black text-lg text-[var(--text-primary)]">
+                توزيع حالة المشتركين
+              </h3>
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                توزيع المشتركين المقيدين حالياً في النظام
+              </p>
+            </div>
+
+            {/* Absolute Watermark Art (styled to float in the absolute center with hover effects) */}
+            <div
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "49.7%", // Pushed slightly down to align with the center of the doughnut chart
+                transform: "translate(-50%, -50%)",
+                width: "360px",
+                height: "360px",
+                pointerEvents: "none",
+                zIndex: 0,
+              }}
+              className="opacity-[0.04] dark:opacity-[0.08] transition-all duration-500 group-hover:opacity-[0.06] dark:group-hover:opacity-[0.11]"
+            >
+              <img
+                src="https://3mh43jqkxu.ucarecd.net/4ffb3bb5-d0c2-45dd-85b7-fa6425ad824e/-/preview/562x1000/"
+                alt="No Members"
+                className="w-full h-full object-contain dark:invert"
+              />
+            </div>
+
+            <div className="flex-1 min-h-[200px] relative flex items-center justify-center">
+              <Doughnut data={doughnutChartData} options={doughnutChartOptions} />
+              <div className="absolute flex flex-col items-center justify-center pointer-events-none mt-[-20px]">
+                <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                  إجمالي المشتركين
+                </span>
+                <span className="text-3xl font-black text-[var(--text-primary)] mt-1">
+                  {data.summary.totalMembers}
+                </span>
+              </div>
+            </div>
+          </div>
+        </BorderGlow>
       </div>
 
       {/* ─── المخططات البيانية المكملة (الصف الثاني) ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* مخطط تسجيل اللاعبين الجدد لآخر 6 أشهر */}
-        <div className="lg:col-span-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
-          <div className="mb-4">
-            <h3 className="font-black text-lg text-[var(--text-primary)]">
-              تسجيل المشتركين الجدد (آخر 6 أشهر)
-            </h3>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-              معدل انضمام الأعضاء الجدد للجيم شهرياً
-            </p>
+        <BorderGlow
+          edgeSensitivity={30}
+          glowColor="270 85 65"
+          backgroundColor="var(--bg-glass)"
+          borderRadius={20}
+          glowRadius={35}
+          glowIntensity={0.9}
+          coneSpread={25}
+          animated={false}
+          colors={["#a855f7", "#ec4899", "#6366f1"]}
+          className="lg:col-span-2 shadow-sm transition-all duration-300"
+        >
+          <div className="p-5 flex flex-col justify-between min-h-[360px] h-full w-full">
+            <div className="mb-4">
+              <h3 className="font-black text-lg text-[var(--text-primary)]">
+                تسجيل المشتركين الجدد (آخر 6 أشهر)
+              </h3>
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                معدل انضمام الأعضاء الجدد للجيم شهرياً
+              </p>
+            </div>
+            <div className="flex-1 min-h-[250px] relative">
+              <Line data={lineChartData} options={lineChartOptions} />
+            </div>
           </div>
-          <div className="flex-1 min-h-[250px] relative">
-            <Line data={lineChartData} options={lineChartOptions} />
-          </div>
-        </div>
+        </BorderGlow>
 
         {/* ترتيب الباقات الأكثر مبيعاً */}
-        <div className="bg-[var(--bg-card)] relative border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
-          <div className="mb-4">
-            <h3 className="font-black text-lg text-[var(--text-primary)]">
-              الباقات الأكثر شعبية
-            </h3>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-              ترتيب الباقات بناءً على عدد المشتركين النشطين
-            </p>
-          </div>
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "58%", // Pushed slightly down to align with the center of the doughnut chart
-              transform: "translate(-50%, -50%)",
-              width: "360px",
-              height: "360px",
-              pointerEvents: "none",
-              zIndex: 0,
-            }}
-            className="opacity-[0.04] dark:opacity-[0.08] transition-all duration-500  group-hover:opacity-[0.06] dark:group-hover:opacity-[0.11]"
-          >
-            <img
-              src="https://3mh43jqkxu.ucarecd.net/4217608f-2c18-481f-8f9c-2c0ae30a0584/-/preview/1000x1000/"
-              alt="No Members"
-              className="w-full h-full object-contain dark:invert"
-            />
-          </div>
-          <div className="flex-1 flex flex-col gap-4 justify-center">
-            {data.popularPackages.length > 0 ? (
-              data.popularPackages.map((pkg, idx) => {
-                const totalActiveCount = data.summary.activeCount || 1;
-                const percentage = Math.round(
-                  (pkg.count / totalActiveCount) * 100
-                );
+        <BorderGlow
+          edgeSensitivity={30}
+          glowColor="38 92 50"
+          backgroundColor="var(--bg-glass)"
+          borderRadius={20}
+          glowRadius={35}
+          glowIntensity={0.9}
+          coneSpread={25}
+          animated={false}
+          colors={["#f59e0b", "#10b981", "#6366f1"]}
+          className="shadow-sm transition-all duration-300 group"
+        >
+          <div className="p-5 flex flex-col justify-between min-h-[360px] h-full w-full relative">
+            <div className="mb-4">
+              <h3 className="font-black text-lg text-[var(--text-primary)]">
+                الباقات الأكثر شعبية
+              </h3>
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                ترتيب الباقات بناءً على عدد المشتركين النشطين
+              </p>
+            </div>
+            <div
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "58%", // Pushed slightly down to align with the center of the doughnut chart
+                transform: "translate(-50%, -50%)",
+                width: "360px",
+                height: "360px",
+                pointerEvents: "none",
+                zIndex: 0,
+              }}
+              className="opacity-[0.04] dark:opacity-[0.08] transition-all duration-500 group-hover:opacity-[0.06] dark:group-hover:opacity-[0.11]"
+            >
+              <img
+                src="https://3mh43jqkxu.ucarecd.net/4217608f-2c18-481f-8f9c-2c0ae30a0584/-/preview/1000x1000/"
+                alt="No Members"
+                className="w-full h-full object-contain dark:invert"
+              />
+            </div>
+            <div className="flex-1 flex flex-col gap-4 justify-center relative z-10">
+              {data.popularPackages.length > 0 ? (
+                data.popularPackages.map((pkg, idx) => {
+                  const totalActiveCount = data.summary.activeCount || 1;
+                  const percentage = Math.round(
+                    (pkg.count / totalActiveCount) * 100
+                  );
 
-                // تدرج الألوان حسب الترتيب
-                const colors = [
-                  "bg-indigo-500",
-                  "bg-emerald-500",
-                  "bg-amber-500",
-                  "bg-pink-500",
-                  "bg-slate-400",
-                ];
-                const color = colors[idx] || "bg-indigo-400";
+                  // تدرج الألوان حسب الترتيب
+                  const colors = [
+                    "bg-indigo-500",
+                    "bg-emerald-500",
+                    "bg-amber-500",
+                    "bg-pink-500",
+                    "bg-slate-400",
+                  ];
+                  const color = colors[idx] || "bg-indigo-400";
 
-                return (
-                  <div key={pkg.name} className="flex flex-col gap-1.5 w-full">
-                    <div className="flex justify-between items-center text-xs font-bold">
-                      <span className="text-[var(--text-primary)]">
-                        {pkg.name}
-                      </span>
-                      <span className="text-[var(--text-muted)]">
-                        {pkg.count} مشترك ({percentage}%)
-                      </span>
+                  return (
+                    <div key={pkg.name} className="flex flex-col gap-1.5 w-full">
+                      <div className="flex justify-between items-center text-xs font-bold">
+                        <span className="text-[var(--text-primary)]">
+                          {pkg.name}
+                        </span>
+                        <span className="text-[var(--text-muted)]">
+                          {pkg.count} مشترك ({percentage}%)
+                        </span>
+                      </div>
+                      {/* شريط التقدم الدائري الناعم */}
+                      <div className="w-full bg-[var(--bg-primary)] h-2.5 rounded-full overflow-hidden">
+                        <div
+                          style={{ width: `${percentage}%` }}
+                          className={`h-full ${color} rounded-full transition-all duration-500`}
+                        />
+                      </div>
                     </div>
-                    {/* شريط التقدم الدائري الناعم */}
-                    <div className="w-full bg-[var(--bg-primary)] h-2.5 rounded-full overflow-hidden">
-                      <div
-                        style={{ width: `${percentage}%` }}
-                        className={`h-full ${color} rounded-full transition-all duration-500`}
-                      />
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="text-center py-8 text-xs text-[var(--text-muted)]">
-                لا توجد اشتراكات نشطة حالياً لعرض شعبية الباقات.
-              </div>
-            )}
+                  );
+                })
+              ) : (
+                <div className="text-center py-8 text-xs text-[var(--text-muted)]">
+                  لا توجد اشتراكات نشطة حالياً لعرض شعبية الباقات.
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </BorderGlow>
       </div>
 
       {/* ─── جدول آخر 10 معاملات واشتراكات مالية ─── */}

@@ -10,6 +10,7 @@ import ConfirmModal from "@/components/ConfirmModal";
 import RenewModal from "./renewModal";
 import MembersLoading from "@/components/loadingpages/members";
 import AnimatedList from "@/components/itmes";
+import BorderGlow from "@/components/BorderGlow";
 import {
   getMembers,
   getPackages,
@@ -447,6 +448,17 @@ function MemberAvatar({ name, gender = "MALE" }) {
   );
 }
 
+const ALERT_GLOW_CONFIG = {
+  EXPIRED: {
+    glowColor: "0 84 60",
+    colors: ["#ef4444", "#f87171", "#dc2626"],
+  },
+  EXPIRING_SOON: {
+    glowColor: "38 92 50",
+    colors: ["#f59e0b", "#fbbf24", "#d97706"],
+  },
+};
+
 /** Alert card used for "expiring soon" and "recently expired" */
 function AlertCard({
   title,
@@ -459,19 +471,23 @@ function AlertCard({
   alertType,
   sendingAlertId,
 }) {
+  const glowConfig = ALERT_GLOW_CONFIG[alertType] || {
+    glowColor: "270 80 60",
+    colors: [accentColor || "#c084fc", "#f472b6", "#38bdf8"],
+  };
+
   return (
-    <div
-      style={{
-        background: "var(--bg-glass)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-        border: `1px solid var(--border-color)`,
-        borderRadius: "24px",
-        overflow: "hidden",
-        boxShadow: "var(--shadow-main)",
-      }}
-      // جعلنا الارتفاع ثابت هنا لكي يشتغل السكرول بالداخل بشكل صحيح
-      className="h-[320px] flex flex-col transition-all duration-300"
+    <BorderGlow
+      edgeSensitivity={30}
+      glowColor={glowConfig.glowColor}
+      backgroundColor="var(--bg-glass)"
+      borderRadius={24}
+      glowRadius={40}
+      glowIntensity={1}
+      coneSpread={25}
+      animated={false}
+      colors={glowConfig.colors}
+      className="h-[320px] transition-all duration-300"
     >
       {/* Header */}
       <div
@@ -547,7 +563,7 @@ function AlertCard({
       ) : (
         <AnimatedList
           items={members}
-          showGradients={true}
+          showGradients={false}
           gradientColor="var(--bg-glass)"
           enableArrowNavigation={false}
           displayScrollbar="custom"
@@ -723,7 +739,7 @@ function AlertCard({
           }}
         />
       )}
-    </div>
+    </BorderGlow>
   );
 }
 
