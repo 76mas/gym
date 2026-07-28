@@ -59,7 +59,7 @@ const AnimatedList = ({
   initialSelectedIndex = -1,
   renderItem,
   staggerDelay = 0.05,
-  gradientColor = "#120F17",
+  gradientColor = "var(--bg-glass)",
 }) => {
   const listRef = useRef(null);
   const [selectedIndex, setSelectedIndex] = useState(initialSelectedIndex);

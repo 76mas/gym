@@ -100,6 +100,7 @@ export async function getDashboard() {
         id: m.id,
         name: m.name,
         phone: m.phone,
+        gender: m.gender,
         status: m.status,
         startDate: m.startDate.toISOString(),
         endDate: m.endDate.toISOString(),

@@ -431,11 +431,15 @@ function StatusPill({ status }) {
 }
 
 /** Member avatar / initials box */
-function MemberAvatar({ name }) {
+function MemberAvatar({ name, gender = "MALE" }) {
   return (
     <div>
       <img
-        src="https://i.pinimg.com/1200x/83/2b/f6/832bf63be4175af72475ebc9313cec97.jpg"
+        src={
+          gender === "MALE"
+            ? "https://i.pinimg.com/1200x/83/2b/f6/832bf63be4175af72475ebc9313cec97.jpg"
+            : "https://i.pinimg.com/1200x/92/1f/54/921f54d783991d1b3eb0af2508d5dac0.jpg"
+        }
         alt={name}
         className="w-10 h-10 rounded-full object-cover"
       />
@@ -543,7 +547,8 @@ function AlertCard({
       ) : (
         <AnimatedList
           items={members}
-          showGradients={false}
+          showGradients={true}
+          gradientColor="var(--bg-glass)"
           enableArrowNavigation={false}
           displayScrollbar="custom"
           className="flex-1 min-h-0 relative flex flex-col"
@@ -585,7 +590,7 @@ function AlertCard({
                     flex: 1,
                   }}
                 >
-                  <MemberAvatar name={m.name} />
+                  <MemberAvatar name={m.name} gender={m.gender} />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <p
                       style={{
@@ -956,7 +961,7 @@ export default function MembersPage() {
       key: "name",
       render: (_, member) => (
         <div className="flex items-center gap-3">
-          <MemberAvatar name={member.name} />
+          <MemberAvatar name={member.name} gender={member.gender} />
           <div>
             <Link
               href={`/members/${member.id}`}
@@ -1407,7 +1412,7 @@ export default function MembersPage() {
                 {/* Top: Avatar, Name, Phone & Status Badge */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <MemberAvatar name={member.name} />
+                    <MemberAvatar name={member.name} gender={member.gender} />
                     <div className="flex flex-col min-w-0">
                       <Link
                         href={`/members/${member.id}`}

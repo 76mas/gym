@@ -15,11 +15,15 @@ import {
   unfreezeMember,
 } from "../action";
 
-function MemberAvatar({ name }) {
+function MemberAvatar({ name, gender = "MALE" }) {
   return (
     <div className="w-20 h-20 relative">
       <img
-        src="https://i.pinimg.com/1200x/83/2b/f6/832bf63be4175af72475ebc9313cec97.jpg"
+        src={
+          gender === "MALE"
+            ? "https://i.pinimg.com/1200x/83/2b/f6/832bf63be4175af72475ebc9313cec97.jpg"
+            : "https://i.pinimg.com/1200x/92/1f/54/921f54d783991d1b3eb0af2508d5dac0.jpg"
+        }
         alt={name}
         className="w-20 h-20 rounded-full object-cover"
       />
@@ -393,7 +397,7 @@ export default function ClientProfile({ initialMember, packages }) {
           >
             <UserIcon />
           </div> */}
-          <MemberAvatar name={member.name} />
+          <MemberAvatar name={member.name} gender={member.gender} />
 
           {/* Name & Phone */}
           <div className="flex-1 min-w-0 text-center sm:text-right">

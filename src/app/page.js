@@ -211,11 +211,15 @@ function StatCard({
     </div>
   );
 }
-function MemberAvatar({ name }) {
+function MemberAvatar({ name, gender = "MALE" }) {
   return (
-    <div className="w-10 h-10 relative">
+    <div>
       <img
-        src="https://i.pinimg.com/1200x/83/2b/f6/832bf63be4175af72475ebc9313cec97.jpg"
+        src={
+          gender === "MALE"
+            ? "https://i.pinimg.com/1200x/83/2b/f6/832bf63be4175af72475ebc9313cec97.jpg"
+            : "https://i.pinimg.com/1200x/92/1f/54/921f54d783991d1b3eb0af2508d5dac0.jpg"
+        }
         alt={name}
         className="w-10 h-10 rounded-full object-cover"
       />
@@ -617,7 +621,7 @@ export default function Dashboard() {
                       >
                         {initials}
                       </div> */}
-                      <MemberAvatar name={member.name} />
+                      <MemberAvatar name={member.name} gender={member.gender} />
                       <div>
                         <Link
                           href={`/members/${member.id}`}
@@ -724,24 +728,7 @@ export default function Dashboard() {
                   {/* Top: Avatar + Name + Status */}
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div
-                        style={{
-                          background: "var(--avatar-bg)",
-                          border: "1px solid var(--avatar-border)",
-                          color: "var(--avatar-text)",
-                          width: "38px",
-                          height: "38px",
-                          borderRadius: "11px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: "12px",
-                          fontWeight: "800",
-                          flexShrink: 0,
-                        }}
-                      >
-                        {initials}
-                      </div>
+                      <MemberAvatar name={member.name} gender={member.gender} />
                       <div className="flex flex-col">
                         <Link
                           href={`/members/${member.id}`}
