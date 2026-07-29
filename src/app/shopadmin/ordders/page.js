@@ -254,27 +254,24 @@ const OrdersPage = () => {
       render: (status) => renderOrderStatusTag(status),
     },
     {
-      title: "تغيير الحالة",
-      dataIndex: "status",
-      key: "status",
-      render: (status, record) => (
-        <Select
-          value={status}
-          size="small"
-          style={{ minWidth: 140 }}
-          loading={statusUpdating === record.id}
-          onChange={(val) => handleStatusChange(record.id, val)}
-          options={statusOptions.map(({ value, label }) => ({ value, label }))}
-        />
-      ),
-    },
-    {
       title: "الإجراءات",
       key: "action",
-      width: 140,
+      width: 290,
       render: (_, record) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-end gap-1.5">
           {/* View Button */}
+
+          <Select
+            value={record.status}
+            size="small"
+            style={{ minWidth: 140, borderRadius: "10px", height: "30px" }}
+            loading={statusUpdating === record.id}
+            onChange={(val) => handleStatusChange(record.id, val)}
+            options={statusOptions.map(({ value, label }) => ({
+              value,
+              label,
+            }))}
+          />
           <button
             onClick={() => router.push(`/shopadmin/ordders/${record.id}`)}
             className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
