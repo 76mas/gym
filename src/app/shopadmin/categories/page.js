@@ -252,7 +252,9 @@ const CategoriesPage = () => {
 
           {/* Delete Button */}
           <button
-            onClick={() => setDeleteTarget({ id: record.id, name: record.name })}
+            onClick={() =>
+              setDeleteTarget({ id: record.id, name: record.name })
+            }
             className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
             <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
@@ -274,7 +276,7 @@ const CategoriesPage = () => {
   return (
     <div
       style={{
-        padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0",
+        padding: "0 0 32px 0",
         direction: "rtl",
       }}
     >
@@ -382,7 +384,9 @@ const CategoriesPage = () => {
 
                       {/* Delete Button */}
                       <button
-                        onClick={() => setDeleteTarget({ id: c.id, name: c.name })}
+                        onClick={() =>
+                          setDeleteTarget({ id: c.id, name: c.name })
+                        }
                         className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
                       >
                         <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">

@@ -295,7 +295,7 @@ const OrdersPage = () => {
   return (
     <div
       style={{
-        padding: isMobile ? "0 16px 32px 16px" : "0 0 32px 0",
+        padding: "0 0 32px 0",
         direction: "rtl",
       }}
     >
