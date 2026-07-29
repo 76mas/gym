@@ -5,6 +5,7 @@ import AddPackageModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
 import { message } from "antd";
 import PackagesLoading from "@/components/loadingpages/packages";
+import BorderGlow from "@/components/BorderGlow";
 import {
   getPackages,
   createPackage,
@@ -196,20 +197,25 @@ function StatMini({ icon, label, value, accent, showBorder }) {
 
 function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
   return (
-    <div
+    <BorderGlow
+      edgeSensitivity={30}
+      glowColor="270 80 60"
+      backgroundColor="var(--bg-card)"
+      borderRadius={28}
+      glowRadius={40}
+      glowIntensity={1}
+      coneSpread={25}
+      animated={false}
+      colors={["#c084fc", "#f472b6", "#38bdf8"]}
       className="stat-card flex flex-col p-3 transition-all duration-300 hover:-translate-y-1"
       style={{
-        borderRadius: "28px",
-        background: "var(--bg-card)",
-        border: "1px solid var(--border-color)",
-        boxShadow: "var(--shadow-main)",
         gap: "12px",
       }}
     >
       {/* Upper Block */}
       <div
         style={{
-          background: "var(--accent-violet", // Solid neutral elevated background
+          background: "var(--accent-violet)", // Solid neutral elevated background
           border: "1px solid var(--border-color)",
           borderRadius: "24px",
           padding: "24px 20px",
@@ -290,7 +296,7 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
       </div>
 
       {/* Lower Actions Section */}
-      <div className="flex items-center justify-between border-t border-[var(--border-color)] pt-3.5 pb-1">
+      <div className="flex items-center justify-between  pt-3.5 pb-1">
         <button
           onClick={() => onEdit(pkg)}
           className="flex-1 flex items-center justify-center gap-2 text-[var(--text-secondary)] hover:text-[var(--accent-violet-light)] transition-colors cursor-pointer py-1.5 text-[13px] font-extrabold"
@@ -317,7 +323,7 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
           <span>حذف الباقة</span>
         </button>
       </div>
-    </div>
+    </BorderGlow>
   );
 }
 
@@ -476,40 +482,45 @@ export default function PackagesPage() {
       </div>
 
       {/* Stats row */}
-      <div
-        style={{
-          background: "var(--bg-glass)",
-          border: "1px solid var(--border-color)",
-          borderRadius: "20px",
-          boxShadow: "var(--shadow-main)",
-        }}
-        className="grid grid-cols-3 p-3 sm:p-4 select-none"
+      <BorderGlow
+        edgeSensitivity={30}
+        glowColor="270 80 60"
+        backgroundColor="var(--bg-glass)"
+        borderRadius={20}
+        glowRadius={40}
+        glowIntensity={1}
+        coneSpread={25}
+        animated={false}
+        colors={["#c084fc", "#f472b6", "#38bdf8"]}
+        className="w-full"
       >
-        <StatMini
-          icon={<PackageIcon />}
-          label="إجمالي الباقات"
-          value={packages.length}
-          accent="#7c3aed"
-        />
-        <StatMini
-          icon={<UsersIcon />}
-          label="إجمالي المشتركين"
-          value={totalSubscribers}
-          accent="#10b981"
-          showBorder
-        />
-        <StatMini
-          icon={<CalendarIcon />}
-          label="أطول مدة"
-          value={
-            packages.length
-              ? `${Math.max(...packages.map((p) => p.durationDays))} يوم`
-              : "—"
-          }
-          accent="#f59e0b"
-          showBorder
-        />
-      </div>
+        <div className="grid grid-cols-3 p-3 sm:p-4 select-none w-full">
+          <StatMini
+            icon={<PackageIcon />}
+            label="إجمالي الباقات"
+            value={packages.length}
+            accent="#7c3aed"
+          />
+          <StatMini
+            icon={<UsersIcon />}
+            label="إجمالي المشتركين"
+            value={totalSubscribers}
+            accent="#10b981"
+            showBorder
+          />
+          <StatMini
+            icon={<CalendarIcon />}
+            label="أطول مدة"
+            value={
+              packages.length
+                ? `${Math.max(...packages.map((p) => p.durationDays))} يوم`
+                : "—"
+            }
+            accent="#f59e0b"
+            showBorder
+          />
+        </div>
+      </BorderGlow>
 
       {/* Cards grid */}
       {packages.length === 0 ? (

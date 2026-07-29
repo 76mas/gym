@@ -280,7 +280,8 @@ export default function WorkoutsPage() {
   const handleSendWhatsApp = async (plan) => {
     const hide = message.loading("جاري إرسال رابط الكورس عبر الواتساب...", 0);
     try {
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const origin =
+        typeof window !== "undefined" ? window.location.origin : "";
       const res = await sendWorkoutWhatsApp(
         plan.member.phone,
         plan.member.name,
@@ -299,7 +300,6 @@ export default function WorkoutsPage() {
       message.error("حدث خطأ أثناء محاولة إرسال الرسالة");
     }
   };
-
 
   if (loading) {
     return <WorkoutsLoading />;
