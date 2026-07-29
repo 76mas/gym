@@ -14,7 +14,9 @@ export function proxy(request) {
   }
 
   // 2. Auth protection for gym dashboard and shopadmin
-  const token = request.cookies.get("token")?.value;
+  const accessToken = request.cookies.get("access_token")?.value || request.cookies.get("token")?.value;
+  const refreshToken = request.cookies.get("refresh_token")?.value;
+  const hasToken = !!(accessToken || refreshToken);
   
   // Gym Dashboard Paths that require authentication
   const isGymDashboardPath = pathname === "/" || 
@@ -55,13 +57,13 @@ export function proxy(request) {
 
   // If visiting /login and already logged in, redirect to "/" (gym dashboard)
   if (pathname === "/login") {
-    if (token) {
+    if (hasToken) {
       return NextResponse.redirect(new URL("/", request.url));
     }
     return NextResponse.next();
   }
 
-  if (requiresAuth && !token) {
+  if (requiresAuth && !hasToken) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 

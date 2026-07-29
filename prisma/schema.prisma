@@ -44,7 +44,19 @@ model Gym {
   products   Product[] // كل جم عنده منتجاته ومخزونه الخاص
   orders     Order[] // الطلبات القادمة لهذا الجم
   banners    Banner[] // البنرات الخاصة بمتجر هذا الجم
+
+  refreshTokens RefreshToken[]
 }
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  gymId     String
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
 
 // 1. تيبل باقات الاشتراكات الخاصة بكل جم
 model Package {
