@@ -4,7 +4,8 @@ import BestSeller from "@/components/shopcomponent/sections/home/bestseller";
 import NewAdded from "@/components/shopcomponent/sections/home/newadded";
 import Categories from "@/components/shopcomponent/sections/home/categories";
 import CustomerComments from "@/components/shopcomponent/sections/home/custmorcomints";
-
+import Pacakges from "@/components/shopcomponent/sections/home/packages";
+import GymBranches from "@/components/shopcomponent/sections/home/gymBranchs";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 
@@ -70,6 +71,33 @@ export default async function Home({ params }) {
       .map(serializeProduct);
   }
 
+  const branches = await prisma.branch.findMany({
+    where: { gymId: gym.id },
+    orderBy: { createdAt: "asc" },
+  });
+
+  const fetchedBranches = branches.map((b) => ({
+    id: b.id,
+    gymName: b.name,
+    location: b.address,
+    hours: b.workTime,
+    link: b.link,
+    lat: parseFloat(b.lat) || 33.3152,
+    lng: parseFloat(b.lng) || 44.3524,
+  }));
+
+  const dbPackages = await prisma.package.findMany({
+    where: { gymId: gym.id, deletedAt: null },
+    orderBy: { price: "asc" },
+  });
+
+  const fetchedPackages = dbPackages.map((pkg) => ({
+    id: pkg.id,
+    title: pkg.name,
+    daynumber: pkg.durationDays,
+    price: `${pkg.price.toLocaleString("ar-IQ")} د.ع`,
+  }));
+
   return (
     <div className="flex flex-col justify-center bg-white ">
       <MainSection
@@ -78,9 +106,12 @@ export default async function Home({ params }) {
         countUp={gym.shopInfo?.countUp}
       />
       <BestSeller fetchedProducts={bestSellerProducts} />
-      <NewAdded fetchedProducts={newAddedProducts} />
+      {/* <NewAdded fetchedProducts={newAddedProducts} /> */}
+      <Pacakges fetchedPackages={fetchedPackages} />
+
       {/* <Categories /> */}
-      <CustomerComments />
+      {/* <CustomerComments /> */}
+      <GymBranches fetchedBranches={fetchedBranches} />
     </div>
   );
 }

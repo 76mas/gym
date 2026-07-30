@@ -233,110 +233,110 @@ const BestSeller = ({ fetchedProducts = [] }) => {
             {displayProducts.map((product) => {
               const isAvailable = product.isAvailable !== false;
               return (
-              <div
-                key={product.id}
-                onClick={() => handleProductClick(product)}
-                className={`flex-[0_0_85%] active:scale-[0.97] transition-all duration-500 sm:flex-[0_0_45%] lg:flex-[0_0_23%] min-w-0 group cursor-pointer ${!isAvailable ? "opacity-80" : ""}`}
-              >
-                {/* حاوية الصورة */}
-                <div className="relative aspect-square bg-[#F0EEED] rounded-[24px] overflow-hidden mb-5">
-                  {product.discount && isAvailable && (
-                    <span className="absolute top-4 right-4 bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-bold z-10">
-                      {product.discount}
-                    </span>
-                  )}
-
-                  {/* Out of stock overlay */}
-                  {!isAvailable && (
-                    <>
-                      {/* Diagonal stripes */}
-                      <div
-                        className="absolute inset-0 z-20 pointer-events-none"
-                        style={{
-                          background:
-                            "repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 2px, transparent 2px, transparent 12px)",
-                        }}
-                      />
-                      {/* Badge */}
-                      <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
-                        <span className="bg-black/80 text-white text-xs font-black px-4 py-2 rounded-full tracking-wider backdrop-blur-sm">
-                          غير متوفر
-                        </span>
-                      </div>
-                    </>
-                  )}
-
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className={`object-contain p-4 transition-transform duration-500 ${isAvailable ? "group-hover:scale-110" : "grayscale-[30%]"}`}
-                  />
-
-                  {isAvailable && (
-                  <motion.div
-                    style={{
-                      maskImage: `url(${product.image})`,
-                      maskSize: "contain",
-                      maskRepeat: "no-repeat",
-                      maskPosition: "center",
-                      WebkitMaskImage: `url(${product.image})`,
-                      WebkitMaskSize: "contain",
-                      WebkitMaskRepeat: "no-repeat",
-                      WebkitMaskPosition: "center",
-                      background:
-                        "linear-gradient(110deg, transparent 0%, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%, transparent 100%)",
-                      backgroundSize: "200% 100%",
-                    }}
-                    animate={{
-                      backgroundPosition: ["200% 0%", "-200% 0%"],
-                    }}
-                    transition={{
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "linear",
-                      repeatDelay: 1,
-                    }}
-                    className="absolute inset-0 z-20 pointer-events-none w-full h-auto"
-                  />
-                  )}
-
-                  {/* Quick Add Button */}
-                  {isAvailable && (
-                  <div className="absolute inset-0 bg-black/5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-end justify-center p-4 z-30">
-                    <button
-                      onClick={(e) => handleQuickAdd(e, product)}
-                      className="w-full cursor-pointer active:scale-[0.98] bg-white/90 backdrop-blur-sm text-black py-2 rounded-xl text-xs font-bold transform translate-y-0 md:translate-y-4 md:group-hover:translate-y-0 transition-transform duration-300 shadow-sm"
-                    >
-                      إضافة للسلة
-                    </button>
-                  </div>
-                  )}
-                </div>
-
-                {/* تفاصيل المنتج */}
-                <div className="text-right space-y-2">
-                  <h3 className="text-lg md:text-xl font-bold text-black truncate">
-                    {product.name}
-                  </h3>
-
-                  <div className="flex items-center justify-start gap-3 font-bold">
-                    {product.discountPrice ? (
-                      <>
-                        <span className="text-xl md:text-2xl text-black">
-                          {product.discountPrice.toLocaleString()} د.ع
-                        </span>
-                        <span className="text-gray-400 line-through text-base font-normal">
-                          {product.price.toLocaleString()} د.ع
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-xl md:text-2xl text-black">
-                        {product.price.toLocaleString()} د.ع
+                <div
+                  key={product.id}
+                  onClick={() => handleProductClick(product)}
+                  className={`flex-[0_0_85%] active:scale-[0.97] transition-all duration-500 sm:flex-[0_0_45%] lg:flex-[0_0_23%] min-w-0 group cursor-pointer ${!isAvailable ? "opacity-80" : ""}`}
+                >
+                  {/* حاوية الصورة */}
+                  <div className="relative aspect-square bg-[#F0EEED] rounded-[24px] overflow-hidden mb-5">
+                    {product.discount && isAvailable && (
+                      <span className="absolute top-4 right-4 bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-bold z-10">
+                        {product.discount}
                       </span>
                     )}
+
+                    {/* Out of stock overlay */}
+                    {!isAvailable && (
+                      <>
+                        {/* Diagonal stripes */}
+                        <div
+                          className="absolute inset-0 z-20 pointer-events-none"
+                          style={{
+                            background:
+                              "repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 2px, transparent 2px, transparent 12px)",
+                          }}
+                        />
+                        {/* Badge */}
+                        <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
+                          <span className="bg-black/80 text-white text-xs font-black px-4 py-2 rounded-full tracking-wider backdrop-blur-sm">
+                            غير متوفر
+                          </span>
+                        </div>
+                      </>
+                    )}
+
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className={`object-contain p-4 transition-transform duration-500 ${isAvailable ? "group-hover:scale-110" : "grayscale-[30%]"}`}
+                    />
+
+                    {isAvailable && (
+                      <motion.div
+                        style={{
+                          maskImage: `url(${product.image})`,
+                          maskSize: "contain",
+                          maskRepeat: "no-repeat",
+                          maskPosition: "center",
+                          WebkitMaskImage: `url(${product.image})`,
+                          WebkitMaskSize: "contain",
+                          WebkitMaskRepeat: "no-repeat",
+                          WebkitMaskPosition: "center",
+                          background:
+                            "linear-gradient(110deg, transparent 0%, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%, transparent 100%)",
+                          backgroundSize: "200% 100%",
+                        }}
+                        animate={{
+                          backgroundPosition: ["200% 0%", "-200% 0%"],
+                        }}
+                        transition={{
+                          duration: 3,
+                          repeat: Infinity,
+                          ease: "linear",
+                          repeatDelay: 1,
+                        }}
+                        className="absolute inset-0 z-20 pointer-events-none w-full h-auto"
+                      />
+                    )}
+
+                    {/* Quick Add Button */}
+                    {isAvailable && (
+                      <div className="absolute inset-0 bg-black/5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-end justify-center p-4 z-30">
+                        <button
+                          onClick={(e) => handleQuickAdd(e, product)}
+                          className="w-full cursor-pointer active:scale-[0.98] bg-white/90 backdrop-blur-sm text-black py-2 rounded-xl text-xs font-bold transform translate-y-0 md:translate-y-4 md:group-hover:translate-y-0 transition-transform duration-300 shadow-sm"
+                        >
+                          إضافة للسلة
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* تفاصيل المنتج */}
+                  <div className="text-right space-y-2">
+                    <h3 className="text-lg md:text-xl font-bold text-black truncate">
+                      {product.name}
+                    </h3>
+
+                    <div className="flex items-center justify-start gap-3 font-bold">
+                      {product.discountPrice ? (
+                        <>
+                          <span className="text-xl md:text-2xl text-black">
+                            {product.discountPrice.toLocaleString()} د.ع
+                          </span>
+                          <span className="text-gray-400 line-through text-base font-normal">
+                            {product.price.toLocaleString()} د.ع
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xl md:text-2xl text-black">
+                          {product.price.toLocaleString()} د.ع
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
               );
             })}
           </div>

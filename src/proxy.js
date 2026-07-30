@@ -7,25 +7,32 @@ export function proxy(request) {
 
   // 1. Skip proxy for static assets, API, and files
   const isFile = pathname.includes(".") && !pathname.startsWith("/.well-known");
-  const isInternal = pathname.startsWith("/_next") || pathname.startsWith("/api") || pathname.startsWith("/favicon.ico");
+  const isInternal =
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/api") ||
+    pathname.startsWith("/favicon.ico");
 
   if (isFile || isInternal) {
     return NextResponse.next();
   }
 
   // 2. Auth protection for gym dashboard and shopadmin
-  const accessToken = request.cookies.get("access_token")?.value || request.cookies.get("token")?.value;
+  const accessToken =
+    request.cookies.get("access_token")?.value ||
+    request.cookies.get("token")?.value;
   const refreshToken = request.cookies.get("refresh_token")?.value;
   const hasToken = !!(accessToken || refreshToken);
-  
+
   // Gym Dashboard Paths that require authentication
-  const isGymDashboardPath = pathname === "/" || 
-                             pathname.startsWith("/members") || 
-                             pathname.startsWith("/packages") || 
-                             pathname.startsWith("/workouts") || 
-                             pathname.startsWith("/analysis") || 
-                             pathname.startsWith("/settings");
-  
+  const isGymDashboardPath =
+    pathname === "/" ||
+    pathname.startsWith("/members") ||
+    pathname.startsWith("/packages") ||
+    pathname.startsWith("/workouts") ||
+    pathname.startsWith("/analysis") ||
+    pathname.startsWith("/settings") ||
+    pathname.startsWith("/branches");
+
   // Shop Admin Dashboard Paths that require authentication
   const isShopAdminPath = pathname.startsWith("/shopadmin");
 
@@ -51,9 +58,10 @@ export function proxy(request) {
   const isSubdomainShopRequest = subdomain && subdomain !== "www";
   const isGymHomeDashboardPath = pathname === "/" && !isSubdomainShopRequest;
 
-  const requiresAuth = (isGymDashboardPath && isGymHomeDashboardPath) || 
-                       (isGymDashboardPath && pathname !== "/") || 
-                       isShopAdminPath;
+  const requiresAuth =
+    (isGymDashboardPath && isGymHomeDashboardPath) ||
+    (isGymDashboardPath && pathname !== "/") ||
+    isShopAdminPath;
 
   // If visiting /login and already logged in, redirect to "/" (gym dashboard)
   if (pathname === "/login") {
@@ -70,15 +78,17 @@ export function proxy(request) {
   // 3. Subdomain Routing / Rewriting
   if (isSubdomainShopRequest) {
     // Do NOT rewrite if the path is a shared admin dashboard or login page
-    const isSharedAdminPath = pathname.startsWith("/shopadmin") || 
-                              pathname.startsWith("/login") || 
-                              pathname.startsWith("/view") ||
-                              pathname.startsWith("/members") || 
-                              pathname.startsWith("/packages") || 
-                              pathname.startsWith("/workouts") || 
-                              pathname.startsWith("/analysis") || 
-                              pathname.startsWith("/settings");
-                                 
+    const isSharedAdminPath =
+      pathname.startsWith("/shopadmin") ||
+      pathname.startsWith("/login") ||
+      pathname.startsWith("/view") ||
+      pathname.startsWith("/members") ||
+      pathname.startsWith("/packages") ||
+      pathname.startsWith("/workouts") ||
+      pathname.startsWith("/analysis") ||
+      pathname.startsWith("/settings") ||
+      pathname.startsWith("/branches");
+
     if (!isSharedAdminPath) {
       url.pathname = `/${subdomain}${pathname}`;
       return NextResponse.rewrite(url);
@@ -89,7 +99,5 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };

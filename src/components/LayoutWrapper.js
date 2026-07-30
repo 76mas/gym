@@ -41,6 +41,7 @@ export default function LayoutWrapper({ children, host }) {
     pathname.startsWith("/workouts") ||
     pathname.startsWith("/analysis") ||
     pathname.startsWith("/settings") ||
+    pathname.startsWith("/branches") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/view/");
 

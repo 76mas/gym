@@ -46,6 +46,22 @@ model Gym {
   banners    Banner[] // البنرات الخاصة بمتجر هذا الجم
 
   refreshTokens RefreshToken[]
+  branches      Branch[]
+}
+
+// 🟢 جدول الفروع الخاصة بكل جيم
+model Branch {
+  id        String   @id @default(uuid())
+  name      String
+  address   String
+  lat       String
+  lng       String
+  link      String
+  workTime  String  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  gymId     String
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
 }
 
 model RefreshToken {
