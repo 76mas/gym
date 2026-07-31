@@ -44,12 +44,12 @@ export const SaveIcon = () => (
 const { Title, Text } = Typography;
 
 const bannerMeta = {
-  FIRST: {
-    title: "المنتجات المضافة حديثاً",
-    description:
-      'اختر المنتجات التي ستظهر في قسم "المضافة حديثاً" على الصفحة الرئيسية',
-    mode: "products",
-  },
+  // FIRST: {
+  //   title: "المنتجات المضافة حديثاً",
+  //   description:
+  //     'اختر المنتجات التي ستظهر في قسم "المضافة حديثاً" على الصفحة الرئيسية',
+  //   mode: "products",
+  // },
   SECOND: {
     title: "الأكثر مبيعاً",
     description:

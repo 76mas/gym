@@ -1,8 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import useEmblaCarousel from "embla-carousel-react";
 import Container from "@/components/shopcomponent/container";
+
+const BranchMap = dynamic(() => import("./BranchMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full bg-[#121212] flex items-center justify-center text-white/50 text-xs">
+      جاري تحميل الخريطة...
+    </div>
+  ),
+});
 
 const gymBranchesDemo = [
   {
@@ -133,25 +143,10 @@ const GymBranches = ({ fetchedBranches = [] }) => {
         </div>
 
         {/* Outer Frame: Desktop = Hero Map with Floating Overlay Card, Mobile = Stacked (Map top, Card bottom) */}
-        <div className="flex flex-col sm:relative w-full h-auto sm:h-[560px] md:h-[580px] sm:rounded-[2.5rem] sm:overflow-hidden sm:border sm:border-black/20 sm:shadow-2xl sm:bg-[#121212] gap-4 sm:gap-0">
+        <div className="flex flex-col sm:relative w-full h-auto sm:h-[560px] md:h-[580px] sm:rounded-[2.5rem] sm:overflow-hidden sm:border sm:border-black/20 sm:shadow-2xl sm:bg-[#121212] gap-4 sm:gap-0 z-0 isolate">
           {/* 1. Google Map (Desktop: absolute inset-0 background map, Mobile: top rounded card h-[330px]) */}
-          <div className="order-1 sm:order-none relative w-full h-[330px] sm:h-full rounded-3xl sm:rounded-none overflow-hidden border border-black/15 sm:border-0 shadow-lg sm:shadow-none bg-[#121212] sm:absolute sm:inset-0">
-            <iframe
-              key={selectedBranch.id}
-              title={selectedBranch.gymName}
-              src={`https://maps.google.com/maps?q=${selectedBranch.lat},${selectedBranch.lng}&z=15&output=embed`}
-              width="100%"
-              height="100%"
-              style={{
-                border: 0,
-                filter:
-                  "invert(90%) hue-rotate(180deg) brightness(90%) contrast(110%)",
-              }}
-              allowFullScreen=""
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="w-full h-full"
-            />
+          <div className="order-1 sm:order-none relative w-full h-[330px] sm:h-full rounded-3xl sm:rounded-none overflow-hidden border border-black/15 sm:border-0 shadow-lg sm:shadow-none bg-[#121212] sm:absolute sm:inset-0 z-0 isolate">
+            <BranchMap selectedBranch={selectedBranch} />
 
             {/* Live Map Coverage Badge */}
             <div className="absolute top-3 left-3 sm:top-6 sm:left-6 z-10 flex items-center gap-2 bg-[#1a1a1a]/90 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10 shadow-lg">
@@ -161,7 +156,7 @@ const GymBranches = ({ fetchedBranches = [] }) => {
           </div>
 
           {/* 2. Interactive Branch Card (Desktop: floating top-right overlay, Mobile: positioned BELOW map) */}
-          <div className="order-2 sm:order-none relative sm:absolute sm:top-6 sm:right-6 z-20 w-full sm:w-[380px] md:w-[420px] bg-white sm:bg-white/95 backdrop-blur-md rounded-4xl p-4 sm:p-6 border border-black/15 shadow-xl sm:shadow-2xl text-right">
+          <div className="order-2 sm:order-none relative sm:absolute sm:top-6 sm:right-6 z-30 w-full sm:w-[380px] md:w-[420px] bg-white sm:bg-white/95 backdrop-blur-md rounded-4xl p-4 sm:p-6 border border-black/15 shadow-xl sm:shadow-2xl text-right">
             {/* Top Bar: Title & Loop Arrows */}
             <div className="flex items-center justify-between pb-3 border-b border-black/10">
               <div className="flex items-center gap-2.5">

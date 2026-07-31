@@ -26,11 +26,13 @@
     "json-web-token": "^4.0.1",
     "jsonwebtoken": "^9.0.3",
     "jspdf": "^4.2.1",
+    "leaflet": "^1.9.4",
     "next": "16.2.9",
     "pg": "^8.22.0",
     "react": "19.2.4",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "19.2.4",
+    "react-leaflet": "^5.0.0",
     "three": "^0.185.1",
     "xlsx": "^0.18.5"
   },
