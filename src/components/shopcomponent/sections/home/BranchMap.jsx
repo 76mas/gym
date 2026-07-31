@@ -61,6 +61,7 @@ export default function BranchMap({ selectedBranch }) {
         zoom={705}
         scrollWheelZoom={false}
         zoomControl={false}
+        attributionControl={false}
         className="w-full h-full z-0"
         style={{
           width: "100%",
@@ -68,12 +69,15 @@ export default function BranchMap({ selectedBranch }) {
           zIndex: 0,
         }}
       >
-        {/* CartoDB Dark Matter - ثيم دارك حقيقي وسريع بدون فلتر يعكس الألوان */}
-        <TileLayer
-          attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        />
+        {/* <TileLayer
+  attribution='&copy; <a href="https://carto.com/">CARTO</a>'
+  url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+/> */}
 
+        <TileLayer
+          attribution="Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community"
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        />
         <Marker position={position} icon={customIcon}>
           {selectedBranch.gymName && (
             <Popup>

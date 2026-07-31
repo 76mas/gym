@@ -22,6 +22,8 @@ export default async function Home({ params }) {
     notFound();
   }
 
+  const shopInfo = gym.shopInfo ? JSON.parse(JSON.stringify(gym.shopInfo)) : null;
+
   const banners = await prisma.banner.findMany({
     where: { gymId: gym.id },
   });
@@ -101,9 +103,9 @@ export default async function Home({ params }) {
   return (
     <div className="flex flex-col justify-center bg-white ">
       <MainSection
-        name={gym.shopInfo.name}
-        shopInfo={gym.shopInfo}
-        countUp={gym.shopInfo?.countUp}
+        name={shopInfo?.name || gym.name}
+        shopInfo={shopInfo}
+        countUp={shopInfo?.countUp}
       />
       <BestSeller fetchedProducts={bestSellerProducts} />
       {/* <NewAdded fetchedProducts={newAddedProducts} /> */}

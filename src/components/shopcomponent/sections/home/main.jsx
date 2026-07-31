@@ -20,23 +20,41 @@ const Star = () => (
   </svg>
 );
 
-const MainSection = ({ name, countUp , shopInfo}) => {
+const MainSection = ({ name, countUp, shopInfo }) => {
   const router = useRouter();
-  console.log('gym', name);
-  console.log('shopInfo', shopInfo);
+  console.log("gym", name);
+  console.log("shopInfo", shopInfo);
 
   // Derive stats dynamically from countUp prop or use default fallback values
   const stats = [
     {
-      value: (countUp && countUp.brandsCount !== undefined && countUp.brandsCount !== null && countUp.brandsCount !== '') ? Number(countUp.brandsCount) : 200,
+      value:
+        countUp &&
+        countUp.brandsCount !== undefined &&
+        countUp.brandsCount !== null &&
+        countUp.brandsCount !== ""
+          ? Number(countUp.brandsCount)
+          : 200,
       label: (countUp && countUp.brandsLabel) || "ماركة عالمية",
     },
     {
-      value: (countUp && countUp.productsCount !== undefined && countUp.productsCount !== null && countUp.productsCount !== '') ? Number(countUp.productsCount) : 2000,
+      value:
+        countUp &&
+        countUp.productsCount !== undefined &&
+        countUp.productsCount !== null &&
+        countUp.productsCount !== ""
+          ? Number(countUp.productsCount)
+          : 2000,
       label: (countUp && countUp.productsLabel) || "منتج أصلي",
     },
     {
-      value: (countUp && countUp.clientsCount !== undefined && countUp.clientsCount !== null && countUp.clientsCount !== '') ? Number(countUp.clientsCount) : 3000,
+      value:
+        countUp &&
+        countUp.clientsCount !== undefined &&
+        countUp.clientsCount !== null &&
+        countUp.clientsCount !== ""
+          ? Number(countUp.clientsCount)
+          : 3000,
       label: (countUp && countUp.clientsLabel) || "زبون ممنون",
     },
   ];
@@ -55,7 +73,7 @@ const MainSection = ({ name, countUp , shopInfo}) => {
             >
               <div className="w-full space-y-4 md:space-y-6">
                 <span className="text-black/40 text-xs md:text-base font-medium tracking-[0.2em] block uppercase">
-                 افضل المكملات الغذائية و المستلزمات  الرياضية 
+                  افضل المكملات الغذائية و المستلزمات الرياضية
                 </span>
 
                 <h1 className="text-[40px] md:text-[65px] lg:text-[75px] font-black leading-[1.1] tracking-tight">
@@ -63,7 +81,7 @@ const MainSection = ({ name, countUp , shopInfo}) => {
                 </h1>
 
                 <p className="text-gray-500 text-base md:text-xl max-w-[550px] mx-auto lg:mx-0 leading-relaxed">
-                {shopInfo?.description}
+                  {shopInfo?.description}
                 </p>
               </div>
 
@@ -108,7 +126,7 @@ const MainSection = ({ name, countUp , shopInfo}) => {
             >
               <div className="relative w-[380px] sm:w-[450px] md:w-[550px] lg:w-[95%] xl:w-[90%]">
                 <img
-                  src="https://3km3cceozg.ucarecd.net/b0f4146b-cb83-443a-81aa-0d050ad95cf2/-/preview/1000x1000/"
+                  src="https://3km3cceozg.ucarecd.net/50c3f716-eba6-4ccd-945f-c6eb2e410ffc/-/preview/673x673/"
                   alt="watch"
                   // width={1200}
                   // height={1200}
@@ -119,12 +137,12 @@ const MainSection = ({ name, countUp , shopInfo}) => {
                 <motion.div
                   style={{
                     maskImage:
-                      'url("https://3km3cceozg.ucarecd.net/b0f4146b-cb83-443a-81aa-0d050ad95cf2/-/preview/1000x1000/")',
+                      'url("https://3km3cceozg.ucarecd.net/50c3f716-eba6-4ccd-945f-c6eb2e410ffc/-/preview/673x673/")',
                     maskSize: "contain",
                     maskRepeat: "no-repeat",
                     maskPosition: "center",
                     WebkitMaskImage:
-                      'url("https://3km3cceozg.ucarecd.net/b0f4146b-cb83-443a-81aa-0d050ad95cf2/-/preview/1000x1000/")',
+                      'url("https://3km3cceozg.ucarecd.net/50c3f716-eba6-4ccd-945f-c6eb2e410ffc/-/preview/673x673/")',
                     WebkitMaskSize: "contain",
                     WebkitMaskRepeat: "no-repeat",
                     WebkitMaskPosition: "center",
@@ -152,7 +170,7 @@ const MainSection = ({ name, countUp , shopInfo}) => {
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
-                  className="absolute bottom-[10%] -left-[10%] md:bottom-20 md:left-0 z-0 scale-50 md:scale-100"
+                  className="absolute bottom-[10%] -left-[10%] md:bottom-20 md:-left-10 z-0 scale-50 md:scale-100"
                 >
                   <Star />
                 </motion.div>
@@ -165,7 +183,7 @@ const MainSection = ({ name, countUp , shopInfo}) => {
                     ease: "easeInOut",
                     delay: 1.5,
                   }}
-                  className="absolute top-[10%] -right-[10%] md:top-[10px] md:-right-[79x] z-0 scale-50 md:scale-100"
+                  className="absolute top-[10%] right-[10%] md:top-[10px] md:-right-[79x] z-0 scale-50 md:scale-100"
                 >
                   <Star />
                 </motion.div>

@@ -156,30 +156,39 @@ const GymBranches = ({ fetchedBranches = [] }) => {
           </div>
 
           {/* 2. Interactive Branch Card (Desktop: floating top-right overlay, Mobile: positioned BELOW map) */}
-          <div className="order-2 sm:order-none relative sm:absolute sm:top-6 sm:right-6 z-30 w-full sm:w-[380px] md:w-[420px] bg-white sm:bg-white/95 backdrop-blur-md rounded-4xl p-4 sm:p-6 border border-black/15 shadow-xl sm:shadow-2xl text-right">
+          <div className="order-2 sm:order-none relative sm:absolute sm:top-6 sm:right-6 z-30 w-full sm:w-[380px] md:w-[400px] bg-white sm:bg-white/95 backdrop-blur-md rounded-[50px]  p-6 border border-black/15 shadow-xl sm:shadow-2xl text-right">
             {/* Top Bar: Title & Loop Arrows */}
-            <div className="flex items-center justify-between pb-3 border-b border-black/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center font-bold shadow-md shrink-0">
+            <div className="flex items-center justify-between pb-3.5 border-b border-black/30">
+              <div className="flex items-center gap-3">
+                <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-neutral-900 via-black to-neutral-800 text-white flex items-center justify-center   border border-white/10 shrink-0 group">
+                  <span className="absolute inset-0 rounded-2xl bg-red-500/10  transition-all" />
                   <svg
-                    width="18"
-                    height="18"
+                    width="20"
+                    height="20"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
+                    className="relative z-10 text-white transition-transform group-hover:scale-110"
                   >
                     <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
+                    <circle
+                      cx="12"
+                      cy="10"
+                      r="3"
+                      fill="#ef4444"
+                      stroke="none"
+                    />
                   </svg>
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-black text-black leading-tight">
                     أفرعنا في العراق
                   </h3>
-                  <span className="text-[11px] text-neutral-500 font-semibold">
+                  <span className="text-[11px] text-neutral-500 font-semibold flex items-center gap-1.5 mt-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     اختر الفرع لعرض الموقع
                   </span>
                 </div>
@@ -187,15 +196,15 @@ const GymBranches = ({ fetchedBranches = [] }) => {
 
               {/* Loop Navigation Buttons */}
               {branchesList.length > 1 && (
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={scrollPrev}
                     aria-label="الفرع السابق"
-                    className="w-8 h-8 rounded-xl border border-black/15 flex items-center justify-center bg-neutral-100 text-black hover:bg-black hover:text-white transition-all cursor-pointer active:scale-95 shadow-sm"
+                    className="w-9 h-9 rounded-2xl border border-neutral-200/80 flex items-center justify-center bg-neutral-100/90 text-black hover:bg-black hover:text-white hover:border-black transition-all duration-200 cursor-pointer active:scale-90 shadow-sm"
                   >
                     <svg
-                      width="14"
-                      height="14"
+                      width="16"
+                      height="16"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -203,17 +212,17 @@ const GymBranches = ({ fetchedBranches = [] }) => {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     >
-                      <polyline points="18 15 12 9 6 15" />
+                      <path d="m18 15-6-6-6 6" />
                     </svg>
                   </button>
                   <button
                     onClick={scrollNext}
                     aria-label="الفرع التالي"
-                    className="w-8 h-8 rounded-xl border border-black/15 flex items-center justify-center bg-neutral-100 text-black hover:bg-black hover:text-white transition-all cursor-pointer active:scale-95 shadow-sm"
+                    className="w-9 h-9 rounded-2xl border border-neutral-200/80 flex items-center justify-center bg-neutral-100/90 text-black hover:bg-black hover:text-white hover:border-black transition-all duration-200 cursor-pointer active:scale-90 shadow-sm"
                   >
                     <svg
-                      width="14"
-                      height="14"
+                      width="16"
+                      height="16"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -221,7 +230,7 @@ const GymBranches = ({ fetchedBranches = [] }) => {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     >
-                      <polyline points="6 9 12 15 18 9" />
+                      <path d="m6 9 6 6 6-6" />
                     </svg>
                   </button>
                 </div>
@@ -229,7 +238,7 @@ const GymBranches = ({ fetchedBranches = [] }) => {
             </div>
 
             {/* Vertical Embla Viewport for Branch Content */}
-            <div className="flex gap-3 items-center my-3 sm:my-4">
+            <div className="flex gap-3 ml-4 items-center ">
               {/* Pagination Dots on the side */}
               {branchesList.length > 1 && (
                 <div className="flex flex-col items-center justify-center gap-1.5 py-1 shrink-0">
@@ -293,7 +302,7 @@ const GymBranches = ({ fetchedBranches = [] }) => {
             </div>
 
             {/* Bottom Actions */}
-            <div className="flex items-center justify-center pt-3 border-t border-black/10 gap-2">
+            <div className="flex items-center justify-center pt-3 border-t border-black/30 gap-2">
               <div className="flex items-center gap-2 m-auto">
                 <a
                   href={`https://waze.com/ul?ll=${selectedBranch.lat},${selectedBranch.lng}&navigate=yes`}

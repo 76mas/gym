@@ -66,11 +66,15 @@ export async function sendOTPCode(phoneNumber, uniquename) {
       console.error("Failed to send OTP via WhatsApp:", waRes.error);
       return {
         success: false,
-        message: "فشل إرسال رمز التحقق بالواتساب. يرجى التحقق من الرقم والمحاولة مرة أخرى.",
+        message:
+          "فشل إرسال رمز التحقق بالواتساب. يرجى التحقق من الرقم والمحاولة مرة أخرى.",
       };
     }
 
-    return { success: true, message: "تم إرسال رمز التحقق بنجاح إلى رقم الواتساب الخاص بك" };
+    return {
+      success: true,
+      message: "تم إرسال رمز التحقق بنجاح إلى رقم الواتساب الخاص بك",
+    };
   } catch (error) {
     console.error("[sendOTPCode]", error);
     return { success: false, message: "حدث خطأ أثناء إرسال رمز التحقق" };
@@ -121,7 +125,10 @@ export async function createOrder(
     });
 
     if (!activeOtp) {
-      return { success: false, message: "رمز التحقق غير صحيح أو منتهي الصلاحية" };
+      return {
+        success: false,
+        message: "رمز التحقق غير صحيح أو منتهي الصلاحية",
+      };
     }
 
     // ── وسم الـ OTP كمستخدم ──────────────────────────────

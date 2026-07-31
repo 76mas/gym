@@ -20,8 +20,9 @@ export default async function ShopLayout({ children, params }) {
     notFound();
   }
 
+  const shopInfo = gym.shopInfo ? JSON.parse(JSON.stringify(gym.shopInfo)) : null;
   const gymName = gym.name;
-  const logoUrl = gym.logoUrl || gym.shopInfo?.logo;
+  const logoUrl = gym.logoUrl || shopInfo?.logo;
 
   return (
     <CartProvider>
@@ -30,7 +31,7 @@ export default async function ShopLayout({ children, params }) {
           <Header gymName={gymName} logoUrl={logoUrl} />
         </Suspense>
         <main className="flex-grow">{children}</main>
-        <Footer gymName={gymName} shopInfo={gym.shopInfo} />
+        <Footer gymName={gymName} shopInfo={shopInfo} />
         <CartDrawer />
         <CartNotification />
       </div>
