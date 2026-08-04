@@ -42,32 +42,37 @@ const demoPackages = [
   },
 ];
 
+const toEnglishNumerals = (val) => {
+  if (val === null || val === undefined) return "";
+  return String(val).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+};
+
 const PackageCard = ({ title, daynumber, price, isActive }) => {
   return (
     <div
-      className={`relative flex flex-col items-center justify-between p-7 sm:p-8 bg-white rounded-[36px] border w-full min-h-[380px] text-center overflow-hidden transition-all duration-500 ease-out select-none ${
+      className={`relative flex flex-col items-center justify-between p-5 sm:p-8 bg-white rounded-[28px] sm:rounded-[36px] border w-full min-h-[310px] sm:min-h-[390px] text-center overflow-hidden transition-all duration-500 ease-out select-none ${
         isActive
-          ? "shadow-[0_25px_60px_rgba(0,0,0,0.14)] border-black/10"
-          : "shadow-[0_10px_30px_rgba(0,0,0,0.04)] border-black/5"
+          ? "shadow-[0_20px_50px_rgba(0,0,0,0.15)] border-black/10"
+          : "shadow-[0_8px_25px_rgba(0,0,0,0.04)] border-black/5"
       }`}
     >
       {/* Subtitle / Title */}
-      <p className="text-[#737373] text-base font-medium tracking-wide">
+      <p className="text-[#737373] text-xs sm:text-base font-bold tracking-wide">
         {title}
       </p>
 
       {/* Main Center Typography */}
-      <div className="flex flex-col items-center justify-center my-4 space-y-1">
-        <span className="text-6xl md:text-7xl font-black text-black tracking-tight leading-none">
-          {daynumber}
+      <div className="flex flex-col items-center justify-center my-3 sm:my-5 space-y-1">
+        <span className="text-6xl sm:text-7xl md:text-8xl font-black text-black tracking-tight leading-none">
+          {toEnglishNumerals(daynumber)}
         </span>
-        <span className="text-3xl md:text-4xl font-extrabold text-black tracking-tight">
+        <span className="text-2xl sm:text-3xl md:text-4xl font-black text-black tracking-tight">
           يوم
         </span>
       </div>
 
       {/* Mechanical Odometer Style Counter Box */}
-      <div className="relative w-full h-[100px] bg-[#121212] text-white rounded-[24px] flex items-center justify-center overflow-hidden border border-white/10 shadow-inner">
+      <div className="relative w-full h-[76px] sm:h-[100px] bg-[#121212] text-white rounded-[18px] sm:rounded-[24px] flex items-center justify-center overflow-hidden border border-white/10 shadow-inner">
         {/* Odometer Horizontal Hairline */}
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-white/20 z-10 pointer-events-none" />
 
@@ -82,8 +87,8 @@ const PackageCard = ({ title, daynumber, price, isActive }) => {
         <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black opacity-85 z-10 pointer-events-none" />
 
         {/* Price Text */}
-        <span className="relative z-20 text-2xl md:text-3xl font-black tracking-wider text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-          {price}
+        <span className="relative z-20 text-3xl sm:text-2xl md:text-3xl font-black tracking-wider text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+          {toEnglishNumerals(price)}
         </span>
       </div>
     </div>
@@ -154,7 +159,7 @@ const Packages = ({ fetchedPackages = [] }) => {
 
         {/* 3D Coverflow Carousel Container */}
         <div
-          className="w-full bg-black shadow-lg rounded-4xl py-12 overflow-hidden cursor-grab active:cursor-grabbing select-none"
+          className="-mx-5 sm:mx-0 w-[calc(100%+2.5rem)] sm:w-full bg-black shadow-lg rounded-none sm:rounded-4xl py-10 sm:py-12 overflow-hidden cursor-grab active:cursor-grabbing select-none"
           style={{ perspective: "1000px" }}
           ref={emblaRef}
         >
@@ -179,33 +184,34 @@ const Packages = ({ fetchedPackages = [] }) => {
 
               if (isActive) {
                 transformStyle =
-                  "scale(1.05) translateZ(0px) rotateY(0deg) translateY(0px)";
+                  "scale(1.02) translateZ(0px) rotateY(0deg) translateY(0px)";
                 opacityStyle = 1;
                 zIndexStyle = 30;
                 filterStyle = "brightness(1) blur(0px)";
               } else if (isNext) {
                 transformStyle =
-                  "scale(0.85) rotateY(-18deg) rotate(4deg) translateY(10px)";
-                opacityStyle = 0.75;
+                  "scale(0.88) rotateY(-12deg) rotate(3deg) translateY(6px)";
+                opacityStyle = 0.85;
                 zIndexStyle = 10;
-                filterStyle = "brightness(0.85) blur(0px)";
+                filterStyle = "brightness(0.9) blur(0px)";
               } else if (isPrev) {
                 transformStyle =
-                  "scale(0.85) rotateY(18deg) rotate(-4deg) translateY(10px)";
-                opacityStyle = 0.75;
+                  "scale(0.88) rotateY(12deg) rotate(-3deg) translateY(6px)";
+                opacityStyle = 0.85;
                 zIndexStyle = 10;
-                filterStyle = "brightness(0.85) blur(0px)";
+                filterStyle = "brightness(0.9) blur(0px)";
               }
 
+              const rawPrice = product.price || "";
               const formattedPrice =
-                typeof product.price === "number"
-                  ? `${product.price.toLocaleString("ar-IQ")} د.ع`
-                  : product.price;
+                typeof rawPrice === "number"
+                  ? `${rawPrice.toLocaleString("en-US")} د.ع`
+                  : toEnglishNumerals(rawPrice);
 
               return (
                 <div
                   key={product.id || index}
-                  className="flex-[0_0_80%] sm:flex-[0_0_55%] md:flex-[0_0_360px] lg:flex-[0_0_380px] min-w-0 px-3"
+                  className="flex-[0_0_68%] sm:flex-[0_0_55%] md:flex-[0_0_360px] lg:flex-[0_0_380px] min-w-0 px-2 sm:px-3"
                   style={{ zIndex: zIndexStyle }}
                 >
                   <div

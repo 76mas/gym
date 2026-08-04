@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import useEmblaCarousel from "embla-carousel-react";
 import Container from "@/components/shopcomponent/container";
+import { motion, AnimatePresence } from "framer-motion";
 
 const BranchMap = dynamic(() => import("./BranchMap"), {
   ssr: false,
@@ -61,6 +62,33 @@ const gymBranchesDemo = [
     lng: 44.3685,
   },
 ];
+
+const IraqIcon = ({ className = "w-5 h-5" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 64 64"
+    className={className}
+  >
+    <path d="M0 0h64v64H0z" fill="none" />
+    <path
+      fill="#c94747"
+      d="M32 2C18.9 2 7.8 10.3 3.7 22h56.6C56.2 10.3 45.1 2 32 2"
+    />
+    <path
+      fill="#3e4347"
+      d="M32 62c13.1 0 24.2-8.3 28.3-20H3.7C7.8 53.7 18.9 62 32 62"
+    />
+    <path
+      fill="#f9f9f9"
+      d="M3.7 22C2.6 25.1 2 28.5 2 32s.6 6.9 1.7 10h56.6c1.1-3.1 1.7-6.5 1.7-10s-.6-6.9-1.7-10z"
+    />
+    <g fill="#699635">
+      <path d="M44.7 26.6c-.2-.1-.4-.2-.4-.3c-.1-.1 0-.1.4 0c.7.2 1.2.1 1.7-.3l.4-.4l.5.2l.6.2c.2-.1.7-.6.6-.8c0-.2.2-.2.3.1c.2.5-.1 1.1-.6 1.2c-.2.1-.5 0-.8-.1c-.5-.2-.5-.2-.8 0c-.5.5-1.2.5-1.9.2m1.8-1.7c-.2-.2-.4-1.1-.3-1.3s.1-.2.3-.2c.3.1.4.3.3 1c0 .6-.1.7-.3.5m-21.4-.6c-.1.4.7 1.5 1.1 1.6c-.2.1-.5.1-.8.2c-1.3 1.3-5.8 5.7-6.7 6.8c2.5 0 5.2 0 7.5-.1c0-1.7 1.6-1.8 2.7-2.4c.5.9 1.9.8 2.1 2.1v5.6H9.8C9.5 39.7 8.1 41 6 40.5c.6-.7 1.7-.9 2.1-1.8c.3-2-.7-3.3-1.3-4.4c1-.4 1.2-.5 2.3-1.2c-.7 2.3 1.9 2 3.9 2c.1-.8 0-1.7-.6-1.8c.8-.3.9-.4 2.1-1.4v3h14.7c0-1 .3-2.5-.5-2.5c-.7 0 0 2-.6 2H16.8v-1.9l3.7-3.7c.3-.5 2.6-2.6 4.6-4.5m28.3-.1c.8.4 1.4 1 2.4 1.3c-.1.4-.5.6-.6 1V35c1.1.2 1.3-.4 1.8-.7c.1 1.4 1 2.7 1 3.8h-4.6zm-6.2 4.6s1.7-1.4 1.7-1.5v7.5h1.2v-8.4c.5-.5 1.5-1.2 1.7-1.7v13.4H41.2c-.2-2.8-.2-5.6 3-5V32c-.1-.2-.3 0-.3-.2c.5-.5.7-.6 2.1-1.9v4.9h1.2zm-4 5.9c.2.3 1 .3 1-.2c-.1-.5-1.1-.3-1 .2" />
+      <circle cx="12.5" cy="39.7" r=".6" />
+      <path d="M32.5 24.2c.8.4 1.4 1 2.4 1.3c-.1.4-.5.6-.6 1V35c1.1.2 1.3-.4 1.8-.7c.1 1.4 1 2.7 1 3.8h-4.6z" />
+    </g>
+  </svg>
+);
 
 const WazeIcon = () => (
   <svg
@@ -149,9 +177,28 @@ const GymBranches = ({ fetchedBranches = [] }) => {
             <BranchMap selectedBranch={selectedBranch} />
 
             {/* Live Map Coverage Badge */}
-            <div className="absolute top-3 left-3 sm:top-6 sm:left-6 z-10 flex items-center gap-2 bg-[#1a1a1a]/90 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10 shadow-lg">
-              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>خريطة التغطية المباشرة — {selectedBranch.gymName}</span>
+            <div className="absolute top-3 left-3 sm:top-5 sm:left-5 z-10 flex items-center gap-2.5 bg-neutral-950/85 backdrop-blur-xl text-white text-[11px] sm:text-xs px-3.5 py-2 rounded-2xl border border-white/15 shadow-2xl shadow-black/50 transition-all hover:bg-black hover:border-white/25 group">
+              <span className="relative flex items-center justify-center shrink-0 w-6 h-6 rounded-full overflow-hidden border border-white/30 shadow-sm group-hover:scale-105 transition-transform duration-300">
+                <IraqIcon className="w-full h-full object-cover" />
+              </span>
+              <div className="flex items-center gap-1.5 overflow-hidden">
+                <span className="font-semibold text-white/70 shrink-0">
+                  خريطة التغطية المباشرة
+                </span>
+                <span className="text-white/40 shrink-0">•</span>
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={selectedBranch.id || selectedBranch.gymName}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.15, ease: "easeOut" }}
+                    className="font-black text-white inline-block"
+                  >
+                    {selectedBranch.gymName}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
             </div>
           </div>
 
