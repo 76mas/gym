@@ -891,7 +891,7 @@ export default function Sidebar() {
                     background: "transparent",
                     cursor: "pointer",
                   }}
-                  className={`nav-item relative overflow-hidden w-full flex items-center gap-3 py-3 rounded-[18px] text-sm font-semibold transition-all duration-200 group/nav ${
+                  className={`nav-item relative w-full flex items-center gap-3 py-3 rounded-[18px] text-sm font-semibold transition-all duration-200 group/nav ${
                     sidebarCollapsed ? "justify-center px-0" : "px-4 text-right"
                   } ${
                     isActive
@@ -899,17 +899,23 @@ export default function Sidebar() {
                       : "text-[var(--text-secondary)] hover:text-[var(--accent-violet-light)]"
                   }`}
                 >
-                  {/* Active Background Overlay Span — transitions opacity smoothly */}
-                  <span
-                    style={{
-                      background: isDarkMode
-                        ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
-                        : "linear-gradient(135deg, color-mix(in srgb, var(--accent-violet) 15%, transparent) 0%, color-mix(in srgb, var(--accent-violet) 3%, transparent) 100%)",
-                    }}
-                    className={`absolute inset-0 rounded-[18px] transition-opacity duration-300 ease-in-out pointer-events-none z-0 ${
-                      isActive ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
+                  {/* Active Background Overlay Motion Div — animates sliding transition */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeMenuItem"
+                      style={{
+                        background: isDarkMode
+                          ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
+                          : "linear-gradient(135deg, color-mix(in srgb, var(--accent-violet) 15%, transparent) 0%, color-mix(in srgb, var(--accent-violet) 3%, transparent) 100%)",
+                      }}
+                      className="absolute inset-0 rounded-[18px] pointer-events-none z-0"
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 30,
+                      }}
+                    />
+                  )}
 
                   {sidebarCollapsed ? (
                     <span
