@@ -494,45 +494,91 @@ export default function ClientWorkoutView({ plan }) {
                 {isTimerModalOpen && (
                   <motion.a
                     key="our-website-btn"
-                    initial={{ opacity: 0, scale: 0.85, y: 25 }}
+                    initial={{ opacity: 0, width: 42, scale: 0.8, y: 15 }}
                     animate={{
                       opacity: 1,
+                      width: 118,
                       scale: 1,
                       y: 0,
                       transition: {
-                        duration: 0.3,
-                        delay: 0.28, // ينتظر اكتمال انفتاح البوكس الفلوتنك عند الظهور
-                        ease: [0.16, 1, 0.3, 1],
+                        width: {
+                          type: "spring",
+                          stiffness: 340,
+                          damping: 26,
+                          delay: 0.28,
+                        },
+                        opacity: { duration: 0.2, delay: 0.25 },
+                        y: {
+                          type: "spring",
+                          stiffness: 340,
+                          damping: 26,
+                          delay: 0.25,
+                        },
                       },
                     }}
                     exit={{
                       opacity: 0,
-                      scale: 0.85,
-                      y: 15,
+                      width: 42,
+                      scale: 0.8,
+                      y: 10,
                       transition: {
                         duration: 0.15,
-                        delay: 0, // يختفي فوراً بدون أي تأخير عند الإغلاق
-                        ease: "easeIn",
+                        ease: "easeInOut",
                       },
                     }}
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.93 }}
                     href={`http${window?.location?.hostname === "localhost" ? "" : "s"}://${plan.gym.uniquename}.${domainname}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     draggable={false}
-                    style={{ WebkitTouchCallout: "none" }}
-                    className="select-none font-sans transition-all duration-300 ease-in-out fixed w-[140px] z-[20000] mt-40 top-[50%] translate-y-[90%] right-[50%] translate-x-[50%] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold px-4 py-2 overflow-hidden border-2 rounded-full group supplement-store-btn"
+                    style={{
+                      WebkitTouchCallout: "none",
+                      "--primary": primaryColor,
+                    }}
+                    className="select-none font-sans fixed h-[42px] z-[20000] mt-40 top-[50%] translate-y-[90%] right-[50%] translate-x-[50%] flex items-center justify-center gap-2 px-1 shadow-2xl bg-[#161717]/95 backdrop-blur-md border border-[#323535] rounded-full group overflow-hidden transition-colors duration-200 active:bg-[var(--primary)] active:border-[var(--primary)]"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 16 19"
-                      className="w-8 h-8 justify-end bg-gray-50 group-hover:rotate-90 group-active:rotate-90 group-hover:bg-gray-50 text-gray-50 ease-linear duration-300 rounded-full border border-gray-700 group-hover:border-none p-2 rotate-45"
+                    {/* Icon Circle with layout tracking */}
+                    <motion.div
+                      layout
+                      className="w-[34px] h-[34px] bg-gray-50 text-gray-800 group-active:bg-[#0b0b0b] rounded-full flex items-center justify-center shrink-0 shadow-md overflow-hidden relative transition-colors duration-200"
                     >
-                      <path
-                        className="fill-gray-800 group-hover:fill-gray-800"
-                        d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"
-                      />
-                    </svg>
-                    موقعنا
+                      {/* Arrow 1: Shoots up-right on hover */}
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 16 19"
+                        className="w-3.5 h-3.5 fill-gray-800 group-active:fill-[var(--primary)] rotate-45 transition-transform duration-300 ease-out group-hover:translate-x-5 group-hover:-translate-y-5"
+                      >
+                        <path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z" />
+                      </svg>
+                      {/* Arrow 2: Enters from bottom-left on hover */}
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 16 19"
+                        className="w-3.5 h-3.5 fill-gray-800 group-active:fill-[var(--primary)] rotate-45 absolute -translate-x-5 translate-y-5 transition-transform duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0"
+                      >
+                        <path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z" />
+                      </svg>
+                    </motion.div>
+
+                    {/* Animated Text "موقعنا" */}
+                    <motion.span
+                      initial={{ opacity: 0, filter: "blur(4px)", scale: 0.9 }}
+                      animate={{
+                        opacity: 1,
+                        filter: "blur(0px)",
+                        scale: 1,
+                        transition: { delay: 0.45, duration: 0.2, ease: "easeOut" },
+                      }}
+                      exit={{
+                        opacity: 0,
+                        filter: "blur(4px)",
+                        transition: { duration: 0.08 },
+                      }}
+                      className="text-sm font-bold whitespace-nowrap text-gray-100 group-active:text-[#0b0b0b] pl-1 transition-colors duration-200"
+                    >
+                      موقعنا
+                    </motion.span>
                   </motion.a>
                 )}
               </AnimatePresence>
