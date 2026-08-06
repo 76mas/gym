@@ -543,19 +543,19 @@ export default function ClientWorkoutView({ plan }) {
                       layout
                       className="w-[34px] h-[34px] bg-gray-50 text-gray-800 group-active:bg-[#0b0b0b] rounded-full flex items-center justify-center shrink-0 shadow-md overflow-hidden relative transition-colors duration-200"
                     >
-                      {/* Arrow 1: Shoots up-right on hover */}
+                      {/* Arrow 1: Shoots up-right on hover/click */}
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 16 19"
-                        className="w-3.5 h-3.5 fill-gray-800 group-active:fill-[var(--primary)] rotate-45 transition-transform duration-300 ease-out group-hover:translate-x-5 group-hover:-translate-y-5"
+                        className="w-3.5 h-3.5 fill-gray-800 group-active:fill-[var(--primary)] rotate-45 transition-transform duration-300 ease-out group-hover:translate-x-5 group-hover:-translate-y-5 group-active:translate-x-5 group-active:-translate-y-5"
                       >
                         <path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z" />
                       </svg>
-                      {/* Arrow 2: Enters from bottom-left on hover */}
+                      {/* Arrow 2: Enters from bottom-left on hover/click */}
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 16 19"
-                        className="w-3.5 h-3.5 fill-gray-800 group-active:fill-[var(--primary)] rotate-45 absolute -translate-x-5 translate-y-5 transition-transform duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0"
+                        className="w-3.5 h-3.5 fill-gray-800 group-active:fill-[var(--primary)] rotate-45 absolute -translate-x-5 translate-y-5 transition-transform duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-active:translate-x-0 group-active:translate-y-0"
                       >
                         <path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z" />
                       </svg>
