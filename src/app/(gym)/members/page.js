@@ -93,6 +93,94 @@ const GENDER_OPTIONS = [
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
 
+const MaleIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="10" cy="14" r="5" />
+    <line x1="19" y1="5" x2="13.5" y2="10.5" />
+    <polyline points="14 5 19 5 19 10" />
+  </svg>
+);
+
+const FemaleIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="9" r="5" />
+    <line x1="12" y1="14" x2="12" y2="21" />
+    <line x1="9" y1="18" x2="15" y2="18" />
+  </svg>
+);
+
+const DoneCheckIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 256 256"
+  >
+    <path d="M0 0h256v256H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M120 56a32 32 0 1 1 32 32a32 32 0 0 1-32-32m103.28 74.08a8 8 0 0 0-10.6-4c-.25.12-26.71 10.72-72.18-20.19c-52.29-35.54-88-7.77-89.51-6.57a8 8 0 1 0 10 12.48c.26-.21 25.12-19.5 64.07 3.27c-4.25 13.35-12.76 31.82-25.25 47c-18.56 22.48-41.11 32.56-67 30A8 8 0 0 0 31.2 208a92 92 0 0 0 9.34.47c27.38 0 52-12.38 71.63-36.18c.57-.69 1.14-1.4 1.69-2.1C133.31 175.29 168 190.3 168 232a8 8 0 0 0 16 0c0-24.65-10.08-45.35-29.15-59.86a104.3 104.3 0 0 0-31.31-15.81A169.3 169.3 0 0 0 139 124c26.14 16.09 46.84 20 60.69 20c12.18 0 19.06-3 19.67-3.28a8 8 0 0 0 3.92-10.64"
+    />
+  </svg>
+);
+
+const CloseCrossIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const TimeClockIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
+const PauseBadgeIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+    <rect x="6" y="4" width="4" height="16" rx="1" />
+    <rect x="14" y="4" width="4" height="16" rx="1" />
+  </svg>
+);
+
 const PlusIcon = () => (
   <svg
     viewBox="0 0 24 24"
@@ -130,7 +218,6 @@ const EditIcon = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    // className="w-4 h-4"
   >
     <path
       strokeLinecap="round"
@@ -146,7 +233,6 @@ const TrashIcon = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    // className="w-4 h-4"
   >
     <path
       strokeLinecap="round"
@@ -162,7 +248,6 @@ const RenewIcon = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    // className="w-4 h-4"
   >
     <path
       strokeLinecap="round"
@@ -175,8 +260,6 @@ const RenewIcon = () => (
 const EyeIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    // width="1em"
-    // height="1em"
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
@@ -358,27 +441,25 @@ const UsersIcon = () => (
 
 /** Days-left badge with color coding */
 function DaysLeftBadge({ days }) {
-  let color, bg, border, text;
+  let color = "#070900";
+  let bg = "#00e5ff";
+  let text = "";
+  let icon = <TimeClockIcon />;
 
   if (days < 0) {
-    color = "#ef4444";
-    bg = "rgba(239,68,68,0.1)";
-    border = "rgba(239,68,68,0.2)";
-    text = `${Math.abs(days) >= 100 ? " منذ 99+ " : Math.abs(days)} يوم`;
+    color = "#ffffff";
+    bg = "#ff0055";
+    icon = <CloseCrossIcon />;
+    text = `منذ ${Math.abs(days) >= 100 ? "99+" : Math.abs(days)} يوم`;
   } else if (days <= 7) {
-    color = "var(--accent-amber)";
-    bg = "rgba(251,146,60,0.1)";
-    border = "rgba(251,146,60,0.2)";
+    color = "#070900";
+    bg = "#ffcc00";
+    icon = <TimeClockIcon />;
     text = `${days} أيام`;
-  } else if (days <= 30) {
-    color = "var(--accent-amber)";
-    bg = "rgba(245,158,11,0.1)";
-    border = "rgba(245,158,11,0.2)";
-    text = `${days} يوم`;
   } else {
-    color = "var(--accent-emerald)";
-    bg = "rgba(16,185,129,0.08)";
-    border = "rgba(16,185,129,0.15)";
+    color = "#070900";
+    bg = "#00e5ff";
+    icon = <TimeClockIcon />;
     text = `${days} يوم`;
   }
 
@@ -386,47 +467,80 @@ function DaysLeftBadge({ days }) {
     <span
       style={{
         color,
-        background: bg,
-        border: `1px solid ${border}`,
+        backgroundColor: bg,
+        padding: "4px 10px",
         borderRadius: "8px",
-        padding: "3px 9px",
-        fontSize: "11px",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        fontSize: "12px",
         fontWeight: "700",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
         whiteSpace: "nowrap",
       }}
     >
-      {text}
+      <span className="flex items-center justify-center text-xs shrink-0">
+        {icon}
+      </span>
+      <span>{text}</span>
     </span>
   );
 }
 
-/** Status pill with glowing dot */
+/** Status pill with badge style and icon */
 function StatusPill({ status }) {
-  const cfg = STATUS_CONFIG[status];
+  let label = "—";
+  let bg = "var(--text-muted)";
+  let textCol = "#fff";
+  let icon = null;
+
+  switch (status) {
+    case "ACTIVE":
+      label = "نشط";
+      bg = "#00e676";
+      textCol = "#070900";
+      icon = <DoneCheckIcon />;
+      break;
+    case "SUSPENDED":
+      label = "مجمد";
+      bg = "#ffcc00";
+      textCol = "#070900";
+      icon = <PauseBadgeIcon />;
+      break;
+    case "EXPIRED":
+      label = "منتهي";
+      bg = "#ff0055";
+      textCol = "#ffffff";
+      icon = <CloseCrossIcon />;
+      break;
+    default:
+      label = status || "—";
+  }
+
   return (
     <span
       style={{
-        ...cfg.style,
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "5px",
+        color: textCol,
+        fontWeight: "700",
+        backgroundColor: bg,
         padding: "4px 10px",
         borderRadius: "8px",
-        fontSize: "11px",
-        fontWeight: "700",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        width: "fit-content",
+        height: "fit-content",
+        fontSize: "12px",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+        whiteSpace: "nowrap",
       }}
     >
-      <span
-        style={{
-          width: "5px",
-          height: "5px",
-          borderRadius: "50%",
-          background: cfg.dot,
-          boxShadow: `0 0 5px ${cfg.dot}99`,
-          flexShrink: 0,
-        }}
-      />
-      {cfg.label}
+      {icon && (
+        <span className="flex items-center justify-center text-xs shrink-0">
+          {icon}
+        </span>
+      )}
+      <span>{label}</span>
     </span>
   );
 }
@@ -1016,17 +1130,31 @@ export default function MembersPage() {
                 : member.gender === "FEMALE"
                   ? "#ff0099"
                   : "var(--text-muted)",
-            padding: "2px 10px",
-            borderRadius: "5px",
+            padding: "4px 10px",
+            borderRadius: "8px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
             width: "fit-content",
             height: "fit-content",
+            fontSize: "12px",
+            boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+            whiteSpace: "nowrap",
           }}
         >
-          {member.gender === "MALE"
-            ? "ذكر"
-            : member.gender === "FEMALE"
-              ? "أنثى"
-              : "—"}
+          {member.gender === "MALE" ? (
+            <>
+              <MaleIcon />
+              <span>ذكر</span>
+            </>
+          ) : member.gender === "FEMALE" ? (
+            <>
+              <FemaleIcon />
+              <span>أنثى</span>
+            </>
+          ) : (
+            "—"
+          )}
         </span>
       ),
     },
@@ -1420,30 +1548,30 @@ export default function MembersPage() {
                 style={{
                   background: "var(--bg-glass)",
                   border: "1px solid var(--border-color)",
-                  borderRadius: "20px",
+                  borderRadius: "22px",
                   boxShadow: "var(--shadow-main)",
                 }}
                 className="p-4 flex flex-col gap-3.5"
               >
-                {/* Top: Avatar, Name, Phone & Status Badge */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                {/* 1. Header: Avatar, Name, Phone & Status Badge */}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <MemberAvatar name={member.name} gender={member.gender} />
                     <div className="flex flex-col min-w-0">
                       <Link
                         href={`/members/${member.id}`}
-                        className="hover:underline decoration-violet-500"
+                        className="hover:underline decoration-violet-500 truncate"
                       >
                         <span
                           style={{ color: "var(--text-primary)" }}
-                          className="text-[14px] font-bold leading-tight truncate max-w-[170px]"
+                          className="text-[14.5px] font-black leading-tight block truncate"
                         >
                           {member.name}
                         </span>
                       </Link>
                       <span
                         style={{ color: "var(--text-muted)" }}
-                        className="text-[12px] font-medium mt-0.5"
+                        className="text-[12px] font-semibold mt-0.5"
                         dir="ltr"
                       >
                         {member.phone}
@@ -1455,215 +1583,140 @@ export default function MembersPage() {
                   <StatusPill status={member.status} />
                 </div>
 
-                {/* Divider */}
-                <div
-                  style={{ height: "1px", background: "var(--border-color)" }}
-                />
+                {/* 2. Badges Row: Gender & Days Left */}
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-color)]">
+                  {/* Gender Badge */}
+                  <span
+                    style={{
+                      color: member.gender === "MALE" ? "#070900" : "#fff",
+                      fontWeight: "700",
+                      backgroundColor:
+                        member.gender === "MALE"
+                          ? "#00ffff"
+                          : member.gender === "FEMALE"
+                            ? "#ff0099"
+                            : "var(--text-muted)",
+                      padding: "3px 9px",
+                      borderRadius: "8px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      fontSize: "11.5px",
+                      boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+                    }}
+                  >
+                    {member.gender === "MALE" ? (
+                      <>
+                        <MaleIcon />
+                        <span>ذكر</span>
+                      </>
+                    ) : member.gender === "FEMALE" ? (
+                      <>
+                        <FemaleIcon />
+                        <span>أنثى</span>
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </span>
 
-                {/* Middle: Package & Expiration info */}
-                <div className="grid grid-cols-3 gap-2 text-right">
+                  {/* Days Left Badge */}
+                  <DaysLeftBadge days={days} />
+                </div>
+
+                {/* 3. Package & Expiration Info (2 Columns) */}
+                <div className="grid grid-cols-2 gap-3 text-right bg-[var(--bg-glass-bright)] p-3 rounded-xl border border-[var(--border-color)]">
                   <div>
                     <p
                       style={{ color: "var(--text-muted)" }}
-                      className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
+                      className="text-[10px] font-bold uppercase tracking-wider mb-1"
                     >
                       الباقة المشترك بها
                     </p>
                     <p
-                      style={{ color: "var(--text-secondary)" }}
-                      className="text-[13px] font-bold leading-tight line-clamp-1"
+                      style={{ color: "var(--text-primary)" }}
+                      className="text-[13px] font-extrabold leading-tight line-clamp-1"
                     >
                       {member.package?.name || "—"}
                     </p>
                   </div>
+
                   <div>
                     <p
                       style={{ color: "var(--text-muted)" }}
-                      className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
+                      className="text-[10px] font-bold uppercase tracking-wider mb-1"
                     >
                       تاريخ الانتهاء
                     </p>
                     <p
-                      style={{ color: "var(--text-secondary)" }}
-                      className="text-[13px] font-bold leading-tight"
+                      style={{ color: "var(--text-primary)" }}
+                      className="text-[13px] font-extrabold leading-tight"
                     >
                       {formatDate(member.endDate)}
                     </p>
                   </div>
-                  <div>
-                    <p
-                      style={{ color: "var(--text-muted)" }}
-                      className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
-                    >
-                      الجنس
-                    </p>
-                    <p
-                      style={{ color: "var(--text-secondary)" }}
-                      className="text-[13px] font-bold leading-tight"
-                    >
-                      {member.gender === "MALE"
-                        ? "ذكر"
-                        : member.gender === "FEMALE"
-                          ? "أنثى"
-                          : "—"}
-                    </p>
-                  </div>
                 </div>
 
-                {/* Row for Days Left Badge */}
-                <div className="flex items-center justify-between mt-0.5">
-                  <span
-                    style={{ color: "var(--text-muted)" }}
-                    className="text-[11px] font-bold"
-                  >
-                    الوقت المتبقي:
-                  </span>
-                  <DaysLeftBadge days={days} />
-                </div>
-
-                {/* Divider for Actions */}
-                <div
-                  style={{ height: "1px", background: "var(--border-color)" }}
-                />
-
-                {/* Bottom: Action Buttons */}
-                <div className="flex items-center gap-2 mt-1">
+                {/* 4. Action Buttons Footer */}
+                <div className="grid grid-cols-4 gap-2 pt-2 border-t border-[var(--border-color)]">
                   <button
                     onClick={() => handleRenewClick(member)}
                     style={{
-                      background: "rgba(16,185,129,0.08)",
-                      border: "1px solid rgba(16,185,129,0.15)",
+                      background: "rgba(16,185,129,0.1)",
+                      border: "1px solid rgba(16,185,129,0.25)",
                       color: "var(--accent-emerald)",
-                      borderRadius: "12px",
-                      padding: "8px 10px",
-                      fontSize: "11px",
-                      fontWeight: "700",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "4px",
-                      flex: 1,
-                      transition: "all 0.2s",
                     }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background =
-                        "rgba(16,185,129,0.15)";
-                      e.currentTarget.style.borderColor =
-                        "rgba(16,185,129,0.3)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background =
-                        "rgba(16,185,129,0.08)";
-                      e.currentTarget.style.borderColor =
-                        "rgba(16,185,129,0.15)";
-                    }}
+                    className="h-10 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
                   >
-                    <RenewIcon />
+                    <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                      <RenewIcon />
+                    </span>
                     <span>تجديد</span>
                   </button>
 
                   <Link
                     href={`/members/${member.id}`}
                     style={{
-                      background: "rgba(59,130,246,0.08)",
-                      border: "1px solid rgba(59,130,246,0.15)",
+                      background: "rgba(59,130,246,0.1)",
+                      border: "1px solid rgba(59,130,246,0.25)",
                       color: "#60a5fa",
-                      borderRadius: "12px",
-                      padding: "8px 10px",
-                      fontSize: "11px",
-                      fontWeight: "700",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "4px",
-                      flex: 1,
-                      transition: "all 0.2s",
                     }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background =
-                        "rgba(59,130,246,0.15)";
-                      e.currentTarget.style.borderColor =
-                        "rgba(59,130,246,0.3)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background =
-                        "rgba(59,130,246,0.08)";
-                      e.currentTarget.style.borderColor =
-                        "rgba(59,130,246,0.15)";
-                    }}
+                    className="h-10 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
                   >
-                    <EyeIcon />
+                    <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                      <EyeIcon />
+                    </span>
                     <span>عرض</span>
                   </Link>
 
                   <button
                     onClick={() => handleEditClick(member)}
                     style={{
-                      background: "rgba(124,58,237,0.08)",
-                      border: "1px solid rgba(124,58,237,0.15)",
+                      background: "rgba(124,58,237,0.1)",
+                      border: "1px solid rgba(124,58,237,0.25)",
                       color: "#a78bfa",
-                      borderRadius: "12px",
-                      padding: "8px 10px",
-                      fontSize: "11px",
-                      fontWeight: "700",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "4px",
-                      flex: 1,
-                      transition: "all 0.2s",
                     }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background =
-                        "rgba(124,58,237,0.15)";
-                      e.currentTarget.style.borderColor =
-                        "rgba(124,58,237,0.3)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background =
-                        "rgba(124,58,237,0.08)";
-                      e.currentTarget.style.borderColor =
-                        "rgba(124,58,237,0.15)";
-                    }}
+                    className="h-10 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
                   >
-                    <EditIcon />
+                    <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                      <EditIcon />
+                    </span>
                     <span>تعديل</span>
                   </button>
 
                   <button
                     onClick={() => handleDeleteClick(member)}
                     style={{
-                      background: "rgba(239,68,68,0.08)",
-                      border: "1px solid rgba(239,68,68,0.15)",
-                      color: "#f87171",
-                      borderRadius: "12px",
-                      padding: "8px 12px",
-                      fontSize: "12px",
-                      fontWeight: "700",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "6px",
-                      flexShrink: 0,
-                      width: "40px",
-                      height: "38px",
-                      transition: "all 0.2s",
+                      background: "rgba(239,68,68,0.1)",
+                      border: "1px solid rgba(239,68,68,0.25)",
+                      color: "#ef4444",
                     }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(239,68,68,0.15)";
-                      e.currentTarget.style.borderColor = "rgba(239,68,68,0.3)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(239,68,68,0.08)";
-                      e.currentTarget.style.borderColor =
-                        "rgba(239,68,68,0.15)";
-                    }}
+                    className="h-10 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
                   >
-                    <TrashIcon />
+                    <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                      <TrashIcon />
+                    </span>
+                    <span>حذف</span>
                   </button>
                 </div>
               </div>
