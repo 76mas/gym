@@ -6,6 +6,7 @@ import {
   forwardRef,
   useImperativeHandle,
 } from "react";
+import { motion } from "framer-motion";
 import { AlarmClockICon } from "./ClinentWorkout";
 const PILL_W = 145;
 const PILL_H = 52;
@@ -418,30 +419,50 @@ const FlotingTimerModalButton = forwardRef(
                 راحة
               </span>
               <div className="grid grid-cols-2 gap-2 w-full">
-                {durations.map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => setSelectedTime(d)}
-                    className="py-2 rounded-xl text-sm font-bold transition-all duration-200"
-                    style={{
-                      background: selectedTime === d ? primaryColor : "#161717",
-                      color:
-                        selectedTime === d
-                          ? primaryColor === "#ff1cd5"
-                            ? "#fff"
-                            : "#0b0b0b"
-                          : primaryColor,
-                      border: `1.5px solid ${selectedTime === d ? primaryColor : "#323535"}`,
-                    }}
-                  >
-                    {d}s
-                  </button>
-                ))}
+                {durations.map((d) => {
+                  const active = selectedTime === d;
+                  return (
+                    <button
+                      key={d}
+                      onClick={() => setSelectedTime(d)}
+                      className="relative py-2 cursor-pointer rounded-xl text-sm font-bold border transition-colors duration-300 flex items-center justify-center"
+                      style={{
+                        borderColor: active ? "transparent" : "#323535",
+                        backgroundColor: active ? "transparent" : "#161717",
+                      }}
+                    >
+                      {active && (
+                        <motion.div
+                          layoutId="activeTimerDurationPill"
+                          style={{ backgroundColor: primaryColor }}
+                          className="absolute inset-0 rounded-xl z-0"
+                          transition={{
+                            type: "spring",
+                            stiffness: 380,
+                            damping: 30,
+                          }}
+                        />
+                      )}
+                      <span
+                        className="relative z-10 font-bold"
+                        style={{
+                          color: active
+                            ? primaryColor === "#ff1cd5"
+                              ? "#ffffff"
+                              : "#0b0b0b"
+                            : primaryColor,
+                        }}
+                      >
+                        {d}s
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               <button
                 onClick={startTimer}
                 disabled={!selectedTime}
-                className="w-full py-2 rounded-xl flex  items-center gap-2 justify-center font-bold text-sm transition-all duration-200"
+                className="w-full py-2 active:scale-95 transition-all   duration-200 cursor-pointer rounded-xl flex  items-center gap-2 justify-center font-bold text-sm transition-all duration-200"
                 style={{
                   background: selectedTime ? primaryColor : "#1a2a2a",
                   color: selectedTime
