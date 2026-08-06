@@ -621,6 +621,12 @@ export default function ClientWorkoutView({ plan }) {
                     if (index !== selectedDayIndex) {
                       setSelectedDayIndex(index);
                       setAnimKey((k) => k + 1);
+                      if (
+                        typeof navigator !== "undefined" &&
+                        typeof navigator.vibrate === "function"
+                      ) {
+                        navigator.vibrate(15);
+                      }
                     }
                   }}
                   className="relative flex shrink-0 min-w-max h-12 px-5 rounded-2xl items-center justify-center border transition-colors duration-300 select-none"
