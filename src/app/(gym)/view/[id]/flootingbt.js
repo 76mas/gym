@@ -223,21 +223,60 @@ const FlotingTimerModalButton = forwardRef(
           }}
         >
           {!openModal ? (
-            /* ---- FIX 3: Collapsed pill — row layout (icon + time side by side) ---- */
-            <>
-              <div
-                style={{
-                  color: primaryColor,
-                  borderColor: `${primaryColor}68`,
-                }}
-                className="flex justify-center items-center border-2 p-[6px] rounded-full shrink-0"
-              >
-                <AlarmClockICon />
+            /* ---- Collapsed pill — row layout (animated SVG ring + spinning icon + time) ---- */
+            <div className="flex items-center gap-2.5 px-1 select-none">
+              <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
+                <svg
+                  width="36"
+                  height="36"
+                  className="-rotate-90 absolute inset-0"
+                >
+                  {/* Track Circle */}
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15"
+                    fill="none"
+                    stroke={`${primaryColor}30`}
+                    strokeWidth="2"
+                  />
+                  {/* Animated Progress Circle */}
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15"
+                    fill="none"
+                    stroke={primaryColor}
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 15}
+                    strokeDashoffset={
+                      2 *
+                      Math.PI *
+                      15 *
+                      (1 - (running || timeLeft > 0 ? progress : 1))
+                    }
+                    style={{
+                      transition: running
+                        ? "stroke-dashoffset 1s linear"
+                        : "none",
+                    }}
+                  />
+                </svg>
+                <div
+                  style={{
+                    color: primaryColor,
+                    animation: running ? "spin 2.5s linear infinite" : "none",
+                  }}
+                  className="relative z-10 flex items-center justify-center scale-[0.78]"
+                >
+                  <AlarmClockICon />
+                </div>
               </div>
               <span className="text-base font-bold text-white whitespace-nowrap">
                 {displayTime}
               </span>
-            </>
+            </div>
           ) : running || timeLeft > 0 ? (
             /* ---- Countdown circle ---- */
             <div
