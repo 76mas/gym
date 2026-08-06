@@ -110,6 +110,11 @@ const FlotingTimerModalButton = forwardRef(
 
     // Fly to center or back when modal toggles
     useEffect(() => {
+      if (openModal) {
+        document.body.style.overflow = "hidden";
+      } else {
+        document.body.style.overflow = "auto";
+      }
       setPos(openModal ? centerPos() : pillPos());
       onOpenChange?.(openModal);
     }, [openModal, onOpenChange]);

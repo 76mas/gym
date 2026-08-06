@@ -453,7 +453,7 @@ export default function ClientWorkoutView({ plan }) {
             ref={timerRef}
           />
         )}
-        <div className=" w-full bg-[#161717]  ">
+        <div className=" w-full bg-[#0b0b0b] ">
           <div className="flex justify-between items-center max-w-[500px] mx-auto px-4 py-4">
             <h1
               style={{ color: primaryColor }}
@@ -625,8 +625,8 @@ export default function ClientWorkoutView({ plan }) {
                   }}
                   className="relative flex shrink-0 min-w-max h-12 px-5 rounded-2xl items-center justify-center border transition-colors duration-300 select-none"
                   style={{
-                    borderColor: active ? primaryColor : "#323535",
-                    backgroundColor: active ? "transparent" : "#161717",
+                    borderColor: active ? "transparent" : "#323535",
+                    backgroundColor: active ? "transparent" : "#0B0B0B",
                   }}
                 >
                   {active && (
