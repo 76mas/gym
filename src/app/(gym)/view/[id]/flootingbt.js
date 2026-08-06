@@ -12,6 +12,24 @@ const PILL_H = 52;
 const BOX_SIZE = 260;
 const BOX_SIZE_RUNNING = 260;
 
+const PlayIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.5"
+      d="M3 12v6.967c0 2.31 2.534 3.769 4.597 2.648l3.203-1.742M3 8V5.033c0-2.31 2.534-3.769 4.597-2.648l12.812 6.968a2.998 2.998 0 0 1 0 5.294l-6.406 3.484"
+    />
+  </svg>
+);
+
 const CancelIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -40,11 +58,21 @@ const StopIcon = () => (
   >
     <path d="M0 0h24v24H0z" fill="none" />
     <path
-      fill="none"
+      fill="currentColor"
       stroke="currentColor"
-      strokeWidth="1.5"
-      d="M4 12c0-3.28 0-4.919.814-6.081a4.5 4.5 0 0 1 1.105-1.105C7.08 4 8.72 4 12 4s4.919 0 6.081.814a4.5 4.5 0 0 1 1.105 1.105C20 7.08 20 8.72 20 12s0 4.919-.814 6.081a4.5 4.5 0 0 1-1.105 1.105C16.92 20 15.28 20 12 20s-4.919 0-6.081-.814a4.5 4.5 0 0 1-1.105-1.105C4 16.92 4 15.28 4 12Z"
-    />
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      d="M9 18l-2 0l0 -12l2 0l0 12M15 6l2 0l0 12l-2 0l0 -12"
+    >
+      <animate
+        fill="freeze"
+        attributeName="d"
+        dur="0.6s"
+        keyTimes="0;0.33;1"
+        values="M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0;M13 15l-5 3l0 -12l5 3l0 6M13 9l5 3l0 0l-5 3l0 -6;M9 18l-2 0l0 -12l2 0l0 12M15 6l2 0l0 12l-2 0l0 -12"
+      />
+    </path>
   </svg>
 );
 
@@ -58,10 +86,37 @@ const Resume = () => (
     <path d="M0 0h24v24H0z" fill="none" />
     <path
       fill="currentColor"
-      d="M19.105 11.446a2.34 2.34 0 0 1-.21 1c-.15.332-.38.62-.67.84l-9.65 7.51a2.3 2.3 0 0 1-1.17.46h-.23a2.2 2.2 0 0 1-1-.24a2.29 2.29 0 0 1-1.28-2v-14a2.2 2.2 0 0 1 .33-1.17a2.27 2.27 0 0 1 2.05-1.1c.412.02.812.148 1.16.37l9.66 6.44c.294.204.54.47.72.78c.19.34.29.721.29 1.11"
-    />
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      d="M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0"
+    >
+      <animate
+        fill="freeze"
+        attributeName="d"
+        dur="0.6s"
+        keyTimes="0;0.33;1"
+        values="M9 18l-2 0l0 -12l2 0l0 12M15 6l2 0l0 12l-2 0l0 -12;M13 15l-5 3l0 -12l5 3l0 6M13 9l5 3l0 0l-5 3l0 -6;M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0"
+      />
+    </path>
   </svg>
 );
+
+// const Resume = () => (
+//   <svg
+//     xmlns="http://www.w3.org/2000/svg"
+//     width="1em"
+//     height="1em"
+//     viewBox="0 0 24 24"
+//   >
+//     <path d="M0 0h24v24H0z" fill="none" />
+//     <path
+//       fill="currentColor"
+//       d="M19.105 11.446a2.34 2.34 0 0 1-.21 1c-.15.332-.38.62-.67.84l-9.65 7.51a2.3 2.3 0 0 1-1.17.46h-.23a2.2 2.2 0 0 1-1-.24a2.29 2.29 0 0 1-1.28-2v-14a2.2 2.2 0 0 1 .33-1.17a2.27 2.27 0 0 1 2.05-1.1c.412.02.812.148 1.16.37l9.66 6.44c.294.204.54.47.72.78c.19.34.29.721.29 1.11"
+//     />
+//   </svg>
+// );
 
 const FlotingTimerModalButton = forwardRef(
   ({ primaryColor = "#1cf7d0", onOpenChange }, ref) => {
@@ -318,7 +373,7 @@ const FlotingTimerModalButton = forwardRef(
               <div className="flex gap-2 w-full px-3">
                 <button
                   onClick={running ? handlePause : handleResume}
-                  className="flex-1 cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
+                  className="flex-1 w-[140px] flex justify-center items-center cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
                   style={{
                     background: "#161717",
                     color: primaryColor,
@@ -337,7 +392,7 @@ const FlotingTimerModalButton = forwardRef(
                 </button>
                 <button
                   onClick={handleCancel}
-                  className="flex-1 cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
+                  className="flex-1  flex justify-center items-center cursor-pointer px-3 py-[6px] rounded-xl text-xs font-bold transition-all duration-200"
                   style={{
                     background: "#2a1010",
                     color: "#ff4d4d",
@@ -397,7 +452,7 @@ const FlotingTimerModalButton = forwardRef(
                   cursor: selectedTime ? "pointer" : "not-allowed",
                 }}
               >
-                بدأ <Resume />
+                بدأ <PlayIcon />
               </button>
             </div>
           )}
