@@ -108,37 +108,118 @@ const TrendUpIcon = () => (
     />
   </svg>
 );
+const FitnessIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="none"
+      stroke="currentColor"
+      d="M17.5 13.599a13 13 0 0 0-1-.099a3 3 0 0 0-3 3v1h4.677a1.323 1.323 0 0 0 1.276-1.67L18 10.436M7 20.5h17m-17 3c-1 0-1.75-1.5-1.75-1.5c-.75-1.5-.75-2.5-.75-4v-1l-4-3.25v-.25l1.789-5.009A3 3 0 0 1 5.114 6.5H6.5v3.446a1.554 1.554 0 0 0 2.378 1.318L12.5 9M.5 23.75S2 21 2 17.5m21.85-3.118a400 400 0 0 1-3.612-.439zM11.5 15.9s-1 1.6-2.25 1.6a1.75 1.75 0 0 1-1.75-1.75c0-.966.783-1.746 1.75-1.746c1.25 0 2.25 1.596 2.25 1.596zm6-5.4a2 2 0 1 1 0-4a2 2 0 0 1 0 4Zm-10.4-6s-1.6-1-1.6-2.25a1.747 1.747 0 1 1 3.496 0C8.996 3.5 7.4 4.5 7.4 4.5z"
+    />
+  </svg>
+);
 
 // ─── Status Helpers ───────────────────────────────────────────────────────────
-const statusConfig = {
-  ACTIVE: {
-    label: "نشط",
-    style: {
-      background: "rgba(16,185,129,0.1)",
-      color: "var(--accent-emerald)",
-      border: "1px solid rgba(16,185,129,0.2)",
-    },
-    dot: "var(--accent-emerald)",
-  },
-  SUSPENDED: {
-    label: "مجمد",
-    style: {
-      background: "rgba(245,158,11,0.1)",
-      color: "var(--accent-amber)",
-      border: "1px solid rgba(245,158,11,0.2)",
-    },
-    dot: "var(--accent-amber)",
-  },
-  EXPIRED: {
-    label: "منتهي",
-    style: {
-      background: "rgba(239,68,68,0.1)",
-      color: "#ef4444",
-      border: "1px solid rgba(239,68,68,0.2)",
-    },
-    dot: "#ef4444",
-  },
-};
+const DoneCheckIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.5em"
+    height="1.5em"
+    viewBox="0 0 256 256"
+  >
+    <path d="M0 0h256v256H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M120 56a32 32 0 1 1 32 32a32 32 0 0 1-32-32m103.28 74.08a8 8 0 0 0-10.6-4c-.25.12-26.71 10.72-72.18-20.19c-52.29-35.54-88-7.77-89.51-6.57a8 8 0 1 0 10 12.48c.26-.21 25.12-19.5 64.07 3.27c-4.25 13.35-12.76 31.82-25.25 47c-18.56 22.48-41.11 32.56-67 30A8 8 0 0 0 31.2 208a92 92 0 0 0 9.34.47c27.38 0 52-12.38 71.63-36.18c.57-.69 1.14-1.4 1.69-2.1C133.31 175.29 168 190.3 168 232a8 8 0 0 0 16 0c0-24.65-10.08-45.35-29.15-59.86a104.3 104.3 0 0 0-31.31-15.81A169.3 169.3 0 0 0 139 124c26.14 16.09 46.84 20 60.69 20c12.18 0 19.06-3 19.67-3.28a8 8 0 0 0 3.92-10.64"
+    />
+  </svg>
+);
+
+const CloseCrossIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const PauseBadgeIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+    <rect x="6" y="4" width="4" height="16" rx="1" />
+    <rect x="14" y="4" width="4" height="16" rx="1" />
+  </svg>
+);
+
+/** Status pill with badge style and icon */
+function StatusPill({ status }) {
+  let label = "—";
+  let bg = "var(--text-muted)";
+  let textCol = "#fff";
+  let icon = null;
+
+  switch (status) {
+    case "ACTIVE":
+      label = "نشط";
+      bg = "#00e676";
+      textCol = "#070900";
+      icon = <DoneCheckIcon />;
+      break;
+    case "SUSPENDED":
+      label = "مجمد";
+      bg = "#ffcc00";
+      textCol = "#070900";
+      icon = <PauseBadgeIcon />;
+      break;
+    case "EXPIRED":
+      label = "منتهي";
+      bg = "#ff0055";
+      textCol = "#ffffff";
+      icon = <CloseCrossIcon />;
+      break;
+    default:
+      label = status || "—";
+  }
+
+  return (
+    <span
+      style={{
+        color: textCol,
+        fontWeight: "700",
+        backgroundColor: bg,
+        padding: "4px 10px",
+        borderRadius: "8px",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        width: "fit-content",
+        height: "fit-content",
+        fontSize: "12px",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {icon && (
+        <span className="flex items-center justify-center text-xs shrink-0">
+          {icon}
+        </span>
+      )}
+      <span>{label}</span>
+    </span>
+  );
+}
 
 const formatDate = (date) =>
   new Date(date).toLocaleDateString("ar-IQ", {
@@ -465,18 +546,17 @@ export default function Dashboard() {
 
             {/* Quick Action inside the hero banner */}
             <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                onClick={() => setEditOpen(true)}
+              <Link
+                href="/workouts?create=true"
                 style={{
                   background: "var(--accent-violet)",
                   border: "none",
-                  // boxShadow: "0 4px 16px rgba(124,58,237,0.35)",
                 }}
-                className="flex text-[var(--accent-text-solid)] items-center cursor-pointer active:scale-95  transition-all duration-300 ease-linear gap-2 px-4 py-2 rounded-2xl text-md font-bold hover:opacity-90 hover:bg-[#685778]"
+                className="flex text-[var(--accent-text-solid)] items-center cursor-pointer active:scale-95 transition-all duration-300 ease-linear gap-2 px-4 py-2 rounded-2xl text-md font-bold hover:opacity-90 hover:bg-[#685778]"
               >
-                <PlusIcon />
-                إضافة لاعب
-              </button>
+                <FitnessIcon />
+                <span>إضافة كورس تدريبي</span>
+              </Link>
             </div>
           </div>
 
@@ -652,7 +732,6 @@ export default function Dashboard() {
               style={{ borderColor: "var(--border-color)" }}
             >
               {filteredMembers.slice(0, 6).map((member) => {
-                const cfg = statusConfig[member.status];
                 const initials = member.name
                   .split(" ")
                   .slice(0, 2)
@@ -727,29 +806,7 @@ export default function Dashboard() {
 
                     {/* Status */}
                     <div>
-                      <span
-                        style={{
-                          ...cfg.style,
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "5px",
-                          padding: "4px 10px",
-                          borderRadius: "8px",
-                          fontSize: "11px",
-                          fontWeight: "700",
-                        }}
-                      >
-                        <span
-                          style={{
-                            width: "5px",
-                            height: "5px",
-                            borderRadius: "50%",
-                            background: cfg.dot,
-                            boxShadow: `0 0 4px ${cfg.dot}80`,
-                          }}
-                        />
-                        {cfg.label}
-                      </span>
+                      <StatusPill status={member.status} />
                     </div>
                   </div>
                 );
@@ -771,7 +828,6 @@ export default function Dashboard() {
           {/* Mobile Player Cards (Mobile Only) */}
           <div className="flex flex-col gap-3 md:hidden">
             {filteredMembers.slice(0, 6).map((member) => {
-              const cfg = statusConfig[member.status];
               const initials = member.name
                 .split(" ")
                 .slice(0, 2)
@@ -814,29 +870,7 @@ export default function Dashboard() {
                     </div>
 
                     {/* Status Badge */}
-                    <span
-                      style={{
-                        ...cfg.style,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "5px",
-                        padding: "4px 10px",
-                        borderRadius: "8px",
-                        fontSize: "11px",
-                        fontWeight: "700",
-                      }}
-                    >
-                      <span
-                        style={{
-                          width: "5px",
-                          height: "5px",
-                          borderRadius: "50%",
-                          background: cfg.dot,
-                          boxShadow: `0 0 4px ${cfg.dot}80`,
-                        }}
-                      />
-                      {cfg.label}
-                    </span>
+                    <StatusPill status={member.status} />
                   </div>
 
                   {/* Horizontal Divider */}
@@ -935,61 +969,111 @@ export default function Dashboard() {
             </div>
             <div className="p-4 flex flex-col gap-3">
               {packages.map((pkg, i) => {
-                const colors = [
-                  "var(--accent-violet)",
-                  "var(--accent-emerald)",
-                  "var(--accent-amber)",
+                const badgeThemes = [
+                  {
+                    bg: "#a855f7",
+                    color: "#ffffff",
+                    priceBg: "rgba(168,85,247,0.12)",
+                    priceBorder: "rgba(168,85,247,0.25)",
+                    priceText: "#c084fc",
+                  },
+                  {
+                    bg: "#00e5ff",
+                    color: "#070900",
+                    priceBg: "rgba(0,229,255,0.12)",
+                    priceBorder: "rgba(0,229,255,0.25)",
+                    priceText: "#00e5ff",
+                  },
+                  {
+                    bg: "#ffcc00",
+                    color: "#070900",
+                    priceBg: "rgba(255,204,0,0.12)",
+                    priceBorder: "rgba(255,204,0,0.25)",
+                    priceText: "#ffcc00",
+                  },
+                  {
+                    bg: "#00e676",
+                    color: "#070900",
+                    priceBg: "rgba(0,230,118,0.12)",
+                    priceBorder: "rgba(0,230,118,0.25)",
+                    priceText: "#00e676",
+                  },
                 ];
-                const bgColors = [
-                  "rgba(124,58,237,0.08)",
-                  "rgba(16,185,129,0.08)",
-                  "rgba(245,158,11,0.08)",
-                ];
-                const borderColors = [
-                  "rgba(124,58,237,0.15)",
-                  "rgba(16,185,129,0.15)",
-                  "rgba(245,158,11,0.15)",
-                ];
-                const idx = i % colors.length;
+
+                const theme = badgeThemes[i % badgeThemes.length];
+
                 return (
                   <div
                     key={pkg.id}
                     style={{
-                      background: bgColors[idx],
-                      border: `1px solid ${borderColors[idx]}`,
-                      borderRadius: "14px",
-                      padding: "12px 14px",
+                      background: "var(--bg-glass-bright)",
+                      border: "1px solid var(--border-color)",
+                      borderRadius: "18px",
+                      padding: "14px 16px",
+                      // boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
                     }}
-                    className="flex items-center justify-between"
+                    className="flex items-center justify-between gap-3 hover:scale-[1.015] transition-all duration-300 cursor-pointer"
                   >
-                    <div>
+                    <div className="flex flex-col gap-1.5 min-w-0">
                       <p
                         style={{ color: "var(--text-primary)" }}
-                        className="font-bold text-[14px] leading-tight"
+                        className="font-extrabold text-[15px] leading-tight truncate"
                       >
                         {pkg.name}
                       </p>
-                      <p
-                        style={{ color: "var(--text-muted)" }}
-                        className="text-[14px] mt-0.5"
+
+                      {/* Duration Badge Tag */}
+                      <span
+                        style={{
+                          backgroundColor: theme.bg,
+                          color: theme.color,
+                          padding: "3px 9px",
+                          borderRadius: "8px",
+                          fontSize: "11.5px",
+                          fontWeight: "800",
+                          // boxShadow: "0 2px 4px rgba(0,0,0,0.15)",
+                        }}
+                        className="inline-flex items-center gap-1.5 w-fit"
                       >
-                        {pkg.durationDays} يوم
-                      </p>
+                        <span className="flex items-center justify-center text-xs shrink-0 font-bold">
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                          </svg>
+                        </span>
+                        <span>{pkg.durationDays} يوم</span>
+                      </span>
                     </div>
-                    <div className="text-left flex gap-2 ">
-                      <p
-                        style={{ color: colors[idx] }}
-                        className="font-black text-[19px]"
-                      >
+
+                    {/* Price Solid Badge Tag */}
+                    <span
+                      style={{
+                        backgroundColor: theme.bg,
+                        color: theme.color,
+                        padding: "4px 10px",
+                        borderRadius: "8px",
+                        fontSize: "12px",
+                        fontWeight: "800",
+                        whiteSpace: "nowrap",
+                      }}
+                      className="inline-flex items-baseline gap-1 shrink-0"
+                    >
+                      <span className="font-black text-[15px] tracking-tight">
                         {pkg.price.toLocaleString("ar-IQ")}
-                      </p>
-                      <p
-                        style={{ color: "var(--text-muted)" }}
-                        className="text-[14px]"
-                      >
+                      </span>
+                      <span className="text-[10px] font-extrabold opacity-90">
                         د.ع
-                      </p>
-                    </div>
+                      </span>
+                    </span>
                   </div>
                 );
               })}
@@ -1005,7 +1089,7 @@ export default function Dashboard() {
           </BorderGlow>
 
           {/* Date + Active Subscription Percentage Card */}
-          <div className="flex flex-col gap-3">
+          {/* <div className="flex flex-col gap-3">
             <div
               style={{
                 background: "var(--bg-glass)",
@@ -1054,7 +1138,7 @@ export default function Dashboard() {
                 color="linear-gradient(90deg, #10b981, #34d399)"
               />
             </div>
-          </div>
+          </div> */}
 
           {/* Workout Plans Card */}
           {/* <div

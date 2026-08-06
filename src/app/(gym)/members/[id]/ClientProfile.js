@@ -202,35 +202,199 @@ function formatDate(date) {
   });
 }
 
-const STATUS_CONFIG = {
-  ACTIVE: {
-    label: "نشط",
-    dot: "var(--accent-emerald)",
-    style: {
-      background: "rgba(16,185,129,0.1)",
-      color: "var(--accent-emerald)",
-      border: "1px solid rgba(16,185,129,0.2)",
-    },
-  },
-  SUSPENDED: {
-    label: "مجمد",
-    dot: "var(--accent-amber)",
-    style: {
-      background: "rgba(245,158,11,0.1)",
-      color: "var(--accent-amber)",
-      border: "1px solid rgba(245,158,11,0.2)",
-    },
-  },
-  EXPIRED: {
-    label: "منتهي",
-    dot: "#ef4444",
-    style: {
-      background: "rgba(239,68,68,0.1)",
-      color: "#ef4444",
-      border: "1px solid rgba(239,68,68,0.2)",
-    },
-  },
-};
+const MaleIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="10" cy="14" r="5" />
+    <line x1="19" y1="5" x2="13.5" y2="10.5" />
+    <polyline points="14 5 19 5 19 10" />
+  </svg>
+);
+
+const FemaleIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="9" r="5" />
+    <line x1="12" y1="14" x2="12" y2="21" />
+    <line x1="9" y1="18" x2="15" y2="18" />
+  </svg>
+);
+
+const DoneCheckIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const CloseCrossIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const TimeClockIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
+const PauseBadgeIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+    <rect x="6" y="4" width="4" height="16" rx="1" />
+    <rect x="14" y="4" width="4" height="16" rx="1" />
+  </svg>
+);
+
+/** Days-left badge with color coding */
+function DaysLeftBadge({ days }) {
+  let color = "#070900";
+  let bg = "#00e5ff";
+  let text = "";
+  let icon = <TimeClockIcon />;
+
+  if (days < 0) {
+    color = "#ffffff";
+    bg = "#ff0055";
+    icon = <CloseCrossIcon />;
+    text = `منذ ${Math.abs(days) >= 100 ? "99+" : Math.abs(days)} يوم`;
+  } else if (days <= 7) {
+    color = "#070900";
+    bg = "#ffcc00";
+    icon = <TimeClockIcon />;
+    text = `${days} أيام`;
+  } else {
+    color = "#070900";
+    bg = "#00e5ff";
+    icon = <TimeClockIcon />;
+    text = `${days} يوم`;
+  }
+
+  return (
+    <span
+      style={{
+        color,
+        backgroundColor: bg,
+        padding: "4px 10px",
+        borderRadius: "8px",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        fontSize: "12px",
+        fontWeight: "700",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+        whiteSpace: "nowrap",
+      }}
+    >
+      <span className="flex items-center justify-center text-xs shrink-0 font-bold">
+        {icon}
+      </span>
+      <span>{text}</span>
+    </span>
+  );
+}
+
+/** Status pill with badge style and icon */
+function StatusPill({ status }) {
+  let label = "—";
+  let bg = "var(--text-muted)";
+  let textCol = "#fff";
+  let icon = null;
+
+  switch (status) {
+    case "ACTIVE":
+      label = "نشط";
+      bg = "#00e676";
+      textCol = "#070900";
+      icon = <DoneCheckIcon />;
+      break;
+    case "SUSPENDED":
+      label = "مجمد";
+      bg = "#ffcc00";
+      textCol = "#070900";
+      icon = <PauseBadgeIcon />;
+      break;
+    case "EXPIRED":
+      label = "منتهي";
+      bg = "#ff0055";
+      textCol = "#ffffff";
+      icon = <CloseCrossIcon />;
+      break;
+    default:
+      label = status || "—";
+  }
+
+  return (
+    <span
+      style={{
+        color: textCol,
+        fontWeight: "700",
+        backgroundColor: bg,
+        padding: "4px 10px",
+        borderRadius: "8px",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        width: "fit-content",
+        height: "fit-content",
+        fontSize: "12px",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {icon && (
+        <span className="flex items-center justify-center text-xs shrink-0">
+          {icon}
+        </span>
+      )}
+      <span>{label}</span>
+    </span>
+  );
+}
 
 export default function ClientProfile({ initialMember, packages }) {
   const router = useRouter();
@@ -253,7 +417,6 @@ export default function ClientProfile({ initialMember, packages }) {
   const days = daysLeft(member.endDate);
   const currentStatus =
     days < 0 && member.status === "ACTIVE" ? "EXPIRED" : member.status;
-  const cfg = STATUS_CONFIG[currentStatus];
 
   // Actions handlers
   const handleEditSave = async (updatedData) => {
@@ -405,30 +568,45 @@ export default function ClientProfile({ initialMember, packages }) {
               <h2 className="text-xl md:text-2xl font-black text-[var(--text-primary)] margin-0">
                 {member.name}
               </h2>
-              {cfg && (
-                <span
-                  style={{
-                    ...cfg.style,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "4px",
-                    padding: "3px 9px",
-                    borderRadius: "6px",
-                    fontSize: "11px",
-                    fontWeight: "700",
-                  }}
-                >
-                  <span
-                    style={{
-                      width: "4.5px",
-                      height: "4.5px",
-                      borderRadius: "50%",
-                      background: cfg.dot,
-                    }}
-                  />
-                  {cfg.label}
-                </span>
-              )}
+              {/* Status Badge */}
+              <StatusPill status={currentStatus} />
+              {/* Gender Badge */}
+              <span
+                style={{
+                  color: member.gender === "MALE" ? "#070900" : "#fff",
+                  fontWeight: "700",
+                  backgroundColor:
+                    member.gender === "MALE"
+                      ? "#00ffff"
+                      : member.gender === "FEMALE"
+                        ? "#ff0099"
+                        : "var(--text-muted)",
+                  padding: "4px 10px",
+                  borderRadius: "8px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontSize: "12px",
+                  boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {member.gender === "MALE" ? (
+                  <>
+                    <MaleIcon />
+                    <span>ذكر</span>
+                  </>
+                ) : member.gender === "FEMALE" ? (
+                  <>
+                    <FemaleIcon />
+                    <span>أنثى</span>
+                  </>
+                ) : (
+                  "—"
+                )}
+              </span>
+              {/* Days Left Badge */}
+              <DaysLeftBadge days={days} />
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-xs font-semibold text-[var(--text-secondary)]">
