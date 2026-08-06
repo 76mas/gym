@@ -25,12 +25,12 @@ const CartNotification = () => {
   const typeConfig = {
     success: {
       iconBg: "bg-emerald-500 text-black",
-      barBg: "bg-emerald-400",
+      ringColor: "#10b981",
       textColor: "text-emerald-400",
       icon: (
         <svg
-          width="16"
-          height="16"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -49,12 +49,12 @@ const CartNotification = () => {
     },
     info: {
       iconBg: "bg-amber-500 text-black",
-      barBg: "bg-amber-400",
+      ringColor: "#f59e0b",
       textColor: "text-amber-400",
       icon: (
         <svg
-          width="16"
-          height="16"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -70,12 +70,12 @@ const CartNotification = () => {
     },
     update: {
       iconBg: "bg-blue-500 text-white",
-      barBg: "bg-blue-400",
+      ringColor: "#3b82f6",
       textColor: "text-blue-400",
       icon: (
         <svg
-          width="16"
-          height="16"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -128,17 +128,51 @@ const CartNotification = () => {
               <motion.div
                 whileHover={{ y: -2, scale: 1.008 }}
                 transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                className="relative overflow-hidden bg-[#141517]/95 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.6)] rounded-[22px] p-3.5 sm:p-4 flex items-center justify-between gap-3 dir-rtl text-right"
+                className="relative overflow-hidden bg-[#141517]/95 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.6)] rounded-[22px] p-3.5 sm:p-4 flex items-center justify-between gap-3.5 dir-rtl text-right"
               >
-                {/* Animated Icon Circle */}
-                <motion.div
-                  initial={{ scale: 0.6, rotate: -15 }}
-                  animate={{ scale: [0.6, 1.12, 1], rotate: 0 }}
-                  transition={{ duration: 0.38, ease: [0.175, 0.885, 0.32, 1.275] }}
-                  className={`w-10 h-10 sm:w-11 sm:h-11 ${currentConfig.iconBg} rounded-full flex items-center justify-center shrink-0 shadow-lg shadow-black/40`}
-                >
-                  {currentConfig.icon}
-                </motion.div>
+                {/* Icon Wrapper with Circular Countdown SVG Ring */}
+                <div className="relative w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center shrink-0">
+                  {/* Circular SVG Timer Ring */}
+                  <svg
+                    className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
+                    viewBox="0 0 44 44"
+                  >
+                    <circle
+                      cx="22"
+                      cy="22"
+                      r="19"
+                      fill="none"
+                      stroke="rgba(255, 255, 255, 0.1)"
+                      strokeWidth="2.2"
+                    />
+                    <motion.circle
+                      cx="22"
+                      cy="22"
+                      r="19"
+                      fill="none"
+                      stroke={currentConfig.ringColor}
+                      strokeWidth="2.2"
+                      strokeDasharray="119.38"
+                      initial={{ strokeDashoffset: 0 }}
+                      animate={{ strokeDashoffset: 119.38 }}
+                      transition={{ duration: 4.5, ease: "linear" }}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+
+                  {/* Inner Animated Icon Circle */}
+                  <motion.div
+                    initial={{ scale: 0.6, rotate: -15 }}
+                    animate={{ scale: [0.6, 1.12, 1], rotate: 0 }}
+                    transition={{
+                      duration: 0.38,
+                      ease: [0.175, 0.885, 0.32, 1.275],
+                    }}
+                    className={`w-8 h-8 sm:w-9 sm:h-9 ${currentConfig.iconBg} rounded-full flex items-center justify-center shadow-md z-10`}
+                  >
+                    {currentConfig.icon}
+                  </motion.div>
+                </div>
 
                 {/* Content Details */}
                 <motion.div
@@ -194,14 +228,6 @@ const CartNotification = () => {
                     </svg>
                   </motion.button>
                 </div>
-
-                {/* Animated Bottom Timer Bar */}
-                <motion.div
-                  initial={{ scaleX: 1 }}
-                  animate={{ scaleX: 0 }}
-                  transition={{ duration: 4.5, ease: "linear" }}
-                  className={`absolute bottom-0 left-0 right-0 h-[2.5px] ${currentConfig.barBg} origin-right opacity-80`}
-                />
               </motion.div>
             </motion.div>
           );
