@@ -2,102 +2,207 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/context/cart-context";
 
+const ShoppingBagIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+    <line x1="3" y1="6" x2="21" y2="6" />
+    <path d="M16 10a4 4 0 0 1-8 0" />
+  </svg>
+);
 
 const CartNotification = () => {
   const { notifications, removeNotification, setOpen } = useCart();
 
   const typeConfig = {
     success: {
-      bg: "bg-black",
+      iconBg: "bg-emerald-500 text-black",
+      barBg: "bg-emerald-400",
+      textColor: "text-emerald-400",
       icon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="20 6 9 17 4 12" />
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <motion.polyline
+            points="20 6 9 17 4 12"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.35, ease: "easeOut", delay: 0.1 }}
+          />
         </svg>
-      )
+      ),
     },
     info: {
-      bg: "bg-amber-500",
+      iconBg: "bg-amber-500 text-black",
+      barBg: "bg-amber-400",
+      textColor: "text-amber-400",
       icon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <circle cx="12" cy="12" r="10" />
           <line x1="12" y1="8" x2="12" y2="12" />
           <line x1="12" y1="16" x2="12.01" y2="16" />
         </svg>
-      )
+      ),
     },
     update: {
-      bg: "bg-blue-600",
+      iconBg: "bg-blue-500 text-white",
+      barBg: "bg-blue-400",
+      textColor: "text-blue-400",
       icon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 6L9 17l-5-5" />
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <motion.path
+            d="M20 6L9 17l-5-5"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.35, ease: "easeOut", delay: 0.1 }}
+          />
         </svg>
-      )
-    }
+      ),
+    },
   };
 
-  // Reverse to have newest at the beginning (index 0)
   const reversedNotifications = [...notifications].reverse();
 
   return (
-    <div className="fixed bottom-10 left-1/2 shop-font -translate-x-1/2 z-[9999] w-[90%] max-w-[400px] pointer-events-none min-h-[100px] flex items-end justify-center">
+    <div className="fixed bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-[99999] w-[calc(100%-1.5rem)] max-w-[420px] pointer-events-none flex flex-col items-center justify-end">
       <AnimatePresence mode="popLayout">
         {reversedNotifications.map((notification, index) => {
-          const currentConfig = typeConfig[notification.type] || typeConfig.success;
-          
-          // Only show top 3 for stacking effect, but keep all for animations
+          const currentConfig =
+            typeConfig[notification.type] || typeConfig.success;
           const isVisible = index < 3;
-          
+
           return (
             <motion.div
               key={notification.id}
               layout
-              initial={{ opacity: 0, y: 50, scale: 0.8 }}
-              animate={{ 
-                opacity: isVisible ? 1 - index * 0.2 : 0, 
-                y: -index * 12, // Offset each card upwards
-                scale: 1 - index * 0.05, 
+              initial={{ opacity: 0, y: 35, scale: 0.88 }}
+              animate={{
+                opacity: isVisible ? 1 - index * 0.18 : 0,
+                y: -index * 10,
+                scale: 1 - index * 0.04,
                 zIndex: reversedNotifications.length - index,
-                display: isVisible ? "block" : "none"
+                display: isVisible ? "block" : "none",
               }}
-              exit={{ opacity: 0, scale: 0.8, y: 20, transition: { duration: 0.2 } }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              exit={{
+                opacity: 0,
+                scale: 0.85,
+                y: 15,
+                transition: { duration: 0.18 },
+              }}
+              transition={{ type: "spring", stiffness: 360, damping: 26 }}
               className="absolute w-full pointer-events-auto origin-bottom"
             >
-              <div className="bg-white/95 backdrop-blur-2xl border border-black/5 shadow-[0_20px_50px_rgba(0,0,0,0.1)] rounded-[24px] p-4 flex items-center gap-4">
-                {/* Icon Wrapper */}
-                <div className={`w-12 h-12 ${currentConfig.bg} rounded-full flex items-center justify-center shrink-0 transition-colors duration-300`}>
+              <motion.div
+                whileHover={{ y: -2, scale: 1.008 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                className="relative overflow-hidden bg-[#141517]/95 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.6)] rounded-[22px] p-3.5 sm:p-4 flex items-center justify-between gap-3 dir-rtl text-right"
+              >
+                {/* Animated Icon Circle */}
+                <motion.div
+                  initial={{ scale: 0.6, rotate: -15 }}
+                  animate={{ scale: [0.6, 1.12, 1], rotate: 0 }}
+                  transition={{ duration: 0.38, ease: [0.175, 0.885, 0.32, 1.275] }}
+                  className={`w-10 h-10 sm:w-11 sm:h-11 ${currentConfig.iconBg} rounded-full flex items-center justify-center shrink-0 shadow-lg shadow-black/40`}
+                >
                   {currentConfig.icon}
-                </div>
+                </motion.div>
 
-                {/* Content */}
-                <div className="flex-grow text-right">
-                  <h4 className="text-black font-black text-sm md:text-base truncate max-w-[200px]">
+                {/* Content Details */}
+                <motion.div
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.28, delay: 0.06 }}
+                  className="flex-1 min-w-0"
+                >
+                  <h4 className="text-gray-100 font-extrabold text-xs sm:text-sm truncate leading-snug">
                     {notification.name}
                   </h4>
-                  <p className="text-gray-500 text-xs md:text-sm">
-                    {notification.message || "تمت الإضافة بنجاح"}
+                  <p
+                    className={`${currentConfig.textColor} font-semibold text-[11px] sm:text-xs truncate mt-0.5`}
+                  >
+                    {notification.message || "تمت الإضافة للسلة بنجاح"}
                   </p>
+                </motion.div>
+
+                {/* Action Controls */}
+                <div className="flex items-center gap-2 shrink-0">
+                  <motion.button
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.94 }}
+                    onClick={() => {
+                      setOpen(true);
+                      removeNotification(notification.id);
+                    }}
+                    className="bg-white text-black font-extrabold text-xs px-3.5 py-2 rounded-xl hover:bg-gray-100 active:scale-95 transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ShoppingBagIcon />
+                    <span>السلة</span>
+                  </motion.button>
+
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => removeNotification(notification.id)}
+                    className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-white rounded-full hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
+                    title="إغلاق"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </motion.button>
                 </div>
 
-                {/* Action Buttons */}
-                <div className="flex flex-col gap-1 shrink-0">
-                    <button 
-                      onClick={() => {
-                          setOpen(true);
-                          removeNotification(notification.id);
-                      }}
-                      className="text-[10px] md:text-[11px] font-black bg-black text-white px-4 py-2 rounded-xl hover:opacity-80 active:scale-95 transition-all"
-                    >
-                      سلة التسوق
-                    </button>
-                    <button 
-                      onClick={() => removeNotification(notification.id)}
-                      className="text-[10px] font-bold text-gray-400 hover:text-black transition-colors"
-                    >
-                      إغلاق
-                    </button>
-                </div>
-              </div>
+                {/* Animated Bottom Timer Bar */}
+                <motion.div
+                  initial={{ scaleX: 1 }}
+                  animate={{ scaleX: 0 }}
+                  transition={{ duration: 4.5, ease: "linear" }}
+                  className={`absolute bottom-0 left-0 right-0 h-[2.5px] ${currentConfig.barBg} origin-right opacity-80`}
+                />
+              </motion.div>
             </motion.div>
           );
         })}
@@ -105,7 +210,5 @@ const CartNotification = () => {
     </div>
   );
 };
-
-
 
 export default CartNotification;
