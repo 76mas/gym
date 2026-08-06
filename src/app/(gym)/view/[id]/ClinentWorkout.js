@@ -520,7 +520,7 @@ export default function ClientWorkoutView({ plan }) {
                     rel="noopener noreferrer"
                     draggable={false}
                     style={{ WebkitTouchCallout: "none" }}
-                    className="select-none font-sans fixed w-[140px] z-[20000] mt-40 top-[50%] translate-y-[90%] right-[50%] translate-x-[50%] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold px-4 py-2 overflow-hidden border-2 rounded-full group supplement-store-btn"
+                    className="select-none font-sans transition-all duration-300 ease-in-out fixed w-[140px] z-[20000] mt-40 top-[50%] translate-y-[90%] right-[50%] translate-x-[50%] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold px-4 py-2 overflow-hidden border-2 rounded-full group supplement-store-btn"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
