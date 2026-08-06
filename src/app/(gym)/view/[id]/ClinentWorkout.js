@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import FlotingTimerModalButton from "./flootingbt";
 import TrainEnd from "./trainEnd";
 import Link from "next/link";
@@ -8,18 +9,22 @@ import Link from "next/link";
 const Musclus = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1.8em"
-    height="1.8em"
+    width="1.5em"
+    height="1.5em"
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
+    <path fill="currentColor" d="M21 4.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0" />
     <path
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.5"
-      d="M2.018 20.305c1.129 1.615 6.041 2.882 8.362-.14c2.51 1.2 6.649.828 10.02-1.052c.468-.26.911-.59 1.183-1.054c.613-1.045.627-2.495-.491-4.634c-1.865-4.654-5.218-8.74-6.572-10.383c-.278-.253-2.051-.613-3.133-.96c-.478-.147-1.367-.245-2.43 1.157c-.505.664-2.796 2.297.11 3.394c.451.115.782.326 2.837-.049c.267-.046.935 0 1.406.826l.984 1.407a.96.96 0 0 1 .169.44c.172 1.499.166 3.375 1.002 4.326c-1.29-.934-4.664-2.042-7.206 1.112M2.002 12.94a6.714 6.714 0 0 1 8.416-.418"
+      fill="currentColor"
+      fillRule="evenodd"
+      d="M8.972 5.81a3.7 3.7 0 0 1 2.846-.062c2.568 1 3.188 4.35 1.15 6.204l-1.04.946l-.06.054a1.25 1.25 0 0 0 .148 1.938l.004.002c.059.045.093.07.125.096a7.75 7.75 0 0 1 3.005 6.045V22a.75.75 0 0 1-1.5 0v-.951a6.25 6.25 0 0 0-2.54-4.964l-.006-.005l-.081-.062a2.75 2.75 0 0 1-.11-4.225l1.045-.95a2.212 2.212 0 0 0-2.38-3.66l-.522.23c-.545.24-.797.351-1.042.473a12 12 0 0 0-1.2.683c-.23.148-.454.308-.94.654l-1.439 1.024a.75.75 0 1 1-.87-1.222L5.021 7.99c.464-.331.717-.511.979-.68q.652-.421 1.347-.767c.28-.138.563-.263 1.085-.493z"
+      clipRule="evenodd"
+    />
+    <path
+      fill="currentColor"
+      d="M15.272 11.818a.75.75 0 0 1 .91-.545a7.5 7.5 0 0 0 3.636 0a.75.75 0 1 1 .364 1.455a9 9 0 0 1-4.364 0a.75.75 0 0 1-.546-.91M9.48 16.424a.75.75 0 0 1 .096 1.056l-.26.311A8.22 8.22 0 0 1 3 20.752a.75.75 0 0 1 0-1.5a6.72 6.72 0 0 0 5.164-2.42l.26-.311a.75.75 0 0 1 1.056-.096"
+      opacity=".5"
     />
   </svg>
 );
@@ -332,6 +337,7 @@ export default function ClientWorkoutView({ plan }) {
   const [showCelebration, setShowCelebration] = useState(false);
   const [dismissedDays, setDismissedDays] = useState(new Set());
   const [domainname, setDomainname] = useState("");
+  const [isTimerModalOpen, setIsTimerModalOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -441,7 +447,11 @@ export default function ClientWorkoutView({ plan }) {
     <>
       <div className="w-full h-full bg-[#121414] min-h-screen relative pb-30">
         {!isAllDone && (
-          <FlotingTimerModalButton primaryColor={primaryColor} ref={timerRef} />
+          <FlotingTimerModalButton
+            primaryColor={primaryColor}
+            onOpenChange={setIsTimerModalOpen}
+            ref={timerRef}
+          />
         )}
         <div className=" w-full bg-[#161717]  ">
           <div className="flex justify-between items-center max-w-[500px] mx-auto px-4 py-4">
@@ -451,8 +461,17 @@ export default function ClientWorkoutView({ plan }) {
             >
               {plan.gym.name}
             </h1>
-            <div className="flex w-10 h-10 rounded-full overflow-hidden">
-              <img src="/images/logo.png" alt="logo" className="w-full " />
+            <div
+              className="flex w-10 h-10 rounded-full overflow-hidden"
+              style={{
+                border: `1px solid ${primaryColor}`,
+              }}
+            >
+              <img
+                src={plan.gym?.logoUrl || "/images/logo.png"}
+                alt={plan.gym?.name || "logo"}
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         </div>
@@ -462,34 +481,61 @@ export default function ClientWorkoutView({ plan }) {
             <div className="flex flex-col w-full ">
               {/* <!-- From Uiverse.io by Masoodaykhan -->  */}
 
-              <div className="flex mb-5 justify-between items-center w-full">
+              <div className="flex mb-5  justify-between items-center w-full">
                 <h4
                   style={{ color: primaryColor }}
                   className="text-xl flex font-semibold"
                 >
                   المنهاج التدريبي
                 </h4>
-                <a
-                  href={`http${window?.location?.hostname === "localhost" ? "" : "s"}://${plan.gym.uniquename}.${domainname}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  draggable={false}
-                  style={{ WebkitTouchCallout: "none" }}
-                  className="select-none font-sans transition duration-300 hover:duration-300 flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group supplement-store-btn"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 16 19"
-                    className="w-8 h-8 justify-end bg-gray-50 group-hover:rotate-90 group-active:rotate-90 group-hover:bg-gray-50 text-gray-50 ease-linear duration-300 rounded-full border border-gray-700 group-hover:border-none p-2 rotate-45"
-                  >
-                    <path
-                      className="fill-gray-800 group-hover:fill-gray-800"
-                      d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"
-                    />
-                  </svg>
-                  متجر المكملات
-                </a>
               </div>
+
+              <AnimatePresence>
+                {isTimerModalOpen && (
+                  <motion.a
+                    key="our-website-btn"
+                    initial={{ opacity: 0, scale: 0.85, y: 25 }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      y: 0,
+                      transition: {
+                        duration: 0.3,
+                        delay: 0.28, // ينتظر اكتمال انفتاح البوكس الفلوتنك عند الظهور
+                        ease: [0.16, 1, 0.3, 1],
+                      },
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: 0.85,
+                      y: 15,
+                      transition: {
+                        duration: 0.15,
+                        delay: 0, // يختفي فوراً بدون أي تأخير عند الإغلاق
+                        ease: "easeIn",
+                      },
+                    }}
+                    href={`http${window?.location?.hostname === "localhost" ? "" : "s"}://${plan.gym.uniquename}.${domainname}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    draggable={false}
+                    style={{ WebkitTouchCallout: "none" }}
+                    className="select-none font-sans fixed w-[140px] z-[20000] mt-40 top-[50%] translate-y-[90%] right-[50%] translate-x-[50%] flex justify-center gap-2 items-center shadow-xl text-lg text-gray-50 bg-[#161717] backdrop-blur-md lg:font-semibold px-4 py-2 overflow-hidden border-2 rounded-full group supplement-store-btn"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 16 19"
+                      className="w-8 h-8 justify-end bg-gray-50 group-hover:rotate-90 group-active:rotate-90 group-hover:bg-gray-50 text-gray-50 ease-linear duration-300 rounded-full border border-gray-700 group-hover:border-none p-2 rotate-45"
+                    >
+                      <path
+                        className="fill-gray-800 group-hover:fill-gray-800"
+                        d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"
+                      />
+                    </svg>
+                    موقعنا
+                  </motion.a>
+                )}
+              </AnimatePresence>
 
               <h1 className="text-4xl font-semibold text-white">
                 {/* أهلا البطل {plan.member?.name} */}
@@ -501,28 +547,65 @@ export default function ClientWorkoutView({ plan }) {
                 جاهز لبدأ حصة تدريبة قوية اليوم؟{" "}
               </p>
             </div>
-            <div className="flex w-full flex-col gap-4 bg-[#161717] border border-[#323535] p-4   h-[180px] w-full rounded-4xl">
-              <div className="flex w-full justify-between">
-                <h4 className="text-xl font-semibold text-white ">
-                  {plan.title}
-                </h4>
-                <p className="text-white">{plan.createdAt.slice(0, 10)}</p>
-              </div>
+            <div className="relative overflow-hidden w-full flex flex-col gap-3 bg-[#161717] border border-[#242626] p-5 rounded-3xl">
+              {/* Absolute Watermark Gym Art */}
               <div
                 style={{
-                  borderColor: `${primaryColor}66`,
-                  backgroundColor: `${primaryColor}08`,
+                  position: "absolute",
+                  left: "15px",
+                  top: "0px",
+                  width: "100px",
+                  height: "100px",
+                  pointerEvents: "none",
+                  zIndex: 0,
                 }}
-                className=" w-full h-[100px] gap-4 border rounded-xl flex  items-center  px-4"
+                className="opacity-[0.10] dark:opacity-[0.15]"
               >
-                <div style={{ color: primaryColor }} className="w-[10%]">
-                  <Musclus />
+                <img
+                  src="https://3mh43jqkxu.ucarecd.net/6ad0f7b6-6ff6-458a-95be-ef0095ee1aa7/-/preview/1000x1000/"
+                  alt="workout-art"
+                  className="w-full h-full object-contain dark:invert"
+                />
+              </div>
+
+              {/* Card Content Wrapper */}
+              <div className="relative z-10 flex w-full flex-col gap-3">
+                <div className="flex w-full justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-10 h-10 rounded-2xl flex items-center justify-center "
+                      style={{
+                        // borderColor: `${primaryColor}40`,
+                        backgroundColor: `${primaryColor}15`,
+                        color: primaryColor,
+                      }}
+                    >
+                      <Musclus />
+                    </div>
+                    <div>
+                      <h4 className="text-xl font-extrabold text-white">
+                        {plan.title}
+                      </h4>
+                      <p className="text-xs text-neutral-400">
+                        تاريخ بدء الخطة: {plan.createdAt?.slice(0, 10)}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div className="w-full h-full text-start py-4">
-                  <p className="text-[#686b6b] text-2xl line-clamp-2">
-                    {plan.notes}
-                  </p>
-                </div>
+
+                {plan.notes && (
+                  <div className="relative mt-1 p-4 rounded-2xl bg-[#0D0E0E] border border-[#242626] flex gap-3 items-start">
+                    <span
+                      className="text-3xl leading-none select-none"
+                      style={{ color: `${primaryColor}90` }}
+                    >
+                      “
+                    </span>
+                    <p className="text-neutral-200 text-base leading-relaxed font-normal flex-1">
+                      {plan.notes}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </Constainer>
@@ -540,21 +623,36 @@ export default function ClientWorkoutView({ plan }) {
                       setAnimKey((k) => k + 1);
                     }
                   }}
-                  className="flex shrink-0 min-w-max h-12 px-4 border rounded-2xl items-center justify-center transition-all duration-200"
+                  className="relative flex shrink-0 min-w-max h-12 px-5 rounded-2xl items-center justify-center border transition-colors duration-300 select-none"
                   style={{
-                    background: active ? primaryColor : "#161717",
                     borderColor: active ? primaryColor : "#323535",
-                    // color: active ? "#0b0b0b" : "#ffffff",
-                    color: active
-                      ? primaryColor === "#ff1cd5"
-                        ? "#ffffff"
-                        : "#0b0b0b"
-                      : primaryColor === "#ff1cd5"
-                        ? "#ffffff"
-                        : "#ffffff",
+                    backgroundColor: active ? "transparent" : "#161717",
                   }}
                 >
-                  <p className="font-semibold text-xl">{day.dayName}</p>
+                  {active && (
+                    <motion.div
+                      layoutId="activeDayTabPill"
+                      style={{ backgroundColor: primaryColor }}
+                      className="absolute inset-0 rounded-2xl z-0"
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 30,
+                      }}
+                    />
+                  )}
+                  <span
+                    className="relative z-10 font-bold text-lg"
+                    style={{
+                      color: active
+                        ? primaryColor === "#ff1cd5"
+                          ? "#ffffff"
+                          : "#0b0b0b"
+                        : "#ffffff",
+                    }}
+                  >
+                    {day.dayName}
+                  </span>
                 </button>
               );
             })}

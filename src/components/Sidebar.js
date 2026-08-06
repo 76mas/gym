@@ -522,7 +522,7 @@ export const gymMenuItems = [
   {
     id: "packages",
     key: "/packages",
-    label: "الاشتراكات",
+    label: "باقات الاشتراك",
     icon: <PackageIcon />,
     href: "/packages",
   },

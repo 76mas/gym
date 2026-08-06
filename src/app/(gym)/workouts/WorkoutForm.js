@@ -465,7 +465,7 @@ export default function WorkoutForm({
                   قم بإضافة أيام الأسبوع والتمارين المخصصة لكل يوم
                 </p>
               </div>
-              {days.length >= 4 && (
+              {days.length >= 7 && (
                 <span
                   style={{
                     background: "rgba(156,163,175,0.08)",
@@ -477,7 +477,7 @@ export default function WorkoutForm({
                     fontWeight: "800",
                   }}
                 >
-                  الحد الأقصى (4 أيام)
+                  الحد الأقصى (7 أيام)
                 </span>
               )}
             </div>
@@ -607,9 +607,7 @@ export default function WorkoutForm({
                                   }
                                   style={{
                                     fontSize: "11.5px",
-                                    background: "rgba(255, 255, 255, 0.02)",
-                                    borderColor: "rgba(255, 255, 255, 0.08)",
-                                    borderRadius: "8px",
+                                    borderRadius: "14px",
                                     color: "var(--text-secondary)",
                                   }}
                                 />
@@ -817,7 +815,7 @@ export default function WorkoutForm({
         </div>
       </div>
       {/* Floating Add Day Button */}
-      {days.length < 4 && (
+      {days.length < 7 && (
         <button
           type="button"
           onClick={addDay}

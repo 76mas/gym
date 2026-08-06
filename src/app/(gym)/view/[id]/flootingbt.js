@@ -64,7 +64,7 @@ const Resume = () => (
 );
 
 const FlotingTimerModalButton = forwardRef(
-  ({ primaryColor = "#1cf7d0" }, ref) => {
+  ({ primaryColor = "#1cf7d0", onOpenChange }, ref) => {
     const [openModal, setOpenModal] = useState(false);
     const [selectedTime, setSelectedTime] = useState(null);
     const [running, setRunning] = useState(false);
@@ -111,7 +111,8 @@ const FlotingTimerModalButton = forwardRef(
     // Fly to center or back when modal toggles
     useEffect(() => {
       setPos(openModal ? centerPos() : pillPos());
-    }, [openModal]);
+      onOpenChange?.(openModal);
+    }, [openModal, onOpenChange]);
 
     // يفضح openWithDuration للمكونات الأب
     useImperativeHandle(ref, () => ({

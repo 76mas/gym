@@ -139,6 +139,26 @@ const PrintIcon = () => (
   </svg>
 );
 
+const getPlanProgress = (createdAt) => {
+  if (!createdAt) return 0;
+  const createdDate = new Date(createdAt);
+  const now = new Date();
+  const diffTime = now - createdDate;
+  const diffDays = diffTime / (1000 * 60 * 60 * 24);
+  if (diffDays <= 0) return 0;
+  const progress = (diffDays / 35) * 100;
+  return Math.min(Math.max(progress, 0), 100);
+};
+
+const getPlanDaysPassed = (createdAt) => {
+  if (!createdAt) return 0;
+  const createdDate = new Date(createdAt);
+  const now = new Date();
+  const diffTime = now - createdDate;
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  return Math.min(Math.max(diffDays, 0), 35);
+};
+
 export default function WorkoutsPage() {
   const [plans, setPlans] = useState([]);
   const [members, setMembers] = useState([]);
@@ -709,12 +729,15 @@ export default function WorkoutsPage() {
                       )}
 
                       {/* Decorative loading bar mimicking the widget bar */}
-                      <Tooltip title="نسبة إكمال المنهاج للاعب" arrow>
+                      <Tooltip
+                        title={`نسبة اكمال المنهاج: ${getPlanDaysPassed(plan.createdAt)} من 35 يوم`}
+                        arrow
+                      >
                         <div className="w-full h-3 flex items-center mt-3 cursor-pointer group/timeline">
                           <div className="w-full h-[3px] bg-black/20 dark:bg-white/15 rounded-full relative transition-all duration-300 ease-in-out group-hover/timeline:h-[6px] group-hover/timeline:bg-black/30 dark:group-hover/timeline:bg-white/25 overflow-hidden">
                             <div
                               style={{
-                                width: `${Math.min((plan.days.length / 35) * 100, 100)}%`,
+                                width: `${getPlanProgress(plan.createdAt)}%`,
                                 background: "currentColor",
                               }}
                               className="absolute top-0 right-0 h-full rounded-full opacity-70 transition-all duration-300 ease-in-out group-hover/timeline:opacity-100"
@@ -725,10 +748,7 @@ export default function WorkoutsPage() {
                       <div className="flex absolute left-4 bottom-5">
                         {/* 35/12 */}
                         <p className="font-bold text-[11px]">
-                          {Math.min((plan.days.length / 35) * 100, 100).toFixed(
-                            0
-                          )}
-                          %
+                          {getPlanProgress(plan.createdAt).toFixed(0)}%
                         </p>
                       </div>
                     </div>
@@ -809,8 +829,7 @@ export default function WorkoutsPage() {
 
                   {/* Status indicator (looks like the weather info: "19°C") */}
                   <div className="flex items-center gap-1.5 dark:text-[var(--accent-violet)] font-bold">
-                    {Math.min((plan.days.length / 35) * 100, 100).toFixed(0) >=
-                    100 ? (
+                    {getPlanProgress(plan.createdAt) >= 100 ? (
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="1em"
@@ -851,11 +870,7 @@ export default function WorkoutsPage() {
 
                     <span>
                       {" "}
-                      {Math.min((plan.days.length / 35) * 100, 100).toFixed(
-                        0
-                      ) >= 100
-                        ? "منتهي"
-                        : "نشط"}
+                      {getPlanProgress(plan.createdAt) >= 100 ? "منتهي" : "نشط"}
                     </span>
                   </div>
                 </div>
