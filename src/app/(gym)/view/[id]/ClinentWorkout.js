@@ -237,7 +237,7 @@ const TrainCard = ({
   return (
     <div
       ref={elRef}
-      className="flex w-full flex-col gap-4 justify-center bg-[#161717] p-4 w-full rounded-4xl"
+      className="relative overflow-hidden flex w-full flex-col gap-4 justify-center bg-[#161717] p-4 rounded-4xl"
       style={{
         opacity: done ? 0.55 : 1,
         transition: "opacity 0.35s ease",
@@ -246,22 +246,26 @@ const TrainCard = ({
         animation: completing ? "cardFlash 0.48s ease forwards" : "none",
       }}
     >
-      <div className="flex w-full justify-between items-center">
-        <div className="flex flex-col items-start gap-2">
-          {/* Number badge */}
-          <span
-            className="text-xs font-bold px-2 py-[2px] rounded-full"
-            style={{
-              background: done ? `${primaryColor}22` : `${primaryColor}15`,
-              color: done ? primaryColor : `${primaryColor}88`,
-              border: `1px solid ${primaryColor}30`,
-              letterSpacing: "0.05em",
-            }}
-          >
-            #{String(cardNumber).padStart(2, "0")}
-          </span>
+      {/* Giant Hollow Outlined Typography Background Watermark */}
+      <span
+        className="absolute left-16 -top-4 text-[160px] font-black tracking-tighter select-none pointer-events-none italic leading-none z-0"
+        style={{
+          color: "transparent",
+          WebkitTextStroke: done
+            ? `1.8px ${primaryColor}`
+            : `1.8px ${primaryColor}45`,
+          fontFamily:
+            "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          opacity: done ? 0.45 : 0.25,
+        }}
+      >
+        {cardNumber}
+      </span>
+
+      <div className="relative z-10 flex w-full justify-between items-center">
+        <div className="flex flex-col items-start gap-1">
           <h1 className="text-xl font-semibold text-[#fff]">{name}</h1>
-          <div className="text-sm flex gap-3">
+          <div className="text-sm flex gap-3 mt-1">
             <p
               style={{ color: primaryColor }}
               className="p-1 px-2 bg-[#0b0b0b] rounded-xl border border-[#323535]"
@@ -297,7 +301,7 @@ const TrainCard = ({
       <div className="flex w-full gap-2">
         <div
           onClick={() => onRestClick && onRestClick(rest)}
-          className="flex text-xl cursor-pointer font-bold active:scale-90 trasation-all duration-300 active:opacity-70 bg-[#202222] h-[50px] rounded-2xl items-center justify-center gap-1 transition-all"
+          className="flex text-xl cursor-pointer font-bold backdrop-blur-sm active:scale-90 trasation-all duration-300 active:opacity-70 bg-[#202222] h-[50px] rounded-2xl items-center justify-center gap-1 transition-all"
           style={{ width: videoUrl ? "50%" : "100%", color: primaryColor }}
         >
           <AlarmClockICon />
@@ -568,7 +572,11 @@ export default function ClientWorkoutView({ plan }) {
                         opacity: 1,
                         filter: "blur(0px)",
                         scale: 1,
-                        transition: { delay: 0.45, duration: 0.2, ease: "easeOut" },
+                        transition: {
+                          delay: 0.45,
+                          duration: 0.2,
+                          ease: "easeOut",
+                        },
                       }}
                       exit={{
                         opacity: 0,
