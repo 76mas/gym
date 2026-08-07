@@ -413,6 +413,7 @@ const SettingsPage = () => {
       <Tabs
         activeKey={activeTab}
         onChange={setActiveTab}
+        destroyOnHidden={false}
         items={items}
         type="card"
         className="settings-tabs"

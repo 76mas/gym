@@ -76,7 +76,7 @@ export default function BranchModal({
       onOk={handleSubmit}
       onCancel={onClose}
       confirmLoading={loading}
-      destroyOnClose
+      destroyOnHidden
       centered
       className="rtl"
     >

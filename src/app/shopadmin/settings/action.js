@@ -32,7 +32,7 @@ export async function getShopInfo() {
       });
     }
 
-    return { success: true, data: info };
+    return { success: true, data: JSON.parse(JSON.stringify(info)) };
   } catch (error) {
     if (error.digest?.startsWith("NEXT_REDIRECT")) {
       throw error;
@@ -96,7 +96,7 @@ export async function updateShopInfo(formData) {
 
     revalidatePath('/shopadmin/settings');
     revalidatePath('/');
-    return { success: true, data: info, message: 'تم حفظ إعدادات المتجر بنجاح' };
+    return { success: true, data: JSON.parse(JSON.stringify(info)), message: 'تم حفظ إعدادات المتجر بنجاح' };
   } catch (error) {
     if (error.digest?.startsWith("NEXT_REDIRECT")) {
       throw error;
