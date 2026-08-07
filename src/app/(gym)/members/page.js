@@ -431,7 +431,7 @@ function DaysLeftBadge({ days }) {
   let text = "";
   let icon = <TimeClockIcon />;
 
-  if (days < 0) {
+  if (days <= 0) {
     color = "#ffffff";
     bg = "#ff0055";
     icon = <CloseCrossIcon />;
