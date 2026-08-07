@@ -7,6 +7,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import ConfirmModal from "@/components/ConfirmModal";
 import { Logout } from "@/app/(gym)/login/action";
 import { motion, AnimatePresence } from "framer-motion";
+import { useUnsavedChanges } from "@/context/UnsavedChangesContext";
 
 // === Icons ===
 const SunIcon = () => (
@@ -613,6 +614,7 @@ export const menuItems = gymMenuItems;
 export default function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
+  const { confirmNavigation } = useUnsavedChanges();
   const [activeItem, setActiveItem] = useState(null);
   const { toggleTheme, isDarkMode, sidebarCollapsed } = useTheme();
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
@@ -886,7 +888,14 @@ export default function Sidebar() {
                   }
                   href={item.href}
                   key={item.id}
-                  onClick={() => setActiveItem(item.id)}
+                  onClick={(e) => {
+                    if (pathname === item.href) return;
+                    e.preventDefault();
+                    confirmNavigation(() => {
+                      setActiveItem(item.id);
+                      router.push(item.href);
+                    });
+                  }}
                   style={{
                     background: "transparent",
                     cursor: "pointer",
@@ -1028,7 +1037,7 @@ export default function Sidebar() {
                   {/* Gym Tab (Top) */}
                   <Tooltip title="لوحة النادي" placement="left">
                     <button
-                      onClick={() => router.push("/")}
+                      onClick={() => confirmNavigation(() => router.push("/"))}
                       className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer z-10 relative transition-colors duration-300 ${
                         !isShopAdmin
                           ? "text-[var(--accent-text-solid)] font-bold"
@@ -1057,7 +1066,7 @@ export default function Sidebar() {
                   {/* Store Tab (Bottom) */}
                   <Tooltip title="لوحة المتجر" placement="left">
                     <button
-                      onClick={() => router.push("/shopadmin")}
+                      onClick={() => confirmNavigation(() => router.push("/shopadmin"))}
                       className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer z-10 relative transition-colors duration-300 ${
                         isShopAdmin
                           ? "text-[var(--accent-text-solid)] font-bold"
@@ -1135,7 +1144,7 @@ export default function Sidebar() {
                 >
                   {/* Gym Tab */}
                   <button
-                    onClick={() => router.push("/")}
+                    onClick={() => confirmNavigation(() => router.push("/"))}
                     className={`flex-1 h-full rounded-xl flex items-center justify-center gap-1.5 cursor-pointer z-10 relative transition-colors duration-300 ${
                       !isShopAdmin
                         ? "text-[var(--accent-text-solid)] font-bold"
@@ -1163,7 +1172,7 @@ export default function Sidebar() {
 
                   {/* Store Tab */}
                   <button
-                    onClick={() => router.push("/shopadmin")}
+                    onClick={() => confirmNavigation(() => router.push("/shopadmin"))}
                     className={`flex-1 h-full rounded-xl flex items-center justify-center gap-1.5 cursor-pointer z-10 relative transition-colors duration-300 ${
                       isShopAdmin
                         ? "text-[var(--accent-text-solid)] font-bold"

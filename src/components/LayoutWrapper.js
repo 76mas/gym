@@ -5,6 +5,7 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import { useTheme } from "@/components/ThemeProvider";
 import { usePathname, useRouter } from "next/navigation";
+import { UnsavedChangesProvider } from "@/context/UnsavedChangesContext";
 
 export default function LayoutWrapper({ children, host }) {
   const { sidebarCollapsed } = useTheme();
@@ -77,38 +78,40 @@ export default function LayoutWrapper({ children, host }) {
   }
 
   return (
-    <div className="min-h-screen w-full  flex flex-col lg:flex-row relative">
-      {/* Background Watermark Logo */}
-      <div className="fixed top-12 left-12 pointer-events-none select-none z-0 opacity-[0.15] dark:opacity-[0.1] transition-opacity duration-300">
-        <img
-          src="/images/logo.png"
-          alt="شعار الخلفية"
-          className="w-[30vw] h-[30vw] max-w-[450px] max-h-[450px] min-w-[200px] min-h-[200px] object-contain dark-invert"
-        />
-      </div>
-
-      {/* Right floating sidebar */}
-      <Sidebar />
-
-      {/* Left main content area */}
-      <div className="flex-1 flex flex-col w-full transition-all duration-300 ease-in-out relative z-10">
-        <div
-          className={`
-            flex-1 p-4 md:p-6 pt-18 md:pt-0 lg:p-8 transition-all  duration-300 relative ease-in-out
-            pb-28 lg:pt-0 lg:pb-8
-            ${sidebarCollapsed ? "lg:mr-[104px]" : "lg:mr-[284px]"}
-          `}
-        >
-          {/* Top Header for Desktop */}
-          <Header desktopOnly />
-
-          {/* Main child pages content */}
-          <main className="max-w-7xl mx-auto w-full">{children}</main>
+    <UnsavedChangesProvider>
+      <div className="min-h-screen w-full  flex flex-col lg:flex-row relative">
+        {/* Background Watermark Logo */}
+        <div className="fixed top-12 left-12 pointer-events-none select-none z-0 opacity-[0.15] dark:opacity-[0.1] transition-opacity duration-300">
+          <img
+            src="/images/logo.png"
+            alt="شعار الخلفية"
+            className="w-[30vw] h-[30vw] max-w-[450px] max-h-[450px] min-w-[200px] min-h-[200px] object-contain dark-invert"
+          />
         </div>
 
-        {/* Mobile fixed items rendered AFTER content container to naturally stack on top! */}
-        <Header mobileOnly />
+        {/* Right floating sidebar */}
+        <Sidebar />
+
+        {/* Left main content area */}
+        <div className="flex-1 flex flex-col w-full transition-all duration-300 ease-in-out relative z-10">
+          <div
+            className={`
+              flex-1 p-4 md:p-6 pt-18 md:pt-0 lg:p-8 transition-all  duration-300 relative ease-in-out
+              pb-28 lg:pt-0 lg:pb-8
+              ${sidebarCollapsed ? "lg:mr-[104px]" : "lg:mr-[284px]"}
+            `}
+          >
+            {/* Top Header for Desktop */}
+            <Header desktopOnly />
+
+            {/* Main child pages content */}
+            <main className="max-w-7xl mx-auto w-full">{children}</main>
+          </div>
+
+          {/* Mobile fixed items rendered AFTER content container to naturally stack on top! */}
+          <Header mobileOnly />
+        </div>
       </div>
-    </div>
+    </UnsavedChangesProvider>
   );
 }

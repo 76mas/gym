@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { Form, Input, Select, message, Spin } from "antd";
 import ConfirmModal from "@/components/ConfirmModal";
 import { searchMembers } from "./action";
+import { useUnsavedChanges } from "@/context/UnsavedChangesContext";
 
 const BackIcon = () => (
   <svg
@@ -98,6 +99,15 @@ export default function WorkoutForm({
   const [dayToDelete, setDayToDelete] = useState(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
+  const { isDirty, setIsDirty, confirmNavigation } = useUnsavedChanges();
+  const isInitialized = useRef(false);
+
+  const markDirty = () => {
+    if (isInitialized.current) {
+      setIsDirty(true);
+    }
+  };
+
   // -- Async Search State
   const [memberOptions, setMemberOptions] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -117,6 +127,9 @@ export default function WorkoutForm({
   };
 
   useEffect(() => {
+    isInitialized.current = false;
+    setIsDirty(false);
+
     // Initial options load (to show current member or top members passed from parent)
     if (planToEdit?.member) {
       setMemberOptions([planToEdit.member]);
@@ -164,9 +177,20 @@ export default function WorkoutForm({
         },
       ]);
     }
-  }, [planToEdit, form]);
+
+    const timer = setTimeout(() => {
+      isInitialized.current = true;
+      setIsDirty(false);
+    }, 100);
+
+    return () => {
+      clearTimeout(timer);
+      setIsDirty(false);
+    };
+  }, [planToEdit, form, setIsDirty]);
 
   const addDay = () => {
+    markDirty();
     const newDayId = crypto.randomUUID();
     setDays([
       ...days,
@@ -200,6 +224,7 @@ export default function WorkoutForm({
   };
 
   const removeDay = (dayId) => {
+    markDirty();
     setDays(days.filter((d) => d.id !== dayId));
   };
 
@@ -218,10 +243,12 @@ export default function WorkoutForm({
   };
 
   const updateDayName = (dayId, value) => {
+    markDirty();
     setDays(days.map((d) => (d.id === dayId ? { ...d, dayName: value } : d)));
   };
 
   const addExercise = (dayId) => {
+    markDirty();
     setDays(
       days.map((d) =>
         d.id === dayId
@@ -244,6 +271,7 @@ export default function WorkoutForm({
   };
 
   const removeExercise = (dayId, exerciseId) => {
+    markDirty();
     setDays(
       days.map((d) =>
         d.id === dayId
@@ -257,6 +285,7 @@ export default function WorkoutForm({
   };
 
   const updateExercise = (dayId, exerciseId, field, value) => {
+    markDirty();
     setDays(
       days.map((d) =>
         d.id === dayId
@@ -271,11 +300,19 @@ export default function WorkoutForm({
     );
   };
 
+  const handleCancelClick = () => {
+    confirmNavigation(() => {
+      setIsDirty(false);
+      onCancel();
+    });
+  };
+
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
       const selectedMember = members.find((m) => m.id === values.memberId);
 
+      setIsDirty(false);
       onSave({
         ...planToEdit,
         memberId: values.memberId,
@@ -312,7 +349,7 @@ export default function WorkoutForm({
       <div className="flex items-center justify-between gap-4 flex-wrap pb-4 border-b border-[var(--border-color)]">
         <div className="flex items-center gap-3">
           <button
-            onClick={onCancel}
+            onClick={handleCancelClick}
             style={{
               background: "var(--bg-glass)",
               border: "1px solid var(--border-color)",
@@ -330,12 +367,20 @@ export default function WorkoutForm({
             <BackIcon />
           </button>
           <div>
-            <h1
-              style={{ color: "var(--text-primary)" }}
-              className="text-xl text-[var(--accent-text-solid)] font-black m-0"
-            >
-              {isEdit ? "تعديل منهاج التدريب" : "إنشاء منهاج تدريب جديد"}
-            </h1>
+            <div className="flex items-center gap-2.5">
+              <h1
+                style={{ color: "var(--text-primary)" }}
+                className="text-xl text-[var(--accent-text-solid)] font-black m-0"
+              >
+                {isEdit ? "تعديل منهاج التدريب" : "إنشاء منهاج تدريب جديد"}
+              </h1>
+              {isDirty && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11.5px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20 animate-pulse select-none">
+                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+                  تغييرات غير محفوظة
+                </span>
+              )}
+            </div>
             <p
               style={{ color: "var(--text-secondary)" }}
               className="text-xs m-0 mt-0.5"
@@ -347,7 +392,7 @@ export default function WorkoutForm({
 
         <div className="flex gap-2">
           <button
-            onClick={onCancel}
+            onClick={handleCancelClick}
             style={{
               background: "transparent",
               border: "1px solid var(--border-color)",
@@ -404,6 +449,7 @@ export default function WorkoutForm({
 
           <Form
             form={form}
+            onValuesChange={markDirty}
             layout="vertical"
             requiredMark={false}
             className="gym-dark-form"
