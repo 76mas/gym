@@ -517,45 +517,60 @@ export default function DashboardPage() {
             مرحباً بك مجدداً، إليك ملخص لأداء المتجر.
           </Text>
         </div>
-        <a
-          href={getStoreUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative inline-flex items-center gap-2.5 select-none active:scale-[0.96] cursor-pointer overflow-hidden
-            h-[42px] px-4 rounded-[14px]
-            bg-[var(--bg-card)] border border-[var(--border-color)]
-            hover:border-[var(--accent-violet)]
-            hover:ring-2 hover:ring-[var(--accent-violet)]/20
-            text-[var(--text-primary)] hover:text-[var(--accent-violet-light)]
-            transition-all duration-300 no-underline font-bold text-[14px]"
-          style={{ textDecoration: "none" }}
+        <div
+          className="relative inline-flex items-center"
+          style={{ "--ripple-color": accentColor }}
         >
-          {/* Live pulsing dot — grows + turns green on hover */}
-          <span className="relative flex h-2 w-2 flex-shrink-0 transition-all duration-300 group-hover:scale-150">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-violet)] opacity-75 transition-colors duration-300 group-hover:bg-emerald-400"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent-violet)] transition-colors duration-300 group-hover:bg-emerald-400"></span>
-          </span>
-
-          {/* Text — slides left slightly on hover */}
-          <span className="tracking-wide transition-all duration-300 group-hover:-translate-x-0.5">
-            معاينة المتجر
-          </span>
-
-          {/* LIVE badge — fills solid violet on hover */}
+          {/* Dynamic Theme Primary Accent Border Wave Animation */}
           <span
-            className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md tracking-widest border
-            bg-[var(--accent-violet)]/12 text-[var(--accent-violet-light)] border-[var(--accent-violet)]/20
-            transition-all duration-300
-            group-hover:bg-[var(--accent-violet)] group-hover:text-[var(--accent-text-solid)] group-hover:border-[var(--accent-violet)] group-hover:scale-110"
-          >
-            LIVE
-          </span>
+            className="absolute -inset-[3px] rounded-[16px] pointer-events-none border-[1.5px]"
+            style={{
+              borderColor: accentColor,
+              animation:
+                "buttonBorderRipple 3.4s infinite cubic-bezier(0.2, 0.8, 0.2, 1)",
+            }}
+          />
 
-          {/* Link icon — jumps diagonally up-right + rotates 45deg on hover */}
-          <span className="flex items-center transition-all duration-300 group-hover:translate-x-[5px] group-hover:-translate-y-[5px] group-hover:rotate-[-45deg] group-hover:scale-110 group-hover:text-[var(--accent-violet-light)]">
-            <LinkIcon />
-          </span>
-        </a>
+          <a
+            href={getStoreUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative inline-flex items-center gap-2.5 select-none active:scale-[0.96] cursor-pointer overflow-hidden
+              h-[42px] px-4 rounded-[14px]
+              bg-[var(--bg-card)] border border-[var(--border-color)]
+              hover:border-[var(--accent-violet)]
+              hover:ring-2 hover:ring-[var(--accent-violet)]/20
+              text-[var(--text-primary)] hover:text-[var(--accent-violet-light)]
+              transition-all duration-300 no-underline font-bold text-[14px]"
+            style={{ textDecoration: "none" }}
+          >
+            {/* Live pulsing dot — grows + turns green on hover */}
+            <span className="relative flex h-2 w-2 flex-shrink-0 transition-all duration-300 group-hover:scale-150">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-violet)] opacity-75 transition-colors duration-300 group-hover:bg-emerald-400"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent-violet)] transition-colors duration-300 group-hover:bg-emerald-400"></span>
+            </span>
+
+            {/* Text — slides left slightly on hover */}
+            <span className="tracking-wide transition-all duration-300 group-hover:-translate-x-0.5">
+              معاينة المتجر
+            </span>
+
+            {/* LIVE badge — fills solid violet on hover */}
+            <span
+              className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md tracking-widest border
+              bg-[var(--accent-violet)]/12 text-[var(--accent-violet-light)] border-[var(--accent-violet)]/20
+              transition-all duration-300
+              group-hover:bg-[var(--accent-violet)] group-hover:text-[var(--accent-text-solid)] group-hover:border-[var(--accent-violet)] group-hover:scale-110"
+            >
+              LIVE
+            </span>
+
+            {/* Link icon — jumps diagonally up-right + rotates 45deg on hover */}
+            <span className="flex items-center transition-all duration-300 group-hover:translate-x-[5px] group-hover:-translate-y-[5px] group-hover:rotate-[-45deg] group-hover:scale-110 group-hover:text-[var(--accent-violet-light)]">
+              <LinkIcon />
+            </span>
+          </a>
+        </div>
       </div>
 
       {/* ── Store Overview Hero Card ── */}
@@ -642,7 +657,9 @@ export default function DashboardPage() {
                   color: "#070900",
                 }}
               >
-                <span className="flex items-center text-sm"><TimeIcon /></span>
+                <span className="flex items-center text-sm">
+                  <TimeIcon />
+                </span>
                 <span>قيد الانتظار: {stats.pendingOrders}</span>
               </span>
 
@@ -653,7 +670,9 @@ export default function DashboardPage() {
                   color: "#070900",
                 }}
               >
-                <span className="flex items-center text-sm"><DoneIcon /></span>
+                <span className="flex items-center text-sm">
+                  <DoneIcon />
+                </span>
                 <span>مكتملة: {stats.completedOrders}</span>
               </span>
 
@@ -664,13 +683,15 @@ export default function DashboardPage() {
                   color: "#ffffff",
                 }}
               >
-                <span className="flex items-center text-sm"><CloseCircleOutlined /></span>
+                <span className="flex items-center text-sm">
+                  <CloseCircleOutlined />
+                </span>
                 <span>ملغية: {stats.cancelledOrders}</span>
               </span>
             </div>
           </div>
 
-          {/* Left Side: Modern glass unified stats card */}
+          {/* Left Side: Modern glass unified stats card with solid vibrant badge tags */}
           <div className="flex items-center lg:w-[400px] w-full flex-shrink-0 text-right">
             <div
               className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4 p-5 rounded-2xl border backdrop-blur-[3px] relative overflow-hidden group"
@@ -683,51 +704,49 @@ export default function DashboardPage() {
                   : "rgba(99, 102, 241, 0.12)",
               }}
             >
-              {/* Modern circular absolutely-positioned Visit Store Button */}
-              {/* <a
-                href={getStoreUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute top-4 left-4 z-20 flex items-center gap-1.5 h-8 px-3.5 rounded-xl cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 border hover:border-[var(--accent-violet-light)] shadow-sm hover:shadow-md select-none"
-                style={{
-                  background: isDarkMode
-                    ? "rgba(99, 102, 241, 0.15)"
-                    : "rgba(99, 102, 241, 0.08)",
-                  borderColor: isDarkMode
-                    ? "rgba(99, 102, 241, 0.25)"
-                    : "rgba(99, 102, 241, 0.15)",
-                  color: isDarkMode ? "#a5b4fc" : "#4f46e5",
-                }}
-              >
-                <StoreShortcutIcon />
-                <span className="text-[10.5px] font-extrabold tracking-wide">
-                  معاينة المتجر
-                </span>
-              </a> */}
-
               {/* Stat 1: Total Revenue */}
-              <div className="flex items-center gap-4 p-3 rounded-xl  transition-colors duration-200">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-xl"
-                  style={{
-                    background: "rgba(99, 102, 241, 0.15)",
-                    color: "var(--accent-violet-light)",
-                  }}
-                >
-                  <MonyIcon />
-                </div>
-                <div className="flex-1">
-                  <span className="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl transition-colors duration-200">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-xl font-bold shadow-sm"
+                    style={{
+                      background: isDarkMode
+                        ? "rgba(168, 85, 247, 0.15)"
+                        : "#a855f7",
+                      color: isDarkMode ? "#c084fc" : "#ffffff",
+                    }}
+                  >
+                    <MonyIcon />
+                  </div>
+                  <span className="text-xs font-extrabold text-[var(--text-primary)] truncate">
                     إجمالي المبيعات
                   </span>
-                  <strong
-                    className="text-xl font-black"
-                    style={{ color: "var(--text-primary)" }}
-                  >
-                    {stats.totalRevenue.toLocaleString()}{" "}
-                    <span className="text-xs font-normal">د.ع</span>
-                  </strong>
                 </div>
+
+                {/* Solid Badge Tag for Revenue */}
+                <span
+                  style={{
+                    backgroundColor: "#a855f7",
+                    color: "#ffffff",
+                    padding: "5px 12px",
+                    borderRadius: "10px",
+                    fontSize: "13px",
+                    fontWeight: "800",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
+                    whiteSpace: "nowrap",
+                  }}
+                  className="inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <span className="flex items-center text-sm font-bold">
+                    <MonyIcon />
+                  </span>
+                  <span className="font-black text-[15px] tracking-tight">
+                    {stats.totalRevenue.toLocaleString()}
+                  </span>
+                  <span className="text-[10px] font-extrabold opacity-90">
+                    د.ع
+                  </span>
+                </span>
               </div>
 
               {/* Divider */}
@@ -741,28 +760,46 @@ export default function DashboardPage() {
               />
 
               {/* Stat 2: Pending Orders */}
-              <div className="flex items-center gap-4 p-3 rounded-xl  transition-colors duration-200">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-xl"
-                  style={{
-                    background: "rgba(99, 102, 241, 0.15)",
-                    color: "var(--accent-violet-light)",
-                  }}
-                >
-                  <CartIcon />
-                </div>
-                <div className="flex-1">
-                  <span className="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">
-                    الطلبـات المعلقة
-                  </span>
-                  <strong
-                    className="text-xl font-black"
-                    style={{ color: "var(--text-primary)" }}
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl transition-colors duration-200">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-xl font-bold shadow-sm"
+                    style={{
+                      background: isDarkMode
+                        ? "rgba(255, 204, 0, 0.15)"
+                        : "#ffcc00",
+                      color: isDarkMode ? "#ffcc00" : "#070900",
+                    }}
                   >
-                    {stats.pendingOrders}{" "}
-                    <span className="text-xs font-normal">طلب</span>
-                  </strong>
+                    <CartIcon />
+                  </div>
+                  <span className="text-xs font-extrabold text-[var(--text-primary)] truncate">
+                    الطلبات المعلقة
+                  </span>
                 </div>
+
+                {/* Solid Badge Tag for Pending Orders */}
+                <span
+                  style={{
+                    backgroundColor: "#ffcc00",
+                    color: "#070900",
+                    padding: "5px 12px",
+                    borderRadius: "10px",
+                    fontSize: "13px",
+                    fontWeight: "800",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
+                    whiteSpace: "nowrap",
+                  }}
+                  className="inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <span className="flex items-center text-sm font-bold">
+                    <TimeIcon />
+                  </span>
+                  <span className="font-black text-[15px] tracking-tight">
+                    {stats.pendingOrders}
+                  </span>
+                  <span className="text-[11px] font-extrabold">طلب</span>
+                </span>
               </div>
 
               {/* Divider */}
@@ -776,28 +813,46 @@ export default function DashboardPage() {
               />
 
               {/* Stat 3: Active Products */}
-              <div className="flex items-center gap-4 p-3 rounded-xl  transition-colors duration-200">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-xl"
-                  style={{
-                    background: "rgba(16, 185, 129, 0.15)",
-                    color: "var(--accent-emerald)",
-                  }}
-                >
-                  <ShoppingBagIcon />
-                </div>
-                <div className="flex-1">
-                  <span className="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl transition-colors duration-200">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-xl font-bold shadow-sm"
+                    style={{
+                      background: isDarkMode
+                        ? "rgba(0, 230, 118, 0.15)"
+                        : "#00e676",
+                      color: isDarkMode ? "#00e676" : "#070900",
+                    }}
+                  >
+                    <ShoppingBagIcon />
+                  </div>
+                  <span className="text-xs font-extrabold text-[var(--text-primary)] truncate">
                     المنتجات النشطة
                   </span>
-                  <strong
-                    className="text-xl font-black"
-                    style={{ color: "var(--text-primary)" }}
-                  >
-                    {stats.totalProducts}{" "}
-                    <span className="text-xs font-normal">منتج</span>
-                  </strong>
                 </div>
+
+                {/* Solid Badge Tag for Active Products */}
+                <span
+                  style={{
+                    backgroundColor: "#00e676",
+                    color: "#070900",
+                    padding: "5px 12px",
+                    borderRadius: "10px",
+                    fontSize: "13px",
+                    fontWeight: "800",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
+                    whiteSpace: "nowrap",
+                  }}
+                  className="inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <span className="flex items-center text-sm font-bold">
+                    <ShoppingBagIcon />
+                  </span>
+                  <span className="font-black text-[15px] tracking-tight">
+                    {stats.totalProducts}
+                  </span>
+                  <span className="text-[11px] font-extrabold">منتج</span>
+                </span>
               </div>
             </div>
           </div>
@@ -953,6 +1008,23 @@ export default function DashboardPage() {
       <style
         dangerouslySetInnerHTML={{
           __html: `
+        @keyframes buttonBorderRipple {
+          0% {
+            transform: scale(0.98);
+            opacity: 0.9;
+            box-shadow: 0 0 0 0 var(--ripple-color, var(--accent-violet-light)), 0 0 8px var(--ripple-color, var(--accent-violet-light));
+          }
+          50% {
+            transform: scale(1.06);
+            opacity: 0.45;
+            box-shadow: 0 0 0 5px transparent, 0 0 12px var(--ripple-color, var(--accent-violet-light));
+          }
+          100% {
+            transform: scale(1.12);
+            opacity: 0;
+            box-shadow: 0 0 0 9px transparent, 0 0 0 transparent;
+          }
+        }
         @keyframes pulseGlow {
           0% {
             transform: rotate(45deg) scale(0.92);
