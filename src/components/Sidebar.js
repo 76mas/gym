@@ -10,173 +10,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useUnsavedChanges } from "@/context/UnsavedChangesContext";
 
 // === Icons ===
-const SunIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="1.4em"
-    height="1.4em"
-    viewBox="0 0 24 24"
-  >
-    <path d="M0 0h24v24H0z" fill="none" />
-    <defs>
-      <mask id="SVGvG6RIdLi">
-        <path
-          fill="#fff"
-          d="M12 6c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z"
-        >
-          <animate
-            fill="freeze"
-            attributeName="d"
-            dur="0.4s"
-            values="M12 2c5.52 0 10 4.48 10 10c0 5.52 -4.48 10 -10 10c-5.52 0 -10 -4.48 -10 -10c0 -5.52 4.48 -10 10 -10Z;M12 6c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z"
-          />
-        </path>
-        <path d="M22 -4c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z">
-          <animate
-            fill="freeze"
-            attributeName="d"
-            dur="0.4s"
-            values="M18 -4c5.52 0 10 4.48 10 10c0 5.52 -4.48 10 -10 10c-5.52 0 -10 -4.48 -10 -10c0 -5.52 4.48 -10 10 -10Z;M22 -4c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z"
-          />
-          <set fill="freeze" attributeName="opacity" begin="0.4s" to="0" />
-        </path>
-      </mask>
-    </defs>
-    <path fill="currentColor" d="M0 0h24v24H0z" mask="url(#SVGvG6RIdLi)" />
-    <g
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-    >
-      <path d="M12 21v1M21 12h1M12 3v-1M3 12h-1" opacity="0">
-        <animateTransform
-          attributeName="transform"
-          dur="30s"
-          repeatCount="indefinite"
-          type="rotate"
-          values="0 12 12;360 12 12"
-        />
-        <set fill="freeze" attributeName="opacity" begin="0.4s" to="1" />
-        <animate
-          fill="freeze"
-          attributeName="d"
-          begin="0.4s"
-          dur="0.2s"
-          values="M12 19v1M19 12h1M12 5v-1M5 12h-1;M12 21v1M21 12h1M12 3v-1M3 12h-1"
-        />
-      </path>
-      <path
-        d="M18.5 18.5l0.5 0.5M18.5 5.5l0.5 -0.5M5.5 5.5l-0.5 -0.5M5.5 18.5l-0.5 0.5"
-        opacity="0"
-      >
-        <animateTransform
-          attributeName="transform"
-          dur="30s"
-          repeatCount="indefinite"
-          type="rotate"
-          values="0 12 12;360 12 12"
-        />
-        <set fill="freeze" attributeName="opacity" begin="0.6s" to="1" />
-        <animate
-          fill="freeze"
-          attributeName="d"
-          begin="0.6s"
-          dur="0.2s"
-          values="M17 17l0.5 0.5M17 7l0.5 -0.5M7 7l-0.5 -0.5M7 17l-0.5 0.5;M18.5 18.5l0.5 0.5M18.5 5.5l0.5 -0.5M5.5 5.5l-0.5 -0.5M5.5 18.5l-0.5 0.5"
-        />
-      </path>
-    </g>
-  </svg>
-);
-const MoonIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="1.4em"
-    height="1.4em"
-    viewBox="0 0 24 24"
-  >
-    <path d="M0 0h24v24H0z" fill="none" />
-    <g fill="currentColor">
-      <path
-        fillOpacity="0"
-        stroke="currentColor"
-        strokeDasharray="56"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-        d="M7 6c0 6.08 4.92 11 11 11c0.53 0 1.05 -0.04 1.56 -0.11c-1.61 2.47 -4.39 4.11 -7.56 4.11c-4.97 0 -9 -4.03 -9 -9c0 -3.17 1.64 -5.95 4.11 -7.56c-0.07 0.51 -0.11 1.03 -0.11 1.56Z"
-      >
-        <animate
-          fill="freeze"
-          attributeName="stroke-dashoffset"
-          dur="0.6s"
-          values="56;0"
-        />
-        <animate
-          fill="freeze"
-          attributeName="fill-opacity"
-          begin="0.7s"
-          dur="0.15s"
-          to=".3"
-        />
-      </path>
-      <path
-        d="M15.22 6.03l2.53 -1.94l-3.19 -0.09l-1.06 -3l-1.06 3l-3.19 0.09l2.53 1.94l-0.91 3.06l2.63 -1.81l2.63 1.81l-0.91 -3.06Z"
-        opacity="0"
-      >
-        <animate
-          attributeName="opacity"
-          begin="0.95s"
-          dur="6s"
-          keyTimes="0;0.1;0.4;0.5;1"
-          repeatCount="indefinite"
-          values="0;1;1;0;0"
-        />
-      </path>
-      <path
-        d="M19.61 12.25l1.64 -1.25l-2.06 -0.05l-0.69 -1.95l-0.69 1.95l-2.06 0.05l1.64 1.25l-0.59 1.98l1.7 -1.17l1.7 1.17l-0.59 -1.98Z"
-        opacity="0"
-      >
-        <animate
-          attributeName="opacity"
-          begin="0.95s"
-          dur="6s"
-          keyTimes="0;0.2;0.3;0.6;0.7;1"
-          repeatCount="indefinite"
-          values="0;0;1;1;0;0"
-        />
-      </path>
-      <path
-        d="M13.61 5.25l1.64 -1.25l-2.06 -0.05l-0.69 -1.95l-0.69 1.95l-2.06 0.05l1.64 1.25l-0.59 1.98l1.7 -1.17l1.7 1.17Z"
-        opacity="0"
-      >
-        <animate
-          attributeName="opacity"
-          begin="3.95s"
-          dur="6s"
-          keyTimes="0;0.1;0.4;0.5;1"
-          repeatCount="indefinite"
-          values="0;1;1;0;0"
-        />
-      </path>
-      <path
-        d="M20.83 9.73l1.88 -1.44l-2.37 -0.07l-0.79 -2.22l-0.79 2.23l-2.37 0.07l1.88 1.44l-0.68 2.27l1.95 -1.34l1.95 1.34Z"
-        opacity="0"
-      >
-        <animate
-          attributeName="opacity"
-          begin="3.95s"
-          dur="6s"
-          keyTimes="0;0.2;0.3;0.6;0.7;1"
-          repeatCount="indefinite"
-          values="0;0;1;1;0;0"
-        />
-      </path>
-    </g>
-  </svg>
-);
 
 const BranchIcon = () => (
   <svg
@@ -347,23 +180,6 @@ const LogoutIcon = () => (
         />
       </path>
     </g>
-  </svg>
-);
-
-const GymTabIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    strokeWidth={2.2}
-    stroke="currentColor"
-    className="w-[17px] h-[17px]"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
-    />
   </svg>
 );
 
@@ -1066,7 +882,9 @@ export default function Sidebar() {
                   {/* Store Tab (Bottom) */}
                   <Tooltip title="لوحة المتجر" placement="left">
                     <button
-                      onClick={() => confirmNavigation(() => router.push("/shopadmin"))}
+                      onClick={() =>
+                        confirmNavigation(() => router.push("/shopadmin"))
+                      }
                       className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer z-10 relative transition-colors duration-300 ${
                         isShopAdmin
                           ? "text-[var(--accent-text-solid)] font-bold"
@@ -1172,7 +990,9 @@ export default function Sidebar() {
 
                   {/* Store Tab */}
                   <button
-                    onClick={() => confirmNavigation(() => router.push("/shopadmin"))}
+                    onClick={() =>
+                      confirmNavigation(() => router.push("/shopadmin"))
+                    }
                     className={`flex-1 h-full rounded-xl flex items-center justify-center gap-1.5 cursor-pointer z-10 relative transition-colors duration-300 ${
                       isShopAdmin
                         ? "text-[var(--accent-text-solid)] font-bold"
