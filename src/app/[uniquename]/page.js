@@ -22,7 +22,9 @@ export default async function Home({ params }) {
     notFound();
   }
 
-  const shopInfo = gym.shopInfo ? JSON.parse(JSON.stringify(gym.shopInfo)) : null;
+  const shopInfo = gym.shopInfo
+    ? JSON.parse(JSON.stringify(gym.shopInfo))
+    : null;
 
   const banners = await prisma.banner.findMany({
     where: { gymId: gym.id },
@@ -97,7 +99,7 @@ export default async function Home({ params }) {
     id: pkg.id,
     title: pkg.name,
     daynumber: pkg.durationDays,
-    price: `${pkg.price.toLocaleString("ar-IQ")} د.ع`,
+    price: `${pkg.price.toLocaleString("en-US")} د.ع`,
   }));
 
   return (

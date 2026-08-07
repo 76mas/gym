@@ -266,7 +266,7 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
         {/* 3. Price Amount */}
         <div className="flex z-10 items-baseline justify-center gap-1 mt-0.5">
           <span className="text-[28px] font-black text-[var(--accent-text-solid)] leading-none tracking-tight">
-            {pkg.price.toLocaleString("ar-IQ")}
+            {pkg.price.toLocaleString("en-US")}
           </span>
           <span className="text-[12px] text-[var(--accent-text-solid)] font-bold ">
             د.ع

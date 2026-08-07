@@ -168,12 +168,12 @@ const Therd = () => (
 const formatCurrency = (val) => {
   return typeof val === "number"
     ? val
-        .toLocaleString("ar-IQ", {
+        .toLocaleString("en-US", {
           style: "currency",
           currency: "IQD",
           maximumFractionDigits: 0,
         })
-        .replace("د.ع.‏", "د.ع")
+        .replace("IQD", "د.ع")
     : "0 د.ع";
 };
 
@@ -269,6 +269,27 @@ function AnalysisStatCard({
   glowColor = "270 80 60",
   colors = ["#a855f7", "#c084fc", "#7c3aed"],
 }) {
+  const { isDarkMode } = useTheme();
+
+  // Helper for high contrast text on solid light-mode badges
+  const getLightContrastColor = (col) => {
+    if (
+      col === "#00e5ff" ||
+      col === "#ffcc00" ||
+      col === "#00e676" ||
+      col === "#10b981" ||
+      col === "var(--accent-amber)"
+    ) {
+      return "#070900";
+    }
+    return "#ffffff";
+  };
+
+  const finalIconBg = isDarkMode ? iconBg : iconColor;
+  const finalIconColor = isDarkMode
+    ? iconColor
+    : getLightContrastColor(iconColor);
+
   return (
     <BorderGlow
       edgeSensitivity={30}
@@ -280,7 +301,7 @@ function AnalysisStatCard({
       coneSpread={25}
       animated={false}
       colors={colors}
-      className="shadow-sm flex   min-h-[140px]  overflow-hidden transition-all duration-300"
+      className="shadow-sm flex min-h-[140px] overflow-hidden transition-all duration-300"
     >
       {/* Background pattern */}
       <img
@@ -293,27 +314,29 @@ function AnalysisStatCard({
       />
 
       {/* Content Container */}
-      <div className="p-5 flex w-full flex-col justify-between min-h-[140px] relative z-10 h-full ">
-        <div className="flex  justify-between items-start w-full">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+      <div className="p-4 sm:p-5 flex w-full flex-col justify-between min-h-[140px] relative z-10 h-full">
+        <div className="flex justify-between items-start w-full gap-2">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] leading-tight">
             {title}
           </span>
           <div
             style={{
-              background: iconBg,
-              color: iconColor,
-              border: `1px solid ${iconBorder || iconColor + "25"}`,
+              background: finalIconBg,
+              color: finalIconColor,
+              boxShadow: isDarkMode ? "none" : "0 2px 6px rgba(0,0,0,0.12)",
             }}
-            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 font-bold transition-all duration-300"
           >
             {icon}
           </div>
         </div>
-        <div className="mt-4">
-          <h3 className="text-2xl font-black text-[var(--text-primary)] leading-none">
+        <div className="mt-3 sm:mt-4">
+          <h3 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] leading-none">
             {value}
           </h3>
-          <p className={`text-[11px] font-medium mt-1 ${subtitleColorClass}`}>
+          <p
+            className={`text-[10.5px] sm:text-[11px] font-semibold mt-1 ${subtitleColorClass}`}
+          >
             {subtitle}
           </p>
         </div>
@@ -709,8 +732,8 @@ export default function AnalysisPage() {
         </button>
       </div>
 
-      {/* ─── كروت المؤشرات المالية والإدارية الأربعة ─── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* ─── كروت المؤشرات المالية والإدارية الأربعة (2 Columns x 2 Rows on Mobile) ─── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
         {/* كارت 1: الإيرادات الفعلية المحصلة */}
         <AnalysisStatCard
           title="المدفوعات المستحصلة (هذا الشهر)"
@@ -718,11 +741,11 @@ export default function AnalysisPage() {
           subtitle="مبالغ الاشتراكات المقبوضة فعلياً"
           subtitleColorClass="text-emerald-500"
           icon={<CurrencyIcon />}
-          iconBg="rgba(99,102,241,0.1)"
-          iconColor="var(--accent-violet)"
-          iconBorder="rgba(99,102,241,0.15)"
-          glowColor="240 85 65"
-          colors={["#6366f1", "#818cf8", "#4f46e5"]}
+          iconBg="rgba(168,85,247,0.12)"
+          iconColor="#a855f7"
+          iconBorder="rgba(168,85,247,0.15)"
+          glowColor="270 85 65"
+          colors={["#a855f7", "#c084fc", "#7c3aed"]}
         />
 
         {/* كارت 2: الإيرادات المتوقعة */}
@@ -732,11 +755,11 @@ export default function AnalysisPage() {
           subtitle="مبالغ متوقع تحصيلها من المنتهين والنشطين قريباً"
           subtitleColorClass="text-[var(--text-muted)]"
           icon={<ClockIcon />}
-          iconBg="rgba(245,158,11,0.1)"
-          iconColor="var(--accent-amber)"
-          iconBorder="rgba(245,158,11,0.15)"
-          glowColor="38 92 50"
-          colors={["#f59e0b", "#fbbf24", "#d97706"]}
+          iconBg="rgba(255,204,0,0.12)"
+          iconColor="#ffcc00"
+          iconBorder="rgba(255,204,0,0.15)"
+          glowColor="45 92 50"
+          colors={["#ffcc00", "#fde047", "#ca8a04"]}
         />
 
         {/* كارت 3: إجمالي الإيرادات المتوقعة كلياً */}
@@ -746,7 +769,7 @@ export default function AnalysisPage() {
           subtitle="الدخل الفعلي + المتوقع الإجمالي"
           subtitleColorClass="text-emerald-500"
           icon={<TrendIcon />}
-          iconBg="rgba(16,185,129,0.1)"
+          iconBg="rgba(16,185,129,0.12)"
           iconColor="#10b981"
           iconBorder="rgba(16,185,129,0.15)"
           glowColor="160 84 50"
@@ -760,11 +783,11 @@ export default function AnalysisPage() {
           subtitle="تمت إضافتهم مؤخراً إلى النظام"
           subtitleColorClass="text-[var(--text-muted)]"
           icon={<UsersIcon />}
-          iconBg="rgba(124,58,237,0.1)"
-          iconColor="var(--accent-violet)"
-          iconBorder="rgba(124,58,237,0.15)"
-          glowColor="270 85 65"
-          colors={["#a855f7", "#c084fc", "#7c3aed"]}
+          iconBg="rgba(0,229,255,0.12)"
+          iconColor="#00e5ff"
+          iconBorder="rgba(0,229,255,0.15)"
+          glowColor="190 85 65"
+          colors={["#00e5ff", "#38bdf8", "#0284c7"]}
         />
       </div>
 
@@ -843,7 +866,10 @@ export default function AnalysisPage() {
             </div>
 
             <div className="flex-1 min-h-[200px] relative flex items-center justify-center">
-              <Doughnut data={doughnutChartData} options={doughnutChartOptions} />
+              <Doughnut
+                data={doughnutChartData}
+                options={doughnutChartOptions}
+              />
               <div className="absolute flex flex-col items-center justify-center pointer-events-none mt-[-20px]">
                 <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
                   إجمالي المشتركين
@@ -947,7 +973,10 @@ export default function AnalysisPage() {
                   const color = colors[idx] || "bg-indigo-400";
 
                   return (
-                    <div key={pkg.name} className="flex flex-col gap-1.5 w-full">
+                    <div
+                      key={pkg.name}
+                      className="flex flex-col gap-1.5 w-full"
+                    >
                       <div className="flex justify-between items-center text-xs font-bold">
                         <span className="text-[var(--text-primary)]">
                           {pkg.name}

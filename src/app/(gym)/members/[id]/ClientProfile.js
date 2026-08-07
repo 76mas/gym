@@ -354,7 +354,7 @@ function StatusPill({ status }) {
       break;
     case "SUSPENDED":
       label = "مجمد";
-      bg = "#ffcc00";
+      bg = "#00e5ff";
       textCol = "#070900";
       icon = <PauseBadgeIcon />;
       break;
@@ -808,7 +808,7 @@ export default function ClientProfile({ initialMember, packages }) {
                     إجمالي المبالغ المدفوعة
                   </span>
                   <span className="text-2xl font-black text-emerald-400">
-                    {totalPayments.toLocaleString("ar-IQ")}{" "}
+                    {totalPayments.toLocaleString("en-US")}{" "}
                     <span className="text-xs font-bold">د.ع</span>
                   </span>
                 </div>
@@ -854,7 +854,7 @@ export default function ClientProfile({ initialMember, packages }) {
                           {sub.package?.name || "باقة محذوفة"}
                         </span>
                         <span className="text-emerald-400 font-extrabold">
-                          {sub.pricePaid.toLocaleString("ar-IQ")} د.ع
+                          {sub.pricePaid.toLocaleString("en-US")} د.ع
                         </span>
                         <span className="text-[var(--text-secondary)]">
                           {formatDate(sub.startDate)} -{" "}

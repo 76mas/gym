@@ -192,7 +192,7 @@ export default function MemberModal({
             <Select placeholder="اختر الباقة" onChange={handlePackageChange}>
               {packages.map((pkg) => (
                 <Select.Option key={pkg.id} value={pkg.id}>
-                  {pkg.name} ({pkg.price.toLocaleString("ar-IQ")} د.ع)
+                  {pkg.name} ({pkg.price.toLocaleString("en-US")} د.ع)
                 </Select.Option>
               ))}
             </Select>

@@ -177,12 +177,12 @@ function StatusPill({ status }) {
     case "ACTIVE":
       label = "نشط";
       bg = "#00e676";
-      textCol = "#070900";
+      textCol = "#fff";
       icon = <DoneCheckIcon />;
       break;
     case "SUSPENDED":
       label = "مجمد";
-      bg = "#ffcc00";
+      bg = "#00e5ff";
       textCol = "#070900";
       icon = <PauseBadgeIcon />;
       break;
@@ -286,7 +286,26 @@ function StatCard({
   trend,
   trendColor,
 }) {
+  const { isDarkMode } = useTheme();
   const { glowColor, colors } = getGlowColors(iconColor || trendColor);
+
+  // Helper for high contrast text on solid light-mode badges
+  const getLightContrastColor = (col) => {
+    if (col === "#00e5ff" || col === "#ffcc00") {
+      return "#070900";
+    }
+    return "#ffffff";
+  };
+
+  const finalIconBg = isDarkMode ? iconBg : iconColor;
+  const finalIconColor = isDarkMode
+    ? iconColor
+    : getLightContrastColor(iconColor);
+
+  const finalTrendBg = isDarkMode ? `${trendColor}15` : trendColor;
+  const finalTrendColor = isDarkMode
+    ? trendColor
+    : getLightContrastColor(trendColor);
 
   return (
     <BorderGlow
@@ -303,7 +322,6 @@ function StatCard({
     >
       {/* Background pattern */}
       <img
-        // src="https://3mh43jqkxu.ucarecd.net/b6bb6852-3967-438f-bdfa-e0a30cf74d67/-/preview/650x459/"
         src="https://3mh43jqkxu.ucarecd.net/e1ae1713-6883-41f0-91ca-6d906a64d58f/-/preview/731x1000/"
         alt="pattern"
         style={{
@@ -318,21 +336,21 @@ function StatCard({
         <div className="flex items-start justify-between w-full relative z-10">
           <div
             style={{
-              background: iconBg,
-              color: iconColor,
-              // border: `1px solid ${iconColor}22`,
+              background: finalIconBg,
+              color: finalIconColor,
+              boxShadow: isDarkMode ? "none" : "0 2px 6px rgba(0,0,0,0.12)",
             }}
-            className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0"
+            className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 font-bold transition-all duration-300"
           >
             {icon}
           </div>
           <div
             style={{
-              color: trendColor,
-              background: `${trendColor}15`,
-              // border: `1px solid ${trendColor}25`,
+              background: finalTrendBg,
+              color: finalTrendColor,
+              boxShadow: isDarkMode ? "none" : "0 2px 6px rgba(0,0,0,0.12)",
             }}
-            className="flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg"
+            className="flex items-center gap-1 text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg transition-all duration-300"
           >
             <TrendUpIcon />
             {trend}
@@ -638,25 +656,25 @@ export default function Dashboard() {
           trendColor="#a855f7"
         />
         <StatCard
-          icon={<UserCheckIcon />}
+          icon={<DoneCheckIcon />}
           label="المشتركون النشطون"
           value={stats?.active || 0}
           iconBg="rgba(16,185,129,0.1)"
-          iconColor="#10b981"
+          iconColor="#00e676"
           trend="+5%"
-          trendColor="#10b981"
+          trendColor="#00e676"
         />
         <StatCard
           icon={<SnowflakeIcon />}
           label="اشتراكات مجمدة"
           value={stats?.suspended || 0}
-          iconBg="rgba(245,158,11,0.1)"
-          iconColor="#f59e0b"
+          iconBg="rgba(0,229,255,0.12)"
+          iconColor="#00e5ff"
           trend="-2%"
-          trendColor="#f59e0b"
+          trendColor="#00e5ff"
         />
         <StatCard
-          icon={<ExclamationIcon />}
+          icon={<CloseCrossIcon />}
           label="اشتراكات منتهية"
           value={stats?.expired || 0}
           iconBg="rgba(239,68,68,0.1)"
@@ -1071,7 +1089,7 @@ export default function Dashboard() {
                       className="inline-flex items-baseline gap-1 shrink-0"
                     >
                       <span className="font-black text-[15px] tracking-tight">
-                        {pkg.price.toLocaleString("ar-IQ")}
+                        {pkg.price.toLocaleString("en-US")}
                       </span>
                       <span className="text-[10px] font-extrabold opacity-90">
                         د.ع
@@ -1090,157 +1108,6 @@ export default function Dashboard() {
               )}
             </div>
           </BorderGlow>
-
-          {/* Date + Active Subscription Percentage Card */}
-          {/* <div className="flex flex-col gap-3">
-            <div
-              style={{
-                background: "var(--bg-glass)",
-                border: "1px solid var(--border-color)",
-                borderRadius: "20px",
-              }}
-              className="p-4 text-center"
-            >
-              <p
-                style={{ color: "var(--text-muted)" }}
-                className="text-[10px] font-bold uppercase tracking-widest mb-1"
-              >
-                تاريخ اليوم
-              </p>
-              <p
-                style={{ color: "var(--text-primary)" }}
-                className="font-bold text-sm"
-              >
-                {formatDate(new Date())}
-              </p>
-            </div>
-            <div
-              style={{
-                background: "var(--bg-glass)",
-                border: "1px solid var(--border-color)",
-                borderRadius: "20px",
-              }}
-              className="p-4"
-            >
-              <p
-                style={{ color: "var(--text-muted)" }}
-                className="text-[10px] font-bold uppercase tracking-widest mb-2"
-              >
-                نسبة الاشتراكات النشطة
-              </p>
-              <div className="flex items-center gap-2 mb-2">
-                <span
-                  style={{ color: "var(--accent-emerald)" }}
-                  className="text-lg font-black"
-                >
-                  {activePercent}%
-                </span>
-              </div>
-              <MiniBar
-                percent={activePercent}
-                color="linear-gradient(90deg, #10b981, #34d399)"
-              />
-            </div>
-          </div> */}
-
-          {/* Workout Plans Card */}
-          {/* <div
-            style={{
-              background: "rgba(12,12,22,0.7)",
-              border: "1px solid rgba(139,92,246,0.12)",
-              borderRadius: "20px",
-              overflow: "hidden",
-            }}
-          >
-            <div style={{ borderBottom: "1px solid rgba(139,92,246,0.1)", padding: "16px 20px" }}>
-              <h3 style={{ color: "#f1f0f8" }} className="font-extrabold text-[14px]">مناهج تدريبية نشطة</h3>
-              <p style={{ color: "#5e5a7e" }} className="text-[11px] mt-0.5">مخصصة للاعبين</p>
-            </div>
-            <div className="p-4 flex flex-col gap-3">
-              {demoWorkoutPlans.map((plan) => {
-                const initials = plan.member.name.split(" ").slice(0,2).map(w => w[0]).join("");
-                return (
-                  <div
-                    key={plan.id}
-                    style={{
-                      background: "rgba(22,22,42,0.4)",
-                      border: "1px solid rgba(139,92,246,0.1)",
-                      borderRadius: "14px",
-                      padding: "12px 14px",
-                    }}
-                    className="flex flex-col gap-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <p style={{ color: "#f1f0f8" }} className="font-bold text-[12px] leading-tight">{plan.title}</p>
-                      <div
-                        style={{
-                          background: "rgba(124,58,237,0.15)",
-                          border: "1px solid rgba(124,58,237,0.25)",
-                          color: "#c4b5fd",
-                          borderRadius: "8px",
-                          padding: "3px 8px",
-                          fontSize: "10px",
-                          fontWeight: "700",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {initials}
-                      </div>
-                    </div>
-                    <p style={{ color: "#5e5a7e" }} className="text-[11px] leading-relaxed line-clamp-2">
-                      {plan.notes}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div> */}
-
-          {/* Quick Actions */}
-          {/* <div
-            style={{
-              background: "linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(22,22,42,0.8) 100%)",
-              border: "1px solid rgba(124,58,237,0.2)",
-              borderRadius: "20px",
-              padding: "20px",
-            }}
-          >
-            <h3 style={{ color: "#f1f0f8" }} className="font-extrabold text-[14px] mb-4">إجراءات سريعة</h3>
-            <div className="flex flex-col gap-2.5">
-              {[
-                { label: "تجديد اشتراك", color: "#10b981" },
-                { label: "تجميد اشتراك", color: "#f59e0b" },
-                { label: "طباعة تقرير", color: "#a855f7" },
-              ].map((action) => (
-                <button
-                  key={action.label}
-                  style={{
-                    background: `${action.color}10`,
-                    border: `1px solid ${action.color}25`,
-                    color: action.color,
-                    padding: "10px 14px",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    fontWeight: "700",
-                    textAlign: "right",
-                    width: "100%",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.target.style.background = `${action.color}20`;
-                    e.target.style.borderColor = `${action.color}40`;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.background = `${action.color}10`;
-                    e.target.style.borderColor = `${action.color}25`;
-                  }}
-                >
-                  {action.label}
-                </button>
-              ))}
-            </div>
-          </div> */}
         </div>
       </div>
 

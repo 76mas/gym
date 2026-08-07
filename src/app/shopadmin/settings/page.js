@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
 import {
   Form,
   Input,
@@ -8,7 +9,6 @@ import {
   Row,
   Col,
   Typography,
-  Tabs,
   Space,
   InputNumber,
   message,
@@ -211,16 +211,12 @@ const SettingsPage = () => {
     return <ShopSettingsLoading />;
   }
 
-  const items = [
+  const tabList = [
     {
       key: "1",
-      label: (
-        <Space className="flex items-center gap-2 font-bold">
-          <ShopIcon />
-          معلومات المتجر
-        </Space>
-      ),
-      children: (
+      title: "معلومات المتجر",
+      icon: <ShopIcon />,
+      content: (
         <Card variant={false}>
           <Form form={shopForm} layout="vertical">
             <Row gutter={24}>
@@ -280,13 +276,9 @@ const SettingsPage = () => {
     },
     {
       key: "2",
-      label: (
-        <Space className="flex items-center gap-2 font-bold">
-          <DeliveryIcon />
-          الشحن والطلبات
-        </Space>
-      ),
-      children: (
+      title: "الشحن والطلبات",
+      icon: <DeliveryIcon />,
+      content: (
         <Card variant={false}>
           <Form form={shippingForm} layout="vertical">
             <Row gutter={24}>
@@ -322,13 +314,9 @@ const SettingsPage = () => {
     },
     {
       key: "3",
-      label: (
-        <Space className="flex items-center gap-2 font-bold">
-          <SocialMediaIcon />
-          التواصل الاجتماعي
-        </Space>
-      ),
-      children: (
+      title: "التواصل الاجتماعي",
+      icon: <SocialMediaIcon />,
+      content: (
         <Card variant={false}>
           <Form form={socialForm} layout="vertical">
             <Row gutter={24}>
@@ -410,34 +398,63 @@ const SettingsPage = () => {
         </Button>
       </div>
 
-      <Tabs
-        activeKey={activeTab}
-        onChange={setActiveTab}
-        destroyOnHidden={false}
-        items={items}
-        type="card"
-        className="settings-tabs"
-      />
+      {/* Card-Style Tab Switcher with Framer Motion Effect */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          marginBottom: "24px",
+          gap: "10px",
+        }}
+        className="w-full select-none overflow-x-auto pb-1"
+      >
+        {tabList.map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`relative px-5 py-2.5 rounded-xl flex items-center justify-center gap-2.5 cursor-pointer border transition-all duration-300 font-extrabold text-[14px] ${
+                isActive
+                  ? "text-[var(--accent-text-solid)] border-none shadow-md"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-elevated)]"
+              }`}
+              style={{ outline: "none" }}
+            >
+              {isActive && (
+                <motion.div
+                  layoutId="activeSettingsTab"
+                  style={{ background: "var(--accent-violet)" }}
+                  className="absolute inset-0 rounded-xl z-0"
+                  transition={{
+                    type: "spring",
+                    stiffness: 380,
+                    damping: 30,
+                  }}
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-2">
+                {tab.icon}
+                <span>{tab.title}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Content Panes (all kept mounted in DOM with display toggle) */}
+      <div className="tab-contents">
+        {tabList.map((tab) => (
+          <div
+            key={tab.key}
+            style={{ display: activeTab === tab.key ? "block" : "none" }}
+          >
+            {tab.content}
+          </div>
+        ))}
+      </div>
 
       <style jsx global>{`
-        .settings-tabs .ant-tabs-nav::before {
-          border-bottom: none !important;
-        }
-        .settings-tabs .ant-tabs-tab {
-          border-radius: 12px 12px 0 0 !important;
-          border: 1px solid var(--border-color) !important;
-          border-bottom: 2px solid var(--accent-violet) !important;
-          background: var(--bg-primary) !important;
-          margin-left: 8px !important;
-          transition: all 0.3s !important;
-        }
-        .settings-tabs .ant-tabs-tab-active {
-          background: var(--accent-violet) !important;
-          border-bottom: 2px solid var(--accent-violet) !important;
-        }
-        .settings-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
-          color: var(--accent-text-solid) !important;
-        }
         .ant-form-item-label label {
           font-weight: 600 !important;
           color: var(--text-secondary) !important;

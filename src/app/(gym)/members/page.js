@@ -488,7 +488,7 @@ function StatusPill({ status }) {
       break;
     case "SUSPENDED":
       label = "مجمد";
-      bg = "#ffcc00";
+      bg = "#00e5ff";
       textCol = "#070900";
       icon = <PauseBadgeIcon />;
       break;
