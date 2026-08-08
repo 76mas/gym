@@ -60,13 +60,12 @@ export async function getMembers(
       where.gender = genderFilter;
     }
 
-
     const skip = (page - 1) * limit;
 
     const today = new Date();
-    const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const thirtyDaysAgo = new Date(today.getTime() - 15 * 24 * 60 * 60 * 1000);
     const fourteenDaysAhead = new Date(
-      today.getTime() + 14 * 24 * 60 * 60 * 1000
+      today.getTime() + 7 * 24 * 60 * 60 * 1000
     );
 
     // Fetch members, total count, recently expired, and expiring soon inside a transaction
@@ -91,7 +90,7 @@ export async function getMembers(
           },
           include: { package: true },
           orderBy: { endDate: "desc" },
-          take: 5,
+          // take: 5,
         }),
         prisma.member.findMany({
           where: {
@@ -105,7 +104,7 @@ export async function getMembers(
           },
           include: { package: true },
           orderBy: { endDate: "asc" },
-          take: 5,
+          // take: 5,
         }),
       ]);
 
@@ -173,7 +172,9 @@ export async function createMember(data) {
 
     const now = new Date();
     const isAlreadyExpired = endDate < now;
-    const initialStatus = isAlreadyExpired ? "EXPIRED" : (data.status || "ACTIVE");
+    const initialStatus = isAlreadyExpired
+      ? "EXPIRED"
+      : data.status || "ACTIVE";
 
     const newMember = await prisma.$transaction(async (tx) => {
       const member = await tx.member.create({

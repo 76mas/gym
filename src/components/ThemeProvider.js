@@ -183,7 +183,7 @@ export const themesData = {
       "--avatar-border": "rgba(223, 78, 0, 0.25)",
       "--avatar-text": "#802d00",
       "--hero-text-secondary": "#df4e00",
-      "--accent-text-solid": "#160708", // نص داكن #411517 للأزرار الصلبة
+      // "--accent-text-solid": "#160708", // نص داكن #411517 للأزرار الصلبة
     },
     darkVars: {
       ...defaultDarkVars,
@@ -199,7 +199,7 @@ export const themesData = {
       "--hero-text-secondary": "#ff9966",
       "--hero-orb-1":
         "radial-gradient(circle, rgba(223, 78, 0, 0.15) 0%, transparent 70%)",
-      "--accent-text-solid": "#160708", // نص داكن #411517 للأزرار الصلبة
+      // "--accent-text-solid": "#160708", // نص داكن #411517 للأزرار الصلبة
     },
   },
 

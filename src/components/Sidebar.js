@@ -716,8 +716,10 @@ export default function Sidebar() {
                     background: "transparent",
                     cursor: "pointer",
                   }}
-                  className={`nav-item relative w-full flex items-center gap-3 py-3 rounded-[18px] text-sm font-semibold transition-all duration-200 group/nav ${
-                    sidebarCollapsed ? "justify-center px-0" : "px-4 text-right"
+                  className={`nav-item relative w-full flex items-center gap-3 py-2.5 rounded-[14px] text-sm font-semibold transition-all duration-200 group/nav ${
+                    sidebarCollapsed
+                      ? "justify-center px-0"
+                      : "px-3.5 text-right"
                   } ${
                     isActive
                       ? "text-[var(--accent-violet-light)]"
@@ -733,7 +735,7 @@ export default function Sidebar() {
                           ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
                           : "linear-gradient(135deg, color-mix(in srgb, var(--accent-violet) 15%, transparent) 0%, color-mix(in srgb, var(--accent-violet) 3%, transparent) 100%)",
                       }}
-                      className="absolute inset-0 rounded-[18px] pointer-events-none z-0"
+                      className="absolute inset-0 rounded-[16px] pointer-events-none z-0"
                       transition={{
                         type: "spring",
                         stiffness: 380,
@@ -775,7 +777,7 @@ export default function Sidebar() {
                       >
                         {item.icon}
                       </span>
-                      <span className="flex-1 text-[17px] text-right animate-fadeIn truncate">
+                      <span className="flex-1 text-[15px] text-right animate-fadeIn truncate">
                         {item.label}
                       </span>
                     </span>

@@ -1289,7 +1289,7 @@ export default function MembersPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <AlertCard
           title="انتهى اشتراكهم مؤخراً"
-          subtitle={`${recentlyExpired.length} لاعب خلال آخر 30 يوم`}
+          subtitle={`${recentlyExpired.length} لاعب خلال آخر 15 يوم`}
           members={recentlyExpired}
           accentColor="#ef4444"
           icon={<AlertIcon />}
@@ -1300,7 +1300,7 @@ export default function MembersPage() {
         />
         <AlertCard
           title="اشتراكات على وشك الانتهاء"
-          subtitle={`${expiringSoon.length} لاعب خلال 14 يوم القادمة`}
+          subtitle={`${expiringSoon.length} لاعب خلال 7 أيام القادمة`}
           members={expiringSoon}
           accentColor="#f59e0b"
           icon={<ClockIcon />}
