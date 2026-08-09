@@ -14,6 +14,7 @@ import {
 import BranchModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
 import BorderGlow from "@/components/BorderGlow";
+import GymBranchesMap from "@/components/gym/GymBranchesMap";
 import {
   getBranches,
   createBranch,
@@ -108,6 +109,7 @@ export default function BranchesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [branchToEdit, setBranchToEdit] = useState(null);
+  const [selectedBranchId, setSelectedBranchId] = useState(null);
 
   // Confirm Delete Modal state
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -207,6 +209,9 @@ export default function BranchesPage() {
         setBranches((prev) => prev.filter((b) => b.id !== branchToDelete.id));
         setDeleteOpen(false);
         setBranchToDelete(null);
+        if (selectedBranchId === branchToDelete.id) {
+          setSelectedBranchId(null);
+        }
       } else {
         message.error(res.error || "فشل في حذف الفرع");
       }
@@ -238,15 +243,21 @@ export default function BranchesPage() {
       title: "اسم الفرع",
       dataIndex: "name",
       key: "name",
-      render: (name) => (
+      render: (name, record) => (
         <div className="flex items-center gap-2.5">
           <div
             style={{
-              background: "var(--avatar-bg)",
-              color: "var(--avatar-text)",
+              background:
+                record.id === selectedBranchId
+                  ? "var(--accent-violet)"
+                  : "var(--avatar-bg)",
+              color:
+                record.id === selectedBranchId
+                  ? "var(--accent-text-solid)"
+                  : "var(--avatar-text)",
               border: "1px solid var(--avatar-border)",
             }}
-            className="w-8 h-8 rounded-xl flex items-center justify-center font-bold shrink-0"
+            className="w-8 h-8 rounded-xl flex items-center justify-center font-bold shrink-0 transition-colors"
           >
             <ShopOutlined />
           </div>
@@ -308,27 +319,36 @@ export default function BranchesPage() {
       ),
     },
     {
-      title: "الخريطة",
-      dataIndex: "link",
-      key: "link",
+      title: "عرض بالخريطة",
+      key: "mapFocus",
       align: "center",
-      render: (link) => (
-        <Tooltip title="فتح الموقع المباشر في خرائط جوجل">
-          <a
-            href={link}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              background: "var(--avatar-bg)",
-              color: "var(--avatar-text)",
-              border: "1px solid var(--avatar-border)",
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold hover:opacity-80 transition-opacity"
-          >
-            <CompassOutlined />
-            <span>الخريطة</span>
-          </a>
-        </Tooltip>
+      render: (_, record) => (
+        <div className="flex items-center justify-center gap-2">
+          <Tooltip title="التركيز والتوجيه على الخريطة المباشرة أعلاه">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedBranchId(record.id);
+                window.scrollTo({ top: 120, behavior: "smooth" });
+              }}
+              style={{
+                background:
+                  record.id === selectedBranchId
+                    ? "var(--accent-violet)"
+                    : "var(--avatar-bg)",
+                color:
+                  record.id === selectedBranchId
+                    ? "var(--accent-text-solid)"
+                    : "var(--avatar-text)",
+                border: "1px solid var(--avatar-border)",
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold hover:opacity-80 transition-all cursor-pointer shadow-sm"
+            >
+              <CompassOutlined />
+              <span>تركيز الخريطة</span>
+            </button>
+          </Tooltip>
+        </div>
       ),
     },
     {
@@ -353,7 +373,10 @@ export default function BranchesPage() {
         <div className="flex items-center justify-center gap-2">
           {/* Animated Edit Button */}
           <button
-            onClick={() => handleOpenEditModal(record)}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleOpenEditModal(record);
+            }}
             className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
             <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
@@ -366,7 +389,10 @@ export default function BranchesPage() {
 
           {/* Animated Delete Button */}
           <button
-            onClick={() => handleDeleteClick(record)}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDeleteClick(record);
+            }}
             className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
             <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
@@ -426,7 +452,7 @@ export default function BranchesPage() {
       </div>
 
       {/* 2. Top Summary Row & Search */}
-      <BorderGlow
+      {/* <BorderGlow
         edgeSensitivity={30}
         glowColor="270 80 60"
         backgroundColor="var(--bg-glass)"
@@ -455,7 +481,6 @@ export default function BranchesPage() {
             />
           </div>
 
-          {/* Search Box */}
           <div className="w-full md:w-72 shrink-0">
             <div
               style={{
@@ -479,22 +504,30 @@ export default function BranchesPage() {
             </div>
           </div>
         </div>
-      </BorderGlow>
+      </BorderGlow> */}
 
-      {/* 3. Ant Design Table Section */}
-      {/* <div
-        style={{
-          background: "var(--bg-card)",
-          border: "1px solid var(--border-color)",
-          borderRadius: "24px",
-        }}
-        className="p-4 overflow-hidden shadow-sm"
-      > */}
+      {/* 3. Interactive Gym Branches Map */}
+
+      <GymBranchesMap
+        branches={branches}
+        selectedBranchId={selectedBranchId}
+        onSelectBranch={(id) => setSelectedBranchId(id)}
+      />
+
+      {/* 4. Ant Design Table Section */}
       <Table
         columns={columns}
         dataSource={filteredBranches}
         rowKey="id"
         loading={loading}
+        rowClassName={(record) =>
+          record.id === selectedBranchId
+            ? "bg-purple-500/10 font-bold cursor-pointer"
+            : "cursor-pointer"
+        }
+        onRow={(record) => ({
+          onClick: () => setSelectedBranchId(record.id),
+        })}
         pagination={{
           pageSize: 8,
           showSizeChanger: false,
@@ -503,9 +536,8 @@ export default function BranchesPage() {
         scroll={{ x: 800 }}
         className="rtl-table"
       />
-      {/* </div> */}
 
-      {/* 4. Branch Add/Edit Modal */}
+      {/* 5. Branch Add/Edit Modal */}
       <BranchModal
         open={modalOpen}
         onClose={() => {
@@ -517,7 +549,7 @@ export default function BranchesPage() {
         loading={actionLoading}
       />
 
-      {/* 5. Delete Confirmation Modal */}
+      {/* 6. Delete Confirmation Modal */}
       <ConfirmModal
         open={deleteOpen}
         onClose={() => {
