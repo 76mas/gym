@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Form,
   Input,
@@ -24,6 +24,7 @@ import {
   LoadingOutlined,
   ArrowRightOutlined,
 } from "@ant-design/icons";
+import { useUnsavedChanges } from "@/context/UnsavedChangesContext";
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -128,7 +129,19 @@ export default function ProductsForm({
   const [existingImages, setExistingImages] = useState([]);
   const [removedImageIds, setRemovedImageIds] = useState([]);
 
+  const { isDirty, setIsDirty, confirmNavigation } = useUnsavedChanges();
+  const isInitialized = useRef(false);
+
+  const markDirty = () => {
+    if (isInitialized.current) {
+      setIsDirty(true);
+    }
+  };
+
   useEffect(() => {
+    isInitialized.current = false;
+    setIsDirty(false);
+
     if (editing) {
       const imgs = editing.productImages ?? [];
       setExistingImages(imgs);
@@ -157,10 +170,28 @@ export default function ProductsForm({
       form.resetFields();
       form.setFieldsValue({ isAvailable: true, images: [] });
     }
-  }, [editing, form]);
+
+    const timer = setTimeout(() => {
+      isInitialized.current = true;
+      setIsDirty(false);
+    }, 100);
+
+    return () => {
+      clearTimeout(timer);
+      setIsDirty(false);
+    };
+  }, [editing, form, setIsDirty]);
+
+  const handleCancelClick = () => {
+    confirmNavigation(() => {
+      setIsDirty(false);
+      onCancel();
+    });
+  };
 
   const handleSubmit = (values) => {
     // إرسال القيم مع الصور المحذوفة والجديدة
+    setIsDirty(false);
     onFinish(values, removedImageIds);
   };
 
@@ -176,7 +207,7 @@ export default function ProductsForm({
         }}
       >
         <button
-          onClick={onCancel}
+          onClick={handleCancelClick}
           style={{
             background: "var(--bg-glass)",
             border: "1px solid var(--border-color)",
@@ -204,15 +235,24 @@ export default function ProductsForm({
           الرجوع للمنتجات
         </button>
 
-        <Title level={3} style={{ margin: 0 }}>
-          {editing ? "تعديل بيانات المنتج" : "إضافة منتج جديد"}
-        </Title>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Title level={3} style={{ margin: 0 }}>
+            {editing ? "تعديل بيانات المنتج" : "إضافة منتج جديد"}
+          </Title>
+          {isDirty && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11.5px] font-bold bg-amber-500 text-black border border-amber-500/20  select-none">
+              <span className="w-2 h-2 rounded-full bg-black animate-ping" />
+              تغييرات غير محفوظة
+            </span>
+          )}
+        </div>
       </div>
 
       <Form
         form={form}
         layout="vertical"
         onFinish={handleSubmit}
+        onValuesChange={markDirty}
         initialValues={{ isAvailable: true, images: [] }}
       >
         <Row gutter={[20, 20]}>
@@ -278,7 +318,9 @@ export default function ProductsForm({
                     name="endPrice"
                     label="سعر البيع الفعلي"
                     help="السعر الذي يدفعه الزبون حالياً"
-                    rules={[{ required: true, message: "يرجى إدخال سعر البيع" }]}
+                    rules={[
+                      { required: true, message: "يرجى إدخال سعر البيع" },
+                    ]}
                   >
                     <InputNumber
                       style={{ width: "100%" }}
@@ -368,9 +410,10 @@ export default function ProductsForm({
                                 padding: 0,
                                 lineHeight: "22px",
                               }}
-                              onClick={() =>
-                                setRemovedImageIds((p) => [...p, img.id])
-                              }
+                              onClick={() => {
+                                markDirty();
+                                setRemovedImageIds((p) => [...p, img.id]);
+                              }}
                             >
                               ✕
                             </Button>
@@ -384,15 +427,20 @@ export default function ProductsForm({
                                 justifyContent: "center",
                                 cursor: "pointer",
                               }}
-                              onClick={() =>
+                              onClick={() => {
+                                markDirty();
                                 setRemovedImageIds((p) =>
                                   p.filter((x) => x !== img.id)
-                                )
-                              }
+                                );
+                              }}
                             >
                               <Tag
                                 color="red"
-                                style={{ margin: 0, fontSize: 10, borderRadius: 4 }}
+                                style={{
+                                  margin: 0,
+                                  fontSize: 10,
+                                  borderRadius: 4,
+                                }}
                               >
                                 تراجع
                               </Tag>
@@ -438,7 +486,10 @@ export default function ProductsForm({
                 label="حالة التوفر للزبائن"
                 valuePropName="checked"
               >
-                <Switch checkedChildren="متوفر للبيع" unCheckedChildren="غير متوفر حالياً" />
+                <Switch
+                  checkedChildren="متوفر للبيع"
+                  unCheckedChildren="غير متوفر حالياً"
+                />
               </Form.Item>
             </Card>
 
@@ -461,9 +512,13 @@ export default function ProductsForm({
                   borderRadius: 8,
                 }}
               >
-                <Text type="warning" strong style={{ fontSize: 11, lineHeight: 1.4, display: "block" }}>
-                  ملاحظة: السعر هنا يمثل قيمة مضافة (Addon) على سعر البيع.
-                  اجعل السعر 0 للحجم الأساسي.
+                <Text
+                  type="warning"
+                  strong
+                  style={{ fontSize: 11, lineHeight: 1.4, display: "block" }}
+                >
+                  ملاحظة: السعر هنا يمثل قيمة مضافة (Addon) على سعر البيع. اجعل
+                  السعر 0 للحجم الأساسي.
                 </Text>
               </div>
 
@@ -501,7 +556,11 @@ export default function ProductsForm({
                           />
                         </Form.Item>
                         <MinusCircleOutlined
-                          style={{ color: "#ff4d4f", fontSize: 16, cursor: "pointer" }}
+                          style={{
+                            color: "#ff4d4f",
+                            fontSize: 16,
+                            cursor: "pointer",
+                          }}
                           onClick={() => remove(name)}
                         />
                       </div>
@@ -559,7 +618,11 @@ export default function ProductsForm({
                           <ColorPicker size="small" />
                         </Form.Item>
                         <MinusCircleOutlined
-                          style={{ color: "#ff4d4f", fontSize: 16, cursor: "pointer" }}
+                          style={{
+                            color: "#ff4d4f",
+                            fontSize: 16,
+                            cursor: "pointer",
+                          }}
                           onClick={() => remove(name)}
                         />
                       </div>
@@ -604,7 +667,7 @@ export default function ProductsForm({
                 </Button>
                 <Button
                   size="large"
-                  onClick={onCancel}
+                  onClick={handleCancelClick}
                   block
                   style={{
                     height: 45,

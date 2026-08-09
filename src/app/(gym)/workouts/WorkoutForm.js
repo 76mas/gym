@@ -375,8 +375,8 @@ export default function WorkoutForm({
                 {isEdit ? "تعديل منهاج التدريب" : "إنشاء منهاج تدريب جديد"}
               </h1>
               {isDirty && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11.5px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20 animate-pulse select-none">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11.5px] font-bold bg-amber-500 text-black border border-amber-500/20  select-none">
+                  <span className="w-2 h-2 rounded-full bg-black animate-ping" />
                   تغييرات غير محفوظة
                 </span>
               )}
