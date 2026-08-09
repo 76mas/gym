@@ -24,29 +24,27 @@ import {
 
 // ─── Custom Icons ────────────────────────────────────────────────────────────
 
-const EditIcon = () => (
+const EditIcon = (className = "w-4 h-4") => (
   <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
   >
+    <path d="M0 0h24v24H0z" fill="none" />
     <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"
+      fill="currentColor"
+      d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM21.41 6.34l-3.75-3.75l-2.53 2.54l3.75 3.75z"
     />
   </svg>
 );
 
-const TrashIcon = () => (
+const TrashIcon = (className = "w-4 h-4") => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    className="w-4 h-4"
+    className={className}
   >
     <path
       strokeLinecap="round"
@@ -259,7 +257,40 @@ export default function BranchesPage() {
             }}
             className="w-8 h-8 rounded-xl flex items-center justify-center font-bold shrink-0 transition-colors"
           >
-            <ShopOutlined />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="1.8em"
+              height="1.8em"
+              viewBox="0 0 48 48"
+            >
+              <path d="M0 0h48v48H0z" fill="none" />
+              <defs>
+                <mask id="SVGXzdaRc6H">
+                  <g
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="4"
+                  >
+                    <path
+                      fill="#fff"
+                      fillRule="evenodd"
+                      stroke="#fff"
+                      d="m17 14l27 10v20H17z"
+                      clipRule="evenodd"
+                    />
+                    <path stroke="#fff" d="M17 14L4 24v20h13" />
+                    <path stroke="#000" d="M35 44V32l-9-3v15" />
+                    <path stroke="#fff" d="M44 44H17" />
+                  </g>
+                </mask>
+              </defs>
+              <path
+                fill="currentColor"
+                d="M0 0h48v48H0z"
+                mask="url(#SVGXzdaRc6H)"
+              />
+            </svg>
           </div>
           <span
             style={{ color: "var(--text-primary)" }}
@@ -289,81 +320,27 @@ export default function BranchesPage() {
       dataIndex: "workTime",
       key: "workTime",
       render: (workTime) => (
-        <Tag
-          icon={<ClockCircleOutlined />}
-          style={{
-            background: "var(--avatar-bg)",
-            color: "var(--avatar-text)",
-            border: "1px solid var(--avatar-border)",
-          }}
-          className="font-bold px-2.5 py-0.5 rounded-full text-xs"
-        >
-          {workTime || "6:00 ص - 12:00 م"}
-        </Tag>
-      ),
-    },
-    {
-      title: "الإحداثيات (Lat / Lng)",
-      key: "coordinates",
-      render: (_, record) => (
-        <Tag
-          style={{
-            background: "var(--bg-elevated)",
-            color: "var(--text-secondary)",
-            border: "1px solid var(--border-color)",
-          }}
-          className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md"
-        >
-          {record.lat}, {record.lng}
-        </Tag>
-      ),
-    },
-    {
-      title: "عرض بالخريطة",
-      key: "mapFocus",
-      align: "center",
-      render: (_, record) => (
-        <div className="flex items-center justify-center gap-2">
-          <Tooltip title="التركيز والتوجيه على الخريطة المباشرة أعلاه">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedBranchId(record.id);
-                window.scrollTo({ top: 120, behavior: "smooth" });
-              }}
-              style={{
-                background:
-                  record.id === selectedBranchId
-                    ? "var(--accent-violet)"
-                    : "var(--avatar-bg)",
-                color:
-                  record.id === selectedBranchId
-                    ? "var(--accent-text-solid)"
-                    : "var(--avatar-text)",
-                border: "1px solid var(--avatar-border)",
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold hover:opacity-80 transition-all cursor-pointer shadow-sm"
-            >
-              <CompassOutlined />
-              <span>تركيز الخريطة</span>
-            </button>
-          </Tooltip>
-        </div>
-      ),
-    },
-    {
-      title: "تاريخ الإضافة",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: (date) => (
         <span
-          style={{ color: "var(--text-secondary)" }}
-          className="text-xs font-medium"
+          style={{
+            color: "#070900",
+            backgroundColor: "#00e5ff",
+            padding: "4px 10px",
+            borderRadius: "8px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            fontSize: "12px",
+            fontWeight: "700",
+            boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+            whiteSpace: "nowrap",
+          }}
         >
-          {formatDate(date)}
+          <ClockCircleOutlined className="text-xs shrink-0" />
+          <span>{workTime || "6:00 ص - 12:00 م"}</span>
         </span>
       ),
     },
+
     {
       title: "الإجراءات",
       key: "actions",
@@ -380,7 +357,9 @@ export default function BranchesPage() {
             className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
             <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
-              <EditIcon />
+              <EditIcon
+                className={"group-hover:w-[1.4em] group-hover:h-[1.4em]"}
+              />
             </span>
             <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
               تعديل
@@ -396,7 +375,7 @@ export default function BranchesPage() {
             className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
           >
             <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
-              <TrashIcon />
+              <TrashIcon className="group-hover:w-[1.4em] group-hover:h-[1.4em]" />
             </span>
             <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
               حذف

@@ -296,13 +296,13 @@ export default function GymBranchesMapContainer({
                   {branch.workTime && (
                     <div
                       style={{
-                        background: "var(--avatar-bg)",
-                        color: "var(--avatar-text)",
-                        border: "1px solid var(--avatar-border)",
+                        color: "#070900",
+                        backgroundColor: "#00e5ff",
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
                       }}
-                      className="text-[11px] font-bold mb-3 flex items-center gap-1.5 px-2.5 py-1 rounded-lg"
+                      className="text-[11px] font-extrabold mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg"
                     >
-                      <span>
+                      <span className="shrink-0 flex items-center justify-center">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="1.3em"
