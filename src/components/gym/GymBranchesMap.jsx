@@ -183,7 +183,7 @@ export default function GymBranchesMap({
                   background: isPickingLocation
                     ? "var(--border-bright)"
                     : "var(--accent-violet)",
-                  color: "#ffffff",
+                  color: "var(--accent-text-solid)",
                   border: "none",
                   padding: "7px 6px",
                   borderRadius: "12px",
