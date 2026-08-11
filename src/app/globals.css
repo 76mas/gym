@@ -778,3 +778,34 @@ html.dark .ant-message-custom-content {
 .ant-modal-close {
   display: none !important;
 }
+
+/* ─── Global Scrollbar Removal (Hide Scrollbars System-Wide) ─── */
+html,
+body,
+*,
+*::before,
+*::after,
+.custom-scroll {
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE and Edge */
+}
+
+::-webkit-scrollbar,
+*::-webkit-scrollbar,
+.custom-scroll::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb {
+  background: transparent !important;
+}
+

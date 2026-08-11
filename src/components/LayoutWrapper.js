@@ -108,6 +108,16 @@ export default function LayoutWrapper({ children, host }) {
             <main className="max-w-7xl mx-auto w-full">{children}</main>
           </div>
 
+          {/* Bottom scroll fog gradient overlay (only for main content, respects sidebar margin) */}
+          <div
+            className={`
+              fixed  hidden lg:block bottom-0 left-0 z-20 pointer-events-none h-8 md:h-12 transition-all duration-300 ease-in-out
+              bg-gradient-to-t from-[var(--bg-primary)] via-[var(--bg-primary)]/75 to-transparent
+              right-0 ${sidebarCollapsed ? "lg:right-[104px]" : "lg:right-[284px]"}
+              bottom-16 lg:bottom-0
+            `}
+          />
+
           {/* Mobile fixed items rendered AFTER content container to naturally stack on top! */}
           <Header mobileOnly />
         </div>
