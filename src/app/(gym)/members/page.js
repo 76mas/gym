@@ -662,7 +662,7 @@ function AlertCard({
       ) : (
         <AnimatedList
           items={members}
-          showGradients={false}
+          showGradients={true}
           gradientColor="var(--bg-glass)"
           enableArrowNavigation={false}
           displayScrollbar="custom"
