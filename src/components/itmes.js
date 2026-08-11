@@ -8,12 +8,13 @@ export const AnimatedItem = ({
   onMouseEnter,
   onClick,
   className = "mb-4 cursor-pointer",
-  initial = { scale: 0.7, opacity: 0 },
+  initial = { scale: 0.92, opacity: 0 },
   animate = { scale: 1, opacity: 1 },
   transition = { duration: 0.2 },
 }) => {
   const ref = useRef(null);
-  const inView = useInView(ref, { amount: 0.5, triggerOnce: false });
+  // triggerOnce: true prevents continuous re-animation during scroll
+  const inView = useInView(ref, { amount: 0.1, triggerOnce: true });
   return (
     <motion.div
       ref={ref}
@@ -31,23 +32,7 @@ export const AnimatedItem = ({
 };
 
 const AnimatedList = ({
-  items = [
-    "Item 1",
-    "Item 2",
-    "Item 3",
-    "Item 4",
-    "Item 5",
-    "Item 6",
-    "Item 7",
-    "Item 8",
-    "Item 9",
-    "Item 10",
-    "Item 11",
-    "Item 12",
-    "Item 13",
-    "Item 14",
-    "Item 15",
-  ],
+  items = [],
   onItemSelect,
   showGradients = true,
   enableArrowNavigation = true,
@@ -58,7 +43,7 @@ const AnimatedList = ({
   displayScrollbar = true,
   initialSelectedIndex = -1,
   renderItem,
-  staggerDelay = 0.05,
+  staggerDelay = 0.03,
   gradientColor = "var(--bg-glass)",
 }) => {
   const listRef = useRef(null);
@@ -67,9 +52,15 @@ const AnimatedList = ({
   const [topGradientOpacity, setTopGradientOpacity] = useState(0);
   const [bottomGradientOpacity, setBottomGradientOpacity] = useState(1);
 
-  const handleItemMouseEnter = useCallback((index) => {
-    setSelectedIndex(index);
-  }, []);
+  // Only update selectedIndex on hover if arrow navigation or onItemSelect is enabled to avoid unnecessary list re-renders
+  const handleItemMouseEnter = useCallback(
+    (index) => {
+      if (enableArrowNavigation) {
+        setSelectedIndex(index);
+      }
+    },
+    [enableArrowNavigation]
+  );
 
   const handleItemClick = useCallback(
     (item, index) => {
@@ -81,17 +72,21 @@ const AnimatedList = ({
     [onItemSelect]
   );
 
-  const handleScroll = useCallback((e) => {
-    const { scrollTop, scrollHeight, clientHeight } = e.target;
-    setTopGradientOpacity(Math.min(scrollTop / 50, 1));
-    const bottomDistance = scrollHeight - (scrollTop + clientHeight);
-    setBottomGradientOpacity(
-      scrollHeight <= clientHeight ? 0 : Math.min(bottomDistance / 50, 1)
-    );
-  }, []);
+  const handleScroll = useCallback(
+    (e) => {
+      if (!showGradients) return;
+      const { scrollTop, scrollHeight, clientHeight } = e.target;
+      setTopGradientOpacity(Math.min(scrollTop / 50, 1));
+      const bottomDistance = scrollHeight - (scrollTop + clientHeight);
+      setBottomGradientOpacity(
+        scrollHeight <= clientHeight ? 0 : Math.min(bottomDistance / 50, 1)
+      );
+    },
+    [showGradients]
+  );
 
   useEffect(() => {
-    if (listRef.current) {
+    if (showGradients && listRef.current) {
       const { scrollTop, scrollHeight, clientHeight } = listRef.current;
       setTopGradientOpacity(Math.min(scrollTop / 50, 1));
       const bottomDistance = scrollHeight - (scrollTop + clientHeight);
@@ -99,7 +94,7 @@ const AnimatedList = ({
         scrollHeight <= clientHeight ? 0 : Math.min(bottomDistance / 50, 1)
       );
     }
-  }, [items]);
+  }, [items, showGradients]);
 
   useEffect(() => {
     if (!enableArrowNavigation) return;
@@ -174,28 +169,34 @@ const AnimatedList = ({
             : {}
         }
       >
-        {items.map((item, index) => (
-          <AnimatedItem
-            key={index}
-            delay={index * staggerDelay}
-            index={index}
-            onMouseEnter={() => handleItemMouseEnter(index)}
-            onClick={() => handleItemClick(item, index)}
-            className={itemClassName}
-          >
-            {renderItem ? (
-              renderItem(item, index, selectedIndex === index)
-            ) : (
-              <div
-                className={`p-4 bg-[#111] rounded-lg transition-colors ${
-                  selectedIndex === index ? `bg-[#222] ${activeItemClassName}` : ""
-                }`}
-              >
-                <p className="text-white m-0">{item}</p>
-              </div>
-            )}
-          </AnimatedItem>
-        ))}
+        {items.map((item, index) => {
+          const itemKey = item?.id || item?.key || index;
+          // Cap maximum stagger delay to prevent deep items from lagging (max 0.25s)
+          const animDelay = Math.min(index * staggerDelay, 0.25);
+
+          return (
+            <AnimatedItem
+              key={itemKey}
+              delay={animDelay}
+              index={index}
+              onMouseEnter={() => handleItemMouseEnter(index)}
+              onClick={() => handleItemClick(item, index)}
+              className={itemClassName}
+            >
+              {renderItem ? (
+                renderItem(item, index, selectedIndex === index)
+              ) : (
+                <div
+                  className={`p-4 bg-[#111] rounded-lg transition-colors ${
+                    selectedIndex === index ? `bg-[#222] ${activeItemClassName}` : ""
+                  }`}
+                >
+                  <p className="text-white m-0">{item}</p>
+                </div>
+              )}
+            </AnimatedItem>
+          );
+        })}
       </div>
       {showGradients && (
         <>
@@ -220,3 +221,4 @@ const AnimatedList = ({
 };
 
 export default AnimatedList;
+
