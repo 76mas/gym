@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -42,14 +49,46 @@ const createCustomPinIcon = (isSelected = false, name = "") => {
   });
 };
 
+const createCustomPickedPinIcon = () => {
+  const pinColor = "#10b981"; // Emerald green for picked location
+  const size = 52;
+
+  return L.divIcon({
+    className: "custom-gym-branch-picked-pin",
+    html: `
+      <style>
+        @keyframes gym-map-pulse-picked {
+          0% { transform: scale(0.85); opacity: 0.9; }
+          50% { transform: scale(1.6); opacity: 0.2; }
+          100% { transform: scale(0.85); opacity: 0.9; }
+        }
+      </style>
+      <div style="position: relative; width: ${size}px; height: ${size}px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+        <div style="position: absolute; width: ${size}px; height: ${size}px; background-color: rgba(16, 185, 129, 0.45); border-radius: 50%; animation: gym-map-pulse-picked 1.5s infinite ease-in-out;"></div>
+        <div style="position: relative; width: ${size - 12}px; height: ${size - 12}px; background: linear-gradient(135deg, ${pinColor}, #047857); border: 3px solid #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(16,185,129,0.6); z-index: 10;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+      </div>
+    `,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  });
+};
+
 // ── Controller for FlyTo and Auto-Bounds ─────────────────────────────────────
 
-function MapCameraController({ validBranches, selectedBranch, resetTrigger }) {
+function MapCameraController({ validBranches, selectedBranch, resetTrigger, pickedCoords }) {
   const map = useMap();
 
-  // Handle flying to selected branch or fitting all bounds
   useEffect(() => {
-    if (selectedBranch && selectedBranch.lat && selectedBranch.lng) {
+    if (pickedCoords && pickedCoords.lat && pickedCoords.lng) {
+      map.flyTo([pickedCoords.lat, pickedCoords.lng], 17, {
+        duration: 1.2,
+      });
+    } else if (selectedBranch && selectedBranch.lat && selectedBranch.lng) {
       map.flyTo([selectedBranch.lat, selectedBranch.lng], 17, {
         duration: 1.4,
         easeLinearity: 0.25,
@@ -69,8 +108,57 @@ function MapCameraController({ validBranches, selectedBranch, resetTrigger }) {
         });
       }
     }
-  }, [selectedBranch, validBranches, resetTrigger, map]);
+  }, [selectedBranch, validBranches, resetTrigger, pickedCoords, map]);
 
+  return null;
+}
+
+// ── Controller for Map Interactions (Zoom / Drag enabled only when picking) ──
+
+function MapInteractionsController({ isPickingLocation }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (isPickingLocation) {
+      map.dragging?.enable();
+      map.touchZoom?.enable();
+      map.doubleClickZoom?.enable();
+      map.scrollWheelZoom?.enable();
+      map.boxZoom?.enable();
+      map.keyboard?.enable();
+      if (map.zoomControl) {
+        const container = map.zoomControl.getContainer();
+        if (container) container.style.display = "block";
+      }
+    } else {
+      map.dragging?.disable();
+      map.touchZoom?.disable();
+      map.doubleClickZoom?.disable();
+      map.scrollWheelZoom?.disable();
+      map.boxZoom?.disable();
+      map.keyboard?.disable();
+      if (map.zoomControl) {
+        const container = map.zoomControl.getContainer();
+        if (container) container.style.display = "none";
+      }
+    }
+  }, [isPickingLocation, map]);
+
+  return null;
+}
+
+// ── Controller for Map Clicks ────────────────────────────────────────────────
+
+function MapEventsHandler({ isPickingLocation, onPickLocation }) {
+  useMapEvents({
+    click(e) {
+      if (isPickingLocation && onPickLocation) {
+        const lat = parseFloat(e.latlng.lat.toFixed(6));
+        const lng = parseFloat(e.latlng.lng.toFixed(6));
+        onPickLocation(lat, lng);
+      }
+    },
+  });
   return null;
 }
 
@@ -83,6 +171,9 @@ export default function GymBranchesMapContainer({
   isDarkMode = true,
   tileStyle = "auto", // 'auto' | 'dark' | 'light' | 'satellite'
   resetTrigger = 0,
+  isPickingLocation = false,
+  pickedCoords = null,
+  onPickLocation = null,
 }) {
   // Parse valid coordinates
   const validBranches = useMemo(() => {
@@ -112,42 +203,15 @@ export default function GymBranchesMapContainer({
 
   // Default Center (Baghdad fallback or first branch)
   const defaultCenter = useMemo(() => {
+    if (pickedCoords) return [pickedCoords.lat, pickedCoords.lng];
     if (selectedBranch) return [selectedBranch.lat, selectedBranch.lng];
     if (validBranches.length > 0)
       return [validBranches[0].lat, validBranches[0].lng];
     return [33.3152, 44.3661];
-  }, [selectedBranch, validBranches]);
-
-  if (validBranches.length === 0) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[var(--bg-elevated)] rounded-2xl border border-[var(--border-color)]">
-        <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mb-3">
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-            />
-          </svg>
-        </div>
-        <p className="text-sm font-bold text-[var(--text-primary)]">
-          لم يتم العثور على إحداثيات صحيحة للأفرع
-        </p>
-        <p className="text-xs text-[var(--text-secondary)] mt-1">
-          يرجى إضافة إحداثيات الخطوط والأطوال للفرع لتظهر على الخريطة
-        </p>
-      </div>
-    );
-  }
+  }, [pickedCoords, selectedBranch, validBranches]);
 
   return (
-    <div className="w-full h-full relative overflow-hidden z-0 isolate">
+    <div className={`w-full h-full relative overflow-hidden z-0 isolate ${isPickingLocation ? "cursor-crosshair" : ""}`}>
       <style>{`
         .custom-gym-map-popup .leaflet-popup-content-wrapper {
           background: var(--bg-card, #1e1b2e) !important;
@@ -179,19 +243,26 @@ export default function GymBranchesMapContainer({
       `}</style>
       <MapContainer
         center={defaultCenter}
-        zoom={15}
-        dragging={false}
-        scrollWheelZoom={false}
-        doubleClickZoom={false}
-        touchZoom={false}
-        boxZoom={false}
-        keyboard={false}
-        zoomControl={false}
+        zoom={14}
+        dragging={isPickingLocation}
+        scrollWheelZoom={isPickingLocation}
+        doubleClickZoom={isPickingLocation}
+        touchZoom={isPickingLocation}
+        boxZoom={isPickingLocation}
+        keyboard={isPickingLocation}
+        zoomControl={isPickingLocation}
         attributionControl={false}
         className="w-full h-full z-0 select-none"
         style={{ width: "100%", height: "100%", zIndex: 0 }}
       >
         <TileLayer attribution="&copy; CARTO / Esri" url={tileUrl} />
+
+        <MapInteractionsController isPickingLocation={isPickingLocation} />
+
+        <MapEventsHandler
+          isPickingLocation={isPickingLocation}
+          onPickLocation={onPickLocation}
+        />
 
         {validBranches.map((branch) => {
           const isSelected = branch.id === selectedBranchId;
@@ -272,22 +343,7 @@ export default function GymBranchesMapContainer({
                     className="text-xs font-medium mb-2 flex items-center gap-1.5"
                   >
                     <span className="text-red-500 font-bold shrink-0">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="1.5em"
-                        height="1.5em"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M0 0h24v24H0z" fill="none" />
-                        <path
-                          fill="currentColor"
-                          d="m15.99 4.95l.53-.53zM8.737 19.43l-.53.53zm-4.116-4.12l.53-.53zm12.945-.315l-.264-.702zm-1.917.72l.264.703zM8.332 8.383l-.704-.258zm.695-1.896l.704.258zm-3.182 4.188l.2.723zm1.457-.539l-.438-.609zm.374-.345l.57.487zm6.575 6.59l.491.568zm-.87 1.821l-.723-.199zm.536-1.454l-.61-.438zM2.719 12.755l-.75.005zm.212-.803l-.65-.374zm8.374 9.391l.001-.75zm.788-.208l-.371-.652zm9.872-8.83l.733.158zM11.697 2.036l.162.732zm10.658 8.594a.75.75 0 1 0-1.305.74zm-4.349-2.6a.75.75 0 0 0 1.061-1.06zM9.269 18.9l-4.117-4.12l-1.06 1.06l4.116 4.12zm8.034-4.607l-1.917.72l.528 1.405l1.917-.72zM9.036 8.64l.695-1.896l-1.408-.516l-.695 1.896zm-2.992 2.756c.712-.196 1.253-.334 1.696-.652l-.876-1.218c-.173.125-.398.198-1.218.424zm1.584-3.272c-.293.8-.385 1.018-.523 1.18l1.142.973c.353-.415.535-.944.79-1.637zm.112 2.62q.281-.203.507-.467l-1.142-.973a1.4 1.4 0 0 1-.241.222zm7.646 4.268c-.689.26-1.214.445-1.626.801l.982 1.135c.16-.14.377-.233 1.172-.531zM14.104 18.4c.225-.819.298-1.043.422-1.216l-1.218-.875c-.318.443-.455.983-.65 1.693zm-.344-2.586q-.256.22-.452.495l1.218.875q.095-.132.216-.236zm-8.608-1.036c-.646-.647-1.084-1.087-1.368-1.444c-.286-.359-.315-.514-.315-.583l-1.5.009c.003.582.292 1.07.641 1.508c.35.44.861.95 1.481 1.57zm.494-4.828c-.845.234-1.542.424-2.063.634c-.52.208-1.012.49-1.302.994l1.3.748c.034-.06.136-.18.56-.35s1.022-.337 1.903-.58zm-2.177 2.8a.84.84 0 0 1 .111-.424l-1.3-.748a2.34 2.34 0 0 0-.311 1.182zm4.739 7.21c.624.624 1.137 1.139 1.579 1.49c.44.352.931.642 1.517.643l.002-1.5c-.069 0-.224-.029-.585-.316c-.36-.286-.802-.727-1.452-1.378zm4.45-1.958c-.245.888-.412 1.49-.583 1.917c-.172.428-.293.53-.353.564l.743 1.303c.51-.29.792-.786 1.002-1.309c.21-.524.402-1.225.637-2.077zm-1.354 4.091c.407 0 .807-.105 1.161-.307l-.743-1.303a.84.84 0 0 1-.416.11zm6.527-6.397c1.361-.511 2.463-.923 3.246-1.358c.795-.44 1.431-.996 1.621-1.875l-1.466-.317c-.054.25-.232.52-.883.88c-.663.369-1.638.737-3.046 1.266zM16.52 4.42c-1.036-1.037-1.872-1.876-2.595-2.414c-.734-.544-1.508-.897-2.39-.702l.324 1.464c.25-.055.569-.005 1.172.443c.612.455 1.357 1.197 2.428 2.27zM9.731 6.744c.522-1.423.885-2.41 1.25-3.08c.36-.66.628-.84.878-.896l-.323-1.464c-.882.194-1.435.84-1.872 1.642c-.431.792-.837 1.906-1.341 3.282zm11.32 4.626c.2.355.224.58.181.776l1.466.317c.142-.657-.018-1.26-.343-1.833zm-5.592-5.89l2.547 2.55l1.061-1.06l-2.547-2.55z"
-                        />
-                        <path
-                          fill="currentColor"
-                          d="M1.47 21.47a.75.75 0 0 0 1.06 1.06zm5.714-3.598a.75.75 0 0 0-1.061-1.06zM2.53 22.53l4.653-4.658l-1.061-1.06l-4.654 4.658z"
-                        />
-                      </svg>
+                      📍
                     </span>
                     <span>{branch.address}</span>
                   </p>
@@ -302,24 +358,6 @@ export default function GymBranchesMapContainer({
                       }}
                       className="text-[11px] font-extrabold mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg"
                     >
-                      <span className="shrink-0 flex items-center justify-center">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="1.3em"
-                          height="1.3em"
-                          viewBox="0 0 32 32"
-                        >
-                          <path d="M0 0h32v32H0z" fill="none" />
-                          <path
-                            fill="currentColor"
-                            d="M16 30a14 14 0 1 1 14-14a14 14 0 0 1-14 14m0-26a12 12 0 1 0 12 12A12 12 0 0 0 16 4"
-                          />
-                          <path
-                            fill="currentColor"
-                            d="M20.59 22L15 16.41V7h2v8.58l5 5.01z"
-                          />
-                        </svg>
-                      </span>
                       <span>{branch.workTime}</span>
                     </div>
                   )}
@@ -346,12 +384,33 @@ export default function GymBranchesMapContainer({
           );
         })}
 
+        {/* Render Temporary Picked Location Marker */}
+        {pickedCoords && (
+          <Marker
+            position={[pickedCoords.lat, pickedCoords.lng]}
+            icon={createCustomPickedPinIcon()}
+          >
+            <Popup className="custom-gym-map-popup" autoOpen>
+              <div dir="rtl" className="p-2 text-right font-sans text-xs">
+                <span className="font-bold text-emerald-400 block mb-1">
+                  📍 الموقع المحدد للفرع الجديد:
+                </span>
+                <span className="text-white font-mono block">
+                  Lat: {pickedCoords.lat}, Lng: {pickedCoords.lng}
+                </span>
+              </div>
+            </Popup>
+          </Marker>
+        )}
+
         <MapCameraController
           validBranches={validBranches}
           selectedBranch={selectedBranch}
           resetTrigger={resetTrigger}
+          pickedCoords={pickedCoords}
         />
       </MapContainer>
     </div>
   );
 }
+

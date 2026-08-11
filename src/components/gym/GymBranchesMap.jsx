@@ -26,6 +26,10 @@ export default function GymBranchesMap({
   branches = [],
   selectedBranchId,
   onSelectBranch,
+  isPickingLocation = false,
+  pickedCoords = null,
+  onTogglePickMode = null,
+  onPickLocation = null,
 }) {
   const { isDarkMode } = useTheme();
   const [tileStyle, setTileStyle] = useState("auto"); // 'auto' | 'dark' | 'light' | 'satellite'
@@ -121,13 +125,14 @@ export default function GymBranchesMap({
                 style={{ color: "var(--text-secondary)" }}
                 className="text-[11px] font-medium mt-0.5"
               >
-                انقر على إحدى النقاط أو اسم الفرع للتركيز والتوجيه
+                انقر على إحدى النقاط للتوجيه أو انقر على الخريطة لإضافة فرع
               </p>
             </div>
           </div>
 
-          {/* Map Controls: Tile Style Sliding Switcher */}
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          {/* Map Controls: Dedicated Add Branch Button + Tile Style Switcher */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Dedicated Location Picking Mode Button */}
             <div
               style={{
                 background: "var(--bg-card)",
@@ -170,8 +175,100 @@ export default function GymBranchesMap({
                 );
               })}
             </div>
+
+            {onTogglePickMode && (
+              <button
+                onClick={onTogglePickMode}
+                style={{
+                  background: isPickingLocation
+                    ? "var(--border-bright)"
+                    : "var(--accent-violet)",
+                  color: "#ffffff",
+                  border: "none",
+                  padding: "7px 6px",
+                  borderRadius: "12px",
+                  fontSize: "12px",
+                  fontWeight: "800",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  transition: "all 0.3s ease",
+                }}
+                className="shrink-0 hover:opacity-90 active:scale-95 select-none"
+              >
+                <span
+                  className={
+                    isPickingLocation ? "animate-bounce text-sm" : "text-sm"
+                  }
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="1.4em"
+                    height="1.4em"
+                    viewBox="0 0 24 24"
+                    color="var(--accent-text-solid)"
+                  >
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <g fill="none" stroke="currentColor">
+                      <path
+                        strokeLinecap="round"
+                        d="M19.361 17c.746.456 1.139.973 1.139 1.5s-.393 1.044-1.139 1.5s-1.819.835-3.111 1.098s-2.758.402-4.25.402s-2.958-.139-4.25-.402S5.385 20.456 4.639 20S3.5 19.027 3.5 18.5s.393-1.044 1.139-1.5"
+                      />
+                      <path d="M19.5 10c0 5.018-5.488 8.403-7.075 9.276a.87.87 0 0 1-.85 0C9.988 18.403 4.5 15.018 4.5 10c0-4.5 3.634-7.5 7.5-7.5c4 0 7.5 3 7.5 7.5Z" />
+                      <circle cx="12" cy="10" r="3.5" />
+                    </g>
+                  </svg>
+                </span>
+                <span>
+                  {isPickingLocation
+                    ? "تحديد موقع بالنقر (نشط)"
+                    : "إضافة فرع بالنقر على الخريطة"}
+                </span>
+              </button>
+            )}
           </div>
         </div>
+
+        {/* ── Active Pick Mode Floating Banner ── */}
+        {isPickingLocation && (
+          <div className="bg-[var(--accent-violet)]/10 border-y border-[var(--accent-violet)]/30 p-2.5 px-4 flex items-center justify-between gap-3 text-xs select-none backdrop-blur-sm">
+            <div className="flex items-center gap-2 text-[var(--accent-violet)] font-bold">
+              <span className="w-2.5 h-2.5 flex justify-center items-center rounded-full bg-[var(--accent-violet)] animate-ping shrink-0" />
+              <span className="flex   gap-1">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="1.4em"
+                  height="1.4em"
+                  viewBox="0 0 24 24"
+                  className="text-[var(--accent-violet)]"
+                >
+                  <path d="M0 0h24v24H0z" fill="none" />
+                  <g fill="none" stroke="currentColor">
+                    <path
+                      strokeLinecap="round"
+                      d="M19.361 17c.746.456 1.139.973 1.139 1.5s-.393 1.044-1.139 1.5s-1.819.835-3.111 1.098s-2.758.402-4.25.402s-2.958-.139-4.25-.402S5.385 20.456 4.639 20S3.5 19.027 3.5 18.5s.393-1.044 1.139-1.5"
+                    />
+                    <path d="M19.5 10c0 5.018-5.488 8.403-7.075 9.276a.87.87 0 0 1-.85 0C9.988 18.403 4.5 15.018 4.5 10c0-4.5 3.634-7.5 7.5-7.5c4 0 7.5 3 7.5 7.5Z" />
+                    <circle cx="12" cy="10" r="3.5" />
+                  </g>
+                </svg>
+                <p className="">
+                  انقر في أي مكان على الخريطة لتحديد موقع الفرع الجديد واستخراج
+                  الإحداثيات تلقائياً
+                </p>
+              </span>
+            </div>
+            {onTogglePickMode && (
+              <button
+                onClick={onTogglePickMode}
+                className="px-3 py-1 rounded-lg bg-[var(--accent-violet)]  cursor-pointer font-extrabold hover:opacity-90 transition-colors shrink-0"
+              >
+                إلغاء
+              </button>
+            )}
+          </div>
+        )}
 
         {/* ── Horizontal Branch Quick Selector Bar with Sliding Active Tab ── */}
         {branches.length > 0 && (
@@ -190,7 +287,7 @@ export default function GymBranchesMap({
                 alignItems: "center",
                 gap: "2px",
               }}
-              className="select-none  text-xs font-bold shrink-0"
+              className="select-none text-xs font-bold shrink-0"
             >
               {/* All Branches Button */}
               <button
@@ -248,10 +345,6 @@ export default function GymBranchesMap({
                         }}
                       />
                     )}
-                    {/* <span
-                      className="w-2 h-2 rounded-full bg-[var(--accent-text-solid)] animate-ping relative z-10"
-                      // style={{ display: isSelected ? "block" : "none" }}
-                    /> */}
                     <span className="relative z-10 flex items-center gap-1">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -287,6 +380,9 @@ export default function GymBranchesMap({
             isDarkMode={isDarkMode}
             tileStyle={tileStyle}
             resetTrigger={resetTrigger}
+            isPickingLocation={isPickingLocation}
+            pickedCoords={pickedCoords}
+            onPickLocation={onPickLocation}
           />
         </div>
       </div>

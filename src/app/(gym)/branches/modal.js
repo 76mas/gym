@@ -16,6 +16,8 @@ export default function BranchModal({
   onSave,
   branchToEdit,
   loading,
+  initialCoords = null,
+  onSelectFromMap = null,
 }) {
   const [form] = Form.useForm();
   const isEditing = !!branchToEdit;
@@ -31,11 +33,21 @@ export default function BranchModal({
           lng: branchToEdit.lng,
           link: branchToEdit.link,
         });
+      } else if (initialCoords) {
+        const latStr = String(initialCoords.lat);
+        const lngStr = String(initialCoords.lng);
+        form.setFieldsValue({
+          lat: latStr,
+          lng: lngStr,
+          name: initialCoords.suggestedName || "",
+          address: initialCoords.suggestedAddress || "",
+          link: `https://maps.google.com/?q=${latStr},${lngStr}`,
+        });
       } else {
         form.resetFields();
       }
     }
-  }, [open, branchToEdit, form]);
+  }, [open, branchToEdit, initialCoords, form]);
 
   const handleSubmit = async () => {
     try {
@@ -51,7 +63,7 @@ export default function BranchModal({
     const lat = form.getFieldValue("lat");
     const lng = form.getFieldValue("lng");
     if (lat && lng) {
-      const generatedLink = `https://maps.google.com/?q=${lat.trim()},${lng.trim()}`;
+      const generatedLink = `https://maps.google.com/?q=${String(lat).trim()},${String(lng).trim()}`;
       form.setFieldsValue({ link: generatedLink });
       message.success("تم إنشاء رابط الخريطة تلقائياً من الإحداثيات");
     } else {
@@ -153,6 +165,28 @@ export default function BranchModal({
           />
         </Form.Item>
 
+        {/* Lat & Lng Coordinates Header */}
+        <div className="flex items-center justify-between mb-1.5">
+          <span
+            style={{ color: "var(--text-primary)" }}
+            className="font-semibold text-sm"
+          >
+            الموقع الإحداثي (Coordinates)
+          </span>
+          {onSelectFromMap && (
+            <Button
+              type="link"
+              size="small"
+              onClick={onSelectFromMap}
+              className="text-xs p-0 font-bold hover:opacity-80 flex items-center gap-1"
+              style={{ color: "var(--accent-violet)" }}
+            >
+              <span>تحديد من الخريطة</span>
+              <span>📍</span>
+            </Button>
+          )}
+        </div>
+
         {/* Lat & Lng Coordinates */}
         <Row gutter={12}>
           <Col span={12}>
@@ -160,8 +194,8 @@ export default function BranchModal({
               name="lat"
               label={
                 <span
-                  style={{ color: "var(--text-primary)" }}
-                  className="font-semibold text-sm"
+                  style={{ color: "var(--text-secondary)" }}
+                  className="font-medium text-xs"
                 >
                   خط العرض (Latitude)
                 </span>
@@ -182,8 +216,8 @@ export default function BranchModal({
               name="lng"
               label={
                 <span
-                  style={{ color: "var(--text-primary)" }}
-                  className="font-semibold text-sm"
+                  style={{ color: "var(--text-secondary)" }}
+                  className="font-medium text-xs"
                 >
                   خط الطول (Longitude)
                 </span>

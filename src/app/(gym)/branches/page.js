@@ -100,6 +100,66 @@ function StatMini({ icon, label, value, accent, showBorder }) {
   );
 }
 
+async function fetchReverseGeocode(lat, lng) {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=ar`,
+      {
+        headers: {
+          "Accept-Language": "ar,en",
+        },
+      }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !data.address) return null;
+
+    console.log("data", data);
+
+    const addr = data.address;
+    const area =
+      addr.subdistrict ||
+      addr.town ||
+      addr.suburb ||
+      addr.neighbourhood ||
+      addr.quarter ||
+      addr.city_district ||
+      addr.district ||
+      addr.town ||
+      addr.village ||
+      addr.city ||
+      "";
+
+    const cleanArea = area ? area.replace(/حي |منطقة /g, "").trim() : "";
+    const suggestedName = cleanArea ? `فرع ${cleanArea}` : "";
+
+    let fullAddress = "";
+
+    if (addr.city || addr.state) {
+      fullAddress += `${addr.city || addr.state} - `;
+    }
+    if (cleanArea) {
+      fullAddress += `${cleanArea} - `;
+    }
+    // if (addr.road || addr.street) {
+    //   fullAddress += `${addr.road || addr.street} - `;
+    // }
+
+    if (!fullAddress.trim()) {
+      fullAddress = data.display_name || "";
+    }
+
+    return {
+      area: cleanArea,
+      suggestedName: suggestedName,
+      fullAddress: fullAddress.trim(),
+    };
+  } catch (err) {
+    console.error("Reverse geocoding error:", err);
+    return null;
+  }
+}
+
 export default function BranchesPage() {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -108,6 +168,10 @@ export default function BranchesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [branchToEdit, setBranchToEdit] = useState(null);
   const [selectedBranchId, setSelectedBranchId] = useState(null);
+
+  // Map Location Picker State
+  const [isPickingLocation, setIsPickingLocation] = useState(false);
+  const [pickedCoords, setPickedCoords] = useState(null);
 
   // Confirm Delete Modal state
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -147,14 +211,65 @@ export default function BranchesPage() {
     );
   }, [branches, searchQuery]);
 
-  // 3. Handlers for Create / Edit
+  // 3. Location Picker Handlers
+  const handleTogglePickMode = () => {
+    const nextState = !isPickingLocation;
+    setIsPickingLocation(nextState);
+    if (nextState) {
+      message.info("📍 انقر على أي نقطة على الخريطة لتحديد موقع الفرع الجديد");
+    }
+  };
+
+  const handleMapPickLocation = async (lat, lng) => {
+    setIsPickingLocation(false);
+    const hide = message.loading(
+      "جاري جلب اسم المنطقة والعنوان تلقائياً...",
+      0
+    );
+    let geoData = null;
+    try {
+      geoData = await fetchReverseGeocode(lat, lng);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      hide();
+    }
+
+    setPickedCoords({
+      lat,
+      lng,
+      suggestedName: geoData?.suggestedName || "",
+      suggestedAddress: geoData?.fullAddress || "",
+    });
+
+    setBranchToEdit(null);
+    setModalOpen(true);
+
+    if (geoData?.area) {
+      message.success(
+        `تم التحديد: منطقة "${geoData.area}" وتعبئة اسم الفرع والعنوان تلقائياً 🎉`
+      );
+    } else {
+      message.success(`تم اختيار الموقع (${lat}, ${lng})`);
+    }
+  };
+
+  const handleSelectFromMapInsideModal = () => {
+    setModalOpen(false);
+    setIsPickingLocation(true);
+    message.info("📍 اختر موقع الفرع بالنقر على الخريطة");
+  };
+
+  // 4. Handlers for Create / Edit
   const handleOpenAddModal = () => {
     setBranchToEdit(null);
+    setPickedCoords(null);
     setModalOpen(true);
   };
 
   const handleOpenEditModal = (branch) => {
     setBranchToEdit(branch);
+    setPickedCoords(null);
     setModalOpen(true);
   };
 
@@ -170,6 +285,7 @@ export default function BranchesPage() {
           );
           setModalOpen(false);
           setBranchToEdit(null);
+          setPickedCoords(null);
         } else {
           message.error(res.error || "فشل في تحديث الفرع");
         }
@@ -179,6 +295,7 @@ export default function BranchesPage() {
           message.success("تم إضافة الفرع بنجاح");
           setBranches((prev) => [res.branch, ...prev]);
           setModalOpen(false);
+          setPickedCoords(null);
         } else {
           message.error(res.error || "فشل في إضافة الفرع");
         }
@@ -191,7 +308,7 @@ export default function BranchesPage() {
     }
   };
 
-  // 4. Handler for Delete Modal Confirmation
+  // 5. Handler for Delete Modal Confirmation
   const handleDeleteClick = (branch) => {
     setBranchToDelete(branch);
     setDeleteOpen(true);
@@ -221,7 +338,7 @@ export default function BranchesPage() {
     }
   };
 
-  // 5. Ant Design Table Columns Definition
+  // 6. Ant Design Table Columns Definition
   const columns = [
     {
       title: "#",
@@ -430,67 +547,14 @@ export default function BranchesPage() {
         </button>
       </div>
 
-      {/* 2. Top Summary Row & Search */}
-      {/* <BorderGlow
-        edgeSensitivity={30}
-        glowColor="270 80 60"
-        backgroundColor="var(--bg-glass)"
-        borderRadius={20}
-        glowRadius={40}
-        glowIntensity={1}
-        coneSpread={25}
-        animated={false}
-        colors={["#c084fc", "#f472b6", "#38bdf8"]}
-        className="w-full"
-      >
-        <div className="flex flex-wrap md:flex-nowrap items-center justify-between p-3 sm:p-4 select-none w-full gap-4">
-          <div className="grid grid-cols-2 flex-1 divide-x divide-x-reverse divide-[var(--border-color)]">
-            <StatMini
-              icon={<ShopOutlined className="text-lg" />}
-              label="إجمالي الأفرع"
-              value={`${branches.length} أفرع`}
-              accent="var(--accent-violet)"
-            />
-            <StatMini
-              icon={<GlobalOutlined className="text-lg" />}
-              label="التغطية المباشرة"
-              value="نشطة على الخريطة"
-              accent="#10b981"
-              showBorder
-            />
-          </div>
-
-          <div className="w-full md:w-72 shrink-0">
-            <div
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-color)",
-              }}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl"
-            >
-              <SearchOutlined style={{ color: "var(--text-secondary)" }} />
-              <input
-                type="text"
-                placeholder="ابحث باسم الفرع أو العنوان..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  color: "var(--text-primary)",
-                  background: "transparent",
-                }}
-                className="w-full text-xs font-semibold focus:outline-none placeholder:text-[var(--text-secondary)]"
-              />
-            </div>
-          </div>
-        </div>
-      </BorderGlow> */}
-
-      {/* 3. Interactive Gym Branches Map */}
-
       <GymBranchesMap
         branches={branches}
         selectedBranchId={selectedBranchId}
         onSelectBranch={(id) => setSelectedBranchId(id)}
+        isPickingLocation={isPickingLocation}
+        pickedCoords={pickedCoords}
+        onTogglePickMode={handleTogglePickMode}
+        onPickLocation={handleMapPickLocation}
       />
 
       {/* 4. Ant Design Table Section */}
@@ -522,10 +586,13 @@ export default function BranchesPage() {
         onClose={() => {
           setModalOpen(false);
           setBranchToEdit(null);
+          setPickedCoords(null);
         }}
         onSave={handleSaveBranch}
         branchToEdit={branchToEdit}
         loading={actionLoading}
+        initialCoords={pickedCoords}
+        onSelectFromMap={handleSelectFromMapInsideModal}
       />
 
       {/* 6. Delete Confirmation Modal */}
