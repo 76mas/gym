@@ -436,7 +436,36 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  const [gymInfo, setGymInfo] = useState({
+    name: "الخشن",
+    managerName: "الكابتن محمود",
+    logoUrl: "/images/logo.png",
+  });
   const [editingMember, setEditingMember] = useState(null);
+
+  useEffect(() => {
+    const loadGymInfo = () => {
+      const saved = localStorage.getItem("gym-settings");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          setGymInfo({
+            name: parsed.name || "الخشن",
+            managerName: parsed.managerName || "الكابتن محمود",
+            logoUrl: parsed.logoUrl || "/images/logo.png",
+          });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    };
+
+    loadGymInfo();
+    window.addEventListener("gymSettingsUpdated", loadGymInfo);
+    return () => {
+      window.removeEventListener("gymSettingsUpdated", loadGymInfo);
+    };
+  }, []);
 
   async function loadData() {
     try {
@@ -605,9 +634,9 @@ export default function Dashboard() {
                 }}
               >
                 <img
-                  src="/images/logo.png"
+                  src={gymInfo.logoUrl}
                   alt="شعار النظام"
-                  className="h-[80%] w-[80%] object-contain dark-invert"
+                  className="h-[80%] w-[80%] object-contain rounded-full"
                 />
               </div>
 
@@ -624,7 +653,7 @@ export default function Dashboard() {
                   style={{ color: "var(--hero-text-title)" }}
                   className="text-base md:text-lg font-black leading-tight tracking-tight mb-1"
                 >
-                  نظام الخشن
+                  {gymInfo.name}
                 </h2>
 
                 <div className="flex flex-wrap items-center gap-1.5 mt-0.5">

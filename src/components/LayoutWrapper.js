@@ -13,6 +13,36 @@ export default function LayoutWrapper({ children, host }) {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
 
+  const [gymInfo, setGymInfo] = useState({
+    name: "الخشن",
+    managerName: "الكابتن محمود",
+    logoUrl: "/images/logo.png",
+  });
+
+  useEffect(() => {
+    const loadGymInfo = () => {
+      const saved = localStorage.getItem("gym-settings");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          setGymInfo({
+            name: parsed.name || "الخشن",
+            managerName: parsed.managerName || "الكابتن محمود",
+            logoUrl: parsed.logoUrl || "/images/logo.png",
+          });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    };
+
+    loadGymInfo();
+    window.addEventListener("gymSettingsUpdated", loadGymInfo);
+    return () => {
+      window.removeEventListener("gymSettingsUpdated", loadGymInfo);
+    };
+  }, []);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -83,9 +113,9 @@ export default function LayoutWrapper({ children, host }) {
         {/* Background Watermark Logo */}
         <div className="fixed top-12 left-12 pointer-events-none select-none z-0 opacity-[0.15] dark:opacity-[0.1] transition-opacity duration-300">
           <img
-            src="/images/logo.png"
+            src={gymInfo.logoUrl}
             alt="شعار الخلفية"
-            className="w-[30vw] h-[30vw] max-w-[450px] max-h-[450px] min-w-[200px] min-h-[200px] object-contain dark-invert"
+            className="w-[30vw] h-[30vw] max-w-[450px] max-h-[450px] min-w-[200px] min-h-[200px] object-contain rounded-full"
           />
         </div>
 

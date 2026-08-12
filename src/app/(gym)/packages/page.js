@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useTheme } from "@/components/ThemeProvider";
 import AddPackageModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
 import { message } from "antd";
@@ -196,6 +197,15 @@ function StatMini({ icon, label, value, accent, showBorder }) {
 }
 
 function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
+  const { isDarkMode, colorTheme, themes } = useTheme();
+
+  const currentTheme = themes?.[colorTheme];
+  const accentTextSolidDark =
+    currentTheme?.darkVars?.["--accent-text-solid"] || "#ffffff";
+
+  const isWhiteAccent =
+    accentTextSolidDark?.toLowerCase().replace("#", "") === "ffffff";
+
   return (
     <BorderGlow
       edgeSensitivity={30}
@@ -231,7 +241,12 @@ function PackageCard({ pkg, theme, memberCount, index, onEdit, onDelete }) {
           <img
             src="https://3mh43jqkxu.ucarecd.net/b6bb6852-3967-438f-bdfa-e0a30cf74d67/-/preview/650x459/"
             alt="new"
-            className="w-[120%] z-1 opacity-10 dark:opacity-30"
+            style={
+              {
+                // filter: isWhiteAccent ? "brightness(0)" : "none",
+              }
+            }
+            className="w-[120%] z-1 opacity-10  dark:opacity-30"
           />
         </div>
         {/* Corner decorative rivets/screws (Solid theme color) */}

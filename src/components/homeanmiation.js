@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 const vertexShader = `
@@ -85,6 +85,7 @@ export default function MagicRings({
   clickBurst = false,
 }) {
   const mountRef = useRef(null);
+  // const useGym=getGYm
   const propsRef = useRef(null);
   const mouseRef = useRef([0, 0]);
   const smoothMouseRef = useRef([0, 0]);
@@ -114,6 +115,12 @@ export default function MagicRings({
     parallax,
     clickBurst,
   };
+
+  const [gymInfo, setGymInfo] = useState({
+    name: "الخشن",
+    managerName: "الكابتن محمود",
+    logoUrl: "/images/logo.png",
+  });
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -267,6 +274,30 @@ export default function MagicRings({
     };
   }, []);
 
+  useEffect(() => {
+    const loadGymInfo = () => {
+      const saved = localStorage.getItem("gym-settings");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          setGymInfo({
+            name: parsed.name || "الخشن",
+            managerName: parsed.managerName || "الكابتن محمود",
+            logoUrl: parsed.logoUrl || "/images/logo.png",
+          });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    };
+
+    loadGymInfo();
+    window.addEventListener("gymSettingsUpdated", loadGymInfo);
+    return () => {
+      window.removeEventListener("gymSettingsUpdated", loadGymInfo);
+    };
+  }, []);
+
   const duration = (3.45 / speed).toFixed(2);
 
   return (
@@ -278,7 +309,7 @@ export default function MagicRings({
       />
       {/* Floating pulsing logo in sync with shader cycle */}
       <img
-        src="/images/logo.png"
+        src={gymInfo.logoUrl}
         alt="شعار مائي نابض"
         style={{
           position: "absolute",
@@ -298,7 +329,7 @@ export default function MagicRings({
           pointerEvents: "none",
           userSelect: "none",
         }}
-        className="dark-invert"
+        className="rounded-full"
       />
     </div>
   );
