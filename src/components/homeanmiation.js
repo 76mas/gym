@@ -329,7 +329,7 @@ export default function MagicRings({
           pointerEvents: "none",
           userSelect: "none",
         }}
-        className="rounded-full"
+        className="rounded-full border border-[var(--accent-violet)] border-[4px]"
       />
     </div>
   );

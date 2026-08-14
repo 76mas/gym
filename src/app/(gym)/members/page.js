@@ -669,7 +669,7 @@ function AlertCard({
           className="flex-1 min-h-0 relative flex flex-col"
           containerClassName="flex-1 overflow-y-auto custom-scroll p-4 flex flex-col gap-2"
           itemClassName="w-full mb-0"
-          staggerDelay={0.04}
+          staggerDelay={0.003}
           renderItem={(m) => {
             const days = daysLeft(m.endDate);
             const isAlerted =

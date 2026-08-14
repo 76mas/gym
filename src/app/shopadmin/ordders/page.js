@@ -454,7 +454,7 @@ const OrdersPage = () => {
             setCurrentPage(1);
             fetchOrders(searchText, val, 1, pageSize);
           }}
-          style={{ width: isMobile ? "100%" : 180 }}
+          style={{ width: isMobile ? "100%" : 180, height: 40 }}
           className="status-filter-select"
           options={[
             { value: "ALL", label: "كل الحالات" },

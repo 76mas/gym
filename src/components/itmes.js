@@ -8,7 +8,7 @@ export const AnimatedItem = ({
   onMouseEnter,
   onClick,
   className = "mb-4 cursor-pointer",
-  initial = { scale: 0.92, opacity: 0 },
+  initial = { scale: 0.8, opacity: 0 },
   animate = { scale: 1, opacity: 1 },
   transition = { duration: 0.2 },
 }) => {
@@ -188,7 +188,9 @@ const AnimatedList = ({
               ) : (
                 <div
                   className={`p-4 bg-[#111] rounded-lg transition-colors ${
-                    selectedIndex === index ? `bg-[#222] ${activeItemClassName}` : ""
+                    selectedIndex === index
+                      ? `bg-[#222] ${activeItemClassName}`
+                      : ""
                   }`}
                 >
                   <p className="text-white m-0">{item}</p>
@@ -221,4 +223,3 @@ const AnimatedList = ({
 };
 
 export default AnimatedList;
-

@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Tabs, Tooltip } from "antd";
+import { Select, Tabs, Tooltip } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
 import { gymMenuItems, shopMenuItems } from "./Sidebar";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { getBranches } from "@/app/(gym)/branches/action";
 
 const GymIcon = ({ sidebarCollapsed }) => (
   <svg
@@ -290,6 +291,10 @@ export default function Header({ mobileOnly, desktopOnly }) {
     logoUrl: "/images/logo.png",
   });
 
+  const [branches, setBranches] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState(null);
+  const [loadingBranches, setLoadingBranches] = useState(false);
+
   // Load gym info on mount / settings update
   useEffect(() => {
     const loadGymInfo = () => {
@@ -312,6 +317,27 @@ export default function Header({ mobileOnly, desktopOnly }) {
     return () => {
       window.removeEventListener("gymSettingsUpdated", loadGymInfo);
     };
+  }, []);
+
+  // Fetch branches for Select dropdown
+  useEffect(() => {
+    async function fetchBranches() {
+      setLoadingBranches(true);
+      try {
+        const res = await getBranches();
+        if (res?.success && res?.branches) {
+          setBranches(res.branches);
+          if (res.branches.length > 0) {
+            setSelectedBranch(res.branches[0].id);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching branches:", err);
+      } finally {
+        setLoadingBranches(false);
+      }
+    }
+    fetchBranches();
   }, []);
 
   const isShopAdmin = pathname && pathname.startsWith("/shopadmin");
@@ -598,7 +624,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
         <div className="flex items-center gap-4 relative z-10">
           {/* Gym Name & Badge */}
           <div className="flex items-center gap-2">
-            <span
+            {/* <span
               className="pulse-dot w-2 h-2 rounded-full flex-shrink-0"
               style={{
                 background: "var(--accent-violet)",
@@ -610,7 +636,39 @@ export default function Header({ mobileOnly, desktopOnly }) {
               className="text-[13px] font-bold"
             >
               {gymInfo.name}
-            </span>
+            </span> */}
+
+            <Select
+              value={selectedBranch}
+              onChange={(value) => setSelectedBranch(value)}
+              loading={loadingBranches}
+              placeholder="اختر الفرع"
+              style={{
+                minWidth: "140px",
+                fontWeight: "600",
+              }}
+              className="custom-antd-select h-10"
+            >
+              <Select.Option
+                key={0}
+                value={0}
+                style={{
+                  color: "var(--text-secondary)",
+                }}
+                className="custom-option"
+              >
+                <span>كل الأفرع</span>
+              </Select.Option>
+              {branches.map((b) => (
+                <Select.Option
+                  key={b.id}
+                  value={b.id}
+                  className="custom-option"
+                >
+                  <span>{b.name}</span>
+                </Select.Option>
+              ))}
+            </Select>
           </div>
 
           <div
@@ -620,23 +678,6 @@ export default function Header({ mobileOnly, desktopOnly }) {
               background: "var(--border-color)",
             }}
           />
-
-          {/* Theme Quick Action Toggle */}
-          {/* <Tooltip title={isShopAdmin ? "الصالة" : "المتجر"} placement="bottom">
-            <Link
-              // target="_blanck"
-              href={isShopAdmin ? "/" : "/shopadmin"}
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-color)",
-                color: "var(--text-muted)",
-              }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
-            >
-              {isShopAdmin ? <GymIcon /> : <ShopIcon />}
-            </Link>
-          </Tooltip> */}
-
           <Tooltip title="تغيير الألوان" placement="bottom">
             <button
               onClick={() => setColorPickerOpen(true)}
