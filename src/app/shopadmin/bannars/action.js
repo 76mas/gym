@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, unstable_cache, revalidateTag } from 'next/cache';
 
 // ─────────────────────────────────────────────
 //  GET — جلب جميع البنرات للجم الحالي
@@ -12,10 +12,21 @@ export async function getBanners() {
     const admin = await verifyAuth();
     const gymId = admin.id;
 
-    const banners = await prisma.banner.findMany({
-      where: { gymId },
-      orderBy: { createdAt: 'asc' },
-    });
+    const getCachedBanners = unstable_cache(
+      async (gId) => {
+        return prisma.banner.findMany({
+          where: { gymId: gId },
+          orderBy: { createdAt: 'asc' },
+        });
+      },
+      [`shop-banners-${admin.id}`],
+      {
+        tags: [`shop-banners-${admin.id}`, "shop-banners"],
+        revalidate: 3600,
+      }
+    );
+
+    const banners = await getCachedBanners(gymId);
     return { success: true, data: banners };
   } catch (error) {
     if (error.digest?.startsWith("NEXT_REDIRECT")) {
@@ -80,6 +91,8 @@ export async function upsertBanner({ type, image, items }) {
       });
     }
 
+    revalidateTag(`shop-banners-${admin.id}`);
+    revalidateTag("shop-banners");
     revalidatePath('/shopadmin/bannars');
     revalidatePath('/');
     return { success: true, data: banner, message: 'تم حفظ البنر بنجاح' };

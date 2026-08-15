@@ -105,7 +105,7 @@ const WazeIcon = () => (
     <path d="M229.3 460.4c-4.3 19.5-14.8 34-32 43c-21.9 11.3-44.2 11-64.9-2.3c-21.5-13.7-30.9-34.4-29.3-59.8c.4-4.3-.8-5.9-4.3-7.8c-37.9-19.9-68-47.7-88.7-85.2c-3.9-7.4-7-15.2-9-23.5c-2.7-11.3 1.6-16.8 13.3-18c14.1-1.6 26.6-7 32.8-20.3c2.7-5.9 4.3-12.9 4.3-19.5c.8-16.8 0-33.6.8-50.4c4.3-64.9 31.2-118.7 80.5-161C178.1 16.6 231.2-1.7 291 .2c104.3 3.9 193.8 77.4 214.9 180.1c19.1 93-9.7 170.7-83.6 231.3c-4.3 3.5-9 7-14.1 10.2c-2.7 2-3.5 3.5-2.3 6.6c9.7 29.7-3.9 62.5-31.2 76.6c-37.1 18.4-80.1-.4-91.4-40.2c-.4-1.6-2.3-3.5-3.5-3.5c-16.5-1.3-33.3-.9-50.5-.9m.8-26.2c17.6 0 35.2.8 52.7-.4c16-.8 32.8-2.3 48.5-6.2C455.6 397.1 522 260 467.6 144c-32.8-70-89.1-109.8-166-118c-59-6.2-111.7 11.3-156.3 51.2c-43.7 39.5-66.4 88.7-68 147.7c-.4 13.7 0 27.7 0 41.4c-.3 29.6-17.1 52.7-45.7 61.6c-.4 0-1.2.8-1.6.8c11 28.9 55.5 71.5 83.2 82c34.9-47.6 105.2-30.8 116.9 23.5m82.4-101.9c-46.1-2.3-76.6-20.7-96.1-57.4c-4.7-9-.4-18 8.6-19.9c5.5-1.2 10.5 2.7 14.5 9c5.1 7.8 10.2 15.6 16.8 21.9c36.7 34.7 96.9 23.8 120-21.1c2.7-5.5 6.2-9.7 12.9-9.7c9.7.4 15.2 10.2 11 19.1c-12.1 24.6-31.2 42.6-57 51.2c-11.5 3.7-23.3 5.3-30.7 6.9m-81.6-128.2c-14.1 0-25.4-11.3-25.4-25.4s11.3-25.4 25.4-25.4s25.4 11.3 25.4 25.4c0 13.7-11.4 25.4-25.4 25.4m178.9-25.8c0 14.1-11.3 25.4-25 25.8c-14.1 0-25.4-11-25.4-25.4c0-14.1 11-25.4 25-25.8c13.7 0 25 11.4 25.4 25.4" />
   </svg>
 );
-const GymBranches = ({ fetchedBranches = [] }) => {
+const GymBranches = ({ fetchedBranches = [], logoUrl }) => {
   const branchesList =
     fetchedBranches && fetchedBranches.length > 0
       ? fetchedBranches
@@ -207,28 +207,15 @@ const GymBranches = ({ fetchedBranches = [] }) => {
             {/* Top Bar: Title & Loop Arrows */}
             <div className="flex items-center justify-between pb-3.5 border-b border-black/30">
               <div className="flex items-center gap-3">
-                <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-neutral-900 via-black to-neutral-800 text-white flex items-center justify-center   border border-white/10 shrink-0 group">
-                  <span className="absolute inset-0 rounded-2xl bg-red-500/10  transition-all" />
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="relative z-10 text-white transition-transform group-hover:scale-110"
-                  >
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle
-                      cx="12"
-                      cy="10"
-                      r="3"
-                      fill="#ef4444"
-                      stroke="none"
-                    />
-                  </svg>
+                <div className="relative w-11 h-11 rounded-2xl bg-neutral-900 flex items-center justify-center border border-black/10 shrink-0 group overflow-hidden shadow-sm">
+                  <img
+                    src={logoUrl || "/images/logo.png"}
+                    alt="لوجو الجيم"
+                    className="w-full h-full object-contain p-1 rounded-2xl transition-transform group-hover:scale-110"
+                    onError={(e) => {
+                      e.currentTarget.src = "/Logo.png";
+                    }}
+                  />
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-black text-black leading-tight">

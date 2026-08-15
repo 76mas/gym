@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, unstable_cache, revalidateTag } from 'next/cache';
 
 // ─── مساعد: حذف صورة من Uploadcare ──────────────────────
 async function deleteFromUploadcare(uuid) {
@@ -48,28 +48,39 @@ export async function getProducts(search, categoryId) {
     const admin = await verifyAuth();
     const gymId = admin.id;
 
-    const where = { deleteAt: null, gymId };
+    const getCachedProducts = unstable_cache(
+      async (gId, searchStr, catId) => {
+        const where = { deleteAt: null, gymId: gId };
 
-    if (categoryId && categoryId !== 'ALL') {
-      where.categoryId = Number(categoryId);
-    }
+        if (catId && catId !== 'ALL') {
+          where.categoryId = Number(catId);
+        }
 
-    if (search && search.trim() !== '') {
-      const searchTrimmed = search.trim();
-      where.OR = [
-        { name: { contains: searchTrimmed, mode: 'insensitive' } },
-        { description: { contains: searchTrimmed, mode: 'insensitive' } }
-      ];
-    }
+        if (searchStr && searchStr.trim() !== '') {
+          const searchTrimmed = searchStr.trim();
+          where.OR = [
+            { name: { contains: searchTrimmed, mode: 'insensitive' } },
+            { description: { contains: searchTrimmed, mode: 'insensitive' } }
+          ];
+        }
 
-    const products = await prisma.product.findMany({
-      where,
-      orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
-      include: {
-        category: { select: { id: true, name: true } },
-        productImages: { select: { id: true, image: true } },
+        return prisma.product.findMany({
+          where,
+          orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
+          include: {
+            category: { select: { id: true, name: true } },
+            productImages: { select: { id: true, image: true } },
+          },
+        });
       },
-    });
+      [`shop-products-${admin.id}-${search || ''}-${categoryId || 'ALL'}`],
+      {
+        tags: [`shop-products-${admin.id}`, "shop-products"],
+        revalidate: 3600,
+      }
+    );
+
+    const products = await getCachedProducts(gymId, search, categoryId);
     return { success: true, data: products.map(serializeProduct) };
   } catch (error) {
     if (error.digest?.startsWith("NEXT_REDIRECT")) {
@@ -128,6 +139,8 @@ export async function createProduct(data) {
       },
     });
 
+    revalidateTag(`shop-products-${admin.id}`);
+    revalidateTag("shop-products");
     revalidatePath('/shopadmin/products');
     return { success: true, data: product, message: 'تم إنشاء المنتج بنجاح' };
   } catch (error) {
@@ -209,6 +222,8 @@ export async function updateProduct(id, data) {
       },
     });
 
+    revalidateTag(`shop-products-${admin.id}`);
+    revalidateTag("shop-products");
     revalidatePath('/shopadmin/products');
     return { success: true, data: product, message: 'تم تحديث المنتج بنجاح' };
   } catch (error) {
@@ -243,6 +258,8 @@ export async function deleteProduct(id) {
       data: { deleteAt: new Date() },
     });
 
+    revalidateTag(`shop-products-${admin.id}`);
+    revalidateTag("shop-products");
     revalidatePath('/shopadmin/products');
     return { success: true, message: 'تم حذف المنتج بنجاح' };
   } catch (error) {

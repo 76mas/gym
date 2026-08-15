@@ -323,32 +323,15 @@ body {
 
 /* Ant Design — Gym dark modal */
 .gym-modal .ant-modal-mask {
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.65) !important;
 }
 
 .gym-modal .ant-modal-content {
   background: var(--modal-bg) !important;
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--border-color);
   border-radius: 20px !important;
-  /* box-shadow: var(--modal-shadow) !important; */
   padding: 0 !important;
   overflow: hidden;
-}
-
-.gym-modal .ant-modal-content::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(124, 58, 237, 0.06) 0%,
-    transparent 55%
-  );
-  pointer-events: none;
-  z-index: 0;
 }
 
 .gym-modal .ant-modal-header {
@@ -356,14 +339,10 @@ body {
   border-bottom: 1px solid var(--border-color) !important;
   padding: 20px 24px 16px !important;
   margin-bottom: 0 !important;
-  position: relative;
-  z-index: 1;
 }
 
 .gym-modal .ant-modal-body {
   padding: 20px 24px !important;
-  position: relative;
-  z-index: 1;
 }
 
 .gym-modal .ant-modal-footer {

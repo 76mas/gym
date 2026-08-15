@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
+import { unstable_cache, revalidateTag } from "next/cache";
 
 export async function autoExpireMembers(gymId) {
   try {
@@ -125,9 +126,19 @@ export async function getMembers(
 export async function getPackages() {
   try {
     const admin = await verifyAuth();
-    const packages = await prisma.package.findMany({
-      where: { gymId: admin.id, deletedAt: null },
-    });
+    const getCachedPackages = unstable_cache(
+      async (gymId) => {
+        return prisma.package.findMany({
+          where: { gymId, deletedAt: null },
+        });
+      },
+      [`packages-${admin.id}`],
+      {
+        tags: [`packages-${admin.id}`, "packages"],
+        revalidate: 3600,
+      }
+    );
+    const packages = await getCachedPackages(admin.id);
     return { success: true, packages: JSON.parse(JSON.stringify(packages)) };
   } catch (error) {
     console.error("getPackages error:", error);
@@ -227,6 +238,10 @@ export async function createMember(data) {
         console.error("Async sendWhatsAppMessage error:", err);
       });
     }
+
+    revalidateTag(`members-${admin.id}`);
+    revalidateTag("members");
+
     return { success: true, member: JSON.parse(JSON.stringify(newMember)) };
   } catch (error) {
     console.error("createMember error:", error);
@@ -402,6 +417,9 @@ export async function updateMember(memberId, data) {
       include: { package: true },
     });
 
+    revalidateTag(`members-${admin.id}`);
+    revalidateTag("members");
+
     return { success: true, member: JSON.parse(JSON.stringify(updated)) };
   } catch (error) {
     console.error("updateMember error:", error);
@@ -428,6 +446,9 @@ export async function deleteMember(memberId) {
         deletedAt: new Date(),
       },
     });
+
+    revalidateTag(`members-${admin.id}`);
+    revalidateTag("members");
 
     return { success: true };
   } catch (error) {
@@ -562,6 +583,9 @@ export async function renewMember(memberId, packageId, pricePaid, renewMode) {
       }
     }
 
+    revalidateTag(`members-${admin.id}`);
+    revalidateTag("members");
+
     return { success: true, member: JSON.parse(JSON.stringify(updated)) };
   } catch (error) {
     console.error("renewMember error:", error);
@@ -643,6 +667,9 @@ export async function freezeMember(memberId) {
       return memberUpdated;
     });
 
+    revalidateTag(`members-${admin.id}`);
+    revalidateTag("members");
+
     return { success: true, member: JSON.parse(JSON.stringify(updated)) };
   } catch (error) {
     console.error("freezeMember error:", error);
@@ -711,6 +738,9 @@ export async function unfreezeMember(memberId) {
 
       return memberUpdated;
     });
+
+    revalidateTag(`members-${admin.id}`);
+    revalidateTag("members");
 
     return { success: true, member: JSON.parse(JSON.stringify(updated)) };
   } catch (error) {

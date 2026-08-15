@@ -586,10 +586,12 @@ export default function Sidebar() {
     <aside
       style={{
         background: "var(--bg-glass-bright)",
-        backdropFilter: "blur(28px)",
-        WebkitBackdropFilter: "blur(28px)",
+        backdropFilter: "blur(12px)",
+        WebkitBackdropFilter: "blur(12px)",
         border: "1px solid var(--border-color)",
         boxShadow: "var(--shadow-main), inset 0 1px 0 rgba(255,255,255,0.03)",
+        transform: "translateZ(0)",
+        willChange: "transform",
         transition:
           "width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease",
       }}

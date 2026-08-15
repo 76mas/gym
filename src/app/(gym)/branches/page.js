@@ -471,14 +471,14 @@ export default function BranchesPage() {
               e.stopPropagation();
               handleOpenEditModal(record);
             }}
-            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-[width,border-radius,background-color] duration-300 cursor-pointer select-none"
           >
-            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+            <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-transform duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
               <EditIcon
                 className={"group-hover:w-[1.4em] group-hover:h-[1.4em]"}
               />
             </span>
-            <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+            <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-[top,opacity] duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
               تعديل
             </span>
           </button>
@@ -489,12 +489,12 @@ export default function BranchesPage() {
               e.stopPropagation();
               handleDeleteClick(record);
             }}
-            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+            className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-[width,border-radius,background-color] duration-300 cursor-pointer select-none"
           >
-            <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
+            <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-transform duration-300 group-hover:translate-y-[11px] flex-shrink-0">
               <TrashIcon className="group-hover:w-[1.4em] group-hover:h-[1.4em]" />
             </span>
-            <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+            <span className="absolute -top-5 text-[11px] font-black text-white transition-[top,opacity] duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
               حذف
             </span>
           </button>

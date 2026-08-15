@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Form, Select, InputNumber } from "antd";
-import Modal from "@/components/Modal";
+import { useState, useEffect, useMemo } from "react";
+import { Form, Select, InputNumber, Modal } from "antd";
 
 const RenewIcon = () => (
   <svg
@@ -89,58 +88,47 @@ export default function RenewModal({
 }) {
   const [form] = Form.useForm();
   const [selectedPkg, setSelectedPkg] = useState(null);
-  const [newDates, setNewDates] = useState({ start: null, end: null });
   const [renewMode, setRenewMode] = useState("new");
-  const [rangeInfo, setRangeInfo] = useState({ range: 1, diffDays: 0 });
-
-  useEffect(() => {
-    if (open && member) {
-      form.resetFields();
-      setSelectedPkg(null);
-
-      const today = new Date();
-      const expiryDate = new Date(member.endDate);
-      const diff = getDaysDifference(expiryDate, today);
-
-      let range = 1;
-      if (diff <= 7) {
-        range = 1;
-      } else if (diff <= 25) {
-        range = 2;
-      } else {
-        range = 3;
-      }
-
-      setRangeInfo({ range, diffDays: diff });
-      setRenewMode("new");
+  const rangeInfo = useMemo(() => {
+    if (!member) return { range: 1, diffDays: 0 };
+    const today = new Date();
+    const expiryDate = new Date(member.endDate);
+    const diff = getDaysDifference(expiryDate, today);
+    let range = 1;
+    if (diff <= 7) {
+      range = 1;
+    } else if (diff <= 25) {
+      range = 2;
+    } else {
+      range = 3;
     }
-  }, [open, member, form]);
+    return { range, diffDays: diff };
+  }, [member]);
 
-  useEffect(() => {
-    if (open && member) {
-      const today = new Date();
-      const expiryDate = new Date(member.endDate);
-      const { range } = rangeInfo;
+  const newDates = useMemo(() => {
+    if (!member) return { start: null, end: null };
+    const today = new Date();
+    const expiryDate = new Date(member.endDate);
+    const { range } = rangeInfo;
 
-      let start;
-      if (range === 1) {
-        start = expiryDate;
-      } else if (range === 2) {
-        start = renewMode === "continuous" ? expiryDate : today;
-      } else {
-        start = today;
-      }
-
-      let end = null;
-      if (selectedPkg) {
-        end = new Date(
-          start.getTime() + selectedPkg.durationDays * 24 * 60 * 60 * 1000
-        );
-      }
-
-      setNewDates({ start, end });
+    let start;
+    if (range === 1) {
+      start = expiryDate;
+    } else if (range === 2) {
+      start = renewMode === "continuous" ? expiryDate : today;
+    } else {
+      start = today;
     }
-  }, [open, member, selectedPkg, renewMode, rangeInfo]);
+
+    let end = null;
+    if (selectedPkg) {
+      end = new Date(
+        start.getTime() + selectedPkg.durationDays * 24 * 60 * 60 * 1000
+      );
+    }
+
+    return { start, end };
+  }, [member, selectedPkg, renewMode, rangeInfo]);
 
   const handlePackageChange = (packageId) => {
     const pkg = packages.find((p) => p.id === packageId);
@@ -193,6 +181,7 @@ export default function RenewModal({
   return (
     <Modal
       open={open}
+      destroyOnClose
       onCancel={onClose}
       onOk={handleSubmit}
       confirmLoading={loading}

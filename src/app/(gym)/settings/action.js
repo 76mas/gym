@@ -3,23 +3,50 @@
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
 import bcrypt from "bcrypt";
+import { unstable_cache, revalidateTag } from "next/cache";
 
 export async function getSettings() {
   try {
     const admin = await verifyAuth();
 
+    const getCachedSettings = unstable_cache(
+      async (gymId) => {
+        const gym = await prisma.gym.findUnique({
+          where: { id: gymId },
+        });
+        if (!gym) return null;
+        return {
+          name: gym.name,
+          managerName: gym.managerName,
+          uniqueName: gym.uniqueName,
+          address: gym.address,
+          phone: gym.phone,
+          logoUrl: gym.logoUrl,
+          courseCoverUrl: gym.courseCoverUrl,
+          expiresAt: gym.expiresAt ? gym.expiresAt.toISOString() : null,
+        };
+      },
+      [`gym-settings-${admin.id}`],
+      {
+        tags: [`gym-settings-${admin.id}`, "gym-settings"],
+        revalidate: 3600,
+      }
+    );
+
+    const settings = (await getCachedSettings(admin.id)) || {
+      name: admin.name,
+      managerName: admin.managerName,
+      uniqueName: admin.uniqueName,
+      address: admin.address,
+      phone: admin.phone,
+      logoUrl: admin.logoUrl,
+      courseCoverUrl: admin.courseCoverUrl,
+      expiresAt: admin.expiresAt ? admin.expiresAt.toISOString() : null,
+    };
+
     return {
       success: true,
-      settings: {
-        name: admin.name,
-        managerName: admin.managerName,
-        uniqueName: admin.uniqueName,
-        address: admin.address,
-        phone: admin.phone,
-        logoUrl: admin.logoUrl,
-        courseCoverUrl: admin.courseCoverUrl,
-        expiresAt: admin.expiresAt ? admin.expiresAt.toISOString() : null,
-      },
+      settings,
     };
   } catch (error) {
     console.error("getSettings error:", error);
@@ -66,6 +93,9 @@ export async function saveSettings(data) {
       data: updateData,
     });
 
+    revalidateTag(`gym-settings-${admin.id}`);
+    revalidateTag("gym-settings");
+
     return {
       success: true,
       settings: {
@@ -100,6 +130,9 @@ export async function saveGymImage(field, url) {
         [field]: url,
       },
     });
+
+    revalidateTag(`gym-settings-${admin.id}`);
+    revalidateTag("gym-settings");
 
     return {
       success: true,

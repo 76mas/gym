@@ -66,7 +66,7 @@ export default function GymBranchesMap({
     >
       <div className="flex flex-col w-full">
         {/* ── Map Header Toolbar ── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 border-b border-[var(--border-color)] bg-[var(--bg-elevated)]/60 backdrop-blur-md select-none">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 border-b border-[var(--border-color)] bg-[var(--bg-elevated)] select-none">
           {/* Title & Active Counter */}
           <div className="flex items-center gap-2.5">
             <div
@@ -232,9 +232,9 @@ export default function GymBranchesMap({
 
         {/* ── Active Pick Mode Floating Banner ── */}
         {isPickingLocation && (
-          <div className="bg-[var(--accent-violet)]/10 border-y border-[var(--accent-violet)]/30 p-2.5 px-4 flex items-center justify-between gap-3 text-xs select-none backdrop-blur-sm">
+          <div className="bg-[var(--accent-violet)]/10 border-y border-[var(--accent-violet)]/30 p-2.5 px-4 flex items-center justify-between gap-3 text-xs select-none">
             <div className="flex items-center gap-2 text-[var(--accent-violet)] font-bold">
-              <span className="w-2.5 h-2.5 flex justify-center items-center rounded-full bg-[var(--accent-violet)] animate-ping shrink-0" />
+              <span className="w-2.5 h-2.5 flex justify-center items-center rounded-full bg-[var(--accent-violet)] shrink-0" />
               <span className="flex   gap-1">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

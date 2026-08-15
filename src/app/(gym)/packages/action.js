@@ -2,19 +2,32 @@
 
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
+import { unstable_cache, revalidateTag } from "next/cache";
 
 export async function getPackages() {
   try {
     const admin = await verifyAuth();
-    const packages = await prisma.package.findMany({
-      where: { gymId: admin.id },
-      include: {
-        _count: {
-          select: { members: true },
-        },
+
+    const getCachedPackages = unstable_cache(
+      async (gymId) => {
+        return prisma.package.findMany({
+          where: { gymId },
+          include: {
+            _count: {
+              select: { members: true },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+        });
       },
-      orderBy: { createdAt: "desc" },
-    });
+      [`packages-${admin.id}`],
+      {
+        tags: [`packages-${admin.id}`, "packages"],
+        revalidate: 3600,
+      }
+    );
+
+    const packages = await getCachedPackages(admin.id);
 
     return {
       success: true,
@@ -23,7 +36,7 @@ export async function getPackages() {
         name: pkg.name,
         price: pkg.price,
         durationDays: pkg.durationDays,
-        createdAt: pkg.createdAt.toISOString(),
+        createdAt: new Date(pkg.createdAt).toISOString(),
         memberCount: pkg._count?.members ?? 0,
       })),
     };
@@ -46,6 +59,9 @@ export async function createPackage(data) {
         durationDays: parseInt(data.durationDays),
       },
     });
+
+    revalidateTag(`packages-${admin.id}`);
+    revalidateTag("packages");
 
     return {
       success: true,
@@ -91,6 +107,9 @@ export async function updatePackage(packageId, data) {
       },
     });
 
+    revalidateTag(`packages-${admin.id}`);
+    revalidateTag("packages");
+
     return {
       success: true,
       package: {
@@ -135,6 +154,9 @@ export async function deletePackage(packageId) {
     await prisma.package.delete({
       where: { id: packageId },
     });
+
+    revalidateTag(`packages-${admin.id}`);
+    revalidateTag("packages");
 
     return { success: true };
   } catch (error) {

@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, unstable_cache, revalidateTag } from "next/cache";
 
 // ─────────────────────────────────────────────
 //  GET — جلب جميع الفئات مع عدد منتجاتها للجم الحالي
@@ -12,15 +12,26 @@ export async function getCategories() {
     const admin = await verifyAuth();
     const gymId = admin.id;
 
-    const categories = await prisma.category.findMany({
-      where: { gymId },
-      orderBy: { createdAt: "desc" },
-      include: {
-        _count: {
-          select: { products: { where: { deleteAt: null, gymId } } },
-        },
+    const getCachedCategories = unstable_cache(
+      async (gId) => {
+        return prisma.category.findMany({
+          where: { gymId: gId },
+          orderBy: { createdAt: "desc" },
+          include: {
+            _count: {
+              select: { products: { where: { deleteAt: null, gymId: gId } } },
+            },
+          },
+        });
       },
-    });
+      [`shop-categories-${admin.id}`],
+      {
+        tags: [`shop-categories-${admin.id}`, "shop-categories"],
+        revalidate: 3600,
+      }
+    );
+
+    const categories = await getCachedCategories(gymId);
 
     return { success: true, data: categories };
   } catch (error) {
@@ -59,6 +70,8 @@ export async function createCategory(formData) {
       data: { name, gymId },
     });
 
+    revalidateTag(`shop-categories-${admin.id}`);
+    revalidateTag("shop-categories");
     revalidatePath("/shopadmin/categories");
     return { success: true, data: category, message: "تم إنشاء الفئة بنجاح" };
   } catch (error) {
@@ -108,6 +121,8 @@ export async function updateCategory(id, formData) {
       data: { name },
     });
 
+    revalidateTag(`shop-categories-${admin.id}`);
+    revalidateTag("shop-categories");
     revalidatePath("/shopadmin/categories");
     return { success: true, data: updated, message: "تم تحديث الفئة بنجاح" };
   } catch (error) {
@@ -144,6 +159,8 @@ export async function deleteCategory(id) {
 
     await prisma.category.delete({ where: { id } });
 
+    revalidateTag(`shop-categories-${admin.id}`);
+    revalidateTag("shop-categories");
     revalidatePath("/shopadmin/categories");
     return { success: true, message: "تم حذف الفئة بنجاح" };
   } catch (error) {

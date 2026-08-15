@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
 import { autoExpireMembers } from "../members/action";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
+import { unstable_cache, revalidateTag } from "next/cache";
 
 /**
  * جلب تفاصيل الصالة الرياضية وقائمة جميع اللاعبين لعرضهم في فورم المناهج
@@ -95,34 +96,41 @@ export async function getWorkoutPlans(search = "") {
   try {
     const admin = await verifyAuth();
 
-    const where = {
-      gymId: admin.id,
-    };
-
-    if (search) {
-      where.OR = [
-        { title: { contains: search, mode: "insensitive" } },
-        {
-          member: {
-            OR: [
-              { name: { contains: search, mode: "insensitive" } },
-              { phone: { contains: search, mode: "insensitive" } },
-            ],
+    const getCachedPlans = unstable_cache(
+      async (gymId, searchStr) => {
+        const where = { gymId };
+        if (searchStr) {
+          where.OR = [
+            { title: { contains: searchStr, mode: "insensitive" } },
+            {
+              member: {
+                OR: [
+                  { name: { contains: searchStr, mode: "insensitive" } },
+                  { phone: { contains: searchStr, mode: "insensitive" } },
+                ],
+              },
+            },
+          ];
+        }
+        return prisma.workoutPlan.findMany({
+          where,
+          include: {
+            member: true,
+            days: {
+              orderBy: { id: "asc" },
+            },
           },
-        },
-      ];
-    }
-
-    const plans = await prisma.workoutPlan.findMany({
-      where,
-      include: {
-        member: true,
-        days: {
-          orderBy: { id: "asc" },
-        },
+          orderBy: { createdAt: "desc" },
+        });
       },
-      orderBy: { createdAt: "desc" },
-    });
+      [`workouts-${admin.id}-${search}`],
+      {
+        tags: [`workouts-${admin.id}`, "workouts"],
+        revalidate: 3600,
+      }
+    );
+
+    const plans = await getCachedPlans(admin.id, search);
 
     return {
       success: true,
@@ -168,6 +176,9 @@ export async function createWorkoutPlan(data) {
         days: true,
       },
     });
+
+    revalidateTag(`workouts-${admin.id}`);
+    revalidateTag("workouts");
 
     return {
       success: true,
@@ -231,6 +242,9 @@ export async function updateWorkoutPlan(id, data) {
       },
     });
 
+    revalidateTag(`workouts-${admin.id}`);
+    revalidateTag("workouts");
+
     return {
       success: true,
       plan: JSON.parse(JSON.stringify(updatedPlan)),
@@ -264,6 +278,9 @@ export async function deleteWorkoutPlan(id) {
     await prisma.workoutPlan.delete({
       where: { id },
     });
+
+    revalidateTag(`workouts-${admin.id}`);
+    revalidateTag("workouts");
 
     return { success: true };
   } catch (error) {

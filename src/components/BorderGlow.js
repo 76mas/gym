@@ -232,8 +232,6 @@ const BorderGlow = ({
         className="absolute inset-0 rounded-[inherit] z-0 pointer-events-none"
         style={{
           background: backgroundColor,
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
         }}
       />
 

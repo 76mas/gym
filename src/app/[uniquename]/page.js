@@ -115,7 +115,10 @@ export default async function Home({ params }) {
 
       {/* <Categories /> */}
       {/* <CustomerComments /> */}
-      <GymBranches fetchedBranches={fetchedBranches} />
+      <GymBranches
+        fetchedBranches={fetchedBranches}
+        logoUrl={gym.logoUrl || shopInfo?.logo}
+      />
     </div>
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Form, Input, Select, DatePicker, Checkbox, InputNumber } from "antd";
-import Modal from "@/components/Modal";
+import { Form, Input, Select, DatePicker, Checkbox, InputNumber, Modal } from "antd";
 import dayjs from "dayjs";
 
 const MemberIcon = () => (
@@ -33,33 +32,17 @@ export default function MemberModal({
   const isEdit = !!memberToEdit;
   const [customDates, setCustomDates] = useState(false);
 
-  useEffect(() => {
-    if (open) {
-      if (memberToEdit) {
-        form.setFieldsValue({
-          name: memberToEdit.name,
-          phone: memberToEdit.phone,
-          packageId: memberToEdit.package?.id || "",
-          status: memberToEdit.status,
-          gender: memberToEdit.gender || "MALE",
-          startDate: memberToEdit.startDate
-            ? dayjs(memberToEdit.startDate)
-            : null,
-          endDate: memberToEdit.endDate ? dayjs(memberToEdit.endDate) : null,
-        });
-        setCustomDates(true);
-      } else {
-        form.resetFields();
-        setCustomDates(false);
-        // Set default start date to today
-        form.setFieldsValue({
-          startDate: dayjs(),
-          status: "ACTIVE",
-          gender: "MALE",
-        });
-      }
-    }
-  }, [open, memberToEdit, form]);
+  const initialValues = {
+    name: memberToEdit?.name || "",
+    phone: memberToEdit?.phone || "",
+    packageId: memberToEdit?.package?.id || "",
+    status: memberToEdit?.status || "ACTIVE",
+    gender: memberToEdit?.gender || "MALE",
+    startDate: memberToEdit?.startDate
+      ? dayjs(memberToEdit.startDate)
+      : dayjs(),
+    endDate: memberToEdit?.endDate ? dayjs(memberToEdit.endDate) : null,
+  };
 
   const handlePackageChange = (packageId) => {
     const selectedPkg = packages.find((p) => p.id === packageId);
@@ -126,6 +109,7 @@ export default function MemberModal({
   return (
     <Modal
       open={open}
+      destroyOnClose
       onCancel={handleCancel}
       onOk={handleSubmit}
       confirmLoading={loading}
@@ -143,6 +127,7 @@ export default function MemberModal({
     >
       <Form
         form={form}
+        initialValues={initialValues}
         layout="vertical"
         requiredMark={false}
         className="gym-dark-form"

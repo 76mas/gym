@@ -17,26 +17,19 @@ import "leaflet/dist/leaflet.css";
 const createCustomPinIcon = (isSelected = false, name = "") => {
   const pinColor = isSelected ? "var(--accent-violet)" : "#ef4444"; // Purple when selected, Red default
   const pulseColor = isSelected
-    ? "rgba(168, 85, 247, 0.5)"
-    : "rgba(239, 68, 68, 0.45)";
+    ? "rgba(168, 85, 247, 0.3)"
+    : "rgba(239, 68, 68, 0.25)";
   const size = isSelected ? 48 : 42;
 
   return L.divIcon({
     className: "custom-gym-branch-pin",
     html: `
-      <style>
-        @keyframes gym-map-pulse-${isSelected ? "sel" : "def"} {
-          0% { transform: scale(0.85); opacity: 0.9; }
-          50% { transform: scale(1.5); opacity: 0.15; }
-          100% { transform: scale(0.85); opacity: 0.9; }
-        }
-      </style>
       <div style="position: relative; width: ${size}px; height: ${size}px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-        <!-- Pulsing Ring -->
-        <div style="position: absolute; width: ${size}px; height: ${size}px; background-color: ${pulseColor}; border-radius: 50%; animation: gym-map-pulse-${isSelected ? "sel" : "def"} 2s infinite ease-in-out;"></div>
+        <!-- Ring -->
+        <div style="position: absolute; width: ${size}px; height: ${size}px; background-color: ${pulseColor}; border-radius: 50%;"></div>
         
         <!-- Main Marker Pin -->
-        <div style="position: relative; width: ${size - 12}px; height: ${size - 12}px; background: linear-gradient(135deg, ${pinColor}, #7e22ce); border: 3px solid #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,0.5); z-index: 10; transition: transform 0.2s ease;">
+        <div style="position: relative; width: ${size - 12}px; height: ${size - 12}px; background: linear-gradient(135deg, ${pinColor}, #7e22ce); border: 3px solid #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,0.5); z-index: 10;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
             <circle cx="12" cy="10" r="3"/>
@@ -56,15 +49,8 @@ const createCustomPickedPinIcon = () => {
   return L.divIcon({
     className: "custom-gym-branch-picked-pin",
     html: `
-      <style>
-        @keyframes gym-map-pulse-picked {
-          0% { transform: scale(0.85); opacity: 0.9; }
-          50% { transform: scale(1.6); opacity: 0.2; }
-          100% { transform: scale(0.85); opacity: 0.9; }
-        }
-      </style>
       <div style="position: relative; width: ${size}px; height: ${size}px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-        <div style="position: absolute; width: ${size}px; height: ${size}px; background-color: rgba(16, 185, 129, 0.45); border-radius: 50%; animation: gym-map-pulse-picked 1.5s infinite ease-in-out;"></div>
+        <div style="position: absolute; width: ${size}px; height: ${size}px; background-color: rgba(16, 185, 129, 0.3); border-radius: 50%;"></div>
         <div style="position: relative; width: ${size - 12}px; height: ${size - 12}px; background: linear-gradient(135deg, ${pinColor}, #047857); border: 3px solid #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(16,185,129,0.6); z-index: 10;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>

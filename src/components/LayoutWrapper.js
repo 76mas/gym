@@ -123,10 +123,10 @@ export default function LayoutWrapper({ children, host }) {
         <Sidebar />
 
         {/* Left main content area */}
-        <div className="flex-1 flex flex-col w-full transition-all duration-300 ease-in-out relative z-10">
+        <div className="flex-1 flex flex-col w-full relative z-10">
           <div
             className={`
-              flex-1 p-4 md:p-6 pt-18 md:pt-0 lg:p-8 transition-all  duration-300 relative ease-in-out
+              flex-1 p-4 md:p-6 pt-18 md:pt-0 lg:p-8 transition-[margin] duration-300 relative ease-in-out
               pb-28 lg:pt-0 lg:pb-8
               ${sidebarCollapsed ? "lg:mr-[104px]" : "lg:mr-[284px]"}
             `}
@@ -141,7 +141,7 @@ export default function LayoutWrapper({ children, host }) {
           {/* Bottom scroll fog gradient overlay (only for main content, respects sidebar margin) */}
           <div
             className={`
-              fixed  hidden lg:block bottom-0 left-0 z-20 pointer-events-none h-8 md:h-12 transition-all duration-300 ease-in-out
+              fixed hidden lg:block bottom-0 left-0 z-20 pointer-events-none h-8 md:h-12 transition-[right] duration-300 ease-in-out
               bg-gradient-to-t from-[var(--bg-primary)] via-[var(--bg-primary)]/75 to-transparent
               right-0 ${sidebarCollapsed ? "lg:right-[104px]" : "lg:right-[284px]"}
               bottom-16 lg:bottom-0
