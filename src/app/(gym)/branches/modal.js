@@ -79,7 +79,7 @@ export default function BranchModal({
           style={{ color: "var(--text-primary)" }}
           className="flex items-center gap-2 text-lg font-bold"
         >
-          <ShopOutlined style={{ color: "var(--accent-violet)" }} />
+          <ShopOutlined style={{ color: "var(--accent-lilac)" }} />
           <span>{isEditing ? "تعديل بيانات الفرع" : "إضافة فرع جديد"}</span>
         </div>
       }
@@ -112,9 +112,7 @@ export default function BranchModal({
           rules={[{ required: true, message: "يرجى إدخال اسم الفرع" }]}
         >
           <Input
-            prefix={
-              <ShopOutlined style={{ color: "var(--text-secondary)" }} />
-            }
+            prefix={<ShopOutlined style={{ color: "var(--text-secondary)" }} />}
             placeholder="مثال: فرع المنصور"
             size="large"
           />
@@ -259,9 +257,7 @@ export default function BranchModal({
           }
         >
           <Input
-            prefix={
-              <LinkOutlined style={{ color: "var(--text-secondary)" }} />
-            }
+            prefix={<LinkOutlined style={{ color: "var(--text-secondary)" }} />}
             placeholder="مثال: https://maps.google.com/?q=33.3152,44.3524"
             size="large"
           />

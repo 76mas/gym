@@ -69,7 +69,7 @@ export default function AddPackageModal({ open, onClose, onAdd, pkgToEdit }) {
       width={480}
       title={
         <div className="flex items-center gap-2 text-[var(--text-primary)] font-extrabold text-lg pb-1">
-          <span className="text-[#a855f7]">
+          <span className="text-[var(--accent-lilac)]">
             <PackageIcon />
           </span>
           <span>{isEdit ? "تعديل الاشتراك" : "إضافة باقة جديدة"}</span>
@@ -126,11 +126,7 @@ export default function AddPackageModal({ open, onClose, onAdd, pkgToEdit }) {
               },
             ]}
           >
-            <InputNumber
-              placeholder="30"
-              min={1}
-              controls={false}
-            />
+            <InputNumber placeholder="30" min={1} controls={false} />
           </Form.Item>
         </div>
       </Form>

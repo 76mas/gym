@@ -131,10 +131,10 @@ export default function MemberModal({
       confirmLoading={loading}
       okText={isEdit ? "حفظ التغييرات" : "حفظ اللاعب"}
       cancelText="إلغاء"
-      width={480}
+      width={760}
       title={
         <div className="flex items-center gap-2 text-[var(--text-primary)] font-extrabold text-lg pb-1">
-          <span className="text-[#a855f7]">
+          <span className="text-[var(--accent-lilac)]">
             <MemberIcon />
           </span>
           <span>{isEdit ? "تعديل بيانات اللاعب" : "إضافة لاعب جديد"}</span>
@@ -147,38 +147,40 @@ export default function MemberModal({
         requiredMark={false}
         className="gym-dark-form"
       >
-        <Form.Item
-          label="الاسم الكامل"
-          name="name"
-          rules={[
-            {
-              required: true,
-              message: "يرجى إدخال اسم اللاعب",
-            },
-          ]}
-        >
-          <Input placeholder="مثال: محمود عباس الجنابي" />
-        </Form.Item>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Form.Item
+            label="الاسم الكامل"
+            name="name"
+            rules={[
+              {
+                required: true,
+                message: "يرجى إدخال اسم اللاعب",
+              },
+            ]}
+          >
+            <Input placeholder="مثال: محمود عباس الجنابي" />
+          </Form.Item>
 
-        <Form.Item
-          label="رقم الهاتف"
-          name="phone"
-          rules={[
-            {
-              required: true,
-              message: "يرجى إدخال رقم الهاتف",
-            },
-            {
-              pattern: /^(07\d{9}|964\d{9})$/,
-              message:
-                "رقم الهاتف غير صحيح، يجب أن يبدأ بـ 07 ويكون 11 رقماً، أو يبدأ بـ 964 ويكون 12 رقماً",
-            },
-          ]}
-        >
-          <Input placeholder="مثال: 07727488537" />
-        </Form.Item>
+          <Form.Item
+            label="رقم الهاتف"
+            name="phone"
+            rules={[
+              {
+                required: true,
+                message: "يرجى إدخال رقم الهاتف",
+              },
+              {
+                pattern: /^(07\d{9}|964\d{9})$/,
+                message:
+                  "رقم الهاتف غير صحيح، يجب أن يبدأ بـ 07 ويكون 11 رقماً، أو يبدأ بـ 964 ويكون 12 رقماً",
+              },
+            ]}
+          >
+            <Input placeholder="مثال: 07727488537" />
+          </Form.Item>
+        </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Form.Item
             label="نوع الاشتراك / الباقة"
             name="packageId"
@@ -215,7 +217,7 @@ export default function MemberModal({
           </Form.Item>
         </div>
 
-        <div className={isEdit ? "w-full" : "grid grid-cols-2 gap-4"}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Form.Item
             label="الحالة"
             name="status"
@@ -277,7 +279,7 @@ export default function MemberModal({
         )}
 
         {(customDates || isEdit) && (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Form.Item
               label="تاريخ بدء الاشتراك"
               name="startDate"
