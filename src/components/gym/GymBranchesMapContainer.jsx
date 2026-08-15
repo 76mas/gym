@@ -241,7 +241,7 @@ export default function GymBranchesMapContainer({
         className="w-full h-full z-0 select-none"
         style={{ width: "100%", height: "100%", zIndex: 0 }}
       >
-        <TileLayer attribution="&copy; CARTO / Esri" url={tileUrl} />
+        <TileLayer key={tileUrl} attribution="&copy; CARTO / Esri" url={tileUrl} />
 
         <MapInteractionsController isPickingLocation={isPickingLocation} />
 
