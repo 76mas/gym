@@ -2,27 +2,15 @@
 
 import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
-import { unstable_cache, revalidateTag } from "next/cache";
 
 export async function getBranches() {
   try {
     const admin = await verifyAuth();
 
-    const getCachedBranches = unstable_cache(
-      async (gymId) => {
-        return prisma.branch.findMany({
-          where: { gymId },
-          orderBy: { createdAt: "desc" },
-        });
-      },
-      [`branches-${admin.id}`],
-      {
-        tags: [`branches-${admin.id}`, "branches"],
-        revalidate: 3600,
-      }
-    );
-
-    const branches = await getCachedBranches(admin.id);
+    const branches = await prisma.branch.findMany({
+      where: { gymId: admin.id },
+      orderBy: { createdAt: "desc" },
+    });
 
     return {
       success: true,
@@ -34,7 +22,7 @@ export async function getBranches() {
         lng: b.lng,
         link: b.link,
         workTime: b.workTime,
-        createdAt: new Date(b.createdAt).toISOString(),
+        createdAt: b.createdAt.toISOString(),
       })),
     };
   } catch (error) {
@@ -67,9 +55,6 @@ export async function createBranch(data) {
         workTime: data.workTime?.trim() || "6:00 ص - 12:00 م",
       },
     });
-
-    revalidateTag(`branches-${admin.id}`);
-    revalidateTag("branches");
 
     return {
       success: true,
@@ -119,9 +104,6 @@ export async function updateBranch(id, data) {
       },
     });
 
-    revalidateTag(`branches-${admin.id}`);
-    revalidateTag("branches");
-
     return {
       success: true,
       branch: {
@@ -157,9 +139,6 @@ export async function deleteBranch(id) {
     await prisma.branch.delete({
       where: { id },
     });
-
-    revalidateTag(`branches-${admin.id}`);
-    revalidateTag("branches");
 
     return { success: true };
   } catch (error) {
