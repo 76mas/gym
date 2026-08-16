@@ -109,7 +109,7 @@ export default function MemberModal({
   return (
     <Modal
       open={open}
-      destroyOnClose
+      destroyOnHidden
       onCancel={handleCancel}
       onOk={handleSubmit}
       confirmLoading={loading}

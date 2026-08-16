@@ -181,7 +181,7 @@ export default function RenewModal({
   return (
     <Modal
       open={open}
-      destroyOnClose
+      destroyOnHidden
       onCancel={onClose}
       onOk={handleSubmit}
       confirmLoading={loading}

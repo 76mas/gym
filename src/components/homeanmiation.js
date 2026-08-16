@@ -268,7 +268,9 @@ export default function MagicRings({
       targetEl.removeEventListener("mouseenter", onMouseEnter);
       targetEl.removeEventListener("mouseleave", onMouseLeave);
       targetEl.removeEventListener("click", onClick);
-      mount.removeChild(renderer.domElement);
+      if (mount.contains(renderer.domElement)) {
+        mount.removeChild(renderer.domElement);
+      }
       renderer.dispose();
       material.dispose();
     };
@@ -308,29 +310,31 @@ export default function MagicRings({
         style={blur > 0 ? { filter: `blur(${blur}px)` } : undefined}
       />
       {/* Floating pulsing logo in sync with shader cycle */}
-      <img
-        src={gymInfo.logoUrl}
-        alt="شعار مائي نابض"
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          margin: "auto",
-          width: "14vw",
-          height: "14vw",
-          maxWidth: "180px",
-          maxHeight: "180px",
-          minWidth: "90px",
-          minHeight: "90px",
-          objectFit: "contain",
-          animation: `logoPulse ${duration}s infinite linear`,
-          pointerEvents: "none",
-          userSelect: "none",
-        }}
-        className="rounded-full border border-[var(--accent-violet)] border-[4px]"
-      />
+      {gymInfo.logoUrl && (
+        <img
+          src={gymInfo.logoUrl}
+          alt="شعار مائي نابض"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            margin: "auto",
+            width: "14vw",
+            height: "14vw",
+            maxWidth: "180px",
+            maxHeight: "180px",
+            minWidth: "90px",
+            minHeight: "90px",
+            objectFit: "contain",
+            animation: `logoPulse ${duration}s infinite linear`,
+            pointerEvents: "none",
+            userSelect: "none",
+          }}
+          className="rounded-full border border-[var(--accent-violet)] border-[4px]"
+        />
+      )}
     </div>
   );
 }

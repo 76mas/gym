@@ -32,7 +32,7 @@ export default function ConfirmModal({
   return (
     <Modal
       open={open}
-      destroyOnClose
+      destroyOnHidden
       onCancel={onClose}
       onOk={onConfirm}
       confirmLoading={loading}
