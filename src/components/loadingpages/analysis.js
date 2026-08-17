@@ -16,6 +16,72 @@ function StatCardSkeleton() {
   );
 }
 
+// ─── Bar Chart Skeleton (Vertical Columns Chart) ─────────────────────────────
+function BarChartSkeleton() {
+  const heights = [
+    "65%", "40%", "85%", "55%", "70%", "90%",
+    "45%", "80%", "60%", "95%", "50%", "75%"
+  ];
+
+  return (
+    <div className="w-full flex-1 flex flex-col justify-end min-h-[240px] pt-4 pb-1 relative">
+      {/* Background dashed grid lines */}
+      <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-30 py-4">
+        <div className="w-full h-[1px] bg-[var(--border-color)] border-dashed border-b" />
+        <div className="w-full h-[1px] bg-[var(--border-color)] border-dashed border-b" />
+        <div className="w-full h-[1px] bg-[var(--border-color)] border-dashed border-b" />
+        <div className="w-full h-[1px] bg-[var(--border-color)] border-dashed border-b" />
+      </div>
+
+      {/* Vertical Columns / Bars */}
+      <div className="flex items-end justify-between gap-2.5 h-[190px] z-10 w-full px-2">
+        {heights.map((h, idx) => (
+          <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+            <div
+              style={{ height: h }}
+              className="w-full max-w-[24px] rounded-t-xl skeleton-box"
+            />
+            <div className="h-2.5 w-6 rounded skeleton-box" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Doughnut Chart Skeleton ──────────────────────────────────────────────────
+function DoughnutChartSkeleton() {
+  return (
+    <div className="flex-1 min-h-[240px] flex flex-col items-center justify-center gap-5 py-2">
+      {/* Doughnut ring */}
+      <div className="relative w-40 h-40 rounded-full border-[14px] border-[var(--border-color)] flex items-center justify-center p-2">
+        <div className="w-full h-full rounded-full border-[12px] border-[var(--bg-elevated)] flex items-center justify-center">
+          <div className="flex flex-col items-center gap-1.5">
+            <div className="h-4 w-12 skeleton-box" />
+            <div className="h-3 w-16 skeleton-box" />
+          </div>
+        </div>
+      </div>
+
+      {/* Doughnut legend */}
+      <div className="flex items-center gap-4 flex-wrap justify-center">
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded-full skeleton-box" />
+          <div className="h-3 w-14 skeleton-box" />
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded-full skeleton-box" />
+          <div className="h-3 w-14 skeleton-box" />
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded-full skeleton-box" />
+          <div className="h-3 w-14 skeleton-box" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Analysis Loading Component ─────────────────────────────────────────
 export default function AnalysisLoading() {
   return (
@@ -40,39 +106,37 @@ export default function AnalysisLoading() {
       {/* Main Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Revenue Growth Bar Chart skeleton */}
-        <div className="lg:col-span-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
-          <div className="mb-4 flex flex-col gap-2">
+        <div className="lg:col-span-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[340px]">
+          <div className="mb-2 flex flex-col gap-2">
             <div className="h-5 w-48 skeleton-box" />
             <div className="h-3 w-36 skeleton-box" />
           </div>
-          <div className="flex-1 min-h-[250px] rounded-xl skeleton-box w-full" />
+          <BarChartSkeleton />
         </div>
 
         {/* Member Status Doughnut skeleton */}
-        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
-          <div className="mb-4 flex flex-col gap-2">
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[340px]">
+          <div className="mb-2 flex flex-col gap-2">
             <div className="h-5 w-32 skeleton-box" />
             <div className="h-3 w-44 skeleton-box" />
           </div>
-          <div className="flex-1 min-h-[200px] flex items-center justify-center">
-            <div className="w-36 h-36 rounded-full skeleton-box" />
-          </div>
+          <DoughnutChartSkeleton />
         </div>
       </div>
 
       {/* Secondary Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* New Members Line Chart skeleton */}
-        <div className="lg:col-span-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
-          <div className="mb-4 flex flex-col gap-2">
+        <div className="lg:col-span-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[340px]">
+          <div className="mb-2 flex flex-col gap-2">
             <div className="h-5 w-48 skeleton-box" />
             <div className="h-3 w-36 skeleton-box" />
           </div>
-          <div className="flex-1 min-h-[250px] rounded-xl skeleton-box w-full" />
+          <BarChartSkeleton />
         </div>
 
         {/* Popular Packages list skeleton */}
-        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[360px]">
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col justify-between min-h-[340px]">
           <div className="mb-4 flex flex-col gap-2">
             <div className="h-5 w-36 skeleton-box" />
             <div className="h-3 w-40 skeleton-box" />
