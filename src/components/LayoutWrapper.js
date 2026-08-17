@@ -126,7 +126,7 @@ export default function LayoutWrapper({ children, host }) {
         <div className="flex-1 flex flex-col w-full relative z-10">
           <div
             className={`
-              flex-1 p-4 md:p-6 pt-18 md:pt-0 lg:p-8 transition-[margin] duration-300 relative ease-in-out
+              flex-1 p-4 md:p-6 pt-18 md:pt-0  lg:p-8 transition-[margin] duration-300 relative ease-in-out
               pb-28 lg:pt-0 lg:pb-8
               ${sidebarCollapsed ? "lg:mr-[104px]" : "lg:mr-[284px]"}
             `}

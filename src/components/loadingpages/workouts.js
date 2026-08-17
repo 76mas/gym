@@ -87,17 +87,17 @@ function WorkoutPlanCardSkeleton() {
         {/* Dynamic Theme Days Progress Bar Widget */}
         <div
           style={{
-            background: "var(--accent-violet)",
+            background: "var(--bg-secondary)",
+            border: "1px solid var(--border-color)",
             borderRadius: "18px",
             padding: "12px 16px",
-            boxShadow: "0 4px 15px rgba(0, 0, 0, 0.05)",
           }}
           className="flex flex-col relative overflow-hidden mt-auto"
         >
           {/* Header line inside the widget */}
           <div className="flex items-center justify-between w-full mb-2.5 opacity-90">
-            <div className="h-3.5 w-32 skeleton-box bg-white/20" />
-            <div className="h-3.5 w-12 skeleton-box bg-white/20" />
+            <div className="h-3.5 w-32 skeleton-box" />
+            <div className="h-3.5 w-12 skeleton-box" />
           </div>
 
           {/* Grid of days */}
@@ -106,8 +106,8 @@ function WorkoutPlanCardSkeleton() {
               <div
                 key={index}
                 style={{
-                  background: "rgba(0, 0, 0, 0.1)",
-                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  background: "var(--bg-primary)",
+                  border: "1px solid var(--border-color)",
                   borderRadius: "12px",
                   height: "44px",
                   display: "flex",
@@ -117,18 +117,18 @@ function WorkoutPlanCardSkeleton() {
                   gap: "3px",
                 }}
               >
-                <div className="h-2 w-8 skeleton-box bg-white/20" />
-                <div className="h-2.5 w-4 skeleton-box bg-white/20" />
+                <div className="h-2 w-8 skeleton-box" />
+                <div className="h-2.5 w-4 skeleton-box" />
               </div>
             ))}
           </div>
 
           {/* Progress bar timeline indicator */}
           <div className="w-full h-3 flex items-center mt-3">
-            <div className="w-full h-[3px] bg-black/20 rounded-full relative overflow-hidden">
+            <div className="w-full h-[3px] bg-[var(--border-color)] rounded-full relative overflow-hidden">
               <div
                 style={{ width: "65%" }}
-                className="absolute top-0 right-0 h-full rounded-full bg-white/30"
+                className="absolute top-0 right-0 h-full rounded-full skeleton-box"
               />
             </div>
           </div>

@@ -14,6 +14,7 @@ import WorkoutForm from "./WorkoutForm";
 import ConfirmModal from "@/components/ConfirmModal";
 import { message, Tooltip } from "antd";
 import WorkoutsLoading from "@/components/loadingpages/workouts";
+import WorkoutFormLoading from "@/components/loadingpages/workoutform";
 import PrintModalVew from "./printModalVew";
 import Link from "next/link";
 
@@ -322,6 +323,12 @@ export default function WorkoutsPage() {
   };
 
   if (loading) {
+    const isCreateInUrl =
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("create") === "true";
+    if (view === "form" || isCreateInUrl) {
+      return <WorkoutFormLoading />;
+    }
     return <WorkoutsLoading />;
   }
 
