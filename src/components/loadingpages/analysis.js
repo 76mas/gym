@@ -17,11 +17,10 @@ function StatCardSkeleton() {
 }
 
 // ─── Bar Chart Skeleton (Vertical Columns Chart) ─────────────────────────────
-function BarChartSkeleton() {
-  const heights = [
-    "65%", "40%", "85%", "55%", "70%", "90%",
-    "45%", "80%", "60%", "95%", "50%", "75%"
-  ];
+function BarChartSkeleton({ isWide = false }) {
+  const heights = isWide
+    ? ["55%", "82%", "45%", "95%", "68%", "88%"]
+    : ["65%", "40%", "85%", "55%", "70%", "90%", "45%", "80%", "60%", "95%", "50%", "75%"];
 
   return (
     <div className="w-full flex-1 flex flex-col justify-end min-h-[240px] pt-4 pb-1 relative">
@@ -34,14 +33,14 @@ function BarChartSkeleton() {
       </div>
 
       {/* Vertical Columns / Bars */}
-      <div className="flex items-end justify-between gap-2.5 h-[190px] z-10 w-full px-2">
+      <div className={`flex items-end justify-between ${isWide ? "gap-4 sm:gap-6 px-4" : "gap-3.5 px-2"} h-[190px] z-10 w-full`}>
         {heights.map((h, idx) => (
           <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
             <div
               style={{ height: h }}
-              className="w-full max-w-[24px] rounded-t-xl skeleton-box"
+              className={`w-full ${isWide ? "max-w-[76px] rounded-t-2xl" : "max-w-[28px] rounded-t-xl"} skeleton-box`}
             />
-            <div className="h-2.5 w-6 rounded skeleton-box" />
+            <div className={`h-2.5 ${isWide ? "w-14" : "w-6"} rounded skeleton-box`} />
           </div>
         ))}
       </div>
@@ -111,7 +110,7 @@ export default function AnalysisLoading() {
             <div className="h-5 w-48 skeleton-box" />
             <div className="h-3 w-36 skeleton-box" />
           </div>
-          <BarChartSkeleton />
+          <BarChartSkeleton isWide={true} />
         </div>
 
         {/* Member Status Doughnut skeleton */}
