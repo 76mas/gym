@@ -808,7 +808,7 @@ export default function Sidebar() {
 
       {/* ── Brand Logo ── */}
       {!sidebarCollapsed && (
-        <div className="absolute bottom-[127px] left-0 right-0 w-full flex items-center justify-center p-5 pointer-events-none">
+        <div className="absolute bottom-[120px] left-0 right-0 w-full flex items-center justify-center p-5 pointer-events-none">
           <AnimatePresence mode="wait">
             <motion.img
               key={isShopAdmin ? "shop-logo" : "gym-logo"}
@@ -822,7 +822,7 @@ export default function Sidebar() {
                   : "https://3mh43jqkxu.ucarecd.net/f3dbf30f-2948-4cf9-84f3-dbb9cb805668/-/preview/736x736/"
               }
               alt="Logo"
-              className="max-h-[125px] ml-5 w-auto object-contain transition-all duration-300 hover:scale-105 select-none pointer-events-auto"
+              className="max-h-[125px] ml-5  w-auto object-contain transition-all duration-300  select-none pointer-events-auto"
             />
           </AnimatePresence>
         </div>
@@ -936,8 +936,8 @@ export default function Sidebar() {
                         : "1px solid var(--border-color)",
                       color: isSettingsActive
                         ? "var(--accent-violet-light)"
-                        : "var(--text-primary)",
-                      borderRadius: "12px",
+                        : "var(--text-muted)",
+                      borderRadius: "16px",
                       width: "44px",
                       height: "44px",
                       display: "flex",
@@ -1170,7 +1170,7 @@ export default function Sidebar() {
                         : "1px solid var(--border-color)",
                       color: isSettingsActive
                         ? "var(--accent-violet-light)"
-                        : "var(--text-primary)",
+                        : "var(--text-muted)",
                       borderRadius: "10px",
                       width: "34px",
                       height: "34px",
