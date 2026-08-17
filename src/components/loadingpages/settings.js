@@ -3,7 +3,7 @@ import React from "react";
 // ─── Main Settings Loading Component ─────────────────────────────────────────
 export default function SettingsLoading() {
   return (
-    <div className="w-full max-w-5xl mx-auto pb-16 select-none">
+    <div className="w-full  pb-16 select-none">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div className="flex flex-col gap-2">
@@ -24,7 +24,7 @@ export default function SettingsLoading() {
           }}
           className="p-1.5 sm:p-2.5 flex flex-row lg:flex-col overflow-x-auto lg:overflow-visible gap-2 lg:gap-1.5 lg:col-span-1 w-full"
         >
-          {[...Array(3)].map((_, i) => (
+          {[...Array(6)].map((_, i) => (
             <div
               key={i}
               className="flex-shrink-0 lg:w-full flex items-center justify-center lg:justify-start gap-2 sm:gap-3 px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl"

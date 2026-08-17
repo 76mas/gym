@@ -364,13 +364,13 @@ export const gymMenuItems = [
     icon: <CahrtIcon />,
     href: "/analysis",
   },
-  {
-    id: "settings",
-    key: "/settings",
-    label: "الإعدادات",
-    icon: <SettingsIcon />,
-    href: "/settings",
-  },
+  // {
+  //   id: "settings",
+  //   key: "/settings",
+  //   label: "الإعدادات",
+  //   icon: <SettingsIcon />,
+  //   href: "/settings",
+  // },
 ];
 
 export const shopMenuItems = [
@@ -416,13 +416,13 @@ export const shopMenuItems = [
     icon: <CahrtIcon />,
     href: "/shopadmin/analysis",
   },
-  {
-    id: "shop-settings",
-    label: "الإعدادات",
-    icon: <SettingsIcon />,
-    key: "/shopadmin/settings",
-    href: "/shopadmin/settings",
-  },
+  // {
+  //   id: "shop-settings",
+  //   label: "الإعدادات",
+  //   icon: <SettingsIcon />,
+  //   key: "/shopadmin/settings",
+  //   href: "/shopadmin/settings",
+  // },
 ];
 
 export const menuItems = gymMenuItems;
@@ -437,6 +437,11 @@ export default function Sidebar() {
   const [logoutLoading, setLogoutLoading] = useState(false);
 
   const isShopAdmin = pathname && pathname.startsWith("/shopadmin");
+  const isSettingsActive =
+    pathname &&
+    (pathname === "/settings" ||
+      pathname.startsWith("/settings") ||
+      pathname.startsWith("/shopadmin/settings"));
   const activeMenuItems = isShopAdmin ? shopMenuItems : gymMenuItems;
 
   // ── Proximity Hover Navigation Logic ──
@@ -916,28 +921,35 @@ export default function Sidebar() {
                 </div>
 
                 {/* Logout Button */}
-                <Tooltip title="تسجيل الخروج" placement="left">
+
+                <Tooltip title="الاعدادات" placement="left">
                   <button
-                    onClick={handleLogout}
+                    onClick={() => router.push("/settings")}
                     style={{
-                      background: "rgba(239, 68, 68, 0.06)",
-                      border: "1px solid rgba(239, 68, 68, 0.15)",
-                      color: "rgba(239, 68, 68, 0.8)",
-                      borderRadius: "14px",
+                      background: isSettingsActive
+                        ? isDarkMode
+                          ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
+                          : "linear-gradient(135deg, color-mix(in srgb, var(--accent-violet) 15%, transparent) 0%, color-mix(in srgb, var(--accent-violet) 3%, transparent) 100%)"
+                        : "var(--bg-glass-bright)",
+                      border: isSettingsActive
+                        ? "none"
+                        : "1px solid var(--border-color)",
+                      color: isSettingsActive
+                        ? "var(--accent-violet-light)"
+                        : "var(--text-primary)",
+                      borderRadius: "12px",
                       width: "44px",
                       height: "44px",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       cursor: "pointer",
-                      transition: "all 0.2s ease",
-                      margin: "0 auto",
+                      transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+                      flexShrink: 0,
                     }}
-                    className="hover:bg-red-500/12 active:scale-95"
+                    className="hover:scale-110 active:scale-95 transition-all select-none"
                   >
-                    <span className="flex items-center">
-                      <LogoutIcon />
-                    </span>
+                    <SettingsIcon />
                   </button>
                 </Tooltip>
               </motion.div>
@@ -1043,33 +1055,61 @@ export default function Sidebar() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
                 transition={{ duration: 0.15 }}
-                className="flex items-center justify-center w-full"
+                className="flex flex-col items-center justify-center gap-3 w-full py-1"
               >
-                <Tooltip
-                  title={`${gymInfo.managerName} - مدير الصالة`}
-                  placement="left"
-                >
-                  <Avatar
-                    src={gymInfo.logoUrl}
-                    size="sm"
+                {/* <Tooltip title="الاعدادات" placement="left">
+                  <button
+                    onClick={() => router.push("/settings")}
                     style={{
-                      background:
-                        "linear-gradient(135deg, var(--accent-violet), var(--accent-violet-light))",
-                      color: "white",
-                      fontWeight: "bold",
-                      fontSize: "11px",
+                      background: isSettingsActive
+                        ? isDarkMode
+                          ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
+                          : "linear-gradient(135deg, color-mix(in srgb, var(--accent-violet) 15%, transparent) 0%, color-mix(in srgb, var(--accent-violet) 3%, transparent) 100%)"
+                        : "var(--bg-glass-bright)",
+                      border: isSettingsActive
+                        ? "none"
+                        : "1px solid var(--border-color)",
+                      color: isSettingsActive
+                        ? "var(--accent-violet-light)"
+                        : "var(--text-primary)",
+                      borderRadius: "12px",
+                      width: "36px",
+                      height: "36px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
                       flexShrink: 0,
-                      border: "2px solid var(--border-bright)",
                     }}
+                    className="hover:scale-110 active:scale-95 transition-all select-none"
                   >
-                    {gymInfo.managerName
-                      ? gymInfo.managerName
-                          .split(" ")
-                          .map((w) => w[0])
-                          .join("")
-                          .substring(0, 2)
-                      : "ك م"}
-                  </Avatar>
+                    <SettingsIcon />
+                  </button>
+                </Tooltip> */}
+                <Tooltip title="تسجيل الخروج" placement="left">
+                  <button
+                    onClick={handleLogout}
+                    style={{
+                      background: "rgba(239, 68, 68, 0.06)",
+                      border: "1px solid rgba(239, 68, 68, 0.15)",
+                      color: "rgba(239, 68, 68, 0.8)",
+                      borderRadius: "14px",
+                      width: "36px",
+                      height: "36px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      margin: "0 auto",
+                    }}
+                    className="hover:bg-red-500/12 active:scale-95"
+                  >
+                    <span className="flex items-center">
+                      <LogoutIcon />
+                    </span>
+                  </button>
                 </Tooltip>
               </motion.div>
             ) : (
@@ -1115,7 +1155,37 @@ export default function Sidebar() {
                   >
                     مدير الصالة
                   </p>
-                </div>
+                </div>{" "}
+                <Tooltip title="الاعدادات" placement="top">
+                  <button
+                    onClick={() => router.push("/settings")}
+                    style={{
+                      background: isSettingsActive
+                        ? isDarkMode
+                          ? "linear-gradient(135deg, var(--avatar-bg) 0%, rgba(255, 255, 255, 0.01) 100%)"
+                          : "linear-gradient(135deg, color-mix(in srgb, var(--accent-violet) 15%, transparent) 0%, color-mix(in srgb, var(--accent-violet) 3%, transparent) 100%)"
+                        : "transparent",
+                      border: isSettingsActive
+                        ? "none"
+                        : "1px solid var(--border-color)",
+                      color: isSettingsActive
+                        ? "var(--accent-violet-light)"
+                        : "var(--text-primary)",
+                      borderRadius: "10px",
+                      width: "34px",
+                      height: "34px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+                      flexShrink: 0,
+                    }}
+                    className="hover:scale-105 active:scale-95 transition-all select-none"
+                  >
+                    <SettingsIcon />
+                  </button>
+                </Tooltip>
                 <Tooltip title="تسجيل الخروج" placement="top">
                   <button
                     onClick={handleLogout}
@@ -1133,7 +1203,7 @@ export default function Sidebar() {
                       transition: "all 0.2s ease",
                       flexShrink: 0,
                     }}
-                    className="hover:bg-red-500/12 active:scale-95"
+                    className="hover:bg-red-500/12 active:scale-95 transition-all"
                   >
                     <LogoutIcon />
                   </button>
@@ -1145,7 +1215,7 @@ export default function Sidebar() {
 
         {/* ── بصمة النظام (System Identity) ── */}
         {!sidebarCollapsed && (
-          <div className="text-center mt-4 opacity-40 hover:opacity-85 transition-opacity duration-200 select-none">
+          <div className="text-center mt-2 opacity-40 hover:opacity-85 transition-opacity duration-200 select-none">
             <span
               style={{ color: "var(--text-muted)" }}
               className="text-[10px] font-bold tracking-wide"

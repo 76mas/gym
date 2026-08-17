@@ -1,27 +1,29 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { message } from "antd";
 import { motion } from "framer-motion";
+
+// Server Actions
 import { getSettings, saveSettings, saveGymImage } from "./action";
+import { getShopInfo, updateShopInfo } from "@/app/shopadmin/settings/action";
+
+// Loading component
 import SettingsLoading from "@/components/loadingpages/settings";
+
+// Tab Components
+import GeneralTab from "./tabs/GeneralTab";
+import BrandingTab from "./tabs/BrandingTab";
+import SecurityTab from "./tabs/SecurityTab";
+import ShopInfoTab from "./tabs/ShopInfoTab";
+import ShippingTab from "./tabs/ShippingTab";
+import SocialTab from "./tabs/SocialTab";
 
 const UPLOADCARE_PUB_KEY = process.env.NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY;
 const UPLOADCARE_CDN_BASE =
   process.env.NEXT_PUBLIC_UPLOADCARE_CDN_BASE ?? "https://ucarecdn.com";
 
-// ─── Uploadcare thumbnail URL ─────────────────────────────
-function ucThumb(url, size = "200x200") {
-  if (!url) return url;
-  const uuidRe =
-    /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
-  const m = url.match(uuidRe);
-  if (!m) return url;
-  const idx = url.indexOf(m[1]) + m[1].length;
-  return `${url.slice(0, idx)}/-/preview/${size}${url.slice(idx)}`;
-}
-
-// ─── Upload image to Uploadcare ────────────────────────
 async function uploadToUploadcare(file) {
   const fd = new FormData();
   fd.append("UPLOADCARE_PUB_KEY", UPLOADCARE_PUB_KEY);
@@ -54,9 +56,7 @@ const GeneralIcon = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.8}
-    width="1.5em"
-    height="1.5em"
-    // className="w-5 h-5"
+    className="w-5 h-5"
   >
     <path
       strokeLinecap="round"
@@ -69,8 +69,7 @@ const GeneralIcon = () => (
 const BrandingIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1.5em"
-    height="1.5em"
+    className="w-5 h-5"
     viewBox="0 0 48 48"
   >
     <path d="M0 0h48v48H0z" fill="none" />
@@ -127,8 +126,7 @@ const BrandingIcon = () => (
 const SecurityIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1.5em"
-    height="1.5em"
+    className="w-5 h-5"
     viewBox="0 0 28 32"
   >
     <path d="M0 0h28v32H0z" fill="none" />
@@ -139,161 +137,57 @@ const SecurityIcon = () => (
   </svg>
 );
 
-const PhoneIcon = () => (
+const ShopIcon = () => (
   <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={"1.4em"}
+    height={"1.4em"}
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
   >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g fill="currentColor" fillRule="evenodd" clipRule="evenodd">
+      <path d="M23.948 7.466A10.2 10.2 0 0 0 22.27 2.99a9.7 9.7 0 0 0-1.439-1.359c-.879-.639-14.024-.589-17.21-.09a.34.34 0 0 0 .1.67c.759-.1 1.877-.17 3.166-.21a19.4 19.4 0 0 0-1 4.635l-1.507.35c-1.15.1-2.218-.18-3.407.07c.43-1.5.985-2.96 1.659-4.366a.3.3 0 0 0-.19-.35c-.25-.09-.43.09-.78.91C.855 5.119-.114 6.986.075 8.914c.28 2.917 3.826 3.556 5.574 1.13l.24-.36a2.647 2.647 0 0 0 2.827 2.547a3.89 3.89 0 0 0 3.336-2.168c1.159 2.697 4.775 3.536 5.904 0a3.356 3.356 0 0 0 5.993-2.597m-7.352-5.354c.019 1.531.14 3.06.36 4.575c-.81 0-3.716-.07-4.355-.1a31 31 0 0 0 0-4.605c1.418.01 2.796.07 3.995.13m-8.99-.12h4.355a28 28 0 0 0-.42 4.555c-2.576-.17-3.366-.36-4.524-.13c.17-.899.589-4.425.589-4.425M5.608 8.445c-.62.939-.999 1.768-1.998 2.138a1.998 1.998 0 0 1-2.806-1.75q-.075-.584 0-1.168a.2.2 0 0 0 .08 0c1.068-.19 2.387.19 3.556.12l1.358-.17a1.8 1.8 0 0 1-.15.819zm5.354 1.338c-.849 1.489-2.996 1.928-3.766.7a5.1 5.1 0 0 1-.409-2.997c1.798-.23 2.108.06 4.775.15c.05.849.16.44-.6 2.147m4.615 1.459a2.6 2.6 0 0 1-2.427-1.479c-.23-.41-.32-1.058-.73-1.448c-.09-.05-.09.07 0-.63c1.529 0 2.678 0 4.675-.11c.23 1.2-.409 3.497-1.528 3.667zm7.062-2.258a2.258 2.258 0 0 1-3.506.69a3.2 3.2 0 0 1-1.109-2.148l2.358-.1a.34.34 0 1 0 0-.68h-2.377a25 25 0 0 0-.69-4.554c1 .06 1.768.12 2.328.19c.29 0 .57.22.629.13a5.26 5.26 0 0 1 1.998 2.696c.42 1.23.889 2.558.37 3.776M3.021 14.428a.38.38 0 0 0-.58.27c0 .08-.279 2.757-.239 3.486c0 .42 0 .85.37 1.069c1.678.909 3.696.32 5.354.51c.769.07 1.868.289 2.327-.39c.32-.47.06-1.269.05-1.678c0-1.609.27-4.126-.999-4.276c0 0-2.997.06-3.915-.07c-.73-.01-1.46.051-2.178.18a.31.31 0 0 0-.2.34c.08.65 1.199 0 2.258.25c.27 0 .539.08.809.11c-.07.469-.16 1.268-.18 1.847a16 16 0 0 0-2.927.25v-.32c.08-1.678.11-1.488.05-1.578m6.333 4.345c-.05.14-1.129-.13-1.318-.15h-1.21q.116-.714.14-1.438c2.068-.14 2.058-.06 2.208-.09c-.06.566.001 1.138.18 1.678m-.21-4.345a9 9 0 0 1 .08 1.948a10 10 0 0 0-2.257-.25a16 16 0 0 0-.29-1.848c2.208.15 2.288.33 2.467.15m-3.176 2.787c0 .23.06.47.08.7c.12.759.12.699.1.789a6.76 6.76 0 0 1-3.177-.21v-1.558c.09.04 2.467.26 2.997.28m8.69 1.118c-.869-.41-.999 2.098-.25 2.098a.34.34 0 0 0 .34-.34c.36-1.119-.01-1.718-.09-1.758" />
+      <path d="M13.03 20.821c.09-.999.19-2.247.36-3.246a2.547 2.547 0 0 1 2.567-2.188c2.297-.07 2.367 2.507 2.657 4.585c.13 1.049 1.089 1.289.999 0s-.31-2.088-.36-2.277a5.6 5.6 0 0 0-1.298-2.667a3.386 3.386 0 0 0-4.436.12c-1.148.998-1.278 2.167-1.428 3.606c-.08.749.07.819 0 1.388c-.13 1.049.68 1.528.939.68" />
+      <path d="M23.538 16.296c-.08-1.828-.37-2.917-.39-4.765a.34.34 0 0 0-.678 0c0 1.878.709 7.202.06 9.29c0 .14-.32.55-.2.66c-.1 0-14.604.28-16.562.29c-.999 0-3.906 0-4.775-.12c-.27-4.436-.31-1.619-.27-10.51a.3.3 0 1 0-.599 0c0 1.859-.28 7.303 0 8.99c0 .38-.06 1.779.22 2.169c.82 1.128 21.736.14 21.886.13c1.119-.1.999-.74 1.189-1.33c.18-.818.25-1.727.12-4.804" />
+    </g>
+  </svg>
+);
+
+const DeliveryIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 20 20"
+  >
+    <path d="M0 0h20v20H0z" fill="none" />
     <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M2.25 6.622c0-1.277.949-2.3 2.198-2.3h1.86a2.25 2.25 0 0 1 2.224 1.81c.204.9.497 1.77.868 2.593A2.25 2.25 0 0 1 8.878 11.14l-1.948 1.948a12.01 12.01 0 0 0 5.78 5.78l1.948-1.948a2.25 2.25 0 0 1 2.513-.48c.821.37 1.69.663 2.593.868a2.25 2.25 0 0 1 1.81 2.224v1.86c0 1.25-1.021 2.25-2.25 2.25h-.34c-11.75 0-21.25-9.5-21.25-21.25v-.34Z"
+      fill="currentColor"
+      d="M1.36 17.23c.752 0 1.362.62 1.362 1.386s-.61 1.386-1.361 1.386c-.752 0-1.361-.62-1.361-1.386s.61-1.385 1.36-1.385m15.423 0c.752 0 1.36.62 1.36 1.386s-.608 1.386-1.36 1.386c-.751 0-1.36-.62-1.36-1.386s.609-1.385 1.36-1.385M19.972.498a.695.695 0 0 1-.46.86c-.714.215-1.178.486-1.405.783c-.239.313-.37.696-.393 1.131v9.561c-.04 1.114-.297 1.992-.798 2.62c-.521.656-1.321 1.025-2.424 1.132H3.55c-.977 0-1.784-.255-2.396-.782s-.99-1.29-1.145-2.26L0 13.432v-5.94c.046-1.03.369-1.88.977-2.516c.619-.645 1.483-.975 2.573-1.005h9.518c.376 0 .68.31.68.692a.687.687 0 0 1-.68.693h-9.5c-.74.02-1.266.221-1.617.588c-.36.376-.56.901-.59 1.579v5.85c.11.634.336 1.081.672 1.37c.345.298.842.455 1.517.455l10.875.003c.701-.07 1.166-.284 1.434-.622c.29-.364.464-.96.494-1.773v-9.57c.038-.747.264-1.403.68-1.948c.429-.56 1.131-.97 2.094-1.26a.68.68 0 0 1 .845.468m-6.904 11.04c.376 0 .68.31.68.692a.687.687 0 0 1-.68.693H4.759a.687.687 0 0 1-.68-.693c0-.383.305-.693.68-.693zm0-3.696c.376 0 .68.31.68.693a.687.687 0 0 1-.68.693H4.759a.687.687 0 0 1-.68-.693c0-.382.305-.693.68-.693z"
     />
   </svg>
 );
 
-const MapIcon = () => (
+const SocialIcon = () => (
   <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
+    xmlns="http://www.w3.org/2000/svg"
+    className="w-5 h-5"
+    viewBox="0 0 512 512"
   >
+    <path d="M0 0h512v512H0z" fill="none" />
     <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-    />
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25s-7.5-4.108-7.5-11.25a7.5 7.5 0 1 1 15 0Z"
+      fill="currentColor"
+      d="M378 324a69.78 69.78 0 0 0-48.83 19.91L202 272.41a69.7 69.7 0 0 0 0-32.82l127.13-71.5A69.76 69.76 0 1 0 308.87 129l-130.13 73.2a70 70 0 1 0 0 107.56L308.87 383A70 70 0 1 0 378 324"
     />
   </svg>
 );
 
-const LockIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
-    />
-  </svg>
-);
+function SettingsContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
-const EyeIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
-    />
-    <circle
-      cx="12"
-      cy="12"
-      r="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const EyeSlashIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12c1.386 4.178 5.32 7.178 9.963 7.178 1.488 0 2.9-.308 4.185-.865m2.774-2.774a9.983 9.983 0 0 0 2.766-3.539c-1.386-4.178-5.32-7.178-9.963-7.178-1.488 0-2.9.308-4.185.865L12 12m0 0H8.25m3.75 0v3.75m9.75-9.75-16.5 16.5"
-    />
-  </svg>
-);
-
-const ShieldIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-6 h-6"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
-    />
-  </svg>
-);
-
-const CopyIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376A8.965 8.965 0 0 0 12 12.75c-.125 0-.25.004-.374.011m0 0A8.978 8.978 0 0 0 12 17.25c0 1.298-.274 2.532-.766 3.649m0 0A8.974 8.974 0 0 0 15.75 17.25M15.75 7.875v-.312c0-.621-.504-1.125-1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124M15.75 7.875A8.965 8.965 0 0 0 12 6.75c-.125 0-.25.004-.374.011"
-    />
-  </svg>
-);
-
-const RefreshIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-4 h-4"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"
-    />
-  </svg>
-);
-
-// === Default initial configurations ===
-const INITIAL_SETTINGS = {
-  name: "الخشن",
-  managerName: "الكابتن محمود",
-  uniqueName: "alkhashen-gym",
-  address: "بغداد، الكرادة، قرب ساحة التحريات",
-  phone: "07701234567",
-  logoUrl: "/images/logo.png",
-  courseCoverUrl: "/workout-cover.png",
-  password: "adminpassword123",
-  expiresAt: "2027-12-31T23:59:59.000Z",
-};
-
-export default function SettingsPage() {
   const [settings, setSettings] = useState(null);
+  const [shopSettings, setShopSettings] = useState(null);
   const [activeTab, setActiveTab] = useState("general");
   const [isSaving, setIsSaving] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
@@ -309,34 +203,55 @@ export default function SettingsPage() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Load from database on mount
+  // Set active tab from query param if available
   useEffect(() => {
-    async function loadSettings() {
+    const tabParam = searchParams.get("tab");
+    if (tabParam) {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
+
+  // Load both Gym and Shop settings on mount
+  useEffect(() => {
+    async function loadAllSettings() {
       try {
-        const res = await getSettings();
-        if (res.success) {
-          setSettings(res.settings);
-          localStorage.setItem("gym-settings", JSON.stringify(res.settings));
+        const [gymRes, shopRes] = await Promise.all([
+          getSettings(),
+          getShopInfo(),
+        ]);
+
+        if (gymRes.success) {
+          setSettings(gymRes.settings);
+          localStorage.setItem("gym-settings", JSON.stringify(gymRes.settings));
         } else {
-          message.error(res.error || "فشل تحميل الإعدادات من الخادم");
+          message.error(gymRes.error || "فشل تحميل إعدادات الصالة");
+        }
+
+        if (shopRes.success && shopRes.data) {
+          setShopSettings(shopRes.data);
+        } else {
+          message.error(shopRes.message || "فشل تحميل إعدادات المتجر");
         }
       } catch (err) {
         console.error("Settings load error:", err);
       }
     }
-    loadSettings();
+    loadAllSettings();
   }, []);
 
-  if (!settings) {
+  if (!settings || !shopSettings) {
     return <SettingsLoading />;
   }
 
   // Days count for expiry
-  const expiryDate = new Date(settings.expiresAt);
+  const expiryDate = settings.expiresAt
+    ? new Date(settings.expiresAt)
+    : new Date();
   const today = new Date();
   const timeDiff = expiryDate.getTime() - today.getTime();
   const daysRemaining = Math.max(0, Math.ceil(timeDiff / (1000 * 3600 * 24)));
 
+  // Handlers for Gym settings
   const handleInputChange = (field, value) => {
     setSettings((prev) => ({
       ...prev,
@@ -344,11 +259,32 @@ export default function SettingsPage() {
     }));
   };
 
+  // Handlers for Shop settings
+  const handleShopChange = (field, value) => {
+    setShopSettings((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleSocialChange = (index, value) => {
+    setShopSettings((prev) => {
+      const currentLinks = Array.isArray(prev.soicalLinks)
+        ? [...prev.soicalLinks]
+        : ["", "", "", ""];
+      currentLinks[index] = value;
+      return {
+        ...prev,
+        soicalLinks: currentLinks,
+      };
+    });
+  };
+
+  // Image Upload / Reset
   const handleFileUpload = async (field, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Check size limit (e.g. 10MB)
     if (file.size > 10 * 1024 * 1024) {
       message.error("حجم الصورة كبير جداً. يجب أن يكون أقل من 10 ميغابايت.");
       return;
@@ -364,22 +300,19 @@ export default function SettingsPage() {
       if (res.success) {
         handleInputChange(field, url);
 
-        // Update localStorage to instantly reflect changes in Sidebar/Header
         const saved = localStorage.getItem("gym-settings");
         if (saved) {
           try {
             const parsed = JSON.parse(saved);
             parsed[field] = url;
             localStorage.setItem("gym-settings", JSON.stringify(parsed));
-          } catch (e) {
-            console.error(e);
+          } catch (err) {
+            console.error(err);
           }
         }
 
         message.success("تم رفع وحفظ الصورة بنجاح.");
-        // Dispatch custom event to notify Sidebar/Header branding
-        const event = new CustomEvent("gymSettingsUpdated");
-        window.dispatchEvent(event);
+        window.dispatchEvent(new CustomEvent("gymSettingsUpdated"));
       } else {
         message.error(res.error || "فشل حفظ الصورة في قاعدة البيانات.");
       }
@@ -400,22 +333,19 @@ export default function SettingsPage() {
       if (res.success) {
         handleInputChange(field, defaultValue);
 
-        // Update localStorage to instantly reflect changes in Sidebar/Header
         const saved = localStorage.getItem("gym-settings");
         if (saved) {
           try {
             const parsed = JSON.parse(saved);
             parsed[field] = defaultValue;
             localStorage.setItem("gym-settings", JSON.stringify(parsed));
-          } catch (e) {
-            console.error(e);
+          } catch (err) {
+            console.error(err);
           }
         }
 
         message.success("تمت استعادة الصورة الافتراضية وحفظها.");
-        // Dispatch custom event to notify Sidebar/Header branding
-        const event = new CustomEvent("gymSettingsUpdated");
-        window.dispatchEvent(event);
+        window.dispatchEvent(new CustomEvent("gymSettingsUpdated"));
       } else {
         message.error(res.error || "فشل حفظ الصورة في قاعدة البيانات.");
       }
@@ -425,7 +355,8 @@ export default function SettingsPage() {
     }
   };
 
-  const handleSave = async () => {
+  // Unified Save All
+  const handleSaveAll = async () => {
     const { currentPassword, newPassword, confirmPassword } = passwordForm;
 
     if (currentPassword || newPassword || confirmPassword) {
@@ -449,50 +380,69 @@ export default function SettingsPage() {
 
     setIsSaving(true);
     try {
-      const res = await saveSettings({
-        ...settings,
-        currentPassword,
-        newPassword,
-      });
+      // Save Gym settings & Shop settings in parallel
+      const [gymRes, shopRes] = await Promise.all([
+        saveSettings({
+          ...settings,
+          currentPassword,
+          newPassword,
+        }),
+        updateShopInfo({
+          name: shopSettings.name,
+          description: shopSettings.description,
+          phoneNumbers: shopSettings.phoneNumbers,
+          deliveryPrice: shopSettings.deliveryPrice,
+          acceptOrders: shopSettings.acceptOrders,
+          soicalLinks: shopSettings.soicalLinks,
+          countUp: shopSettings.countUp,
+        }),
+      ]);
 
-      if (res.success) {
-        localStorage.setItem("gym-settings", JSON.stringify(res.settings));
-        setSettings(res.settings);
+      let errorEncountered = false;
+
+      if (gymRes.success) {
+        localStorage.setItem("gym-settings", JSON.stringify(gymRes.settings));
+        setSettings(gymRes.settings);
         setPasswordForm({
           currentPassword: "",
           newPassword: "",
           confirmPassword: "",
         });
-        message.success("تم حفظ إعدادات الصالة بنجاح!");
-
-        // Dispatch custom event to notify Sidebar/Header branding
-        const event = new CustomEvent("gymSettingsUpdated");
-        window.dispatchEvent(event);
+        window.dispatchEvent(new CustomEvent("gymSettingsUpdated"));
       } else {
-        message.error(res.error || "فشل حفظ الإعدادات");
+        errorEncountered = true;
+        message.error(gymRes.error || "فشل حفظ إعدادات الصالة");
+      }
+
+      if (shopRes.success) {
+        if (shopRes.data) setShopSettings(shopRes.data);
+      } else {
+        errorEncountered = true;
+        message.error(shopRes.message || "فشل حفظ إعدادات المتجر");
+      }
+
+      if (!errorEncountered) {
+        message.success("تم حفظ كافة الإعدادات (الصالة والمتجر) بنجاح!");
       }
     } catch (err) {
-      console.error("Save settings error:", err);
+      console.error("Save all settings error:", err);
       message.error("حدث خطأ أثناء الحفظ. يرجى المحاولة لاحقاً.");
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleCopySubdomain = () => {
-    const link = `${settings.uniqueName}.alkhashen.com`;
-    navigator.clipboard.writeText(link);
-    message.success("تم نسخ رابط النادي إلى الحافظة!");
-  };
-
   const tabs = [
     { id: "general", label: "البيانات العامة", icon: <GeneralIcon /> },
     { id: "branding", label: "الهوية البصرية", icon: <BrandingIcon /> },
     { id: "security", label: "الحماية والنظام", icon: <SecurityIcon /> },
+    { id: "shop-info", label: "معلومات المتجر", icon: <ShopIcon /> },
+    { id: "shipping", label: "الشحن والطلبات", icon: <DeliveryIcon /> },
+    { id: "social", label: "التواصل الاجتماعي", icon: <SocialIcon /> },
   ];
 
   return (
-    <div className="w-full max-w-5xl mx-auto pb-16">
+    <div className="w-full  pb-16">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
@@ -500,23 +450,22 @@ export default function SettingsPage() {
             style={{ color: "var(--text-primary)" }}
             className="text-2xl font-black"
           >
-            إعدادات الصالة الرياضية
+            إعدادات النظام والخدمات
           </h1>
           <p
             style={{ color: "var(--text-secondary)" }}
             className="text-sm mt-1"
           >
-            إدارة البيانات الأساسية، وتصميم الهوية البصرية، ومراقبة اشتراك الـ
-            SaaS
+            إدارة البيانات الأساسية للنادي، الهوية البصرية، وإعدادات المتجر
+            الإلكتروني
           </p>
         </div>
 
         <button
-          onClick={handleSave}
+          onClick={handleSaveAll}
           disabled={isSaving || logoUploading || coverUploading}
           style={{
             background: "var(--accent-violet)",
-            // boxShadow: "0 6px 20px rgba(124, 58, 237, 0.35)",
             opacity: isSaving || logoUploading || coverUploading ? 0.7 : 1,
           }}
           className="w-full md:w-auto justify-center px-8 py-3 text-[var(--accent-text-solid)] rounded-2xl text-[14px] font-black cursor-pointer hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 select-none"
@@ -553,7 +502,10 @@ export default function SettingsPage() {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  router.replace(`/settings?tab=${tab.id}`, { scroll: false });
+                }}
                 style={{
                   background: "transparent",
                   border: "none",
@@ -607,541 +559,68 @@ export default function SettingsPage() {
           }}
           className="p-4 sm:p-6 md:p-8 lg:col-span-3 min-h-[480px] flex flex-col"
         >
-          {/* TAB 1: General Info */}
           {activeTab === "general" && (
-            <div className="flex flex-col gap-6 animate-fadeIn">
-              <div className="border-b border-[var(--border-color)] pb-4">
-                <h3 className="text-[17px] font-black text-[var(--text-primary)]">
-                  البيانات العامة للنادي
-                </h3>
-                <p className="text-[12.5px] text-[var(--text-muted)] mt-1">
-                  المعلومات التي تظهر للاعبين في لوحة التحكم وتقارير التدريب
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {/* Gym Name */}
-                <div className="flex flex-col gap-2">
-                  <label className="text-[13px] font-bold text-[var(--text-secondary)]">
-                    اسم النادي الرياضي
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.name}
-                    onChange={(e) => handleInputChange("name", e.target.value)}
-                    style={{
-                      background: "var(--bg-primary)",
-                      border: "1px solid var(--border-color)",
-                      color: "var(--text-primary)",
-                    }}
-                    className="h-12 px-4 rounded-xl text-[14px] font-semibold focus:outline-none focus:border-[var(--accent-violet)] focus:ring-1 focus:ring-[var(--accent-violet)] transition-all"
-                    placeholder="مثال: نادي الذهب للياقة البدنية"
-                  />
-                </div>
-
-                {/* Captain Manager Name */}
-                <div className="flex flex-col gap-2">
-                  <label className="text-[13px] font-bold text-[var(--text-secondary)]">
-                    اسم المدير أو الكابتن المسؤول
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.managerName}
-                    onChange={(e) =>
-                      handleInputChange("managerName", e.target.value)
-                    }
-                    style={{
-                      background: "var(--bg-primary)",
-                      border: "1px solid var(--border-color)",
-                      color: "var(--text-primary)",
-                    }}
-                    className="h-12 px-4 rounded-xl text-[14px] font-semibold focus:outline-none focus:border-[var(--accent-violet)] focus:ring-1 focus:ring-[var(--accent-violet)] transition-all"
-                    placeholder="مثال: الكابتن محمود السعدي"
-                  />
-                </div>
-
-                {/* Phone */}
-                <div className="flex flex-col gap-2">
-                  <label className="text-[13px] font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
-                    <PhoneIcon />
-                    <span>رقم الهاتف المعتمد</span>
-                  </label>
-                  <input
-                    type="tel"
-                    value={settings.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
-                    style={{
-                      background: "var(--bg-primary)",
-                      border: "1px solid var(--border-color)",
-                      color: "var(--text-primary)",
-                      direction: "ltr",
-                      textAlign: "right",
-                    }}
-                    className="h-12 px-4 rounded-xl text-[14px] font-semibold focus:outline-none focus:border-[var(--accent-violet)] focus:ring-1 focus:ring-[var(--accent-violet)] transition-all"
-                    placeholder="077XXXXXXXX"
-                  />
-                </div>
-
-                {/* Address */}
-                <div className="flex flex-col gap-2">
-                  <label className="text-[13px] font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
-                    <MapIcon />
-                    <span>عنوان النادي</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.address}
-                    onChange={(e) =>
-                      handleInputChange("address", e.target.value)
-                    }
-                    style={{
-                      background: "var(--bg-primary)",
-                      border: "1px solid var(--border-color)",
-                      color: "var(--text-primary)",
-                    }}
-                    className="h-12 px-4 rounded-xl text-[14px] font-semibold focus:outline-none focus:border-[var(--accent-violet)] focus:ring-1 focus:ring-[var(--accent-violet)] transition-all"
-                    placeholder="المحافظة، المنطقة، أقرب نقطة دالة"
-                  />
-                </div>
-              </div>
-            </div>
+            <GeneralTab
+              settings={settings}
+              handleInputChange={handleInputChange}
+            />
           )}
 
-          {/* TAB 2: Visual Branding */}
           {activeTab === "branding" && (
-            <div className="flex flex-col gap-6 animate-fadeIn">
-              <div className="border-b border-[var(--border-color)] pb-4">
-                <h3 className="text-[17px] font-black text-[var(--text-primary)]">
-                  الهوية البصرية واللوغو
-                </h3>
-                <p className="text-[12.5px] text-[var(--text-muted)] mt-1">
-                  تخصيص شعار النادي وصور الأغلفة للتقارير والطباعة والواجهات
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Logo Uploader */}
-                <div
-                  style={{
-                    background: "var(--bg-primary)",
-                    border: "1px solid var(--border-color)",
-                    borderRadius: "20px",
-                  }}
-                  className="p-5 flex flex-col gap-4 items-center text-center relative"
-                >
-                  <span className="text-[12.5px] font-bold text-[var(--text-secondary)] self-start">
-                    شعار النادي (لوغو دائري)
-                  </span>
-
-                  <div
-                    style={{
-                      border: "2px dashed var(--border-bright)",
-                      background: "var(--bg-secondary)",
-                    }}
-                    className="w-32 h-32 rounded-full overflow-hidden flex items-center justify-center relative group shadow-sm transition-all"
-                  >
-                    {settings.logoUrl ? (
-                      <img
-                        src={settings.logoUrl}
-                        alt="Logo"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-[var(--text-muted)] text-[12px] font-bold">
-                        بلا شعار
-                      </span>
-                    )}
-                    {!logoUploading && (
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all cursor-pointer">
-                        <label
-                          htmlFor="logo-file"
-                          className="text-white text-[12px] font-black cursor-pointer w-full h-full flex items-center justify-center"
-                        >
-                          تعديل الصورة
-                        </label>
-                      </div>
-                    )}
-                    {logoUploading && (
-                      <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center z-10">
-                        <div className="w-6 h-6 rounded-full border-2 border-white border-t-transparent animate-spin"></div>
-                        <span className="text-white text-[10px] mt-1 font-bold">
-                          جاري الرفع...
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <input
-                    type="file"
-                    id="logo-file"
-                    accept="image/*"
-                    onChange={(e) => handleFileUpload("logoUrl", e)}
-                    disabled={logoUploading}
-                    className="hidden"
-                  />
-
-                  <div className="flex gap-2 w-full mt-2">
-                    <label
-                      htmlFor="logo-file"
-                      style={{
-                        background: "var(--bg-glass-bright)",
-                        border: "1px solid var(--border-color)",
-                        color: "var(--text-primary)",
-                        pointerEvents: logoUploading ? "none" : "auto",
-                        opacity: logoUploading ? 0.6 : 1,
-                      }}
-                      className="flex-1 py-2.5 rounded-xl text-[12px] font-bold cursor-pointer text-center hover:bg-white/5 active:scale-95 transition-all select-none"
-                    >
-                      {logoUploading ? "جاري الرفع..." : "رفع صورة جديدة"}
-                    </label>
-                    <button
-                      onClick={() => handleResetImage("logoUrl")}
-                      disabled={logoUploading}
-                      style={{
-                        background: "rgba(239, 68, 68, 0.08)",
-                        color: "#ef4444",
-                        border: "1px solid rgba(239, 68, 68, 0.15)",
-                        opacity: logoUploading ? 0.5 : 1,
-                        cursor: logoUploading ? "not-allowed" : "pointer",
-                      }}
-                      className="px-3 py-2.5 rounded-xl hover:bg-red-500 hover:text-white transition-all active:scale-95 flex items-center justify-center"
-                      title="استعادة الافتراضي"
-                    >
-                      <RefreshIcon />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Course Cover Uploader */}
-                <div
-                  style={{
-                    background: "var(--bg-primary)",
-                    border: "1px solid var(--border-color)",
-                    borderRadius: "20px",
-                  }}
-                  className="p-5 flex flex-col gap-4 items-center text-center relative"
-                >
-                  <span className="text-[12.5px] font-bold text-[var(--text-secondary)] self-start">
-                    صورة غلاف الكورسات والمناهج
-                  </span>
-
-                  <div
-                    style={{
-                      border: "2px dashed var(--border-bright)",
-                      background: "var(--bg-secondary)",
-                      borderRadius: "16px",
-                    }}
-                    className="w-full h-32 overflow-hidden flex items-center justify-center relative group shadow-sm transition-all"
-                  >
-                    {settings.courseCoverUrl ? (
-                      <img
-                        src={settings.courseCoverUrl}
-                        alt="Cover"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-[var(--text-muted)] text-[12px] font-bold">
-                        بلا غلاف
-                      </span>
-                    )}
-                    {!coverUploading && (
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all cursor-pointer">
-                        <label
-                          htmlFor="cover-file"
-                          className="text-white text-[12px] font-black cursor-pointer w-full h-full flex items-center justify-center"
-                        >
-                          تعديل الغلاف
-                        </label>
-                      </div>
-                    )}
-                    {coverUploading && (
-                      <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center z-10">
-                        <div className="w-6 h-6 rounded-full border-2 border-white border-t-transparent animate-spin"></div>
-                        <span className="text-white text-[10px] mt-1 font-bold">
-                          جاري الرفع...
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <input
-                    type="file"
-                    id="cover-file"
-                    accept="image/*"
-                    onChange={(e) => handleFileUpload("courseCoverUrl", e)}
-                    disabled={coverUploading}
-                    className="hidden"
-                  />
-
-                  <div className="flex gap-2 w-full mt-2">
-                    <label
-                      htmlFor="cover-file"
-                      style={{
-                        background: "var(--bg-glass-bright)",
-                        border: "1px solid var(--border-color)",
-                        color: "var(--text-primary)",
-                        pointerEvents: coverUploading ? "none" : "auto",
-                        opacity: coverUploading ? 0.6 : 1,
-                      }}
-                      className="flex-1 py-2.5 rounded-xl text-[12px] font-bold cursor-pointer text-center hover:bg-white/5 active:scale-95 transition-all select-none"
-                    >
-                      {coverUploading ? "جاري الرفع..." : "رفع صورة جديدة"}
-                    </label>
-                    <button
-                      onClick={() => handleResetImage("courseCoverUrl")}
-                      disabled={coverUploading}
-                      style={{
-                        background: "rgba(239, 68, 68, 0.08)",
-                        color: "#ef4444",
-                        border: "1px solid rgba(239, 68, 68, 0.15)",
-                        opacity: coverUploading ? 0.5 : 1,
-                        cursor: coverUploading ? "not-allowed" : "pointer",
-                      }}
-                      className="px-3 py-2.5 rounded-xl hover:bg-red-500 hover:text-white transition-all active:scale-95 flex items-center justify-center"
-                      title="استعادة الافتراضي"
-                    >
-                      <RefreshIcon />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <BrandingTab
+              settings={settings}
+              logoUploading={logoUploading}
+              coverUploading={coverUploading}
+              handleFileUpload={handleFileUpload}
+              handleResetImage={handleResetImage}
+            />
           )}
 
-          {/* TAB 3: Security & Subscription */}
           {activeTab === "security" && (
-            <div className="flex flex-col gap-6 animate-fadeIn">
-              <div className="border-b border-[var(--border-color)] pb-4">
-                <h3 className="text-[17px] font-black text-[var(--text-primary)]">
-                  الحماية والاشتراك بالنظام
-                </h3>
-                <p className="text-[12.5px] text-[var(--text-muted)] mt-1">
-                  تأمين لوحة التحكم، وإظهار معلومات النطاق الفريد واشتراك الـ
-                  SaaS
-                </p>
-              </div>
+            <SecurityTab
+              settings={settings}
+              passwordForm={passwordForm}
+              setPasswordForm={setPasswordForm}
+              showCurrentPassword={showCurrentPassword}
+              setShowCurrentPassword={setShowCurrentPassword}
+              showNewPassword={showNewPassword}
+              setShowNewPassword={setShowNewPassword}
+              showConfirmPassword={showConfirmPassword}
+              setShowConfirmPassword={setShowConfirmPassword}
+              daysRemaining={daysRemaining}
+            />
+          )}
 
-              {/* Subdomain (Read Only!) */}
-              {/* <div className="flex flex-col gap-2">
-                <label className="text-[13px] font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
-                  <LockIcon />
-                  <span>الاسم الفريد بالنظام (النطاق الفرعي)</span>
-                  <span className="text-[11px] font-semibold text-[#ef4444] bg-red-500/10 px-2 py-0.5 rounded-md">(غير قابل للتعديل)</span>
-                </label>
-                <div
-                  style={{
-                    background: "var(--bg-elevated)",
-                    border: "1px solid var(--border-color)",
-                  }}
-                  className="flex items-center h-12 px-4 rounded-xl justify-between gap-3 text-[14px]"
-                >
-                  <span style={{ color: "var(--text-muted)" }} className="font-mono font-bold select-all">
-                    {settings.uniqueName}.alkhashen.com
-                  </span>
-                  <button
-                    onClick={handleCopySubdomain}
-                    style={{
-                      background: "var(--bg-secondary)",
-                      border: "1px solid var(--border-color)",
-                      color: "var(--text-secondary)",
-                    }}
-                    className="p-1.5 rounded-lg hover:text-[var(--accent-violet)] transition-colors active:scale-95 flex items-center justify-center cursor-pointer"
-                    title="نسخ الرابط"
-                  >
-                    <CopyIcon />
-                  </button>
-                </div>
-              </div> */}
+          {activeTab === "shop-info" && (
+            <ShopInfoTab
+              shopSettings={shopSettings}
+              handleShopChange={handleShopChange}
+            />
+          )}
 
-              {/* Password Change Fields */}
-              <div
-                className="flex flex-col gap-4 mt-2 p-5 rounded-2xl"
-                style={{
-                  background: "var(--bg-primary)",
-                  border: "1px solid var(--border-color)",
-                }}
-              >
-                <h4 className="text-[14.5px] font-black text-[var(--text-primary)] mb-1">
-                  تغيير كلمة مرور لوحة التحكم
-                </h4>
+          {activeTab === "shipping" && (
+            <ShippingTab
+              shopSettings={shopSettings}
+              handleShopChange={handleShopChange}
+            />
+          )}
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {/* Current Password */}
-                  <div className="flex flex-col gap-2">
-                    <label className="text-[12.5px] font-bold text-[var(--text-secondary)]">
-                      كلمة المرور الحالية
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showCurrentPassword ? "text" : "password"}
-                        value={passwordForm.currentPassword}
-                        onChange={(e) =>
-                          setPasswordForm((prev) => ({
-                            ...prev,
-                            currentPassword: e.target.value,
-                          }))
-                        }
-                        style={{
-                          background: "var(--bg-secondary)",
-                          border: "1px solid var(--border-color)",
-                          color: "var(--text-primary)",
-                          direction: "ltr",
-                          textAlign: "right",
-                        }}
-                        className="w-full h-11 pl-10 pr-3 rounded-lg text-[13px] font-semibold focus:outline-none focus:border-[var(--accent-violet)] transition-all"
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowCurrentPassword(!showCurrentPassword)
-                        }
-                        style={{ color: "var(--text-muted)" }}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                      >
-                        {showCurrentPassword ? <EyeSlashIcon /> : <EyeIcon />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* New Password */}
-                  <div className="flex flex-col gap-2">
-                    <label className="text-[12.5px] font-bold text-[var(--text-secondary)]">
-                      كلمة المرور الجديدة
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showNewPassword ? "text" : "password"}
-                        value={passwordForm.newPassword}
-                        onChange={(e) =>
-                          setPasswordForm((prev) => ({
-                            ...prev,
-                            newPassword: e.target.value,
-                          }))
-                        }
-                        style={{
-                          background: "var(--bg-secondary)",
-                          border: "1px solid var(--border-color)",
-                          color: "var(--text-primary)",
-                          direction: "ltr",
-                          textAlign: "right",
-                        }}
-                        className="w-full h-11 pl-10 pr-3 rounded-lg text-[13px] font-semibold focus:outline-none focus:border-[var(--accent-violet)] transition-all"
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        style={{ color: "var(--text-muted)" }}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                      >
-                        {showNewPassword ? <EyeSlashIcon /> : <EyeIcon />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Confirm New Password */}
-                  <div className="flex flex-col gap-2">
-                    <label className="text-[12.5px] font-bold text-[var(--text-secondary)]">
-                      تأكيد كلمة المرور الجديدة
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        value={passwordForm.confirmPassword}
-                        onChange={(e) =>
-                          setPasswordForm((prev) => ({
-                            ...prev,
-                            confirmPassword: e.target.value,
-                          }))
-                        }
-                        style={{
-                          background: "var(--bg-secondary)",
-                          border: "1px solid var(--border-color)",
-                          color: "var(--text-primary)",
-                          direction: "ltr",
-                          textAlign: "right",
-                        }}
-                        className="w-full h-11 pl-10 pr-3 rounded-lg text-[13px] font-semibold focus:outline-none focus:border-[var(--accent-violet)] transition-all"
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowConfirmPassword(!showConfirmPassword)
-                        }
-                        style={{ color: "var(--text-muted)" }}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                      >
-                        {showConfirmPassword ? <EyeSlashIcon /> : <EyeIcon />}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Subscription info (Read Only!) */}
-              <div
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(124, 58, 237, 0.05) 100%)",
-                  border: "1px solid rgba(16, 185, 129, 0.2)",
-                  borderRadius: "20px",
-                }}
-                className="p-5 flex items-start gap-4 mt-4"
-              >
-                <div
-                  style={{
-                    background: "rgba(16, 185, 129, 0.15)",
-                    color: "var(--accent-emerald)",
-                  }}
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
-                >
-                  <ShieldIcon />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-[15px] font-black text-[var(--text-primary)]">
-                      حالة اشتراك الصالة بالنظام
-                    </h4>
-                    <span className="text-[10px] font-extrabold text-white bg-[var(--accent-emerald)] px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      نشط (VIP)
-                    </span>
-                  </div>
-
-                  <p className="text-[12.5px] text-[var(--text-secondary)] mt-1.5 leading-relaxed">
-                    ينتهي اشتراك الصالة المعتمد في نظام الـ SaaS بتاريخ{" "}
-                    <strong style={{ color: "var(--text-primary)" }}>
-                      {new Date(settings.expiresAt).toLocaleDateString(
-                        "ar-IQ",
-                        {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        }
-                      )}
-                    </strong>
-                    .
-                  </p>
-
-                  <div className="flex items-center gap-3 mt-3">
-                    <span
-                      style={{
-                        background: "rgba(16, 185, 129, 0.1)",
-                        color: "var(--accent-emerald)",
-                        border: "1px solid rgba(16, 185, 129, 0.2)",
-                      }}
-                      className="text-[11.5px] font-black px-3 py-1 rounded-lg"
-                    >
-                      متبقي {daysRemaining} يوم على التجديد
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {activeTab === "social" && (
+            <SocialTab
+              shopSettings={shopSettings}
+              handleSocialChange={handleSocialChange}
+            />
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<SettingsLoading />}>
+      <SettingsContent />
+    </Suspense>
   );
 }
