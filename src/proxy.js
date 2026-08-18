@@ -23,20 +23,6 @@ export function proxy(request) {
   const refreshToken = request.cookies.get("refresh_token")?.value;
   const hasToken = !!(accessToken || refreshToken);
 
-  // Gym Dashboard Paths that require authentication
-  const isGymDashboardPath =
-    pathname === "/" ||
-    pathname.startsWith("/members") ||
-    pathname.startsWith("/packages") ||
-    pathname.startsWith("/workouts") ||
-    pathname.startsWith("/analysis") ||
-    pathname.startsWith("/settings") ||
-    pathname.startsWith("/branches") ||
-    pathname.startsWith("/admins");
-
-  // Shop Admin Dashboard Paths that require authentication
-  const isShopAdminPath = pathname.startsWith("/shopadmin");
-
   // Determine if subdomain is present before running auth check
   const host = hostname.split(":")[0];
   const parts = host.split(".");
@@ -55,12 +41,24 @@ export function proxy(request) {
   }
 
   // If subdomain is present and it's not www, it's a shop request.
-  // The home path "/" for a subdomain is rewritten to the shop, not the gym dashboard, so it does NOT require auth.
   const isSubdomainShopRequest = subdomain && subdomain !== "www";
-  const isGymHomeDashboardPath = pathname === "/" && !isSubdomainShopRequest;
 
-  // 2. Auth protection: Redirect unauthenticated requests to /login
-  if ((isGymDashboardPath || isShopAdminPath || isGymHomeDashboardPath) && !hasToken) {
+  // Gym Dashboard Paths that require authentication (only when NOT on a shop subdomain)
+  const isGymDashboardPath =
+    (!isSubdomainShopRequest && pathname === "/") ||
+    pathname.startsWith("/members") ||
+    pathname.startsWith("/packages") ||
+    pathname.startsWith("/workouts") ||
+    pathname.startsWith("/analysis") ||
+    pathname.startsWith("/settings") ||
+    pathname.startsWith("/branches") ||
+    pathname.startsWith("/admins");
+
+  // Shop Admin Dashboard Paths that require authentication
+  const isShopAdminPath = pathname.startsWith("/shopadmin");
+
+  // 2. Auth protection: Redirect unauthenticated dashboard requests to /login
+  if ((isGymDashboardPath || isShopAdminPath) && !hasToken) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
