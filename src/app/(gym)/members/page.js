@@ -876,6 +876,7 @@ export default function MembersPage() {
 
   const [branches, setBranches] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState("ALL");
+  const [branchReady, setBranchReady] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
 
   // Load packages and branches on mount & listen to Header branch switch
@@ -883,7 +884,10 @@ export default function MembersPage() {
     const savedBranch = typeof window !== "undefined" ? localStorage.getItem("selected-branch-id") : null;
     if (savedBranch && savedBranch !== "0") {
       setSelectedBranch(savedBranch);
+    } else {
+      setSelectedBranch("ALL");
     }
+    setBranchReady(true);
 
     async function loadInitialData() {
       try {
@@ -917,6 +921,8 @@ export default function MembersPage() {
 
   // Load members dynamically when page, searchTriggered, statusFilter, or selectedBranch changes
   useEffect(() => {
+    if (!branchReady) return;
+
     async function loadMembers() {
       if (initialLoading) {
         setLoading(true);
@@ -961,6 +967,7 @@ export default function MembersPage() {
     genderFilter,
     selectedBranch,
     refreshTrigger,
+    branchReady,
   ]);
 
   // Modal states

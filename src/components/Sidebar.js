@@ -584,6 +584,8 @@ export default function Sidebar() {
   const [gymInfo, setGymInfo] = useState({
     name: "الخشن",
     managerName: "الكابتن محمود",
+    adminName: null,
+    role: "SUPER_ADMIN",
     logoUrl: "/images/logo.png",
   });
 
@@ -596,6 +598,8 @@ export default function Sidebar() {
           setGymInfo({
             name: parsed.name || "الخشن",
             managerName: parsed.managerName || "الكابتن محمود",
+            adminName: parsed.adminName || null,
+            role: parsed.role || "SUPER_ADMIN",
             logoUrl: parsed.logoUrl || "/images/logo.png",
           });
         } catch (e) {
@@ -1166,8 +1170,8 @@ export default function Sidebar() {
                     border: "2px solid var(--border-bright)",
                   }}
                 >
-                  {gymInfo.managerName
-                    ? gymInfo.managerName
+                  {(gymInfo.adminName || gymInfo.managerName)
+                    ? (gymInfo.adminName || gymInfo.managerName)
                         .split(" ")
                         .map((w) => w[0])
                         .join("")
@@ -1179,13 +1183,13 @@ export default function Sidebar() {
                     style={{ color: "var(--text-primary)" }}
                     className="font-bold text-[15px] truncate"
                   >
-                    {gymInfo.managerName}
+                    {gymInfo.adminName || gymInfo.managerName}
                   </h4>
                   <p
                     style={{ color: "var(--text-muted)" }}
                     className="text-[13px] truncate"
                   >
-                    مدير الصالة
+                    {gymInfo.role === "SUPER_ADMIN" ? "مدير الصالة" : "مشرف فرع"}
                   </p>
                 </div>{" "}
                 <Tooltip title="الاعدادات" placement="top">

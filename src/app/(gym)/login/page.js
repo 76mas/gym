@@ -187,15 +187,20 @@ export default function LoginPage() {
     try {
       const res = await Login(phone, password);
       if (res.success) {
-        const gymData = res.gym || res.user || {};
+        const gymData = res.gym || {};
+        const userData = res.user || {};
         // Match settings page localStorage format for gym branding consistency
         const newSettings = {
           phone: gymData.phone || phone,
           name: gymData.name || "الخشن",
+          managerName: gymData.managerName || "الكابتن محمود",
+          adminName: userData.name || null,
+          role: userData.role || gymData.role || "SUPER_ADMIN",
           logoUrl: gymData.logoUrl || "/images/logo.png",
           uniqueName: gymData.uniqueName || "",
         };
         localStorage.setItem("gym-settings", JSON.stringify(newSettings));
+        window.dispatchEvent(new Event("gymSettingsUpdated"));
 
         // إذا كان الأدمن مرتبط بفرع محدد، نحدد فرعه تلقائياً في localStorage
         if (gymData.branchId) {

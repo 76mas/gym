@@ -189,6 +189,7 @@ export default function WorkoutsPage() {
   const [showNotes, setShowNotes] = useState(true);
 
   const [mounted, setMounted] = useState(false);
+  const [branchReady, setBranchReady] = useState(false);
   const [initialMemberId, setInitialMemberId] = useState(null);
 
   useEffect(() => {
@@ -206,8 +207,11 @@ export default function WorkoutsPage() {
       const savedBranch = localStorage.getItem("selected-branch-id");
       if (savedBranch && savedBranch !== "0") {
         setSelectedBranch(savedBranch);
+      } else {
+        setSelectedBranch("ALL");
       }
     }
+    setBranchReady(true);
 
     const handleBranchChange = (e) => {
       const bId = e.detail?.branchId;
@@ -222,8 +226,9 @@ export default function WorkoutsPage() {
 
   // Get active plans based on client search & branch selection
   useEffect(() => {
+    if (!branchReady) return;
     loadData();
-  }, [search, selectedBranch]);
+  }, [search, selectedBranch, branchReady]);
 
   const loadData = async () => {
     try {

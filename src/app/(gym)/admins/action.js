@@ -61,6 +61,10 @@ export async function getAdmins() {
 
     return {
       success: true,
+      currentUser: {
+        isPrimaryOwner: !auth.adminId,
+        adminId: auth.adminId || null,
+      },
       admins: admins.map((a) => ({
         id: a.id,
         name: a.name,
@@ -197,6 +201,11 @@ export async function updateAdmin(id, data) {
       return { success: false, error: "المسؤول غير موجود" };
     }
 
+    // لا يمكن للمسؤول تعديل حسابه الحالي من صفحة المسؤولين
+    if (auth.adminId && auth.adminId === id) {
+      return { success: false, error: "لا يمكنك تعديل بيانات حسابك الحالي من هنا" };
+    }
+
     const { name, phone, password, role, branchId, isActive } = data;
     const trimmedPhone = phone?.trim();
 
@@ -293,12 +302,22 @@ export async function toggleAdminStatus(id, isActive) {
       return { success: false, error: "غير مصرح لك بتغيير حالة المسؤول" };
     }
 
+    // لا يمكن للمسؤول تعطيل حسابه الحالي
+    if (auth.adminId && auth.adminId === id) {
+      return { success: false, error: "لا يمكنك تعطيل حسابك الحالي" };
+    }
+
     const existing = await prisma.admin.findFirst({
       where: { id, gymId: auth.id },
     });
 
     if (!existing) {
       return { success: false, error: "المسؤول غير موجود" };
+    }
+
+    // إذا لم يكن المالك الأساسي، لا يمكنه تعطيل سوبر أدمن آخر
+    if (auth.adminId && existing.role === "SUPER_ADMIN") {
+      return { success: false, error: "فقط مالك النادي الأساسي يمكنه تعطيل حساب السوبر أدمن" };
     }
 
     const updated = await prisma.admin.update({
@@ -323,12 +342,22 @@ export async function deleteAdmin(id) {
       return { success: false, error: "غير مصرح لك بحذف المسؤول" };
     }
 
+    // لا يمكن للمسؤول حذف حسابه الحالي
+    if (auth.adminId && auth.adminId === id) {
+      return { success: false, error: "لا يمكنك حذف حسابك الحالي" };
+    }
+
     const existing = await prisma.admin.findFirst({
       where: { id, gymId: auth.id },
     });
 
     if (!existing) {
       return { success: false, error: "المسؤول غير موجود" };
+    }
+
+    // إذا لم يكن المالك الأساسي، لا يمكنه حذف سوبر أدمن آخر
+    if (auth.adminId && existing.role === "SUPER_ADMIN") {
+      return { success: false, error: "فقط مالك النادي الأساسي يمكنه حذف حساب السوبر أدمن" };
     }
 
     await prisma.admin.delete({

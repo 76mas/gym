@@ -42,6 +42,20 @@ import {
   toggleAdminStatus,
 } from "./action";
 
+function MemberAvatar({ name }) {
+  return (
+    <div>
+      <img
+        src={
+          "https://i.pinimg.com/736x/d3/29/07/d3290730464f232887fbad77020fbb98.jpg"
+        }
+        alt={name}
+        className="w-12 h-12 rounded-2xl object-cover"
+      />
+    </div>
+  );
+}
+
 const HomeIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -86,6 +100,26 @@ const UsersIcon = () => (
       fill="currentColor"
       d="M22 16.5c0 1.38-1.79 2.5-4 2.5s-4-1.12-4-2.5s1.79-2.5 4-2.5s4 1.12 4 2.5m-20 0C2 17.88 3.79 19 6 19s4-1.12 4-2.5S8.21 14 6 14s-4 1.12-4 2.5"
       opacity=".4"
+    />
+  </svg>
+);
+
+const EditIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"
+    />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
     />
   </svg>
 );
@@ -219,6 +253,7 @@ function AdminBlockedScreen({ gymInfo }) {
 export default function AdminsPage() {
   const [admins, setAdmins] = useState([]);
   const [branches, setBranches] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isBlocked, setIsBlocked] = useState(false);
   const [gymInfo, setGymInfo] = useState(null);
@@ -242,6 +277,9 @@ export default function AdminsPage() {
       if (res.success) {
         setAdmins(res.admins || []);
         setBranches(res.branches || []);
+        if (res.currentUser) {
+          setCurrentUser(res.currentUser);
+        }
         setIsBlocked(false);
       } else if (res.isBlocked || res.unauthorized) {
         setIsBlocked(true);
@@ -297,6 +335,10 @@ export default function AdminsPage() {
   };
 
   const handleOpenEdit = (admin) => {
+    if (admin.id === currentUser?.adminId) {
+      message.warning("لا يمكنك تعديل بيانات حسابك الحالي من هنا");
+      return;
+    }
     setAdminToEdit(admin);
     setModalOpen(true);
   };
@@ -387,36 +429,21 @@ export default function AdminsPage() {
       key: "name",
       render: (_, record) => (
         <div className="flex items-center gap-3">
-          <Avatar
-            icon={
-              record.role === "SUPER_ADMIN" ? (
-                <CrownOutlined />
-              ) : (
-                <UserOutlined />
-              )
-            }
-            style={{
-              background:
-                record.role === "SUPER_ADMIN"
-                  ? "var(--accent-lilac-light, #ede9fe)"
-                  : "var(--accent-violet-light, #e0e7ff)",
-              color:
-                record.role === "SUPER_ADMIN"
-                  ? "var(--accent-lilac, #8b5cf6)"
-                  : "var(--accent-violet, #6366f1)",
-              border: "1px solid var(--border-color)",
-            }}
-            shape="square"
-            size={38}
-            className="rounded-xl font-bold flex-shrink-0"
-          />
+          <MemberAvatar name={record.name} />
           <div className="flex flex-col">
-            <span
-              style={{ color: "var(--text-primary)" }}
-              className="text-sm font-bold"
-            >
-              {record.name}
-            </span>
+            <div className="flex items-center gap-2">
+              <span
+                style={{ color: "var(--text-primary)" }}
+                className="text-sm font-bold"
+              >
+                {record.name}
+              </span>
+              {record.id === currentUser?.adminId && (
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[10px] font-black tracking-wide">
+                  أنت
+                </span>
+              )}
+            </div>
             <span
               style={{ color: "var(--text-muted)" }}
               className="text-xs font-medium tracking-wide flex items-center gap-1"
@@ -439,24 +466,38 @@ export default function AdminsPage() {
         </span>
       ),
       key: "role",
-      render: (_, record) =>
-        record.role === "SUPER_ADMIN" ? (
-          <Tag
-            color="purple"
-            className="border-0 px-2.5 py-0.5 rounded-full text-xs font-bold flex items-center gap-1 w-fit"
-          >
-            <CrownOutlined />
-            <span>سوبر أدمن</span>
-          </Tag>
-        ) : (
-          <Tag
-            color="blue"
-            className="border-0 px-2.5 py-0.5 rounded-full text-xs font-bold flex items-center gap-1 w-fit"
-          >
-            <ShopOutlined />
-            <span>أدمن فرع</span>
-          </Tag>
-        ),
+      render: (_, record) => (
+        <span
+          style={{
+            color: record.role === "SUPER_ADMIN" ? "#070900" : "#070900",
+            fontWeight: "700",
+            backgroundColor:
+              record.role === "SUPER_ADMIN" ? "#00ffff" : "#ecff16",
+            padding: "4px 10px",
+            borderRadius: "8px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            width: "fit-content",
+            height: "fit-content",
+            fontSize: "12px",
+            boxShadow: "0 2px 4px rgba(0,0,0,0.12)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {record.role === "SUPER_ADMIN" ? (
+            <>
+              <CrownOutlined />
+              <span>سوبر أدمن</span>
+            </>
+          ) : (
+            <>
+              <ShopOutlined />
+              <span>مشرف فرع</span>
+            </>
+          )}
+        </span>
+      ),
     },
     {
       title: (
@@ -500,20 +541,16 @@ export default function AdminsPage() {
       ),
       key: "status",
       render: (_, record) => (
-        <div className="flex items-center gap-2">
-          <Switch
-            checked={record.isActive}
-            onChange={(checked) => handleToggleStatus(record, checked)}
-            size="small"
-          />
-          <span
-            className={`text-xs font-semibold ${
-              record.isActive ? "text-emerald-500" : "text-rose-500"
-            }`}
-          >
-            {record.isActive ? "مفعّل" : "معطل"}
-          </span>
-        </div>
+        <Switch
+          checked={record.isActive}
+          onChange={(checked) => handleToggleStatus(record, checked)}
+          checkedChildren="فعال"
+          unCheckedChildren="معطل"
+          disabled={
+            record.id === currentUser?.adminId ||
+            (!currentUser?.isPrimaryOwner && record.role === "SUPER_ADMIN")
+          }
+        />
       ),
     },
     {
@@ -546,29 +583,55 @@ export default function AdminsPage() {
       ),
       key: "actions",
       align: "center",
+      width: 180,
       render: (_, record) => (
-        <Space size="small">
-          <Tooltip title="تعديل المسؤول">
-            <Button
-              type="text"
-              icon={<EditOutlined style={{ color: "var(--accent-lilac)" }} />}
+        <div className="flex items-center gap-1.5 justify-center">
+          {/* Edit Button */}
+          {record.id === currentUser?.adminId ? (
+            <Tooltip title="لا يمكنك تعديل حسابك من هذه الصفحة">
+              <button
+                disabled
+                className="relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] opacity-35 cursor-not-allowed select-none"
+              >
+                <span className="w-[16px] h-[16px] flex items-center justify-center flex-shrink-0 text-[var(--text-muted)]">
+                  <EditIcon />
+                </span>
+              </button>
+            </Tooltip>
+          ) : (
+            <button
               onClick={() => handleOpenEdit(record)}
-              className="w-8 h-8 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] flex items-center justify-center hover:opacity-80"
-            />
-          </Tooltip>
+              className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-[var(--accent-violet)] hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+            >
+              <span className="w-[16px] h-[16px] group-hover:w-[30px] group-hover:mt-[5px] group-hover:rotate-[180deg] group-hover:text-[var(--accent-text-solid)] transition-all duration-300 group-hover:translate-y-[11px] flex items-center justify-center flex-shrink-0">
+                <EditIcon />
+              </span>
+              <span className="absolute -top-5 text-[11px] font-black group-hover:text-[var(--accent-text-solid)] text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+                تعديل
+              </span>
+            </button>
+          )}
 
-          <Tooltip title="حذف المسؤول">
-            <Button
-              type="text"
-              icon={<DeleteOutlined style={{ color: "#ef4444" }} />}
-              onClick={() => {
-                setAdminToDelete(record);
-                setDeleteModalOpen(true);
-              }}
-              className="w-8 h-8 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] flex items-center justify-center hover:opacity-80"
-            />
-          </Tooltip>
-        </Space>
+          {/* Delete Button */}
+          {record.id !== currentUser?.adminId &&
+            (currentUser?.isPrimaryOwner || record.role !== "SUPER_ADMIN") && (
+              <button
+                onClick={() => {
+                  setAdminToDelete(record);
+                  setDeleteModalOpen(true);
+                }}
+                className="group active:scale-90 relative flex flex-col items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-glass)] border border-[var(--border-color)] hover:w-[90px] hover:rounded-[50px] hover:bg-red-500 hover:border-transparent overflow-hidden transition-all duration-300 cursor-pointer select-none"
+              >
+                <span className="w-[16px] group-hover:rotate-[360deg] h-[16px] group-hover:w-[30px] group-hover:mt-[10px] flex justify-center items-center text-red-600 group-hover:text-white transition-all duration-300 group-hover:translate-y-[11px] flex-shrink-0">
+                  <TrashIcon />
+                </span>
+
+                <span className="absolute -top-5 text-[11px] font-black text-white transition-all duration-300 group-hover:top-[5px] opacity-0 group-hover:opacity-100 whitespace-nowrap">
+                  حذف
+                </span>
+              </button>
+            )}
+        </div>
       ),
     },
   ];

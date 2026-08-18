@@ -123,10 +123,11 @@ export async function Login(phone, password) {
       success: true,
       gym: admin
         ? {
-            id: admin.gym?.id || admin.gymId,
-            name: admin.gym?.name || "الخشن",
+            id: admin.gym?.id,
+            name: admin.gym?.name,
+            managerName: admin.gym?.managerName,
             uniqueName: admin.gym?.uniquename,
-            phone: admin.phone || admin.gym?.phone,
+            phone: admin.gym?.phone,
             logoUrl: admin.gym?.logoUrl || "/images/logo.png",
             role: admin.role,
             branchId: admin.branchId,
@@ -135,6 +136,7 @@ export async function Login(phone, password) {
         : {
             id: gym.id,
             name: gym.name,
+            managerName: gym.managerName,
             uniqueName: gym.uniquename,
             phone: gym.phone,
             logoUrl: gym.logoUrl,

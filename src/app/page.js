@@ -430,6 +430,7 @@ export default function Dashboard() {
     ? waveColors.dark.secondary
     : waveColors.light.secondary;
   const [gym, setGym] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
   const [stats, setStats] = useState(null);
   const [members, setMembers] = useState([]);
   const [packages, setPackages] = useState([]);
@@ -439,6 +440,7 @@ export default function Dashboard() {
   const [gymInfo, setGymInfo] = useState({
     name: "الخشن",
     managerName: "الكابتن محمود",
+    adminName: null,
     logoUrl: "/images/logo.png",
   });
   const [editingMember, setEditingMember] = useState(null);
@@ -452,6 +454,7 @@ export default function Dashboard() {
           setGymInfo({
             name: parsed.name || "الخشن",
             managerName: parsed.managerName || "الكابتن محمود",
+            adminName: parsed.adminName || null,
             logoUrl: parsed.logoUrl || "/images/logo.png",
           });
         } catch (e) {
@@ -478,6 +481,9 @@ export default function Dashboard() {
       const res = await getDashboard(bId === "0" || bId === 0 ? null : bId);
       if (res.success) {
         setGym(res.gym);
+        if (res.user) {
+          setCurrentUser(res.user);
+        }
         setStats(res.stats);
         setMembers(res.latestMembers);
         setPackages(res.packages || []);
@@ -591,7 +597,7 @@ export default function Dashboard() {
                 style={{ color: "var(--hero-text-title)" }}
                 className="text-3xl md:text-5xl font-black leading-tight mb-4"
               >
-                مرحباً، الكابتن {gym?.managerName || "المسؤول"}
+                مرحباً، الكابتن {currentUser?.name || gymInfo?.adminName || gym?.managerName || gymInfo?.managerName || "المسؤول"}
               </h1>
               <p
                 style={{ color: "var(--text-secondary)" }}

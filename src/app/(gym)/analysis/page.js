@@ -391,9 +391,10 @@ export default function AnalysisPage() {
 
   // تهيئة الفرع عند الإقلاع
   useEffect(() => {
+    const saved = localStorage.getItem("selected-branch-id");
+    const initialBranch = saved && saved !== "0" ? saved : "ALL";
+    setSelectedBranch(initialBranch);
     setMounted(true);
-    const saved = localStorage.getItem("selected-branch-id") || "ALL";
-    setSelectedBranch(saved);
   }, []);
 
   // الاستماع لتغيير الفرع من الهيدر
