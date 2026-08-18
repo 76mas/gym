@@ -8,13 +8,31 @@ import bcrypt from "bcrypt";
 export async function getAdmins() {
   try {
     const auth = await verifyAuth();
+    if (!auth) {
+      return {
+        success: false,
+        error: "غير مصرح بالدخول",
+        unauthorized: true,
+        isBlocked: true,
+      };
+    }
 
     // التحقق من أن المستخدم سوبر أدمن
     if (!auth.isSuperAdmin) {
+      const gym = await prisma.gym.findUnique({
+        where: { id: auth.gymId || auth.id },
+        select: { name: true, logoUrl: true },
+      });
+
       return {
         success: false,
         error: "غير مصرح لك بالوصول إلى إدارة المسؤولين",
         unauthorized: true,
+        isBlocked: true,
+        gymInfo: {
+          name: gym?.name || auth.name || "النادي الرياضي",
+          logoUrl: gym?.logoUrl || auth.logoUrl || null,
+        },
       };
     }
 

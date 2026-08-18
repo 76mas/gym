@@ -256,6 +256,20 @@ const DownloadIcon = () => (
   </svg>
 );
 
+const BranchBuildingIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 24 24"
+  >
+    <path
+      fill="currentColor"
+      d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zm0 2.84L18 11.24V18h-2v-6H8v6H6v-6.76l6-5.4z"
+    />
+  </svg>
+);
+
 // ─── Reusable Stat Card with BorderGlow ──────────────────────────────────────
 function AnalysisStatCard({
   title,
@@ -350,15 +364,18 @@ export default function AnalysisPage() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [selectedBranch, setSelectedBranch] = useState("ALL");
   const { isDarkMode, colorTheme, themes } = useTheme();
 
   const reportRef = useRef(null);
 
   // تحميل البيانات
-  async function fetchReportData() {
+  async function fetchReportData(branchParam) {
     setLoading(true);
     try {
-      const res = await getAnalysisData();
+      const activeBranch =
+        branchParam !== undefined ? branchParam : selectedBranch;
+      const res = await getAnalysisData(activeBranch);
       if (res.success) {
         setData(res.data);
       } else {
@@ -372,10 +389,32 @@ export default function AnalysisPage() {
     }
   }
 
+  // تهيئة الفرع عند الإقلاع
   useEffect(() => {
     setMounted(true);
-    fetchReportData();
+    const saved = localStorage.getItem("selected-branch-id") || "ALL";
+    setSelectedBranch(saved);
   }, []);
+
+  // الاستماع لتغيير الفرع من الهيدر
+  useEffect(() => {
+    const handleBranchChanged = (e) => {
+      const newBranch = e.detail?.branchId || "ALL";
+      setSelectedBranch(newBranch);
+    };
+
+    window.addEventListener("gymBranchChanged", handleBranchChanged);
+    return () => {
+      window.removeEventListener("gymBranchChanged", handleBranchChanged);
+    };
+  }, []);
+
+  // إعادة جلب البيانات عند تغيير الفرع
+  useEffect(() => {
+    if (mounted) {
+      fetchReportData(selectedBranch);
+    }
+  }, [selectedBranch, mounted]);
 
   // دالة لتصدير البيانات إلى ملف Excel
   const handleExportExcel = async () => {
@@ -387,9 +426,13 @@ export default function AnalysisPage() {
 
       const wb = XLSX.utils.book_new();
 
+      const branchTitle = data.branchInfo?.name
+        ? ` - فرع ${data.branchInfo.name}`
+        : " - كافة الفروع";
+
       // 1. تجهيز بيانات الورقة الأولى: الملخص الإحصائي والنمو
       const summaryData = [
-        ["تقرير الأداء والتحليلات للنادي الرياضي"],
+        [`تقرير الأداء والتحليلات للنادي الرياضي${branchTitle}`],
         [],
         ["ملخص المؤشرات الإحصائية العامة للشهر الحالي"],
         [
@@ -436,6 +479,7 @@ export default function AnalysisPage() {
       const txHeaders = [
         [
           "اسم اللاعب",
+          "الفرع",
           "اسم الباقة",
           "المبلغ المدفوع (د.ع)",
           "تاريخ البدء",
@@ -445,6 +489,7 @@ export default function AnalysisPage() {
       ];
       const txRows = data.latestTransactions.map((tx) => [
         tx.memberName,
+        tx.branchName || "الفرع الرئيسي",
         tx.packageName,
         tx.pricePaid,
         new Date(tx.startDate)
@@ -454,7 +499,7 @@ export default function AnalysisPage() {
         new Date(tx.createdAt)
           .toLocaleDateString("ar-IQ", {
             day: "numeric",
-            month: "long",
+            month: "short",
             year: "numeric",
             hour: "2-digit",
             minute: "2-digit",
@@ -478,10 +523,7 @@ export default function AnalysisPage() {
             const cell = ws[cellRef];
             if (cell && cell.v) {
               const cellValue = String(cell.v);
-              const len = cellValue.length;
-              if (len > maxLen) {
-                maxLen = len;
-              }
+              maxLen = Math.max(maxLen, cellValue.length + 3);
             }
           }
           objectMaxLength.push({ wch: Math.min(maxLen + 4, 40) }); // إضافة مسافة أمان (padding) وحد أقصى
@@ -696,6 +738,137 @@ export default function AnalysisPage() {
     cutout: "70%", // صنع حلقة رشيقة ومساحة فارغة في الوسط لعرض إجمالي الأعضاء
   };
 
+  // ─── 4. إعدادات مخطط إيرادات الفروع (متاح للسوبر أدمن فقط) ─────────────────
+  const branchPalette = [
+    "#8b5cf6",
+    "#10b981",
+    "#f59e0b",
+    "#06b6d4",
+    "#ec4899",
+    "#3b82f6",
+    "#14b8a6",
+    "#f97316",
+  ];
+
+  const hasBranchesRevenue =
+    data.currentUser?.isSuperAdmin &&
+    Array.isArray(data.branchesRevenue) &&
+    data.branchesRevenue.length > 0;
+
+  const totalBranchesMonthRevenue = hasBranchesRevenue
+    ? data.branchesRevenue.reduce((acc, b) => acc + (b.monthRevenue || 0), 0)
+    : 0;
+
+  const branchBarChartData = hasBranchesRevenue
+    ? {
+        labels: data.branchesRevenue.map((b) => b.name),
+        datasets: [
+          {
+            label: "إيرادات هذا الشهر (د.ع)",
+            data: data.branchesRevenue.map((b) => b.monthRevenue),
+            backgroundColor: data.branchesRevenue.map(
+              (_, i) => branchPalette[i % branchPalette.length] + "cc"
+            ),
+            borderColor: data.branchesRevenue.map(
+              (_, i) => branchPalette[i % branchPalette.length]
+            ),
+            borderWidth: 1.5,
+            borderRadius: 10,
+            borderSkipped: false,
+          },
+        ],
+      }
+    : null;
+
+  const branchBarChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        rtl: true,
+        titleFont: { family: "Cairo, sans-serif", size: 13 },
+        bodyFont: { family: "Cairo, sans-serif", size: 12 },
+        callbacks: {
+          label: (ctx) => `الإيرادات: ${formatCurrency(ctx.raw)}`,
+        },
+      },
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: {
+          color: textSecondaryColor,
+          font: { family: "Cairo, sans-serif", size: 11 },
+        },
+      },
+      y: {
+        grid: { color: gridColor },
+        ticks: {
+          color: textSecondaryColor,
+          font: { family: "Cairo, sans-serif", size: 10 },
+          callback: (value) =>
+            value >= 1000000
+              ? `${value / 1000000}م د.ع`
+              : `${value.toLocaleString()}`,
+        },
+      },
+    },
+  };
+
+  const branchDoughnutData = hasBranchesRevenue
+    ? {
+        labels: data.branchesRevenue.map((b) => b.name),
+        datasets: [
+          {
+            data: data.branchesRevenue.map((b) => b.monthRevenue),
+            backgroundColor: data.branchesRevenue.map(
+              (_, i) => branchPalette[i % branchPalette.length]
+            ),
+            borderColor: isDarkMode ? "#111827" : "#ffffff",
+            borderWidth: 2,
+            borderRadius: 6,
+            spacing: 3,
+            hoverOffset: 6,
+          },
+        ],
+      }
+    : null;
+
+  const branchDoughnutOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: "bottom",
+        rtl: true,
+        labels: {
+          color: textSecondaryColor,
+          font: { family: "Cairo, sans-serif", size: 11 },
+          padding: 12,
+          usePointStyle: true,
+          pointStyle: "circle",
+        },
+      },
+      tooltip: {
+        rtl: true,
+        titleFont: { family: "Cairo, sans-serif", size: 13 },
+        bodyFont: { family: "Cairo, sans-serif", size: 12 },
+        callbacks: {
+          label: (ctx) => {
+            const val = ctx.raw || 0;
+            const pct =
+              totalBranchesMonthRevenue > 0
+                ? Math.round((val / totalBranchesMonthRevenue) * 100)
+                : 0;
+            return ` ${ctx.label}: ${formatCurrency(val)} (${pct}%)`;
+          },
+        },
+      },
+    },
+    cutout: "65%",
+  };
+
   return (
     <div
       className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-16 select-none"
@@ -704,9 +877,24 @@ export default function AnalysisPage() {
       {/* ─── الهيدر العلوي ─── */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[var(--border-color)] pb-6">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-[var(--text-primary)]">
-            التقارير والتحليلات
-          </h1>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-3xl font-black tracking-tight text-[var(--text-primary)]">
+              التقارير والتحليلات
+            </h1>
+            {data?.branchInfo?.name ? (
+              <span className="text-[12px] font-bold px-3 py-1 rounded-full bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] border border-[var(--accent-violet)]/20">
+                فرع: {data.branchInfo.name}
+              </span>
+            ) : data?.currentUser?.isBranchAdmin ? (
+              <span className="text-[12px] font-bold px-3 py-1 rounded-full bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] border border-[var(--accent-violet)]/20">
+                فرع المشرف
+              </span>
+            ) : (
+              <span className="text-[12px] font-bold px-3 py-1 rounded-full bg-[var(--bg-glass)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                كافة الفروع
+              </span>
+            )}
+          </div>
           <p className="text-sm text-[var(--text-muted)] mt-1">
             ملخص مالي وإحصائي ذكي لتطور الاشتراكات وأداء الجيم
           </p>
@@ -1004,6 +1192,186 @@ export default function AnalysisPage() {
           </div>
         </BorderGlow>
       </div>
+
+      {/* ─── قسم إيرادات ومقارنة الفروع (يظهر حصرياً للسوبر أدمن) ─── */}
+      {hasBranchesRevenue && (
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col h-full">
+          <div className="p-5 sm:p-7 flex flex-col gap-6 w-full">
+            {/* رأس القسم */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[var(--border-color)] pb-4">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] flex items-center justify-center text-lg font-bold">
+                    <BranchBuildingIcon />
+                  </div>
+                  <h3 className="font-black text-xl text-[var(--text-primary)]">
+                    إيرادات وأداء الفروع
+                  </h3>
+                  <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--accent-violet)] text-white shadow-sm">
+                    سوبر أدمن
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-muted)] mt-1">
+                  مقارنة الحصة المالية ومعدلات الإيرادات الشهرية والأعضاء عبر
+                  كافة فروع النادي
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="px-3.5 py-1.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-xs font-bold text-[var(--text-secondary)]">
+                  عدد الفروع:{" "}
+                  <strong className="text-[var(--text-primary)]">
+                    {data.branchesRevenue.length}
+                  </strong>
+                </div>
+                <div className="px-3.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-500">
+                  إجمالي دخل الفروع:{" "}
+                  <strong>{formatCurrency(totalBranchesMonthRevenue)}</strong>
+                </div>
+              </div>
+            </div>
+
+            {/* المخططات البيانية (Bar + Doughnut) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              {/* المخطط الشريطي لمقارنة دخل الفروع */}
+              <div className="lg:col-span-7 flex flex-col justify-between min-h-[300px] h-full">
+                <div className="mb-2">
+                  <h4 className="text-sm font-bold text-[var(--text-secondary)]">
+                    مقارنة الإيرادات الشهرية بين الفروع (د.ع)
+                  </h4>
+                </div>
+                <div className="h-[250px] relative w-full">
+                  <Bar
+                    data={branchBarChartData}
+                    options={branchBarChartOptions}
+                  />
+                </div>
+              </div>
+
+              {/* مخطط الدونات لنسب الحصة المالية لكل فرع */}
+              <div className="lg:col-span-5 flex flex-col justify-between min-h-[300px] h-full border-t lg:border-t-0 lg:border-r border-[var(--border-color)] pt-4 lg:pt-0 lg:pr-6">
+                <div className="mb-2">
+                  <h4 className="text-sm font-bold text-[var(--text-secondary)]">
+                    النسبة المئوية لحصة كل فرع
+                  </h4>
+                </div>
+                <div className="h-[230px] relative flex items-center justify-center">
+                  <Doughnut
+                    data={branchDoughnutData}
+                    options={branchDoughnutOptions}
+                  />
+                  <div className="absolute flex flex-col items-center justify-center pointer-events-none mt-[-28px]">
+                    <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">
+                      إجمالي الشهر
+                    </span>
+                    <span className="text-sm font-black text-[var(--text-primary)] mt-0.5">
+                      {totalBranchesMonthRevenue >= 1000000
+                        ? `${(totalBranchesMonthRevenue / 1000000).toFixed(1)}م د.ع`
+                        : `${totalBranchesMonthRevenue.toLocaleString()} د.ع`}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* كروت بطاقات تفصيلية لكل فرع */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-2 border-t border-[var(--border-color)]">
+              {data.branchesRevenue.map((branch, idx) => {
+                const percentage =
+                  totalBranchesMonthRevenue > 0
+                    ? Math.round(
+                        (branch.monthRevenue / totalBranchesMonthRevenue) * 100
+                      )
+                    : 0;
+                const color = branchPalette[idx % branchPalette.length];
+
+                return (
+                  <div
+                    key={branch.branchId}
+                    style={{
+                      background: "var(--bg-primary)",
+                      border: "1px solid var(--border-color)",
+                    }}
+                    className="p-4 rounded-2xl flex flex-col justify-between gap-3 hover:border-[var(--accent-violet)]/40 transition-all group"
+                  >
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          style={{
+                            background: `${color}18`,
+                            color: color,
+                          }}
+                          className="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm"
+                        >
+                          {idx + 1}
+                        </div>
+                        <div>
+                          <h5 className="font-black text-sm text-[var(--text-primary)] group-hover:text-[var(--accent-violet)] transition-colors">
+                            {branch.name}
+                          </h5>
+                          <span className="text-[10.5px] text-[var(--text-muted)]">
+                            {branch.activeMembers} مشترك نشط
+                          </span>
+                        </div>
+                      </div>
+
+                      <span
+                        style={{
+                          background: `${color}18`,
+                          color: color,
+                          border: `1px solid ${color}30`,
+                        }}
+                        className="text-[11px] font-black px-2 py-0.5 rounded-lg"
+                      >
+                        {percentage}%
+                      </span>
+                    </div>
+
+                    <div className="flex items-baseline justify-between pt-1">
+                      <div>
+                        <span className="text-[10px] text-[var(--text-muted)] block">
+                          إيراد هذا الشهر
+                        </span>
+                        <span className="text-base font-black text-[var(--text-primary)]">
+                          {formatCurrency(branch.monthRevenue)}
+                        </span>
+                        {branch.sharedMonthRevenue > 0 && (
+                          <span className="text-[9.5px] text-[var(--text-muted)] block mt-0.5">
+                            (مباشر: {formatCurrency(branch.directMonthRevenue)}{" "}
+                            + حصة عامة:{" "}
+                            {formatCurrency(branch.sharedMonthRevenue)})
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-left">
+                        <span className="text-[10px] text-[var(--text-muted)] block">
+                          جدد هذا الشهر
+                        </span>
+                        <span className="text-xs font-bold text-emerald-500">
+                          +{branch.newMembers} لاعب
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* شريط نسبة مساهمة الفرع */}
+                    <div className="w-full bg-[var(--bg-secondary)] h-2 rounded-full overflow-hidden">
+                      <div
+                        style={{
+                          width: `${percentage}%`,
+                          backgroundColor: color,
+                        }}
+                        className="h-full rounded-full transition-all duration-500"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>{" "}
+        </div>
+
+        // </BorderGlow>
+      )}
 
       {/* ─── جدول آخر 10 معاملات واشتراكات مالية ─── */}
       {/* ─── الجداول الإحصائية (المعاملات المالية واللاعبين الأكثر تجديداً) ─── */}

@@ -7,12 +7,14 @@ import { unstable_cache, revalidateTag } from "next/cache";
 
 export async function getSettings() {
   try {
-    const admin = await verifyAuth();
+    const authUser = await verifyAuth();
+    const gymId = authUser.gymId || authUser.id;
+    const isAdmin = !!authUser.adminId;
 
     const getCachedSettings = unstable_cache(
-      async (gymId) => {
+      async (targetGymId) => {
         const gym = await prisma.gym.findUnique({
-          where: { id: gymId },
+          where: { id: targetGymId },
         });
         if (!gym) return null;
         return {
@@ -26,27 +28,34 @@ export async function getSettings() {
           expiresAt: gym.expiresAt ? gym.expiresAt.toISOString() : null,
         };
       },
-      [`gym-settings-${admin.id}`],
+      [`gym-settings-${gymId}`],
       {
-        tags: [`gym-settings-${admin.id}`, "gym-settings"],
+        tags: [`gym-settings-${gymId}`, "gym-settings"],
         revalidate: 3600,
       }
     );
 
-    const settings = (await getCachedSettings(admin.id)) || {
-      name: admin.name,
-      managerName: admin.managerName,
-      uniqueName: admin.uniqueName,
-      address: admin.address,
-      phone: admin.phone,
-      logoUrl: admin.logoUrl,
-      courseCoverUrl: admin.courseCoverUrl,
-      expiresAt: admin.expiresAt ? admin.expiresAt.toISOString() : null,
+    const settings = (await getCachedSettings(gymId)) || {
+      name: authUser.name,
+      managerName: authUser.managerName,
+      uniqueName: authUser.uniqueName,
+      address: authUser.address,
+      phone: authUser.phone,
+      logoUrl: authUser.logoUrl,
+      courseCoverUrl: authUser.courseCoverUrl,
+      expiresAt: authUser.expiresAt ? authUser.expiresAt.toISOString() : null,
     };
 
     return {
       success: true,
       settings,
+      currentUser: {
+        adminId: authUser.adminId || null,
+        role: authUser.role || "SUPER_ADMIN",
+        isAdmin: isAdmin,
+        name: authUser.adminName || authUser.name,
+        branchName: authUser.branchName || null,
+      },
     };
   } catch (error) {
     console.error("getSettings error:", error);
@@ -57,7 +66,64 @@ export async function getSettings() {
 
 export async function saveSettings(data) {
   try {
-    const admin = await verifyAuth();
+    const authUser = await verifyAuth();
+    const isAdmin = !!authUser.adminId;
+
+    // 1. إذا كان الحساب هو حساب أدمن (Admin Table)
+    if (isAdmin) {
+      if (!data.currentPassword || !data.newPassword) {
+        return {
+          success: false,
+          error: "يرجى إدخال كلمة المرور الحالية وكلمة المرور الجديدة",
+        };
+      }
+
+      if (data.newPassword.length < 6) {
+        return {
+          success: false,
+          error: "يجب أن تكون كلمة المرور الجديدة مكونة من 6 أحرف على الأقل",
+        };
+      }
+
+      const adminRecord = await prisma.admin.findUnique({
+        where: { id: authUser.adminId },
+      });
+
+      if (!adminRecord) {
+        return { success: false, error: "حساب الأدمن غير موجود" };
+      }
+
+      const isPasswordValid = await bcrypt.compare(
+        data.currentPassword,
+        adminRecord.password
+      );
+
+      if (!isPasswordValid) {
+        return { success: false, error: "كلمة المرور الحالية غير صحيحة" };
+      }
+
+      const hashedPassword = await bcrypt.hash(data.newPassword, 10);
+
+      await prisma.admin.update({
+        where: { id: authUser.adminId },
+        data: { password: hashedPassword },
+      });
+
+      return {
+        success: true,
+        message: "تم تحديث كلمة مرور حسابك بنجاح",
+      };
+    }
+
+    // 2. إذا كان الحساب هو حساب الجيم الرئيسي (Gym Table)
+    const gymId = authUser.id;
+    const gymRecord = await prisma.gym.findUnique({
+      where: { id: gymId },
+    });
+
+    if (!gymRecord) {
+      return { success: false, error: "حساب النادي غير موجود" };
+    }
 
     const updateData = {
       name: data.name,
@@ -69,11 +135,11 @@ export async function saveSettings(data) {
       courseCoverUrl: data.courseCoverUrl,
     };
 
-    // If changing password, verify first
+    // في حال تم طلب تغيير كلمة المرور
     if (data.currentPassword && data.newPassword) {
       const isPasswordValid = await bcrypt.compare(
         data.currentPassword,
-        admin.password
+        gymRecord.password
       );
       if (!isPasswordValid) {
         return { success: false, error: "كلمة المرور الحالية غير صحيحة" };
@@ -89,11 +155,11 @@ export async function saveSettings(data) {
     }
 
     const updatedGym = await prisma.gym.update({
-      where: { id: admin.id },
+      where: { id: gymId },
       data: updateData,
     });
 
-    revalidateTag(`gym-settings-${admin.id}`);
+    revalidateTag(`gym-settings-${gymId}`);
     revalidateTag("gym-settings");
 
     return {
@@ -118,20 +184,25 @@ export async function saveSettings(data) {
 
 export async function saveGymImage(field, url) {
   try {
-    const admin = await verifyAuth();
+    const authUser = await verifyAuth();
+    if (authUser.adminId) {
+      return { success: false, error: "غير مصرح للمشرفين بتعديل صور النادي العامة" };
+    }
+
+    const gymId = authUser.id;
 
     if (field !== "logoUrl" && field !== "courseCoverUrl") {
       return { success: false, error: "الحقل غير صالح" };
     }
 
     const updatedGym = await prisma.gym.update({
-      where: { id: admin.id },
+      where: { id: gymId },
       data: {
         [field]: url,
       },
     });
 
-    revalidateTag(`gym-settings-${admin.id}`);
+    revalidateTag(`gym-settings-${gymId}`);
     revalidateTag("gym-settings");
 
     return {

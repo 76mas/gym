@@ -188,6 +188,7 @@ function SettingsContent() {
 
   const [settings, setSettings] = useState(null);
   const [shopSettings, setShopSettings] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState("general");
   const [isSaving, setIsSaving] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
@@ -203,34 +204,31 @@ function SettingsContent() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Set active tab from query param if available
-  useEffect(() => {
-    const tabParam = searchParams.get("tab");
-    if (tabParam) {
-      setActiveTab(tabParam);
-    }
-  }, [searchParams]);
-
-  // Load both Gym and Shop settings on mount
+  // Load settings on mount
   useEffect(() => {
     async function loadAllSettings() {
       try {
-        const [gymRes, shopRes] = await Promise.all([
-          getSettings(),
-          getShopInfo(),
-        ]);
+        const gymRes = await getSettings();
 
         if (gymRes.success) {
           setSettings(gymRes.settings);
+          setCurrentUser(gymRes.currentUser);
           localStorage.setItem("gym-settings", JSON.stringify(gymRes.settings));
-        } else {
-          message.error(gymRes.error || "فشل تحميل إعدادات الصالة");
-        }
 
-        if (shopRes.success && shopRes.data) {
-          setShopSettings(shopRes.data);
+          if (gymRes.currentUser?.isAdmin) {
+            setActiveTab("security");
+            setShopSettings({}); // dummy for admin to pass loading check
+          } else {
+            // Gym owner: load shop settings as well
+            const shopRes = await getShopInfo();
+            if (shopRes.success && shopRes.data) {
+              setShopSettings(shopRes.data);
+            } else {
+              setShopSettings({});
+            }
+          }
         } else {
-          message.error(shopRes.message || "فشل تحميل إعدادات المتجر");
+          message.error(gymRes.error || "فشل تحميل الإعدادات");
         }
       } catch (err) {
         console.error("Settings load error:", err);
@@ -239,9 +237,23 @@ function SettingsContent() {
     loadAllSettings();
   }, []);
 
+  // Set active tab from query param if available (only if not admin)
+  useEffect(() => {
+    if (currentUser?.isAdmin) {
+      setActiveTab("security");
+      return;
+    }
+    const tabParam = searchParams.get("tab");
+    if (tabParam) {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams, currentUser]);
+
   if (!settings || !shopSettings) {
     return <SettingsLoading />;
   }
+
+  const isAdmin = currentUser?.isAdmin;
 
   // Days count for expiry
   const expiryDate = settings.expiresAt
@@ -359,6 +371,48 @@ function SettingsContent() {
   const handleSaveAll = async () => {
     const { currentPassword, newPassword, confirmPassword } = passwordForm;
 
+    // في حال كان الحساب أدمن: تغيير كلمة المرور فقط
+    if (isAdmin) {
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        message.error("يرجى ملء كافة حقول كلمة المرور (الحالية، الجديدة، وتأكيدها).");
+        return;
+      }
+      if (newPassword.length < 6) {
+        message.error("يجب أن تكون كلمة المرور الجديدة مكونة من 6 أحرف على الأقل.");
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        message.error("كلمة المرور الجديدة وتأكيد كلمة المرور غير متطابقتين.");
+        return;
+      }
+
+      setIsSaving(true);
+      try {
+        const res = await saveSettings({
+          currentPassword,
+          newPassword,
+        });
+
+        if (res.success) {
+          message.success(res.message || "تم تغيير كلمة المرور بنجاح!");
+          setPasswordForm({
+            currentPassword: "",
+            newPassword: "",
+            confirmPassword: "",
+          });
+        } else {
+          message.error(res.error || "فشل تغيير كلمة المرور");
+        }
+      } catch (err) {
+        console.error("Admin save password error:", err);
+        message.error("حدث خطأ أثناء حفظ كلمة المرور.");
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
+    // للمالك / Super Admin: حفظ كامل الإعدادات
     if (currentPassword || newPassword || confirmPassword) {
       if (!currentPassword || !newPassword || !confirmPassword) {
         message.error(
@@ -401,8 +455,10 @@ function SettingsContent() {
       let errorEncountered = false;
 
       if (gymRes.success) {
-        localStorage.setItem("gym-settings", JSON.stringify(gymRes.settings));
-        setSettings(gymRes.settings);
+        if (gymRes.settings) {
+          localStorage.setItem("gym-settings", JSON.stringify(gymRes.settings));
+          setSettings(gymRes.settings);
+        }
         setPasswordForm({
           currentPassword: "",
           newPassword: "",
@@ -432,17 +488,19 @@ function SettingsContent() {
     }
   };
 
-  const tabs = [
-    { id: "general", label: "البيانات العامة", icon: <GeneralIcon /> },
-    { id: "branding", label: "الهوية البصرية", icon: <BrandingIcon /> },
-    { id: "security", label: "الحماية والنظام", icon: <SecurityIcon /> },
-    { id: "shop-info", label: "معلومات المتجر", icon: <ShopIcon /> },
-    { id: "shipping", label: "الشحن والطلبات", icon: <DeliveryIcon /> },
-    { id: "social", label: "التواصل الاجتماعي", icon: <SocialIcon /> },
-  ];
+  const tabs = isAdmin
+    ? [{ id: "security", label: "تغيير كلمة المرور", icon: <SecurityIcon /> }]
+    : [
+        { id: "general", label: "البيانات العامة", icon: <GeneralIcon /> },
+        { id: "branding", label: "الهوية البصرية", icon: <BrandingIcon /> },
+        { id: "security", label: "الحماية والنظام", icon: <SecurityIcon /> },
+        { id: "shop-info", label: "معلومات المتجر", icon: <ShopIcon /> },
+        { id: "shipping", label: "الشحن والطلبات", icon: <DeliveryIcon /> },
+        { id: "social", label: "التواصل الاجتماعي", icon: <SocialIcon /> },
+      ];
 
   return (
-    <div className="w-full  pb-16">
+    <div className="w-full pb-16">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
@@ -450,14 +508,15 @@ function SettingsContent() {
             style={{ color: "var(--text-primary)" }}
             className="text-2xl font-black"
           >
-            إعدادات النظام والخدمات
+            {isAdmin ? "إعدادات الحساب" : "إعدادات النظام والخدمات"}
           </h1>
           <p
             style={{ color: "var(--text-secondary)" }}
             className="text-sm mt-1"
           >
-            إدارة البيانات الأساسية للنادي، الهوية البصرية، وإعدادات المتجر
-            الإلكتروني
+            {isAdmin
+              ? "تغيير كلمة المرور وتأمين حساب المشرف الخاص بك"
+              : "إدارة البيانات الأساسية للنادي، الهوية البصرية، وإعدادات المتجر الإلكتروني"}
           </p>
         </div>
 
@@ -481,73 +540,75 @@ function SettingsContent() {
               <span>جاري رفع الصور...</span>
             </>
           ) : (
-            <span>حفظ التغييرات</span>
+            <span>{isAdmin ? "تحديث كلمة المرور" : "حفظ التغييرات"}</span>
           )}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+      <div className={`grid grid-cols-1 ${isAdmin ? "" : "lg:grid-cols-4"} gap-8 items-start`}>
         {/* Sidebar Nav Tabs */}
-        <div
-          style={{
-            background: "var(--bg-glass-bright)",
-            border: "1px solid var(--border-color)",
-            borderRadius: "20px",
-            boxShadow: "var(--shadow-main)",
-          }}
-          className="p-1.5 sm:p-2.5 flex flex-row lg:flex-col overflow-x-auto lg:overflow-visible gap-2 lg:gap-1.5 lg:col-span-1 custom-scroll select-none w-full"
-        >
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  router.replace(`/settings?tab=${tab.id}`, { scroll: false });
-                }}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  position: "relative",
-                }}
-                className={`flex-shrink-0 lg:w-full flex items-center justify-center lg:justify-start gap-2 sm:gap-3 px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-[13.5px] sm:text-[15px] font-bold transition-all text-right cursor-pointer select-none outline-none ${
-                  isActive
-                    ? "text-[var(--accent-text-solid)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="activeSettingsTab"
-                    style={{ background: "var(--accent-violet)" }}
-                    className="absolute inset-0 rounded-xl sm:rounded-2xl z-0"
-                    transition={{
-                      type: "spring",
-                      stiffness: 380,
-                      damping: 30,
-                    }}
-                  />
-                )}
-                <span
-                  style={{ position: "relative", zIndex: 10 }}
-                  className="flex items-center gap-2 sm:gap-3 w-full"
+        {!isAdmin && (
+          <div
+            style={{
+              background: "var(--bg-glass-bright)",
+              border: "1px solid var(--border-color)",
+              borderRadius: "20px",
+              boxShadow: "var(--shadow-main)",
+            }}
+            className="p-1.5 sm:p-2.5 flex flex-row lg:flex-col overflow-x-auto lg:overflow-visible gap-2 lg:gap-1.5 lg:col-span-1 custom-scroll select-none w-full"
+          >
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    router.replace(`/settings?tab=${tab.id}`, { scroll: false });
+                  }}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    position: "relative",
+                  }}
+                  className={`flex-shrink-0 lg:w-full flex items-center justify-center lg:justify-start gap-2 sm:gap-3 px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-[13.5px] sm:text-[15px] font-bold transition-all text-right cursor-pointer select-none outline-none ${
+                    isActive
+                      ? "text-[var(--accent-text-solid)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
                 >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeSettingsTab"
+                      style={{ background: "var(--accent-violet)" }}
+                      className="absolute inset-0 rounded-xl sm:rounded-2xl z-0"
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 30,
+                      }}
+                    />
+                  )}
                   <span
-                    className={
-                      isActive
-                        ? "text-[var(--accent-text-solid)]"
-                        : "text-[var(--text-muted)]"
-                    }
+                    style={{ position: "relative", zIndex: 10 }}
+                    className="flex items-center gap-2 sm:gap-3 w-full"
                   >
-                    {tab.icon}
+                    <span
+                      className={
+                        isActive
+                          ? "text-[var(--accent-text-solid)]"
+                          : "text-[var(--text-muted)]"
+                      }
+                    >
+                      {tab.icon}
+                    </span>
+                    <span>{tab.label}</span>
                   </span>
-                  <span>{tab.label}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Form Panel container */}
         <div
@@ -557,16 +618,16 @@ function SettingsContent() {
             borderRadius: "28px",
             boxShadow: "var(--shadow-main)",
           }}
-          className="p-4 sm:p-6 md:p-8 lg:col-span-3 min-h-[480px] flex flex-col"
+          className={`p-4 sm:p-6 md:p-8 ${isAdmin ? "w-full" : "lg:col-span-3"} min-h-[480px] flex flex-col`}
         >
-          {activeTab === "general" && (
+          {activeTab === "general" && !isAdmin && (
             <GeneralTab
               settings={settings}
               handleInputChange={handleInputChange}
             />
           )}
 
-          {activeTab === "branding" && (
+          {activeTab === "branding" && !isAdmin && (
             <BrandingTab
               settings={settings}
               logoUploading={logoUploading}
@@ -588,24 +649,25 @@ function SettingsContent() {
               showConfirmPassword={showConfirmPassword}
               setShowConfirmPassword={setShowConfirmPassword}
               daysRemaining={daysRemaining}
+              currentUser={currentUser}
             />
           )}
 
-          {activeTab === "shop-info" && (
+          {activeTab === "shop-info" && !isAdmin && (
             <ShopInfoTab
               shopSettings={shopSettings}
               handleShopChange={handleShopChange}
             />
           )}
 
-          {activeTab === "shipping" && (
+          {activeTab === "shipping" && !isAdmin && (
             <ShippingTab
               shopSettings={shopSettings}
               handleShopChange={handleShopChange}
             />
           )}
 
-          {activeTab === "social" && (
+          {activeTab === "social" && !isAdmin && (
             <SocialTab
               shopSettings={shopSettings}
               handleSocialChange={handleSocialChange}

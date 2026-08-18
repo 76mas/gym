@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import {
   Table,
   Tag,
@@ -26,6 +27,9 @@ import {
   EditOutlined,
   DeleteOutlined,
   PhoneOutlined,
+  LockOutlined,
+  HomeOutlined,
+  SafetyOutlined,
 } from "@ant-design/icons";
 import AdminModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -38,6 +42,53 @@ import {
   toggleAdminStatus,
 } from "./action";
 
+const HomeIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M2 12.204c0-2.289 0-3.433.52-4.381c.518-.949 1.467-1.537 3.364-2.715l2-1.241C9.889 2.622 10.892 2 12 2s2.11.622 4.116 1.867l2 1.241c1.897 1.178 2.846 1.766 3.365 2.715S22 9.915 22 12.203v1.522c0 3.9 0 5.851-1.172 7.063S17.771 22 14 22h-4c-3.771 0-5.657 0-6.828-1.212S2 17.626 2 13.725z"
+      opacity=".5"
+    />
+    <path
+      fill="currentColor"
+      d="M9.447 15.398a.75.75 0 0 0-.894 1.205A5.77 5.77 0 0 0 12 17.75a5.77 5.77 0 0 0 3.447-1.147a.75.75 0 0 0-.894-1.206A4.27 4.27 0 0 1 12 16.25a4.27 4.27 0 0 1-2.553-.852"
+    />
+  </svg>
+);
+const UsersIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M15.5 7.5a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0"
+    />
+    <path
+      fill="currentColor"
+      d="M19.5 7.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0m-15 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 0 0-5 0"
+      opacity=".4"
+    />
+    <path
+      fill="currentColor"
+      d="M18 16.5c0 1.933-2.686 3.5-6 3.5s-6-1.567-6-3.5S8.686 13 12 13s6 1.567 6 3.5"
+    />
+    <path
+      fill="currentColor"
+      d="M22 16.5c0 1.38-1.79 2.5-4 2.5s-4-1.12-4-2.5s1.79-2.5 4-2.5s4 1.12 4 2.5m-20 0C2 17.88 3.79 19 6 19s4-1.12 4-2.5S8.21 14 6 14s-4 1.12-4 2.5"
+      opacity=".4"
+    />
+  </svg>
+);
 const { Title, Text } = Typography;
 
 function formatDate(dateStr) {
@@ -86,10 +137,91 @@ function StatMini({ icon, label, value, accent, showBorder }) {
   );
 }
 
+function AdminBlockedScreen({ gymInfo }) {
+  const router = useRouter();
+
+  return (
+    <div className="flex items-center justify-center min-h-[80vh] px-4 py-10 select-none">
+      <BorderGlow
+        edgeSensitivity={30}
+        glowColor="270 85 65"
+        backgroundColor="var(--bg-glass)"
+        borderRadius={32}
+        glowRadius={45}
+        glowIntensity={0.95}
+        coneSpread={35}
+        animated={false}
+        colors={["#8b5cf6", "#6366f1", "#a855f7"]}
+        className="w-full max-w-md shadow-2xl overflow-hidden"
+      >
+        <div className="p-8 sm:p-10 flex flex-col items-center text-center gap-6 relative">
+          {/* لوغو الجيم الكبير والأنيق */}
+          <div className="flex flex-col items-center gap-3">
+            <div className="relative group">
+              <div className="absolute -inset-1 rounded-3xl  blur-md transition-all duration-500 group-hover:blur-lg" />
+              <div className="relative w-32 h-32 sm:w-36 sm:h-36 rounded-3xl overflow-hidden border-2 border-[var(--border-color)] bg-[var(--bg-card)] flex items-center justify-center p-1.5">
+                {gymInfo?.logoUrl || gymInfo?.logoImage ? (
+                  <img
+                    src={gymInfo.logoUrl || gymInfo.logoImage}
+                    alt={gymInfo?.name || "Gym Logo"}
+                    className="w-full h-full object-cover rounded-2xl"
+                  />
+                ) : (
+                  <div className="w-full h-full rounded-2xl bg-gradient-to-tr from-[var(--accent-violet)]/15 to-indigo-500/10 flex items-center justify-center text-4xl text-[var(--accent-violet)] font-black">
+                    <ShopOutlined />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <h3 className="text-base sm:text-lg font-black text-[var(--text-primary)] mt-1">
+              {gymInfo?.name || "نظام إدارة النادي"}
+            </h3>
+          </div>
+
+          {/* النصوص والتوضيح */}
+          <div className="flex flex-col gap-2 -mt-1">
+            <h2 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] tracking-tight">
+              غير مصرح لك بالدخول
+            </h2>
+
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed max-w-xs mx-auto">
+              صفحة إدارة المسؤولين مخصصة لمالك النادي ومسؤولي النظام فقط، ولا
+              تتوفر صلاحية تعديلها لحسابك الحالي.
+            </p>
+          </div>
+
+          {/* أزرار التوجيه */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full pt-1">
+            <Button
+              type="primary"
+              icon={<HomeIcon />}
+              onClick={() => router.push("/")}
+              className="w-full h-11 rounded-xl font-bold text-md bg-[var(--accent-violet)] hover:bg-[var(--accent-violet-light)] shadow-md flex items-center justify-center gap-2"
+            >
+              العودة للرئيسية
+            </Button>
+
+            <Button
+              icon={<UsersIcon />}
+              onClick={() => router.push("/members")}
+              className="w-full h-11 rounded-xl font-bold text-md border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent-violet)] hover:text-[var(--accent-violet)] flex items-center justify-center gap-2"
+            >
+              إدارة المشتركين
+            </Button>
+          </div>
+        </div>
+      </BorderGlow>
+    </div>
+  );
+}
+
 export default function AdminsPage() {
   const [admins, setAdmins] = useState([]);
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [gymInfo, setGymInfo] = useState(null);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
@@ -110,6 +242,10 @@ export default function AdminsPage() {
       if (res.success) {
         setAdmins(res.admins || []);
         setBranches(res.branches || []);
+        setIsBlocked(false);
+      } else if (res.isBlocked || res.unauthorized) {
+        setIsBlocked(true);
+        setGymInfo(res.gymInfo || null);
       } else {
         message.error(res.error || "فشل تحميل قائمة المسؤولين");
       }
@@ -436,6 +572,23 @@ export default function AdminsPage() {
       ),
     },
   ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-9 h-9 rounded-full border-2 border-[var(--accent-violet)] border-t-transparent animate-spin" />
+          <span className="text-xs font-bold text-[var(--text-muted)]">
+            جاري التحقق من الصلاحيات...
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (isBlocked) {
+    return <AdminBlockedScreen gymInfo={gymInfo} />;
+  }
 
   return (
     <div className="space-y-4">
