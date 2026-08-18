@@ -327,6 +327,31 @@ const ImageIcon = () => (
   </svg>
 );
 
+// Admin / Shield Icon (Admins)
+const AdminIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 256 256"
+  >
+    <path d="M0 0h256v256H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="16"
+    >
+      <path d="m 127.99999,239.96468 c 0,0 95.98506,-31.99503 95.98506,-111.98257" />
+      <path d="M 223.98505,127.98211 V 31.997059 c 0,0 -31.99502,-15.997511 -95.98506,-15.997511" />
+      <path d="m 128,239.96468 c 0,0 -95.985056,-31.99503 -95.985056,-111.98257" />
+      <path d="M 32.014944,127.98211 V 31.997059 c 0,0 31.995019,-15.997509 95.985056,-15.997509" />
+      <path d="M 191.99003,63.99208 C 128,111.9846 112.00249,175.97464 112.00249,175.97464 c 0,0 -15.997511,-19.0946 -31.995019,-31.99502" />
+    </g>
+  </svg>
+);
+
 export const gymMenuItems = [
   { id: "home", label: "الرئيسية", icon: <HomeIcon />, key: "/", href: "/" },
   {
@@ -356,6 +381,13 @@ export const gymMenuItems = [
     key: "/branches",
     icon: <BranchIcon />,
     href: "/branches",
+  },
+  {
+    id: "admins",
+    label: "المسؤولين",
+    key: "/admins",
+    icon: <AdminIcon />,
+    href: "/admins",
   },
   {
     id: "analysis",

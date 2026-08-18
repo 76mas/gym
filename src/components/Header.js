@@ -8,7 +8,30 @@ import { gymMenuItems, shopMenuItems } from "./Sidebar";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { getBranches } from "@/app/(gym)/branches/action";
+import { getSessionUser } from "@/app/(gym)/action";
+import { ShopOutlined, CrownOutlined } from "@ant-design/icons";
 
+const BranchIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.4em"
+    height="1.4em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M6.72 16.64a1 1 0 1 1 .56 1.92c-.5.146-.86.3-1.091.44c.238.143.614.303 1.136.452C8.48 19.782 10.133 20 12 20s3.52-.218 4.675-.548c.523-.149.898-.309 1.136-.452c-.23-.14-.59-.294-1.09-.44a1 1 0 0 1 .559-1.92c.668.195 1.28.445 1.75.766c.435.299.97.82.97 1.594c0 .783-.548 1.308-.99 1.607c-.478.322-1.103.573-1.786.768C15.846 21.77 14 22 12 22s-3.846-.23-5.224-.625c-.683-.195-1.308-.446-1.786-.768c-.442-.3-.99-.824-.99-1.607c0-.774.535-1.295.97-1.594c.47-.321 1.082-.571 1.75-.766M12 7.5c-1.54 0-2.502 1.667-1.732 3c.357.619 1.017 1 1.732 1c1.54 0 2.502-1.667 1.732-3A2 2 0 0 0 12 7.5"
+      className="duoicon-primary-layer"
+    />
+    <path
+      fill="currentColor"
+      d="M12 2a7.5 7.5 0 0 1 7.5 7.5c0 2.568-1.4 4.656-2.85 6.14a16.4 16.4 0 0 1-1.853 1.615c-.594.446-1.952 1.282-1.952 1.282a1.71 1.71 0 0 1-1.69 0a21 21 0 0 1-1.952-1.282A16.4 16.4 0 0 1 7.35 15.64C5.9 14.156 4.5 12.068 4.5 9.5A7.5 7.5 0 0 1 12 2"
+      className="duoicon-secondary-layer"
+      opacity=".3"
+    />
+  </svg>
+);
 const GymIcon = ({ sidebarCollapsed }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -294,6 +317,32 @@ export default function Header({ mobileOnly, desktopOnly }) {
   const [branches, setBranches] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [loadingBranches, setLoadingBranches] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [branchSwitching, setBranchSwitching] = useState(false);
+
+  // Load current authenticated user session
+  useEffect(() => {
+    async function loadUser() {
+      try {
+        const res = await getSessionUser();
+        if (res?.success && res?.user) {
+          setCurrentUser(res.user);
+          if (res.user.branchId) {
+            setSelectedBranch(res.user.branchId);
+            localStorage.setItem("selected-branch-id", res.user.branchId);
+          } else {
+            const savedBranch = localStorage.getItem("selected-branch-id");
+            if (savedBranch) {
+              setSelectedBranch(savedBranch === "0" ? 0 : savedBranch);
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching session user:", err);
+      }
+    }
+    loadUser();
+  }, []);
 
   // Load gym info on mount / settings update
   useEffect(() => {
@@ -327,8 +376,13 @@ export default function Header({ mobileOnly, desktopOnly }) {
         const res = await getBranches();
         if (res?.success && res?.branches) {
           setBranches(res.branches);
-          if (res.branches.length > 0) {
-            setSelectedBranch(res.branches[0].id);
+          if (res.branches.length > 0 && selectedBranch === null) {
+            const savedBranch = localStorage.getItem("selected-branch-id");
+            if (savedBranch) {
+              setSelectedBranch(savedBranch === "0" ? 0 : savedBranch);
+            } else {
+              setSelectedBranch(0);
+            }
           }
         }
       } catch (err) {
@@ -339,6 +393,16 @@ export default function Header({ mobileOnly, desktopOnly }) {
     }
     fetchBranches();
   }, []);
+
+  const handleBranchChange = (value) => {
+    setBranchSwitching(true);
+    setSelectedBranch(value);
+    localStorage.setItem("selected-branch-id", String(value));
+    window.dispatchEvent(
+      new CustomEvent("gymBranchChanged", { detail: { branchId: value } })
+    );
+    setTimeout(() => setBranchSwitching(false), 700);
+  };
 
   const isShopAdmin = pathname && pathname.startsWith("/shopadmin");
   const activeMenuItems = isShopAdmin ? shopMenuItems : gymMenuItems;
@@ -367,6 +431,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
   const handleTabChange = (key) => {
     router.push(key);
   };
+
 
   if (mobileOnly) {
     return (
@@ -638,37 +703,53 @@ export default function Header({ mobileOnly, desktopOnly }) {
               {gymInfo.name}
             </span> */}
 
-            <Select
-              value={selectedBranch}
-              onChange={(value) => setSelectedBranch(value)}
-              loading={loadingBranches}
-              placeholder="اختر الفرع"
-              style={{
-                minWidth: "140px",
-                fontWeight: "600",
-              }}
-              className="custom-antd-select h-10"
-            >
-              <Select.Option
-                key={0}
-                value={0}
+            {currentUser && !currentUser.isSuperAdmin ? (
+              <div
                 style={{
+                  background: "var(--bg-card)",
+                  border: "1px solid var(--border-color)",
                   color: "var(--text-secondary)",
                 }}
-                className="custom-option"
+                className="h-10 px-3.5 rounded-xl flex text-md items-center gap-2 font-bold whitespace-nowrap"
               >
-                <span>كل الأفرع</span>
-              </Select.Option>
-              {branches.map((b) => (
+                <span style={{ color: "var(--accent-violet)" }}>
+                  <BranchIcon />
+                </span>
+                <span>{currentUser.branchName || "فرع النادي"}</span>
+              </div>
+            ) : (
+              <Select
+                value={selectedBranch}
+                onChange={handleBranchChange}
+                loading={loadingBranches}
+                placeholder="اختر الفرع"
+                style={{
+                  minWidth: "140px",
+                  fontWeight: "600",
+                }}
+                className="custom-antd-select h-10"
+              >
                 <Select.Option
-                  key={b.id}
-                  value={b.id}
+                  key={0}
+                  value={0}
+                  style={{
+                    color: "var(--text-secondary)",
+                  }}
                   className="custom-option"
                 >
-                  <span>{b.name}</span>
+                  <span>كل الأفرع</span>
                 </Select.Option>
-              ))}
-            </Select>
+                {branches.map((b) => (
+                  <Select.Option
+                    key={b.id}
+                    value={b.id}
+                    className="custom-option"
+                  >
+                    <span>{b.name}</span>
+                  </Select.Option>
+                ))}
+              </Select>
+            )}
           </div>
 
           <div

@@ -20,6 +20,7 @@ import {
   renewMember,
   sendExpiryAlert,
 } from "./action";
+import { getBranches } from "@/app/(gym)/branches/action";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -873,24 +874,48 @@ export default function MembersPage() {
     setRefreshTrigger((prev) => prev + 1);
   };
 
-  // Load packages once on mount
+  const [branches, setBranches] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState("ALL");
+  const [currentUser, setCurrentUser] = useState(null);
+
+  // Load packages and branches on mount & listen to Header branch switch
   useEffect(() => {
-    async function loadPackages() {
+    const savedBranch = typeof window !== "undefined" ? localStorage.getItem("selected-branch-id") : null;
+    if (savedBranch && savedBranch !== "0") {
+      setSelectedBranch(savedBranch);
+    }
+
+    async function loadInitialData() {
       try {
-        const resPackages = await getPackages();
-        if (resPackages.success) {
+        const [resPackages, resBranches] = await Promise.all([
+          getPackages(),
+          getBranches(),
+        ]);
+        if (resPackages?.success) {
           setPackages(resPackages.packages);
-        } else {
-          message.error(resPackages.error || "فشل تحميل الباقات");
+        }
+        if (resBranches?.success && resBranches.branches) {
+          setBranches(resBranches.branches);
         }
       } catch (err) {
-        console.error("Packages load error:", err);
+        console.error("Initial data load error:", err);
       }
     }
-    loadPackages();
+    loadInitialData();
+
+    const handleBranchChange = (e) => {
+      const bId = e.detail?.branchId;
+      setSelectedBranch(bId === 0 || bId === "0" ? "ALL" : bId);
+      setCurrentPage(1);
+    };
+
+    window.addEventListener("gymBranchChanged", handleBranchChange);
+    return () => {
+      window.removeEventListener("gymBranchChanged", handleBranchChange);
+    };
   }, []);
 
-  // Load members dynamically when page, searchTriggered, or statusFilter changes
+  // Load members dynamically when page, searchTriggered, statusFilter, or selectedBranch changes
   useEffect(() => {
     async function loadMembers() {
       if (initialLoading) {
@@ -904,13 +929,17 @@ export default function MembersPage() {
           pageSize,
           searchTriggered,
           statusFilter,
-          genderFilter
+          genderFilter,
+          selectedBranch
         );
         if (resMembers.success) {
           setMembers(resMembers.members);
           setTotalCount(resMembers.totalCount);
           setRecentlyExpired(resMembers.recentlyExpired || []);
           setExpiringSoon(resMembers.expiringSoon || []);
+          if (resMembers.currentUser) {
+            setCurrentUser(resMembers.currentUser);
+          }
         } else {
           message.error(resMembers.error || "فشل تحميل المشتركين");
         }
@@ -930,6 +959,7 @@ export default function MembersPage() {
     searchTriggered,
     statusFilter,
     genderFilter,
+    selectedBranch,
     refreshTrigger,
   ]);
 
@@ -1098,6 +1128,18 @@ export default function MembersPage() {
       render: (_, member) => (
         <span style={{ color: "var(--text-secondary)", fontWeight: "500" }}>
           {member.package?.name || "—"}
+        </span>
+      ),
+    },
+    {
+      title: "الفرع",
+      key: "branch",
+      render: (_, member) => (
+        <span
+          style={{ color: "var(--text-secondary)", fontSize: "13px" }}
+          className="font-semibold"
+        >
+          {member.branch?.name || "كافة الأفرع"}
         </span>
       ),
     },
@@ -1810,6 +1852,9 @@ export default function MembersPage() {
         onSave={handleSaveMember}
         memberToEdit={memberToEdit}
         packages={packages}
+        branches={branches}
+        currentUser={currentUser}
+        selectedBranch={selectedBranch}
         loading={saveLoading}
       />
 

@@ -9,20 +9,43 @@ import { unstable_cache, revalidateTag } from "next/cache";
 /**
  * جلب تفاصيل الصالة الرياضية وقائمة جميع اللاعبين لعرضهم في فورم المناهج
  */
-export async function getGymAndMembers() {
+export async function getGymAndMembers(branchFilter = "ALL") {
   try {
     const admin = await verifyAuth();
 
     // Automatically check and update expired members
     await autoExpireMembers(admin.id);
 
+    const effectiveBranchId =
+      admin.role === "BRANCH_ADMIN"
+        ? admin.branchId
+        : branchFilter &&
+          branchFilter !== "ALL" &&
+          branchFilter !== 0 &&
+          branchFilter !== "0"
+        ? branchFilter
+        : null;
+
     const members = await prisma.member.findMany({
-      where: { gymId: admin.id, deletedAt: null },
+      where: {
+        gymId: admin.id,
+        deletedAt: null,
+        ...(effectiveBranchId ? { branchId: effectiveBranchId } : {}),
+      },
       orderBy: { name: "asc" },
+      include: {
+        branch: { select: { id: true, name: true } },
+      },
     });
 
     return {
       success: true,
+      currentUser: {
+        role: admin.role,
+        isSuperAdmin: admin.isSuperAdmin,
+        branchId: admin.branchId,
+        branchName: admin.branchName,
+      },
       gym: {
         id: admin.id,
         name: admin.name,
@@ -46,15 +69,26 @@ export async function getGymAndMembers() {
 }
 
 /**
- * البحث عن اللاعبين من الباك إند (يدعم الفلترة باسم اللاعب ورقم الهاتف) - يستثني المحذوفين
+ * البحث عن اللاعبين من الباك إند (يدعم الفلترة باسم اللاعب ورقم الهاتف والفرع) - يستثني المحذوفين
  */
-export async function searchMembers(query = "") {
+export async function searchMembers(query = "", branchFilter = "ALL") {
   try {
     const admin = await verifyAuth();
+
+    const effectiveBranchId =
+      admin.role === "BRANCH_ADMIN"
+        ? admin.branchId
+        : branchFilter &&
+          branchFilter !== "ALL" &&
+          branchFilter !== 0 &&
+          branchFilter !== "0"
+        ? branchFilter
+        : null;
 
     const where = {
       gymId: admin.id,
       deletedAt: null, // استثناء اللاعبين المحذوفين
+      ...(effectiveBranchId ? { branchId: effectiveBranchId } : {}),
     };
 
     if (query) {
@@ -72,6 +106,8 @@ export async function searchMembers(query = "") {
         id: true,
         name: true,
         phone: true,
+        branchId: true,
+        branch: { select: { id: true, name: true } },
       },
     });
 
@@ -90,15 +126,29 @@ export async function searchMembers(query = "") {
 }
 
 /**
- * جلب جميع المناهج التدريبية للجم الحالي مع دعم البحث
+ * جلب جميع المناهج التدريبية للجم الحالي مع دعم البحث والفلترة بالفرع
  */
-export async function getWorkoutPlans(search = "") {
+export async function getWorkoutPlans(search = "", branchFilter = "ALL") {
   try {
     const admin = await verifyAuth();
 
+    const effectiveBranchId =
+      admin.role === "BRANCH_ADMIN"
+        ? admin.branchId
+        : branchFilter &&
+          branchFilter !== "ALL" &&
+          branchFilter !== 0 &&
+          branchFilter !== "0"
+        ? branchFilter
+        : null;
+
     const getCachedPlans = unstable_cache(
-      async (gymId, searchStr) => {
-        const where = { gymId };
+      async (gymId, searchStr, branchId) => {
+        const where = {
+          gymId,
+          deletedAt: null,
+          ...(branchId ? { branchId } : {}),
+        };
         if (searchStr) {
           where.OR = [
             { title: { contains: searchStr, mode: "insensitive" } },
@@ -115,7 +165,14 @@ export async function getWorkoutPlans(search = "") {
         return prisma.workoutPlan.findMany({
           where,
           include: {
-            member: true,
+            member: {
+              include: {
+                branch: { select: { id: true, name: true } },
+              },
+            },
+            branch: {
+              select: { id: true, name: true },
+            },
             days: {
               orderBy: { id: "asc" },
             },
@@ -123,17 +180,23 @@ export async function getWorkoutPlans(search = "") {
           orderBy: { createdAt: "desc" },
         });
       },
-      [`workouts-${admin.id}-${search}`],
+      [`workouts-${admin.id}-${search}-${effectiveBranchId || "all"}`],
       {
         tags: [`workouts-${admin.id}`, "workouts"],
         revalidate: 3600,
       }
     );
 
-    const plans = await getCachedPlans(admin.id, search);
+    const plans = await getCachedPlans(admin.id, search, effectiveBranchId);
 
     return {
       success: true,
+      currentUser: {
+        role: admin.role,
+        isSuperAdmin: admin.isSuperAdmin,
+        branchId: admin.branchId,
+        branchName: admin.branchName,
+      },
       plans: JSON.parse(JSON.stringify(plans)),
     };
   } catch (error) {
@@ -158,10 +221,25 @@ export async function createWorkoutPlan(data) {
       return { success: false, error: "يرجى إدخال عنوان المنهج" };
     }
 
+    // تحديد الفرع الخاص بالمنهاج
+    let assignedBranchId = null;
+    if (admin.role === "BRANCH_ADMIN") {
+      assignedBranchId = admin.branchId;
+    } else if (data.branchId) {
+      assignedBranchId = data.branchId;
+    } else if (data.memberId) {
+      const member = await prisma.member.findUnique({
+        where: { id: data.memberId },
+        select: { branchId: true },
+      });
+      assignedBranchId = member?.branchId || null;
+    }
+
     const newPlan = await prisma.workoutPlan.create({
       data: {
         gymId: admin.id,
         memberId: data.memberId,
+        branchId: assignedBranchId,
         title: data.title,
         notes: data.notes || "",
         days: {
@@ -172,7 +250,12 @@ export async function createWorkoutPlan(data) {
         },
       },
       include: {
-        member: true,
+        member: {
+          include: {
+            branch: { select: { id: true, name: true } },
+          },
+        },
+        branch: { select: { id: true, name: true } },
         days: true,
       },
     });
@@ -210,6 +293,31 @@ export async function updateWorkoutPlan(id, data) {
       };
     }
 
+    if (
+      admin.role === "BRANCH_ADMIN" &&
+      existing.branchId &&
+      existing.branchId !== admin.branchId
+    ) {
+      return {
+        success: false,
+        error: "غير مصرح لك بتعديل منهج تابع لفرع آخر",
+      };
+    }
+
+    // تحديد الفرع المحدث
+    let updatedBranchId = existing.branchId;
+    if (admin.role === "BRANCH_ADMIN") {
+      updatedBranchId = admin.branchId;
+    } else if (data.branchId !== undefined) {
+      updatedBranchId = data.branchId;
+    } else if (data.memberId && data.memberId !== existing.memberId) {
+      const member = await prisma.member.findUnique({
+        where: { id: data.memberId },
+        select: { branchId: true },
+      });
+      updatedBranchId = member?.branchId || null;
+    }
+
     // نستخدم transaction لحذف الأيام القديمة وإضافة الأيام الجديدة وتعديل تفاصيل الكورس
     await prisma.$transaction([
       prisma.workoutDay.deleteMany({
@@ -221,6 +329,7 @@ export async function updateWorkoutPlan(id, data) {
           title: data.title,
           notes: data.notes || "",
           memberId: data.memberId,
+          branchId: updatedBranchId,
           days: {
             create: (data.days || []).map((d) => ({
               dayName: d.dayName,
@@ -235,7 +344,12 @@ export async function updateWorkoutPlan(id, data) {
     const updatedPlan = await prisma.workoutPlan.findUnique({
       where: { id },
       include: {
-        member: true,
+        member: {
+          include: {
+            branch: { select: { id: true, name: true } },
+          },
+        },
+        branch: { select: { id: true, name: true } },
         days: {
           orderBy: { id: "asc" },
         },
@@ -272,6 +386,17 @@ export async function deleteWorkoutPlan(id) {
       return {
         success: false,
         error: "المنهج التدريبي غير موجود أو لا تملك صلاحية حذفه",
+      };
+    }
+
+    if (
+      admin.role === "BRANCH_ADMIN" &&
+      existing.branchId &&
+      existing.branchId !== admin.branchId
+    ) {
+      return {
+        success: false,
+        error: "غير مصرح لك بحذف منهج تابع لفرع آخر",
       };
     }
 

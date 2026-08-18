@@ -31,7 +31,8 @@ export async function getMembers(
   limit = 10,
   search = "",
   statusFilter = "ALL",
-  genderFilter = "ALL"
+  genderFilter = "ALL",
+  branchFilter = "ALL"
 ) {
   try {
     const admin = await verifyAuth();
@@ -39,10 +40,24 @@ export async function getMembers(
     // Automatically check and update expired members
     await autoExpireMembers(admin.id);
 
+    // تحديد الفرع المطلوب:
+    // إذا كان المستخدم أدمن فرع -> تقييده بفرعه دائماً
+    // إذا كان سوبر أدمن -> فلترة بالفرع إذا اختار فرع محدد، أو جلب الكل (بما فيهم من ليس لديهم فرع) إذا اختار "ALL"
+    const effectiveBranchId =
+      admin.role === "BRANCH_ADMIN"
+        ? admin.branchId
+        : branchFilter &&
+          branchFilter !== "ALL" &&
+          branchFilter !== 0 &&
+          branchFilter !== "0"
+        ? branchFilter
+        : null;
+
     // Build conditional query filters
     const where = {
       gymId: admin.id,
       deletedAt: null,
+      ...(effectiveBranchId ? { branchId: effectiveBranchId } : {}),
     };
 
     if (search) {
@@ -74,7 +89,10 @@ export async function getMembers(
       await prisma.$transaction([
         prisma.member.findMany({
           where,
-          include: { package: true },
+          include: {
+            package: true,
+            branch: { select: { id: true, name: true } },
+          },
           orderBy: { createdAt: "desc" },
           skip,
           take: limit,
@@ -82,35 +100,43 @@ export async function getMembers(
         prisma.member.count({ where }),
         prisma.member.findMany({
           where: {
-            gymId: admin.id,
-            deletedAt: null,
+            ...where,
             endDate: {
               gte: thirtyDaysAgo,
               lt: today,
             },
           },
-          include: { package: true },
+          include: {
+            package: true,
+            branch: { select: { id: true, name: true } },
+          },
           orderBy: { endDate: "desc" },
-          // take: 5,
         }),
         prisma.member.findMany({
           where: {
-            gymId: admin.id,
+            ...where,
             status: "ACTIVE",
-            deletedAt: null,
             endDate: {
               gte: today,
               lte: fourteenDaysAhead,
             },
           },
-          include: { package: true },
+          include: {
+            package: true,
+            branch: { select: { id: true, name: true } },
+          },
           orderBy: { endDate: "asc" },
-          // take: 5,
         }),
       ]);
 
     return {
       success: true,
+      currentUser: {
+        role: admin.role,
+        isSuperAdmin: admin.isSuperAdmin,
+        branchId: admin.branchId,
+        branchName: admin.branchName,
+      },
       members: JSON.parse(JSON.stringify(members)),
       totalCount,
       recentlyExpired: JSON.parse(JSON.stringify(recentlyExpired)),
@@ -187,6 +213,12 @@ export async function createMember(data) {
       ? "EXPIRED"
       : data.status || "ACTIVE";
 
+    // تحديد فرع اللاعب:
+    const assignedBranchId =
+      admin.role === "BRANCH_ADMIN"
+        ? admin.branchId
+        : data.branchId || null;
+
     const newMember = await prisma.$transaction(async (tx) => {
       const member = await tx.member.create({
         data: {
@@ -198,8 +230,12 @@ export async function createMember(data) {
           endDate,
           status: initialStatus,
           gender: data.gender || "MALE",
+          branchId: assignedBranchId,
         },
-        include: { package: true },
+        include: {
+          package: true,
+          branch: { select: { id: true, name: true } },
+        },
       });
 
       await tx.subscription.create({

@@ -26,23 +26,50 @@ export default function MemberModal({
   onSave,
   memberToEdit,
   packages,
+  branches = [],
+  currentUser = null,
+  selectedBranch = "ALL",
   loading = false,
 }) {
   const [form] = Form.useForm();
   const isEdit = !!memberToEdit;
   const [customDates, setCustomDates] = useState(false);
 
-  const initialValues = {
-    name: memberToEdit?.name || "",
-    phone: memberToEdit?.phone || "",
-    packageId: memberToEdit?.package?.id || "",
-    status: memberToEdit?.status || "ACTIVE",
-    gender: memberToEdit?.gender || "MALE",
-    startDate: memberToEdit?.startDate
-      ? dayjs(memberToEdit.startDate)
-      : dayjs(),
-    endDate: memberToEdit?.endDate ? dayjs(memberToEdit.endDate) : null,
-  };
+  const isBranchAdmin = currentUser?.role === "BRANCH_ADMIN" || !!currentUser?.branchId;
+  const lockedBranchId = currentUser?.branchId;
+
+  useEffect(() => {
+    if (open) {
+      const defaultBranch = isBranchAdmin
+        ? lockedBranchId
+        : memberToEdit?.branchId ||
+          memberToEdit?.branch?.id ||
+          (selectedBranch !== "ALL" && selectedBranch !== "0" && !isEdit
+            ? selectedBranch
+            : undefined);
+
+      form.setFieldsValue({
+        name: memberToEdit?.name || "",
+        phone: memberToEdit?.phone || "",
+        packageId: memberToEdit?.package?.id || "",
+        status: memberToEdit?.status || "ACTIVE",
+        gender: memberToEdit?.gender || "MALE",
+        branchId: defaultBranch,
+        startDate: memberToEdit?.startDate
+          ? dayjs(memberToEdit.startDate)
+          : dayjs(),
+        endDate: memberToEdit?.endDate ? dayjs(memberToEdit.endDate) : null,
+      });
+    }
+  }, [
+    open,
+    memberToEdit,
+    isBranchAdmin,
+    lockedBranchId,
+    selectedBranch,
+    isEdit,
+    form,
+  ]);
 
   const handlePackageChange = (packageId) => {
     const selectedPkg = packages.find((p) => p.id === packageId);
@@ -82,6 +109,7 @@ export default function MemberModal({
         phone: values.phone.trim(),
         status: values.status,
         gender: values.gender,
+        branchId: isBranchAdmin ? lockedBranchId : values.branchId || null,
         package: selectedPkg || null,
         startDate:
           (customDates || isEdit) && values.startDate
@@ -127,10 +155,9 @@ export default function MemberModal({
     >
       <Form
         form={form}
-        initialValues={initialValues}
         layout="vertical"
         requiredMark={false}
-        className="gym-dark-form"
+        className="gym-dark-form mt-4"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Form.Item
@@ -164,6 +191,37 @@ export default function MemberModal({
             <Input placeholder="مثال: 07727488537" />
           </Form.Item>
         </div>
+
+        {(branches?.length > 0 || isBranchAdmin) && (
+          <Form.Item
+            label="الفرع التابع له اللاعب"
+            name="branchId"
+            rules={
+              isBranchAdmin
+                ? [{ required: true, message: "يرجى تحديد الفرع" }]
+                : []
+            }
+          >
+            <Select
+              disabled={isBranchAdmin}
+              allowClear={!isBranchAdmin}
+              placeholder="اختر الفرع (اختياري - افتراضي: كافة الفروع / عام)"
+            >
+              {branches.map((b) => (
+                <Select.Option key={b.id} value={b.id}>
+                  {b.name}
+                </Select.Option>
+              ))}
+              {isBranchAdmin &&
+                lockedBranchId &&
+                !branches.some((b) => b.id === lockedBranchId) && (
+                  <Select.Option key={lockedBranchId} value={lockedBranchId}>
+                    {currentUser?.branchName || "الفرع الحالي"}
+                  </Select.Option>
+                )}
+            </Select>
+          </Form.Item>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Form.Item

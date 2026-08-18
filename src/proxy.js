@@ -31,7 +31,8 @@ export function proxy(request) {
     pathname.startsWith("/workouts") ||
     pathname.startsWith("/analysis") ||
     pathname.startsWith("/settings") ||
-    pathname.startsWith("/branches");
+    pathname.startsWith("/branches") ||
+    pathname.startsWith("/admins");
 
   // Shop Admin Dashboard Paths that require authentication
   const isShopAdminPath = pathname.startsWith("/shopadmin");
@@ -58,10 +59,10 @@ export function proxy(request) {
   const isSubdomainShopRequest = subdomain && subdomain !== "www";
   const isGymHomeDashboardPath = pathname === "/" && !isSubdomainShopRequest;
 
-  const requiresAuth =
-    (isGymDashboardPath && isGymHomeDashboardPath) ||
-    (isGymDashboardPath && pathname !== "/") ||
-    isShopAdminPath;
+  // 2. Auth protection: Redirect unauthenticated requests to /login
+  if ((isGymDashboardPath || isShopAdminPath || isGymHomeDashboardPath) && !hasToken) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
 
   // If visiting /login and already logged in, redirect to "/" (gym dashboard)
   if (pathname === "/login") {
@@ -69,10 +70,6 @@ export function proxy(request) {
       return NextResponse.redirect(new URL("/", request.url));
     }
     return NextResponse.next();
-  }
-
-  if (requiresAuth && !hasToken) {
-    return NextResponse.redirect(new URL("/login", request.url));
   }
 
   // 3. Subdomain Routing / Rewriting
@@ -87,7 +84,8 @@ export function proxy(request) {
       pathname.startsWith("/workouts") ||
       pathname.startsWith("/analysis") ||
       pathname.startsWith("/settings") ||
-      pathname.startsWith("/branches");
+      pathname.startsWith("/branches") ||
+      pathname.startsWith("/admins");
 
     if (!isSharedAdminPath) {
       url.pathname = `/${subdomain}${pathname}`;

@@ -4,32 +4,67 @@ import { prisma } from "@/lib/db";
 import { verifyAuth } from "@/lib/auth";
 import { autoExpireMembers } from "./members/action";
 
-export async function getDashboard() {
+export async function getSessionUser() {
+  try {
+    const user = await verifyAuth();
+    return {
+      success: true,
+      user: {
+        id: user.adminId || user.id,
+        name: user.adminName || user.name,
+        role: user.role || "SUPER_ADMIN",
+        isSuperAdmin: Boolean(user.isSuperAdmin),
+        branchId: user.branchId || null,
+        branchName: user.branchName || null,
+        gymId: user.gymId || user.id,
+        gymName: user.name,
+        logoUrl: user.logoUrl,
+      },
+    };
+  } catch (error) {
+    if (error.digest?.startsWith("NEXT_REDIRECT")) throw error;
+    return { success: false, error: "Unauthorized" };
+  }
+}
+
+export async function getDashboard(branchIdFilter = null) {
   try {
     const admin = await verifyAuth();
 
     // Automatically check and update expired members
     await autoExpireMembers(admin.id);
 
+    // تحديد الفرع المطلوب للفلترة (أدمن الفرع محكوم بفرعه دائماً، والسوبر أدمن يمكنه الفلترة)
+    const effectiveBranchId =
+      admin.role === "BRANCH_ADMIN"
+        ? admin.branchId
+        : branchIdFilter && branchIdFilter !== 0 && branchIdFilter !== "0"
+        ? branchIdFilter
+        : null;
+
+    const baseWhere = {
+      gymId: admin.id,
+      deletedAt: null,
+      ...(effectiveBranchId ? { branchId: effectiveBranchId } : {}),
+    };
+
     // 1. Fetch total counts by status
     const totalMembers = await prisma.member.count({
-      where: { gymId: admin.id, deletedAt: null },
+      where: baseWhere,
     });
 
     const totalActiveMembers = await prisma.member.count({
-      where: { gymId: admin.id, status: "ACTIVE", deletedAt: null },
+      where: { ...baseWhere, status: "ACTIVE" },
     });
 
     const totalSuspendedMembers = await prisma.member.count({
-      where: { gymId: admin.id, status: "SUSPENDED", deletedAt: null },
+      where: { ...baseWhere, status: "SUSPENDED" },
     });
 
     const totalExpiredMembers = await prisma.member.count({
       where: {
-        gymId: admin.id,
+        ...baseWhere,
         status: "EXPIRED",
-        deletedAt: null,
-        // نعرض فقط المنتهيين خلال آخر 30 يوم — ما قبلها قديم وليس عاجلاً
         endDate: {
           gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
           lte: new Date(),
@@ -43,10 +78,7 @@ export async function getDashboard() {
         pricePaid: true,
       },
       where: {
-        member: {
-          gymId: admin.id,
-          deletedAt: null,
-        },
+        member: baseWhere,
       },
     });
 
@@ -54,7 +86,7 @@ export async function getDashboard() {
 
     // 3. Get the latest 6 members
     const latestMembers = await prisma.member.findMany({
-      where: { gymId: admin.id, deletedAt: null },
+      where: baseWhere,
       orderBy: { createdAt: "desc" },
       take: 6,
       include: {
@@ -74,6 +106,13 @@ export async function getDashboard() {
 
     return {
       success: true,
+      user: {
+        name: admin.adminName || admin.name,
+        role: admin.role,
+        isSuperAdmin: admin.isSuperAdmin,
+        branchId: admin.branchId,
+        branchName: admin.branchName,
+      },
       gym: {
         id: admin.id,
         name: admin.name,
@@ -117,8 +156,6 @@ export async function getDashboard() {
     };
   } catch (error) {
     console.error("getDashboard error:", error);
-    // If auth verification failed and redirected, Next.js redirect errors are thrown as special errors.
-    // We must rethrow redirect errors so Next.js handles them.
     if (error.digest?.startsWith("NEXT_REDIRECT")) {
       throw error;
     }

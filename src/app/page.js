@@ -467,9 +467,15 @@ export default function Dashboard() {
     };
   }, []);
 
-  async function loadData() {
+  async function loadData(branchId) {
     try {
-      const res = await getDashboard();
+      const bId =
+        branchId !== undefined
+          ? branchId
+          : typeof window !== "undefined"
+          ? localStorage.getItem("selected-branch-id")
+          : null;
+      const res = await getDashboard(bId === "0" || bId === 0 ? null : bId);
       if (res.success) {
         setGym(res.gym);
         setStats(res.stats);
@@ -488,6 +494,13 @@ export default function Dashboard() {
 
   useEffect(() => {
     loadData();
+    const handleBranchChange = (e) => {
+      loadData(e.detail?.branchId);
+    };
+    window.addEventListener("gymBranchChanged", handleBranchChange);
+    return () => {
+      window.removeEventListener("gymBranchChanged", handleBranchChange);
+    };
   }, []);
 
   const handleCreateMember = async (memberData) => {

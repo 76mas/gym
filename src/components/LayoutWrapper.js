@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import { useTheme } from "@/components/ThemeProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { UnsavedChangesProvider } from "@/context/UnsavedChangesContext";
+import BranchSwitchingOverlay from "@/components/BranchSwitchingOverlay";
 
 export default function LayoutWrapper({ children, host }) {
   const { sidebarCollapsed } = useTheme();
@@ -73,6 +74,7 @@ export default function LayoutWrapper({ children, host }) {
     pathname.startsWith("/analysis") ||
     pathname.startsWith("/settings") ||
     pathname.startsWith("/branches") ||
+    pathname.startsWith("/admins") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/view/");
 
@@ -109,6 +111,7 @@ export default function LayoutWrapper({ children, host }) {
 
   return (
     <UnsavedChangesProvider>
+      <BranchSwitchingOverlay />
       <div className="min-h-screen w-full  flex flex-col lg:flex-row relative">
         {/* Background Watermark Logo */}
         <div className="fixed top-12 left-12 pointer-events-none select-none z-0 opacity-[0.15] dark:opacity-[0.1] transition-opacity duration-300">

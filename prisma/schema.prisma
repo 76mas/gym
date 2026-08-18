@@ -15,6 +15,30 @@ model SuperAdmin {
   password  String
 }
 
+// 🟢 رتب ومستويات صلاحية الأدمنز
+enum AdminRole {
+  SUPER_ADMIN
+  BRANCH_ADMIN
+}
+
+// 🟢 جدول الأدمنز الخاص بكل جيم وفروعه
+model Admin {
+  id        String    @id @default(uuid())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  name      String
+  phone     String    @unique
+  password  String
+  role      AdminRole @default(BRANCH_ADMIN)
+  isActive  Boolean   @default(true)
+
+  gymId     String
+  gym       Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  branchId  String?
+  branch    Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
 // 🟢 جدول الجيم (صار هو نفسه الأدمن للمتجر الخاص بيه)
 model Gym {
   id             String        @id @default(uuid())
@@ -33,6 +57,7 @@ model Gym {
 
 
   users         User[]
+  admins        Admin[]
   // العلاقات القديمة (نظام الجم)
   packages     Package[]
   members      Member[]
@@ -62,6 +87,10 @@ model Branch {
   updatedAt DateTime @updatedAt
   gymId     String
   gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  admins    Admin[]
+  workoutPlans WorkoutPlan[]
+  members   Member[]
 }
 
 model RefreshToken {
@@ -106,6 +135,9 @@ model Member {
   package   Package?  @relation(fields: [packageId], references: [id])
   startDate DateTime  @default(now())
   endDate   DateTime // التاريخ الحالي لانتهاء الاشتراك الحالي
+
+  branchId  String?
+  branch    Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
 
   lastSuspendedAt        DateTime?
   lastWarningSentAt      DateTime?
@@ -161,6 +193,8 @@ model WorkoutPlan {
   notes     String?
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
+  branchId  String?
+  branch    Branch?   @relation(fields: [branchId], references: [id], onDelete: Cascade)
   deletedAt DateTime?
   days      WorkoutDay[]
 }

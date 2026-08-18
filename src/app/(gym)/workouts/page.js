@@ -165,6 +165,8 @@ export default function WorkoutsPage() {
   const [members, setMembers] = useState([]);
   const [gym, setGym] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectedBranch, setSelectedBranch] = useState("ALL");
+  const [currentUser, setCurrentUser] = useState(null);
 
   const [search, setSearch] = useState("");
   const [view, setView] = useState("list"); // "list" | "form"
@@ -200,24 +202,48 @@ export default function WorkoutsPage() {
           setInitialMemberId(params.get("memberId"));
         }
       }
+
+      const savedBranch = localStorage.getItem("selected-branch-id");
+      if (savedBranch && savedBranch !== "0") {
+        setSelectedBranch(savedBranch);
+      }
     }
+
+    const handleBranchChange = (e) => {
+      const bId = e.detail?.branchId;
+      setSelectedBranch(bId === 0 || bId === "0" ? "ALL" : bId);
+    };
+
+    window.addEventListener("gymBranchChanged", handleBranchChange);
+    return () => {
+      window.removeEventListener("gymBranchChanged", handleBranchChange);
+    };
   }, []);
 
-  // Get active plans based on client search (in case we want client search or trigger fetch)
+  // Get active plans based on client search & branch selection
   useEffect(() => {
     loadData();
-  }, [search]);
+  }, [search, selectedBranch]);
 
   const loadData = async () => {
     try {
-      const resGym = await getGymAndMembers();
-      if (resGym.success) {
+      setLoading(true);
+      const [resGym, resPlans] = await Promise.all([
+        getGymAndMembers(selectedBranch),
+        getWorkoutPlans(search, selectedBranch),
+      ]);
+      if (resGym?.success) {
         setMembers(resGym.members);
         setGym(resGym.gym);
+        if (resGym.currentUser) {
+          setCurrentUser(resGym.currentUser);
+        }
       }
-      const resPlans = await getWorkoutPlans(search);
-      if (resPlans.success) {
+      if (resPlans?.success) {
         setPlans(resPlans.plans);
+        if (resPlans.currentUser) {
+          setCurrentUser(resPlans.currentUser);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -348,6 +374,7 @@ export default function WorkoutsPage() {
         planToEdit={planToEdit}
         members={members}
         initialMemberId={initialMemberId}
+        selectedBranch={selectedBranch}
       />
     );
   }
@@ -654,11 +681,32 @@ export default function WorkoutsPage() {
 
                 {/* Upper Body Area (takes remaining space to push footer down) */}
                 <div className="flex-1 flex flex-col gap-4">
-                  {/* Header: Member Info */}
-                  <div className="flex flex-col">
-                    <span className="text-[10px] uppercase tracking-wider font-extrabold text-[var(--text-secondary)]">
-                      هاتف اللاعب: {plan.member?.phone}
-                    </span>
+                  {/* Header: Member Info & Branch */}
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-[10px] uppercase tracking-wider font-extrabold text-[var(--text-secondary)]">
+                        هاتف اللاعب: {plan.member?.phone || "غير متوفر"}
+                      </span>
+                      {(plan.branch?.name || plan.member?.branch?.name) && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] border border-[var(--accent-violet)]/20 shrink-0">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="11"
+                            height="11"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                          {plan.branch?.name || plan.member?.branch?.name}
+                        </span>
+                      )}
+                    </div>
                     <h3 className="text-[20px] font-black tracking-tight text-[var(--text-primary)] mt-0.5 leading-tight">
                       {plan.member?.name}
                     </h3>

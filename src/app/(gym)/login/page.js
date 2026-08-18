@@ -41,17 +41,36 @@ const MoonIcon = () => (
 
 const PhoneIcon = () => (
   <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-5 h-5"
   >
+    <path d="M0 0h24v24H0z" fill="none" />
     <path
+      fill="currentColor"
+      fillOpacity="0"
+      stroke="currentColor"
+      strokeDasharray="62"
       strokeLinecap="round"
       strokeLinejoin="round"
-      d="M2.25 6.622c0-1.277.949-2.3 2.198-2.3h1.86a2.25 2.25 0 0 1 2.224 1.81c.204.9.497 1.77.868 2.593A2.25 2.25 0 0 1 8.878 11.14l-1.948 1.948a12.01 12.01 0 0 0 5.78 5.78l1.948-1.948a2.25 2.25 0 0 1 2.513-.48c.821.37 1.69.663 2.593.868a2.25 2.25 0 0 1 1.81 2.224v1.86c0 1.25-1.021 2.25-2.25 2.25h-.34c-11.75 0-21.25-9.5-21.25-21.25v-.34Z"
-    />
+      strokeWidth="2"
+      d="M8 3c0.5 0 2.5 4.5 2.5 5c0 1 -1.5 2 -2 3c-0.5 1 0.5 2 1.5 3c0.39 0.39 2 2 3 1.5c1 -0.5 2 -2 3 -2c0.5 0 5 2 5 2.5c0 2 -1.5 3.5 -3 4c-1.5 0.5 -2.5 0.5 -4.5 0c-2 -0.5 -3.5 -1 -6 -3.5c-2.5 -2.5 -3 -4 -3.5 -6c-0.5 -2 -0.5 -3 0 -4.5c0.5 -1.5 2 -3 4 -3Z"
+    >
+      <animate
+        fill="freeze"
+        attributeName="stroke-dashoffset"
+        dur="0.6s"
+        values="62;0"
+      />
+      <animate
+        fill="freeze"
+        attributeName="fill-opacity"
+        begin="0.7s"
+        dur="0.4s"
+        to="1"
+      />
+    </path>
   </svg>
 );
 
@@ -96,16 +115,15 @@ const EyeIcon = () => (
 
 const EyeSlashIcon = () => (
   <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    className="w-5 h-5"
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 16 16"
   >
+    <path d="M0 0h16v16H0z" fill="none" />
     <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12c1.386 4.178 5.32 7.178 9.963 7.178 1.488 0 2.9-.308 4.185-.865m2.774-2.774a9.983 9.983 0 0 0 2.766-3.539c-1.386-4.178-5.32-7.178-9.963-7.178-1.488 0-2.9.308-4.185.865L12 12m0 0H8.25m3.75 0v3.75m9.75-9.75-16.5 16.5"
+      fill="currentColor"
+      d="m10.12 10.827l4.026 4.027a.5.5 0 0 0 .708-.708l-13-13a.5.5 0 1 0-.708.708l3.23 3.23A6 6 0 0 0 3.2 6.182a6.7 6.7 0 0 0-1.117 1.982c-.021.061-.047.145-.047.145l-.018.062s-.076.497.355.611a.5.5 0 0 0 .611-.355l.001-.003l.008-.025l.035-.109a5.7 5.7 0 0 1 .945-1.674a5 5 0 0 1 1.124-1.014L6.675 7.38a2.5 2.5 0 1 0 3.446 3.446m-.74-.74A1.5 1.5 0 1 1 7.413 8.12zM6.32 4.2l.854.854Q7.564 5 8 5c2.044 0 3.286.912 4.028 1.817a5.7 5.7 0 0 1 .945 1.674q.025.073.035.109l.008.025v.003l.001.001a.5.5 0 0 0 .966-.257v-.003l-.001-.004l-.004-.013a2 2 0 0 0-.06-.187a6.7 6.7 0 0 0-1.117-1.982C11.905 5.089 10.396 4 8.002 4c-.618 0-1.177.072-1.681.199"
     />
   </svg>
 );
@@ -169,14 +187,23 @@ export default function LoginPage() {
     try {
       const res = await Login(phone, password);
       if (res.success) {
+        const gymData = res.gym || res.user || {};
         // Match settings page localStorage format for gym branding consistency
         const newSettings = {
-          phone: res.gym.phone,
-          name: res.gym.name,
-          logoUrl: res.gym.logoUrl || "/images/logo.png",
-          uniqueName: res.gym.uniqueName,
+          phone: gymData.phone || phone,
+          name: gymData.name || "الخشن",
+          logoUrl: gymData.logoUrl || "/images/logo.png",
+          uniqueName: gymData.uniqueName || "",
         };
         localStorage.setItem("gym-settings", JSON.stringify(newSettings));
+
+        // إذا كان الأدمن مرتبط بفرع محدد، نحدد فرعه تلقائياً في localStorage
+        if (gymData.branchId) {
+          localStorage.setItem("selected-branch-id", String(gymData.branchId));
+        } else {
+          localStorage.setItem("selected-branch-id", "0");
+        }
+
         setSavedCredentials({
           phone: newSettings.phone,
           password: password,
@@ -198,25 +225,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center p-4 md:p-8 select-none">
-      {/* ── Background Glow Orbs ── */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <div
-          className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full opacity-35 blur-[120px] transition-all duration-1000"
-          style={{
-            background:
-              "radial-gradient(circle, var(--accent-violet) 0%, transparent 70%)",
-          }}
-        />
-        <div
-          className="absolute -bottom-[10%] -right-[10%] w-[50%] h-[50%] rounded-full opacity-35 blur-[120px] transition-all duration-1000"
-          style={{
-            background: "radial-gradient(circle, #06b6d4 0%, transparent 70%)",
-          }}
-        />
-      </div>
-
-      {/* ── Theme Switcher ── */}
+    <div className="relative min-h-screen bg-[var(--bg-primary)] w-full flex items-center justify-center p-4 md:p-8 select-none">
       <div className="absolute top-6 left-6 z-50">
         <button
           onClick={toggleTheme}
@@ -234,9 +243,6 @@ export default function LoginPage() {
       {/* ── Glassmorphism Login Card ── */}
       <div
         style={{
-          background: isDarkMode
-            ? "rgba(17, 24, 39, 0.75)"
-            : "rgba(255, 255, 255, 0.85)",
           border: "1px solid var(--border-color)",
           backdropFilter: "blur(24px)",
           WebkitBackdropFilter: "blur(24px)",
@@ -244,7 +250,7 @@ export default function LoginPage() {
             ? "0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05)"
             : "0 25px 50px -12px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
         }}
-        className="w-full max-w-[460px] rounded-[32px] p-8 md:p-10 z-10 transition-all duration-300 transform scale-100"
+        className="w-full max-w-[460px] bg-[var(--bg-card)] rounded-[32px] p-8 md:p-10 z-10 transition-all duration-300 transform scale-100"
       >
         <div className="flex flex-col items-center text-center mb-8">
           {/* Logo Gym Barbell Wrapper */}
@@ -252,7 +258,6 @@ export default function LoginPage() {
             style={{
               background:
                 "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
-              boxShadow: "0 10px 24px rgba(99, 102, 241, 0.35)",
             }}
             className="w-16 h-16 rounded-[22px] flex items-center justify-center mb-5 transform hover:rotate-6 transition-all duration-300"
           >
@@ -299,9 +304,9 @@ export default function LoginPage() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="07701234567"
+                placeholder="07XXXXXXXXX"
                 style={{
-                  background: isDarkMode ? "rgba(9, 13, 22, 0.6)" : "#f8fafc",
+                  background: "var(--bg-secondary)",
                   border: "1px solid var(--border-color)",
                   color: "var(--text-primary)",
                 }}
@@ -326,13 +331,6 @@ export default function LoginPage() {
               >
                 كلمة المرور
               </label>
-              <a
-                href="#"
-                style={{ color: "var(--accent-violet-light)" }}
-                className="text-[12px] font-bold hover:underline"
-              >
-                نسيت كلمة المرور؟
-              </a>
             </div>
             <div className="relative">
               <input
@@ -341,7 +339,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 style={{
-                  background: isDarkMode ? "rgba(9, 13, 22, 0.6)" : "#f8fafc",
+                  background: "var(--bg-secondary)",
                   border: "1px solid var(--border-color)",
                   color: "var(--text-primary)",
                 }}
@@ -374,9 +372,8 @@ export default function LoginPage() {
             style={{
               background:
                 "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
-              boxShadow: "0 6px 20px rgba(99, 102, 241, 0.3)",
             }}
-            className="w-full h-12 rounded-2xl text-white font-extrabold text-[15px] flex items-center justify-center cursor-pointer hover:opacity-95 active:scale-98 disabled:opacity-70 transition-all mt-4"
+            className="w-full h-12 rounded-2xl text-[var(--accent-text-solid)] font-extrabold text-[15px] flex items-center justify-center cursor-pointer hover:opacity-95 active:scale-98 disabled:opacity-70 transition-all mt-4"
           >
             {isLoading ? (
               <div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />

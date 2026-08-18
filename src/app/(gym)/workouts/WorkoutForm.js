@@ -92,6 +92,7 @@ export default function WorkoutForm({
   planToEdit,
   members,
   initialMemberId,
+  selectedBranch,
 }) {
   const [form] = Form.useForm();
   const isEdit = !!planToEdit;
@@ -118,7 +119,7 @@ export default function WorkoutForm({
 
     debounceTimer.current = setTimeout(async () => {
       setSearchLoading(true);
-      const res = await searchMembers(value);
+      const res = await searchMembers(value, selectedBranch);
       if (res.success) {
         setMemberOptions(res.members);
       }
@@ -310,12 +311,22 @@ export default function WorkoutForm({
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-      const selectedMember = members.find((m) => m.id === values.memberId);
+      const selectedMember =
+        (memberOptions || []).find((m) => m.id === values.memberId) ||
+        (members || []).find((m) => m.id === values.memberId);
 
       setIsDirty(false);
       onSave({
         ...planToEdit,
         memberId: values.memberId,
+        branchId:
+          selectedMember?.branchId ||
+          (selectedBranch &&
+          selectedBranch !== "ALL" &&
+          selectedBranch !== "0" &&
+          selectedBranch !== 0
+            ? selectedBranch
+            : undefined),
         member: selectedMember || {
           id: values.memberId,
           name: "لاعب غير معروف",
