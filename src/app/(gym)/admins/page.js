@@ -61,7 +61,7 @@ const ShopOutlined = () => (
             fillRule="evenodd"
             stroke="#fff"
             d="m17 14l27 10v20H17z"
-            clip-rule="evenodd"
+            clipRule="evenodd"
           />
           <path stroke="#fff" d="M17 14L4 24v20h13" />
           <path stroke="#000" d="M35 44V32l-9-3v15" />
