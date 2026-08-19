@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { message } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
+import LoginBackground from "@/components/loginbackground";
 import { Login } from "./action";
 
 // === Icons ===
@@ -42,35 +43,19 @@ const MoonIcon = () => (
 const PhoneIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1.3em"
-    height="1.3em"
+    width="1.25em"
+    height="1.25em"
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
     <path
-      fill="currentColor"
-      fillOpacity="0"
+      fill="none"
       stroke="currentColor"
-      strokeDasharray="62"
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth="2"
       d="M8 3c0.5 0 2.5 4.5 2.5 5c0 1 -1.5 2 -2 3c-0.5 1 0.5 2 1.5 3c0.39 0.39 2 2 3 1.5c1 -0.5 2 -2 3 -2c0.5 0 5 2 5 2.5c0 2 -1.5 3.5 -3 4c-1.5 0.5 -2.5 0.5 -4.5 0c-2 -0.5 -3.5 -1 -6 -3.5c-2.5 -2.5 -3 -4 -3.5 -6c-0.5 -2 -0.5 -3 0 -4.5c0.5 -1.5 2 -3 4 -3Z"
-    >
-      <animate
-        fill="freeze"
-        attributeName="stroke-dashoffset"
-        dur="0.6s"
-        values="62;0"
-      />
-      <animate
-        fill="freeze"
-        attributeName="fill-opacity"
-        begin="0.7s"
-        dur="0.4s"
-        to="1"
-      />
-    </path>
+    />
   </svg>
 );
 
@@ -116,14 +101,14 @@ const EyeIcon = () => (
 const EyeSlashIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="1.3em"
-    height="1.3em"
+    width="1.25em"
+    height="1.25em"
     viewBox="0 0 16 16"
   >
     <path d="M0 0h16v16H0z" fill="none" />
     <path
       fill="currentColor"
-      d="m10.12 10.827l4.026 4.027a.5.5 0 0 0 .708-.708l-13-13a.5.5 0 1 0-.708.708l3.23 3.23A6 6 0 0 0 3.2 6.182a6.7 6.7 0 0 0-1.117 1.982c-.021.061-.047.145-.047.145l-.018.062s-.076.497.355.611a.5.5 0 0 0 .611-.355l.001-.003l.008-.025l.035-.109a5.7 5.7 0 0 1 .945-1.674a5 5 0 0 1 1.124-1.014L6.675 7.38a2.5 2.5 0 1 0 3.446 3.446m-.74-.74A1.5 1.5 0 1 1 7.413 8.12zM6.32 4.2l.854.854Q7.564 5 8 5c2.044 0 3.286.912 4.028 1.817a5.7 5.7 0 0 1 .945 1.674q.025.073.035.109l.008.025v.003l.001.001a.5.5 0 0 0 .966-.257v-.003l-.001-.004l-.004-.013a2 2 0 0 0-.06-.187a6.7 6.7 0 0 0-1.117-1.982C11.905 5.089 10.396 4 8.002 4c-.618 0-1.177.072-1.681.199"
+      d="m10.12 10.827l4.026 4.027a.5.5 0 0 0 .708-.708l-13-13a.5.5 0 1 0-.708.708l3.23 3.23A6 6 0 0 0 3.2 6.182a6.7 6.7 0 0 0-1.117 1.982c-.021.061-.047.145-.047.145l-.018.062s-.076.497.355.611a.5.5 0 0 0 .611-.355l.001-.003l.008-.025l.035-.109a5.7 5.7 0 0 1 .945-1.674a5 5 0 0 1 .945 1.674q.025.073.035.109l.008.025v.003l.001.001a.5.5 0 0 0 .966-.257v-.003l-.001-.004l-.004-.013a2 2 0 0 0-.06-.187a6.7 6.7 0 0 0-1.117-1.982C11.905 5.089 10.396 4 8.002 4c-.618 0-1.177.072-1.681.199"
     />
   </svg>
 );
@@ -131,10 +116,10 @@ const EyeSlashIcon = () => (
 const DumbbellIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="2em"
-    height="2em"
+    width="2.2em"
+    height="2.2em"
     viewBox="0 0 24 24"
-    className="text-white"
+    className="text-white drop-shadow-md"
   >
     <path
       fill="currentColor"
@@ -145,7 +130,7 @@ const DumbbellIcon = () => (
 
 export default function LoginPage() {
   const router = useRouter();
-  const { toggleTheme, isDarkMode } = useTheme();
+  const { toggleTheme, isDarkMode, colorTheme, themes } = useTheme();
 
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -229,42 +214,111 @@ export default function LoginPage() {
     }
   };
 
+  // Determine dynamic background wave colors matching the theme & mode
+  const currentTheme = themes?.[colorTheme] || themes?.indigo;
+  const primaryColor = isDarkMode
+    ? currentTheme?.primary?.dark || "#6366f1"
+    : currentTheme?.primary?.light || "#4f46e5";
+  const secondaryColor = isDarkMode
+    ? currentTheme?.waveColors?.dark?.secondary || "#a855f7"
+    : currentTheme?.waveColors?.light?.secondary || "#06b6d4";
+
+  const plasmaColors = [primaryColor, secondaryColor];
+
   return (
-    <div className="relative min-h-screen bg-[var(--bg-primary)] w-full flex items-center justify-center p-4 md:p-8 select-none">
+    <div
+      className={`relative min-h-screen w-full flex items-center justify-center p-4 md:p-8 overflow-hidden select-none transition-colors duration-500 ${
+        isDarkMode ? "bg-[#090b10]" : "bg-[#f8fafc]"
+      }`}
+    >
+      {/* ── Dynamic WebGL Plasma Wave Background ── */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <LoginBackground
+          colors={plasmaColors}
+          isDark={isDarkMode}
+          speed1={0.03}
+          speed2={0.035}
+          focalLength={0.8}
+          bend1={0.9}
+          bend2={0.6}
+          className="w-full h-full"
+        />
+
+        {/* Ambient atmospheric overlay & vignette */}
+        {isDarkMode ? (
+          <>
+            <div className="absolute inset-0 bg-gradient-to-b from-[#090b10]/40 via-transparent to-[#090b10]/80 pointer-events-none" />
+            <div
+              className="absolute inset-0 pointer-events-none opacity-30"
+              style={{
+                background: `radial-gradient(circle at 50% 50%, color-mix(in srgb, ${primaryColor} 20%, transparent) 0%, transparent 60%)`,
+              }}
+            />
+          </>
+        ) : (
+          <>
+            <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-slate-100/50 pointer-events-none" />
+            <div
+              className="absolute inset-0 pointer-events-none opacity-35"
+              style={{
+                background: `radial-gradient(circle at 50% 50%, color-mix(in srgb, ${primaryColor} 14%, transparent) 0%, transparent 65%)`,
+              }}
+            />
+          </>
+        )}
+      </div>
+
+      {/* ── Theme Switcher Toggle ── */}
       <div className="absolute top-6 left-6 z-50">
         <button
           onClick={toggleTheme}
+          type="button"
+          aria-label="تبديل المظهر"
           style={{
-            background: "var(--bg-glass-bright)",
-            border: "1px solid var(--border-color)",
-            color: "var(--text-secondary)",
+            background: isDarkMode
+              ? "rgba(22, 24, 32, 0.75)"
+              : "rgba(255, 255, 255, 0.8)",
+            borderColor: isDarkMode
+              ? "rgba(255, 255, 255, 0.1)"
+              : "rgba(226, 232, 240, 0.9)",
+            color: isDarkMode ? "#f9fafb" : "#0f172a",
           }}
-          className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition-all shadow-md"
+          className="w-11 h-11 rounded-2xl border backdrop-blur-xl flex items-center justify-center cursor-pointer active:scale-90 hover:scale-105 transition-all duration-200 shadow-md"
         >
-          {isDarkMode ? <SunIcon /> : <MoonIcon />}
+          {isDarkMode ? (
+            <span>
+              <SunIcon />
+            </span>
+          ) : (
+            <span>
+              <MoonIcon />
+            </span>
+          )}
         </button>
       </div>
 
       {/* ── Glassmorphism Login Card ── */}
       <div
         style={{
-          border: "1px solid var(--border-color)",
-          backdropFilter: "blur(24px)",
-          WebkitBackdropFilter: "blur(24px)",
-          boxShadow: isDarkMode
-            ? "0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05)"
-            : "0 25px 50px -12px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+          background: isDarkMode
+            ? "rgba(15, 17, 23, 0.65)"
+            : "rgba(255, 255, 255, 0.88)",
+          borderColor: isDarkMode
+            ? "rgba(255, 255, 255, 0.1)"
+            : "rgba(226, 232, 240, 0.9)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
         }}
-        className="w-full max-w-[460px] bg-[var(--bg-card)] rounded-[32px] p-8 md:p-10 z-10 transition-all duration-300 transform scale-100"
+        className="relative z-10 w-full max-w-[460px] rounded-[62px] border p-8 md:p-10 transition-all duration-300 transform scale-100"
       >
         <div className="flex flex-col items-center text-center mb-8">
-          {/* Logo Gym Barbell Wrapper */}
+          {/* Logo Gym Barbell Wrapper with glow */}
           <div
             style={{
               background:
                 "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
             }}
-            className="w-16 h-16 rounded-[22px] flex items-center justify-center mb-5 transform hover:rotate-6 transition-all duration-300"
+            className="w-16 h-16 rounded-[22px] flex items-center justify-center mb-5 transform hover:rotate-6 hover:scale-105 transition-all duration-300"
           >
             {savedCredentials.logoUrl &&
             !savedCredentials.logoUrl.startsWith("/logo.png") ? (
@@ -279,18 +333,18 @@ export default function LoginPage() {
           </div>
 
           <h1
-            style={{ color: "var(--text-primary)" }}
+            style={{ color: isDarkMode ? "#f9fafb" : "#0f172a" }}
             className="text-2xl font-black tracking-tight leading-tight"
           >
-            بوابة دخول الخشن
+            بوابة دخول {savedCredentials.gymName || "الخشن"}
           </h1>
           <p
-            style={{ color: "var(--text-secondary)" }}
+            style={{ color: isDarkMode ? "#9ca3af" : "#475569" }}
             className="text-[14px] font-semibold mt-2.5 max-w-[280px]"
           >
             لوحة إدارة الاشتراكات واللاعبين لنظام{" "}
             <span className="text-[var(--accent-violet-light)] font-bold">
-              الخشن
+              {savedCredentials.gymName || "الخشن"}
             </span>
           </p>
         </div>
@@ -299,7 +353,7 @@ export default function LoginPage() {
           {/* Phone Field */}
           <div className="flex flex-col gap-2">
             <label
-              style={{ color: "var(--text-secondary)" }}
+              style={{ color: isDarkMode ? "#cbd5e1" : "#334155" }}
               className="text-[13px] font-bold"
             >
               رقم الهاتف
@@ -311,15 +365,19 @@ export default function LoginPage() {
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="07XXXXXXXXX"
                 style={{
-                  background: "var(--bg-secondary)",
-                  border: "1px solid var(--border-color)",
-                  color: "var(--text-primary)",
+                  background: isDarkMode
+                    ? "rgba(255, 255, 255, 0.05)"
+                    : "#f8fafc",
+                  borderColor: isDarkMode
+                    ? "rgba(255, 255, 255, 0.1)"
+                    : "#e2e8f0",
+                  color: isDarkMode ? "#f9fafb" : "#0f172a",
                 }}
-                className="w-full h-12 pr-11 pl-4 rounded-2xl text-[15px] font-semibold outline-none focus:border-[var(--accent-violet-light)] transition-all"
+                className="w-full h-12 pr-11 pl-4 rounded-2xl border text-[15px] font-semibold outline-none focus:border-[var(--accent-violet-light)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-violet)]/20 transition-all placeholder:text-slate-400"
                 dir="ltr"
               />
               <span
-                style={{ color: "var(--text-muted)" }}
+                style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
                 className="absolute right-4 top-1/2 -translate-y-1/2"
               >
                 <PhoneIcon />
@@ -331,7 +389,7 @@ export default function LoginPage() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <label
-                style={{ color: "var(--text-secondary)" }}
+                style={{ color: isDarkMode ? "#cbd5e1" : "#334155" }}
                 className="text-[13px] font-bold"
               >
                 كلمة المرور
@@ -344,15 +402,19 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 style={{
-                  background: "var(--bg-secondary)",
-                  border: "1px solid var(--border-color)",
-                  color: "var(--text-primary)",
+                  background: isDarkMode
+                    ? "rgba(255, 255, 255, 0.05)"
+                    : "#f8fafc",
+                  borderColor: isDarkMode
+                    ? "rgba(255, 255, 255, 0.1)"
+                    : "#e2e8f0",
+                  color: isDarkMode ? "#f9fafb" : "#0f172a",
                 }}
-                className="w-full h-12 pr-11 pl-12 rounded-2xl text-[15px] font-semibold outline-none focus:border-[var(--accent-violet-light)] transition-all"
+                className="w-full h-12 pr-11 pl-12 rounded-2xl border text-[15px] font-semibold outline-none focus:border-[var(--accent-violet-light)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-violet)]/20 transition-all placeholder:text-slate-400"
                 dir="ltr"
               />
               <span
-                style={{ color: "var(--text-muted)" }}
+                style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
                 className="absolute right-4 top-1/2 -translate-y-1/2"
               >
                 <LockIcon />
@@ -362,8 +424,11 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                style={{ color: "var(--text-muted)" }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 hover:text-[var(--text-primary)] active:scale-95 transition-all"
+                style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 hover:text-[var(--accent-violet-light)] active:scale-90 transition-all p-1"
+                aria-label={
+                  showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
+                }
               >
                 {showPassword ? <EyeSlashIcon /> : <EyeIcon />}
               </button>
@@ -378,7 +443,7 @@ export default function LoginPage() {
               background:
                 "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
             }}
-            className="w-full h-12 rounded-2xl text-[var(--accent-text-solid)] font-extrabold text-[15px] flex items-center justify-center cursor-pointer hover:opacity-95 active:scale-98 disabled:opacity-70 transition-all mt-4"
+            className="w-full h-12 rounded-2xl text-[var(--accent-text-solid)] font-extrabold text-[15px] flex items-center justify-center cursor-pointer hover:opacity-95 hover:shadow-lg active:scale-98 disabled:opacity-70 transition-all mt-4"
           >
             {isLoading ? (
               <div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />
@@ -388,10 +453,10 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-8 text-center border-t border-[var(--border-color)] pt-5">
+        <div className="mt-8 text-center border-t border-slate-200/80 dark:border-white/10 pt-5">
           <span
-            style={{ color: "var(--text-muted)" }}
-            className="text-[12px] font-semibold tracking-wider uppercase"
+            style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
+            className="text-[12px] font-semibold tracking-wider"
           >
             نظام الخشن المتكامل لإدارة الصالات الرياضية © 2026
           </span>
