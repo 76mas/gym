@@ -235,6 +235,16 @@ export async function createWorkoutPlan(data) {
       assignedBranchId = member?.branchId || null;
     }
 
+    if (!assignedBranchId) {
+      const gymBranches = await prisma.branch.findMany({
+        where: { gymId: admin.id },
+        select: { id: true },
+      });
+      if (gymBranches.length === 1) {
+        assignedBranchId = gymBranches[0].id;
+      }
+    }
+
     const newPlan = await prisma.workoutPlan.create({
       data: {
         gymId: admin.id,

@@ -754,7 +754,7 @@ export default function AnalysisPage() {
   const hasBranchesRevenue =
     data.currentUser?.isSuperAdmin &&
     Array.isArray(data.branchesRevenue) &&
-    data.branchesRevenue.length > 0;
+    data.branchesRevenue.length > 1;
 
   const totalBranchesMonthRevenue = hasBranchesRevenue
     ? data.branchesRevenue.reduce((acc, b) => acc + (b.monthRevenue || 0), 0)
@@ -890,11 +890,11 @@ export default function AnalysisPage() {
               <span className="text-[12px] font-bold px-3 py-1 rounded-full bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] border border-[var(--accent-violet)]/20">
                 فرع المشرف
               </span>
-            ) : (
+            ) : Array.isArray(data?.branchesRevenue) && data.branchesRevenue.length > 1 ? (
               <span className="text-[12px] font-bold px-3 py-1 rounded-full bg-[var(--bg-glass)] text-[var(--text-muted)] border border-[var(--border-color)]">
                 كافة الفروع
               </span>
-            )}
+            ) : null}
           </div>
           <p className="text-sm text-[var(--text-muted)] mt-1">
             ملخص مالي وإحصائي ذكي لتطور الاشتراكات وأداء الجيم

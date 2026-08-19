@@ -717,7 +717,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
                 </span>
                 <span>{currentUser.branchName || "فرع النادي"}</span>
               </div>
-            ) : (
+            ) : branches.length > 1 ? (
               <Select
                 value={selectedBranch}
                 onChange={handleBranchChange}
@@ -749,16 +749,18 @@ export default function Header({ mobileOnly, desktopOnly }) {
                   </Select.Option>
                 ))}
               </Select>
-            )}
+            ) : null}
           </div>
 
-          <div
-            style={{
-              width: "1px",
-              height: "20px",
-              background: "var(--border-color)",
-            }}
-          />
+          {((currentUser && !currentUser.isSuperAdmin) || branches.length > 1) && (
+            <div
+              style={{
+                width: "1px",
+                height: "20px",
+                background: "var(--border-color)",
+              }}
+            />
+          )}
           <Tooltip title="تغيير الألوان" placement="bottom">
             <button
               onClick={() => setColorPickerOpen(true)}

@@ -1107,49 +1107,56 @@ export default function MembersPage() {
     }
   };
 
-  const columns = [
-    {
-      title: "اللاعب",
-      key: "name",
-      render: (_, member) => (
-        <div className="flex items-center gap-3">
-          <MemberAvatar name={member.name} gender={member.gender} />
-          <div>
-            <Link
-              href={`/members/${member.id}`}
-              className="hover:underline decoration-violet-500 font-bold block"
-              style={{ color: "var(--text-primary)", fontSize: "14.5px" }}
-            >
-              {member.name}
-            </Link>
-            <span style={{ color: "var(--text-secondary)", fontSize: "13px" }}>
-              {member.phone}
-            </span>
+  const columns = useMemo(() => {
+    const cols = [
+      {
+        title: "اللاعب",
+        key: "name",
+        render: (_, member) => (
+          <div className="flex items-center gap-3">
+            <MemberAvatar name={member.name} gender={member.gender} />
+            <div>
+              <Link
+                href={`/members/${member.id}`}
+                className="hover:underline decoration-violet-500 font-bold block"
+                style={{ color: "var(--text-primary)", fontSize: "14.5px" }}
+              >
+                {member.name}
+              </Link>
+              <span style={{ color: "var(--text-secondary)", fontSize: "13px" }}>
+                {member.phone}
+              </span>
+            </div>
           </div>
-        </div>
-      ),
-    },
-    {
-      title: "الباقة",
-      key: "packageName",
-      render: (_, member) => (
-        <span style={{ color: "var(--text-secondary)", fontWeight: "500" }}>
-          {member.package?.name || "—"}
-        </span>
-      ),
-    },
-    {
-      title: "الفرع",
-      key: "branch",
-      render: (_, member) => (
-        <span
-          style={{ color: "var(--text-secondary)", fontSize: "13px" }}
-          className="font-semibold"
-        >
-          {member.branch?.name || "كافة الأفرع"}
-        </span>
-      ),
-    },
+        ),
+      },
+      {
+        title: "الباقة",
+        key: "packageName",
+        render: (_, member) => (
+          <span style={{ color: "var(--text-secondary)", fontWeight: "500" }}>
+            {member.package?.name || "—"}
+          </span>
+        ),
+      },
+    ];
+
+    if (branches.length > 1) {
+      cols.push({
+        title: "الفرع",
+        key: "branch",
+        render: (_, member) => (
+          <span
+            style={{ color: "var(--text-secondary)", fontSize: "13px" }}
+            className="font-semibold"
+          >
+            {member.branch?.name || "كافة الأفرع"}
+          </span>
+        ),
+      });
+    }
+
+    cols.push(
     {
       title: "الجنس",
       key: "gender",
@@ -1278,8 +1285,10 @@ export default function MembersPage() {
           </button>
         </div>
       ),
-    },
-  ];
+    });
+
+    return cols;
+  }, [branches, router]);
 
   if (loading) {
     return <MembersLoading />;

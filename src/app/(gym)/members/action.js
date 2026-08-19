@@ -214,10 +214,20 @@ export async function createMember(data) {
       : data.status || "ACTIVE";
 
     // تحديد فرع اللاعب:
-    const assignedBranchId =
+    let assignedBranchId =
       admin.role === "BRANCH_ADMIN"
         ? admin.branchId
         : data.branchId || null;
+
+    if (!assignedBranchId) {
+      const gymBranches = await prisma.branch.findMany({
+        where: { gymId: admin.id },
+        select: { id: true },
+      });
+      if (gymBranches.length === 1) {
+        assignedBranchId = gymBranches[0].id;
+      }
+    }
 
     const newMember = await prisma.$transaction(async (tx) => {
       const member = await tx.member.create({

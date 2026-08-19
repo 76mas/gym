@@ -37,6 +37,7 @@ export default function MemberModal({
 
   const isBranchAdmin = currentUser?.role === "BRANCH_ADMIN" || !!currentUser?.branchId;
   const lockedBranchId = currentUser?.branchId;
+  const singleBranch = branches?.length === 1 ? branches[0] : null;
 
   useEffect(() => {
     if (open) {
@@ -44,6 +45,7 @@ export default function MemberModal({
         ? lockedBranchId
         : memberToEdit?.branchId ||
           memberToEdit?.branch?.id ||
+          (singleBranch ? singleBranch.id : undefined) ||
           (selectedBranch !== "ALL" && selectedBranch !== "0" && !isEdit
             ? selectedBranch
             : undefined);
@@ -109,7 +111,11 @@ export default function MemberModal({
         phone: values.phone.trim(),
         status: values.status,
         gender: values.gender,
-        branchId: isBranchAdmin ? lockedBranchId : values.branchId || null,
+        branchId: isBranchAdmin
+          ? lockedBranchId
+          : singleBranch
+          ? singleBranch.id
+          : values.branchId || null,
         package: selectedPkg || null,
         startDate:
           (customDates || isEdit) && values.startDate
@@ -192,7 +198,7 @@ export default function MemberModal({
           </Form.Item>
         </div>
 
-        {(branches?.length > 0 || isBranchAdmin) && (
+        {((branches?.length > 1 && !isBranchAdmin) || isBranchAdmin) && (
           <Form.Item
             label="الفرع التابع له اللاعب"
             name="branchId"

@@ -10,6 +10,7 @@ import {
   getGymAndMembers,
   sendWorkoutWhatsApp,
 } from "./action";
+import { getBranches } from "@/app/(gym)/branches/action";
 import WorkoutForm from "./WorkoutForm";
 import ConfirmModal from "@/components/ConfirmModal";
 import { message, Tooltip } from "antd";
@@ -163,6 +164,7 @@ const getPlanDaysPassed = (createdAt) => {
 export default function WorkoutsPage() {
   const [plans, setPlans] = useState([]);
   const [members, setMembers] = useState([]);
+  const [branches, setBranches] = useState([]);
   const [gym, setGym] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedBranch, setSelectedBranch] = useState("ALL");
@@ -233,9 +235,10 @@ export default function WorkoutsPage() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [resGym, resPlans] = await Promise.all([
+      const [resGym, resPlans, resBranches] = await Promise.all([
         getGymAndMembers(selectedBranch),
         getWorkoutPlans(search, selectedBranch),
+        getBranches(),
       ]);
       if (resGym?.success) {
         setMembers(resGym.members);
@@ -243,6 +246,9 @@ export default function WorkoutsPage() {
         if (resGym.currentUser) {
           setCurrentUser(resGym.currentUser);
         }
+      }
+      if (resBranches?.success && resBranches.branches) {
+        setBranches(resBranches.branches);
       }
       if (resPlans?.success) {
         setPlans(resPlans.plans);
@@ -692,7 +698,7 @@ export default function WorkoutsPage() {
                       <span className="text-[10px] uppercase tracking-wider font-extrabold text-[var(--text-secondary)]">
                         هاتف اللاعب: {plan.member?.phone || "غير متوفر"}
                       </span>
-                      {(plan.branch?.name || plan.member?.branch?.name) && (
+                      {branches.length > 1 && (plan.branch?.name || plan.member?.branch?.name) && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] border border-[var(--accent-violet)]/20 shrink-0">
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
