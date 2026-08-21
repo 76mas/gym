@@ -4,6 +4,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  useRef,
   useTransition,
   Suspense,
 } from "react";
@@ -30,24 +31,6 @@ const Left = () => (
   >
     <path
       d="M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const Right = () => (
-  <svg
-    width="8"
-    height="14"
-    viewBox="0 0 8 14"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M0.75005 0.75C0.75005 0.75 6.75 5.1689 6.75 6.75C6.75 8.3312 0.75 12.75 0.75 12.75"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinecap="round"
@@ -84,7 +67,9 @@ const ProductsContent = () => {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const observerRef = useRef(null);
 
   // ── Drawer state ────────────────────────────────────────
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -95,37 +80,100 @@ const ProductsContent = () => {
   // ── Fetch products ───────────────────────────────────────
   const fetchProducts = useCallback(
     async (opts = {}) => {
-      setLoading(true);
-      // نستخدم 'categoryId' in opts للتمييز بين null المقصود وغياب القيمة
+      const isReset = opts.reset ?? false;
+      const targetPage = isReset ? 1 : (opts.page ?? page);
+      const isInitial = targetPage === 1;
+
+      if (isInitial) {
+        setLoading(true);
+      } else {
+        setLoadingMore(true);
+      }
+
       const categoryId =
         "categoryId" in opts ? opts.categoryId : selectedCategory;
+      const effectiveMinPrice =
+        opts.minPrice !== undefined
+          ? opts.minPrice
+          : minPrice > 0
+            ? minPrice
+            : undefined;
+      const effectiveMaxPrice =
+        opts.maxPrice !== undefined
+          ? opts.maxPrice
+          : maxPrice < 200000
+            ? maxPrice
+            : undefined;
+
       const res = await getShopProducts({
         uniquename,
         categoryId,
-        minPrice: opts.minPrice ?? (minPrice > 0 ? minPrice : undefined),
-        maxPrice: opts.maxPrice ?? (maxPrice < 200000 ? maxPrice : undefined),
-        page: opts.page ?? page,
+        minPrice: effectiveMinPrice,
+        maxPrice: effectiveMaxPrice,
+        page: targetPage,
         search: searchQuery || undefined,
       });
+
       if (res.success) {
-        setProducts(res.data);
+        if (isInitial) {
+          setProducts(res.data);
+          setPage(1);
+        } else {
+          setProducts((prev) => {
+            const existingIds = new Set(prev.map((p) => p.id));
+            const newItems = res.data.filter((p) => !existingIds.has(p.id));
+            return [...prev, ...newItems];
+          });
+          setPage(targetPage);
+        }
         setTotal(res.total);
         setTotalPages(res.totalPages);
       }
+
       setLoading(false);
+      setLoadingMore(false);
     },
-    [selectedCategory, minPrice, maxPrice, page, searchQuery]
+    [uniquename, selectedCategory, minPrice, maxPrice, page, searchQuery]
   );
 
+  const loadMore = useCallback(() => {
+    if (loading || loadingMore || page >= totalPages) return;
+    fetchProducts({ page: page + 1, reset: false });
+  }, [loading, loadingMore, page, totalPages, fetchProducts]);
+
+  // ── Infinite scroll observer ──────────────────────────────
   useEffect(() => {
-    fetchProducts();
-  }, [searchQuery, fetchProducts]);
+    if (loading || loadingMore || page >= totalPages) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          loadMore();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+
+    const currentTarget = observerRef.current;
+    if (currentTarget) {
+      observer.observe(currentTarget);
+    }
+
+    return () => {
+      if (currentTarget) {
+        observer.unobserve(currentTarget);
+      }
+    };
+  }, [loading, loadingMore, page, totalPages, loadMore]);
+
+  useEffect(() => {
+    fetchProducts({ page: 1, reset: true });
+  }, [searchQuery]);
 
   // ── Apply filter ─────────────────────────────────────────
   const applyFilter = () => {
-    setPage(1);
     startTransition(() => {
-      fetchProducts({ page: 1 });
+      fetchProducts({ page: 1, reset: true });
     });
   };
 
@@ -134,20 +182,9 @@ const ProductsContent = () => {
     // id=null يعني "الكل" — إذا ضغط نفس الفئة مرتين يرجع للكل
     const next = id !== null && id === selectedCategory ? null : id;
     setSelectedCategory(next);
-    setPage(1);
     startTransition(() => {
-      fetchProducts({ categoryId: next, page: 1 });
+      fetchProducts({ categoryId: next, page: 1, reset: true });
     });
-  };
-
-  // ── Page change ──────────────────────────────────────────
-  const handlePageChange = (p) => {
-    if (p < 1 || p > totalPages) return;
-    setPage(p);
-    startTransition(() => {
-      fetchProducts({ page: p });
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // ── Quick add (from card hover button) ───────────────────
@@ -166,24 +203,6 @@ const ProductsContent = () => {
   const openProductDrawer = (product) => {
     setSelectedProduct(product);
     setIsDrawerOpen(true);
-  };
-
-  // ── Pagination pages array ────────────────────────────────
-  const getPagesArray = () => {
-    if (totalPages <= 5)
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    const pages = [1];
-    if (page > 3) pages.push("...");
-    for (
-      let i = Math.max(2, page - 1);
-      i <= Math.min(totalPages - 1, page + 1);
-      i++
-    ) {
-      pages.push(i);
-    }
-    if (page < totalPages - 2) pages.push("...");
-    pages.push(totalPages);
-    return pages;
   };
 
   return (
@@ -416,7 +435,27 @@ const ProductsContent = () => {
                       </motion.div>
                     );
                   })}
+
+              {/* Skeletons while loading more */}
+              {loadingMore &&
+                Array.from({ length: 3 }).map((_, i) => (
+                  <SkeletonCard key={`more-${i}`} />
+                ))}
             </div>
+
+            {/* Sentinel element for infinite scroll */}
+            <div
+              ref={observerRef}
+              className="h-10 w-full pointer-events-none"
+            />
+
+            {/* Loading More Spinner indicator */}
+            {loadingMore && (
+              <div className="py-6 flex items-center justify-center gap-2.5 text-sm font-bold text-gray-500">
+                <span className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                <span>جاري تحميل المزيد من المنتجات...</span>
+              </div>
+            )}
 
             {/* Empty state */}
             {!loading && products.length === 0 && (
@@ -447,59 +486,25 @@ const ProductsContent = () => {
                       minPrice: undefined,
                       maxPrice: undefined,
                       page: 1,
+                      reset: true,
                     });
                   }}
-                  className="text-black underline font-bold text-sm"
+                  className="text-black underline font-bold text-sm cursor-pointer"
                 >
                   إعادة تعيين الفلتر
                 </button>
               </div>
             )}
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="mt-10 md:mt-16 flex items-center justify-between border-t border-[#88888822] pt-6 md:pt-8">
-                <button
-                  onClick={() => handlePageChange(page - 1)}
-                  disabled={page === 1}
-                  className="flex items-center gap-1 md:gap-2 px-2 md:px-4 py-2 rounded-xl border border-[#88888833] text-sm font-bold hover:bg-black hover:text-white hover:border-black transition-all group cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <div className="group-hover:invert transition-all text-black">
-                    <Right />
-                  </div>
-                  <span className="hidden md:block">السابق</span>
-                </button>
-
-                <div className="flex items-center gap-1 sm:gap-2">
-                  {getPagesArray().map((p, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => p !== "..." && handlePageChange(p)}
-                      className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                        p === page
-                          ? "bg-black text-white"
-                          : p === "..."
-                            ? "cursor-default text-[#999]"
-                            : "hover:bg-[#f5f5f5] text-[#555]"
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  ))}
+            {/* End of results indicator */}
+            {!loading &&
+              !loadingMore &&
+              products.length > 0 &&
+              page >= totalPages && (
+                <div className="mt-12 text-center text-sm font-bold text-gray-400 border-t border-gray-100 pt-8">
+                  تم عرض جميع المنتجات ({total})
                 </div>
-
-                <button
-                  onClick={() => handlePageChange(page + 1)}
-                  disabled={page === totalPages}
-                  className="flex items-center gap-1 md:gap-2 px-2 md:px-4 py-2 rounded-xl border border-[#88888833] text-sm font-bold hover:bg-black hover:text-white hover:border-black transition-all group cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <span className="hidden md:block">التالي</span>
-                  <div className="rotate-180 group-hover:invert transition-all text-black">
-                    <Right />
-                  </div>
-                </button>
-              </div>
-            )}
+              )}
           </div>
         </div>
       </Container>

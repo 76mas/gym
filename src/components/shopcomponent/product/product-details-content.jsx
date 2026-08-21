@@ -3,6 +3,56 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/context/cart-context";
 
+const CartBagIcon = ({ className = "w-6 h-6" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    className={className}
+    fill="currentColor"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M23.23 8.448c-.927-.439-2.544-.439-5.697-.588c0-.08-.34-2.535-.35-2.625c-.2-1.217-.718-3.692.49-3.902c.1 0 .179.05.259.12C19.668 2.86 19.339 7.6 20.387 7.69a.34.34 0 0 0 .379-.34c0-.09-.679-4.989-1.477-6.107C18.809.615 18.27.026 17.463.186a1.84 1.84 0 0 0-1.477 1.387c-.33 1.137.18 2.864.419 3.832c.09.359.41 1.996.569 2.435c-.918 0-6.876-.18-8.572-.21c.918-2.345 1.846-3.552 1.906-5.369A1.82 1.82 0 0 0 9.649.535a2.17 2.17 0 0 0-1.936.23C6.256 1.881 5.568 4.246 5.01 5.873a10 10 0 0 0-.68 1.697h-.26C2.804 7.44.719 7.77.16 9.197a1.557 1.557 0 0 0 .738 2.095l.35.13q.037.388.12.769c.488 4.21.468 9.71 4.34 10.857c1.662.465 3.375.726 5.1.778a34.5 34.5 0 0 0 7.983-.698c3.223-1.068 3.183-4.082 3.602-6.986a21 21 0 0 0 .47-3.253a.344.344 0 0 0-.69 0a22 22 0 0 1-.538 3.104c-.499 2.774-.479 5.318-3.133 6.107c-.886.2-1.788.318-2.695.349a28 28 0 0 1-9.8-.469c-3.612-.928-3.302-7.474-4.15-10.338q1.014.193 2.045.25c.27 0 15.158.139 16.486.109a10.8 10.8 0 0 0 2.335-.26a1.876 1.876 0 0 0 .509-3.293M5.728 6.173c.56-1.157 1.657-3.732 2.685-4.47C9.44.963 9.23 2.7 9 3.697C8.681 4.976 7.593 7.291 7.713 7.69L5.01 7.58c-.07-.2.499-.938.718-1.407m16.845 4.73c-1.776.4-4.61 0-7.195 0c-8.602-.2-11.087 0-13.302-.429c-.669-.13-1.078-.19-.838-.828c.32-.828 2.145-.998 2.754-.948c2.046.13 16.755-.629 18.96.459c.43.21.36 1.577-.379 1.746"
+    />
+    <path
+      fill="currentColor"
+      d="M7.094 13.368c-.479-.469-1.377.788-1.437 1.996a23 23 0 0 0-.1 2.485c.2 2.993 2.775 3.782 3.344 2.145a10.8 10.8 0 0 0-.58-4.74a5.3 5.3 0 0 0-1.227-1.886m.769 6.616c-.16.05-.3-.11-.44-.23a3.1 3.1 0 0 1-.837-1.766c-.769-5.089 1.337-4.33 1.357.799c0 .04.06 1.197-.08 1.197m9.47-6.416c-1.367 1.317-1.706 3.113-1.856 4.99c-.07.997-.16 1.995.798 2.334a1.996 1.996 0 0 0 2.116-1.147c.718-1.367.449-2.794.369-4.241c-.05-1.148-.948-2.395-1.427-1.936m.499 4.58a3 3 0 0 1-.848 1.836c-.13.12-.27.28-.43.23s-.09-1.188-.08-1.278c.03-5.119 2.136-5.877 1.358-.788m-5.169-4.59c-.23-.25-1.627-.659-1.727 1.437c-.16 3.063-.489 4.42.3 5.319c.788.898 2.604.399 2.425-2.994c-.05-.878-.41-3.094-.998-3.762m-.55 5.987c-.338.1-.298-2.944-.428-4.56c-.13-1.617.688-.28.738 0q.19.989.21 1.996c.01.588-.16 2.474-.52 2.574z"
+    />
+  </svg>
+);
+
+const MinusIcon = ({ className = "w-4 h-4" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </svg>
+);
+
+const PlusIcon = ({ className = "w-4 h-4" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </svg>
+);
+
 const ProductDetailsContent = ({
   product,
   quantity,
@@ -15,6 +65,7 @@ const ProductDetailsContent = ({
   onAddedToCart,
 }) => {
   const [activeImage, setActiveImage] = useState(0);
+  const [isDescExpanded, setIsDescExpanded] = useState(false);
   // Use controlled state if provided, else internal
   const [internalFlavor, setInternalFlavor] = useState(0);
   const [internalSize, setInternalSize] = useState(0);
@@ -165,9 +216,24 @@ const ProductDetailsContent = ({
         <div className="h-px bg-gray-100 w-full mb-10" />
 
         {product.description && (
-          <p className="text-[#444] leading-relaxed mb-12 text-base lg:text-lg font-medium max-w-xl">
-            {product.description}
-          </p>
+          <div className="mb-12 max-w-xl">
+            <p
+              className={`text-[#444] leading-relaxed text-base lg:text-lg font-medium transition-all duration-300 ${
+                !isDescExpanded ? "line-clamp-3" : ""
+              }`}
+            >
+              {product.description}
+            </p>
+            {product.description.length > 80 && (
+              <button
+                type="button"
+                onClick={() => setIsDescExpanded((prev) => !prev)}
+                className="text-black font-bold text-sm lg:text-base mt-2 hover:opacity-70 transition-opacity cursor-pointer inline-block underline underline-offset-4"
+              >
+                {isDescExpanded ? "عرض أقل" : "المزيد..."}
+              </button>
+            )}
+          </div>
         )}
 
         {/* Flavor Selection */}
@@ -219,37 +285,47 @@ const ProductDetailsContent = ({
               </span>
             </div>
             <div className="flex flex-wrap gap-3">
-              {sizes.map((size, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setSelectedSize(idx)}
-                  className={`flex-1 min-w-[100px] px-4 py-4 rounded-2xl border-2 transition-all duration-300 flex flex-col items-center justify-center gap-1 cursor-pointer ${
-                    selectedSize === idx
-                      ? "border-black bg-black text-white shadow-lg shadow-black/10 scale-[1.02]"
-                      : "border-gray-100 bg-gray-50/50 text-[#555] hover:border-gray-300"
-                  }`}
-                >
-                  <span className="font-black text-base lg:text-lg">
-                    {size.name}
-                  </span>
-                  {size.price &&
-                    size.price !==
-                      Number(product.endPrice ?? product.price) && (
+              {sizes.map((size, idx) => {
+                const extraPrice = Number(size?.price || 0);
+                const isSelected = selectedSize === idx;
+
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSelectedSize(idx)}
+                    className={`px-5 py-3 rounded-2xl border-2 transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer ${
+                      isSelected
+                        ? "border-black bg-black text-white shadow-lg shadow-black/10 scale-[1.02]"
+                        : "border-gray-100 bg-gray-50/50 text-[#555] hover:border-gray-300 hover:bg-gray-100/50"
+                    }`}
+                  >
+                    <span className="font-bold text-sm lg:text-base">
+                      {size.name}
+                    </span>
+                    {extraPrice > 0 && (
                       <span
-                        className={`text-[10px] font-bold uppercase tracking-tighter ${selectedSize === idx ? "text-white/60" : "text-black/40"}`}
+                        className={`text-xs font-bold px-2.5 py-0.5 rounded-full transition-colors ${
+                          isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-black/5 text-black/60"
+                        }`}
                       >
-                        +{Number(size.price).toLocaleString()} د.ع
+                        +{extraPrice.toLocaleString()} د.ع
                       </span>
                     )}
-                  {size.price_suffix && (
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-tighter ${selectedSize === idx ? "text-white/60" : "text-black/40"}`}
-                    >
-                      {size.price_suffix}
-                    </span>
-                  )}
-                </button>
-              ))}
+                    {size.price_suffix && (
+                      <span
+                        className={`text-xs font-bold ${
+                          isSelected ? "text-white/70" : "text-black/40"
+                        }`}
+                      >
+                        {size.price_suffix}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -258,31 +334,56 @@ const ProductDetailsContent = ({
         <div className="hidden lg:flex items-center gap-6 mt-4">
           {product.isAvailable ? (
             <>
-              <div className="flex items-center justify-between bg-[#F5F5F5] rounded-[20px] px-6 py-4 w-44 border border-gray-200/50">
+              {/* Quantity Stepper */}
+              <div className="flex items-center justify-between bg-neutral-100/90 rounded-2xl p-1.5 w-44 border border-neutral-200/80 shadow-inner">
                 <button
+                  type="button"
                   onClick={() => setQuantity(Math.max(1, (quantity || 1) - 1))}
-                  className="text-2xl font-bold hover:scale-125 transition-transform cursor-pointer"
+                  disabled={(quantity || 1) <= 1}
+                  className={`w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200 cursor-pointer ${
+                    (quantity || 1) <= 1
+                      ? "opacity-30 cursor-not-allowed bg-transparent text-neutral-400"
+                      : "bg-white hover:bg-black hover:text-white text-neutral-800 shadow-xs hover:shadow active:scale-90"
+                  }`}
+                  aria-label="تقليل الكمية"
                 >
-                  -
+                  <MinusIcon className="w-4 h-4" />
                 </button>
-                <span className="font-black text-xl">{quantity || 1}</span>
+
+                <span className="font-black text-xl text-neutral-900 select-none tabular-nums px-2">
+                  {quantity || 1}
+                </span>
+
                 <button
+                  type="button"
                   onClick={() => setQuantity((quantity || 1) + 1)}
-                  className="text-2xl font-bold hover:scale-125 transition-transform cursor-pointer"
+                  className="w-10 h-10 flex items-center justify-center rounded-xl bg-white hover:bg-black hover:text-white text-neutral-800 shadow-xs hover:shadow active:scale-90 transition-all duration-200 cursor-pointer"
+                  aria-label="زيادة الكمية"
                 >
-                  +
+                  <PlusIcon className="w-4 h-4" />
                 </button>
               </div>
 
               <button
+                type="button"
                 onClick={handleAddToCart}
-                className={`flex-1 rounded-[20px] py-5 font-black text-xl transition-all active:scale-[0.98] cursor-pointer shadow-xl ${
+                className={`flex-1 flex items-center justify-center gap-3 rounded-2xl py-4.5 px-8 font-black text-lg lg:text-xl transition-all duration-300 active:scale-[0.98] cursor-pointer shadow-lg group ${
                   added
-                    ? "bg-green-500 text-white shadow-green-500/20"
-                    : "bg-black text-white hover:bg-black/90 shadow-black/20"
+                    ? "bg-emerald-600 text-white shadow-emerald-600/30 scale-[1.01]"
+                    : "bg-black text-white hover:bg-neutral-900 shadow-black/20 hover:shadow-black/30 hover:-translate-y-0.5"
                 }`}
               >
-                {added ? "✓ تمت الإضافة!" : "إضافة للسلة"}
+                {added ? (
+                  <>
+                    <span className="text-2xl">✓</span>
+                    <span>تمت الإضافة للسلة!</span>
+                  </>
+                ) : (
+                  <>
+                    <CartBagIcon className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-300" />
+                    <span>إضافة للسلة</span>
+                  </>
+                )}
               </button>
             </>
           ) : (

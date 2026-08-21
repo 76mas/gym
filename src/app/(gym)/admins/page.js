@@ -520,7 +520,7 @@ export default function AdminsPage() {
             color: record.role === "SUPER_ADMIN" ? "#070900" : "#070900",
             fontWeight: "700",
             backgroundColor:
-              record.role === "SUPER_ADMIN" ? "#00ffff" : "#ecff16",
+              record.role === "SUPER_ADMIN" ? "#ecff16" : "#00ffff",
             padding: "4px 10px",
             borderRadius: "8px",
             display: "inline-flex",
