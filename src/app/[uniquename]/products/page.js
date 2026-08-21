@@ -230,9 +230,9 @@ const ProductsContent = () => {
           <p className="font-black text-xl">المنتجات</p>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8 w-full">
+        <div className="flex flex-col lg:flex-row items-start gap-8 w-full">
           {/* ── Desktop Filter Sidebar ─────────────────────── */}
-          <div className="hidden lg:flex flex-col sticky top-24 w-[28%] lg:w-[25%] h-fit border p-6 border-[#88888833] rounded-[24px] bg-white shadow-sm">
+          <div className="hidden lg:flex flex-col sticky top-24 self-start w-[28%] lg:w-[25%] h-fit max-h-[calc(100vh-110px)] overflow-y-auto scrollbar-hide border p-6 border-[#88888833] rounded-[24px] bg-white shadow-sm z-10">
             <FilterContent
               uniquename={uniquename}
               minPrice={minPrice}

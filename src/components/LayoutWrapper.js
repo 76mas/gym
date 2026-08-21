@@ -97,7 +97,7 @@ export default function LayoutWrapper({ children, host }) {
     const bgClass = isShopFrontend ? "bg-white" : "bg-[var(--bg-primary)]";
     return (
       <div
-        className={`min-h-screen w-full overflow-hidden ${bgClass} transition-colors duration-300`}
+        className={`min-h-screen w-full ${bgClass} transition-colors duration-300`}
       >
         {children}
       </div>
