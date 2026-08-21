@@ -216,7 +216,7 @@ const ProductDetailsContent = ({
         <div className="h-px bg-gray-100 w-full mb-10" />
 
         {product.description && (
-          <div className="mb-12 max-w-xl">
+          <div className="mb-8 max-w-xl">
             <p
               className={`text-[#444] leading-relaxed text-base lg:text-lg font-medium transition-all duration-300 ${
                 !isDescExpanded ? "line-clamp-3" : ""
@@ -228,9 +228,23 @@ const ProductDetailsContent = ({
               <button
                 type="button"
                 onClick={() => setIsDescExpanded((prev) => !prev)}
-                className="text-black font-bold text-sm lg:text-base mt-2 hover:opacity-70 transition-opacity cursor-pointer inline-block underline underline-offset-4"
+                className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 hover:bg-black hover:text-white text-neutral-800 font-bold text-xs border border-neutral-200/70 transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
               >
-                {isDescExpanded ? "عرض أقل" : "المزيد..."}
+                <span>{isDescExpanded ? "عرض أقل" : "عرض المزيد ..."}</span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={`w-3 h-3 transition-transform duration-300 ${
+                    isDescExpanded ? "rotate-180" : ""
+                  }`}
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
               </button>
             )}
           </div>
