@@ -3,7 +3,7 @@ import Image from "next/image";
 import Container from "@/components/shopcomponent/container";
 import { useRouter } from "next/navigation";
 import useEmblaCarousel from "embla-carousel-react";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import ProductDrawer from "@/components/shopcomponent/product/product-drawer";
 import { motion } from "framer-motion";
 import { useCart } from "@/context/cart-context";
@@ -15,6 +15,8 @@ const BestSeller = ({ fetchedProducts = [] }) => {
   const router = useRouter();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
   const { addItem } = useCart();
 
   const handleQuickAdd = (e, product) => {
@@ -42,6 +44,19 @@ const BestSeller = ({ fetchedProducts = [] }) => {
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setCanScrollPrev(emblaApi.canScrollPrev());
+    setCanScrollNext(emblaApi.canScrollNext());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
+  }, [emblaApi, onSelect]);
+
   const handleProductClick = (product) => {
     setSelectedProduct(product);
     setIsDrawerOpen(true);
@@ -52,63 +67,66 @@ const BestSeller = ({ fetchedProducts = [] }) => {
       id="bestseller"
       className="py-20 bg-white flex justify-center w-full"
     >
-      <Container>
-        {/* العنوان الرئيسي مع أزرار التحكم */}
-        <div className="flex items-end justify-between mb-16">
-          <div className="text-right">
-            <h2 className="text-3xl md:text-5xl text-black font-black mb-4 uppercase tracking-tighter">
-              الأكثر مبيعاً
-            </h2>
-            <div className="w-32 md:w-44 h-1 bg-black rounded-2xl"></div>
-          </div>
-
-          <div className="flex gap-4 mb-2">
-            <button
-              onClick={scrollNext}
-              className="w-12 h-12 rounded-full border text-black border-black/10 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer group rotate-180"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-            </button>
-            <button
-              onClick={scrollPrev}
-              className="w-12 h-12 text-black rounded-full border border-black/10 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer group"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-            </button>
-          </div>
+      <Container className={"md:px-5 !px-0"}>
+        {/* العنوان الرئيسي */}
+        <div className="text-right mb-12">
+          <h2 className="text-3xl md:text-5xl text-black font-black mb-4 uppercase tracking-tighter">
+            الأكثر مبيعاً
+          </h2>
+          <div className="w-32 md:w-44 h-1 bg-black rounded-2xl"></div>
         </div>
 
-        {/* الكاروسيل داخل حاوية بلون مختلف للدسكوتوب */}
-        <div className="md:bg-[#1c1c1c] py-24 md:rounded-[36px] overflow-hidden select-none">
+        {/* الكاروسيل داخل حاوية بلون مختلف للدسكوتوب مع أزرار تنقل زجاجية عائمة */}
+        <div className="relative group/carousel md:bg-[#1c1c1c] py-24 md:rounded-[36px] overflow-hidden select-none">
+          {/* زر التمرير العائم - اليمين (الرجوع للبداية في RTL) */}
+          {canScrollPrev && (
+            <button
+              onClick={scrollPrev}
+              aria-label="السابق"
+              className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-40 w-12 h-12 rounded-full bg-white/20 hover:bg-white text-white hover:text-black backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.3)] border border-white/20 items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          )}
+
+          {/* زر التمرير العائم - اليسار (التقدم للأمام في RTL) */}
+          {canScrollNext && (
+            <button
+              onClick={scrollNext}
+              aria-label="التالي"
+              className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-40 w-12 h-12 rounded-full bg-white/20 hover:bg-white text-white hover:text-black backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.3)] border border-white/20 items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+          )}
+
           <div
-            className="-mx-5 px-5 md:mx-0 md:px-0 overflow-hidden w-auto md:w-full cursor-grab active:cursor-grabbing select-none"
+            className="-mx-5 md:mx-0 px-0 overflow-hidden w-auto md:w-full cursor-grab active:cursor-grabbing select-none"
             ref={emblaRef}
           >
-            <div className="flex gap-6 mr-8 md:gap-8 select-none">
+            <div className="flex gap-6 ml-10 mr-8 md:gap-8 select-none">
               {displayProducts.map((product) => {
                 const isAvailable = product.isAvailable !== false;
                 return (
@@ -224,7 +242,7 @@ const BestSeller = ({ fetchedProducts = [] }) => {
         </div>
 
         {/* زر مشاهدة الكل */}
-        <div className="mt-16 text-center">
+        <div className="mt-6 text-center">
           <button
             onClick={() => {
               router.push(`/products`);

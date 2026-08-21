@@ -236,6 +236,7 @@ const ProductsContent = () => {
             <FilterContent
               uniquename={uniquename}
               minPrice={minPrice}
+              total={total}
               maxPrice={maxPrice}
               handleMinChange={(e) =>
                 setMinPrice(Math.min(Number(e.target.value), maxPrice - 1000))
@@ -311,7 +312,7 @@ const ProductsContent = () => {
                         {/* Image container */}
                         <div
                           onClick={() => openProductDrawer(product)}
-                          className={`relative aspect-square bg-[#F0EEED] rounded-[24px] overflow-hidden mb-4 shadow-sm transition-shadow duration-300 ${isAvailable ? "group-hover:shadow-md" : "opacity-80"}`}
+                          className={`relative aspect-square bg-[#f0f0f0] rounded-[24px] overflow-hidden mb-4 shadow-sm transition-shadow duration-300 ${isAvailable ? "group-hover:shadow-md" : "opacity-80"}`}
                         >
                           {/* Discount badge */}
                           {hasDiscount && isAvailable && (

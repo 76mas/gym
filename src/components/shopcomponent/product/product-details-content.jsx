@@ -128,7 +128,7 @@ const ProductDetailsContent = ({
       {/* Gallery Section */}
       <div className="w-full lg:w-1/2 flex flex-col gap-4">
         {/* Main Image */}
-        <div className="w-full aspect-square rounded-[28px] overflow-hidden bg-[#F3F3F3] relative group shadow-sm">
+        <div className="w-full aspect-square rounded-[28px] overflow-hidden bg-[#f0f0f0] relative group shadow-sm">
           <AnimatePresence mode="wait">
             {images.length > 0 ? (
               <motion.img

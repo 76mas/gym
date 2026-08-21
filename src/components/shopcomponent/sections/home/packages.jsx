@@ -159,7 +159,7 @@ const Packages = ({ fetchedPackages = [] }) => {
 
         {/* 3D Coverflow Carousel Container */}
         <div
-          className="-mx-5 sm:mx-0 w-[calc(100%+2.5rem)] sm:w-full bg-black shadow-lg rounded-none sm:rounded-4xl py-10 sm:py-12 overflow-hidden cursor-grab active:cursor-grabbing select-none"
+          className="-mx-5 sm:mx-0 w-[calc(100%+2.5rem)] sm:w-full bg-[#1c1c1c] shadow-lg rounded-none sm:rounded-4xl py-10 sm:py-12 overflow-hidden cursor-grab active:cursor-grabbing select-none"
           style={{ perspective: "1000px" }}
           ref={emblaRef}
         >
