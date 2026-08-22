@@ -156,13 +156,31 @@ export default function ProductDrawer({ product, open, onOpenChange }) {
                       initial={{ opacity: 0, y: -8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3 }}
-                      className="mb-5 flex items-center gap-3 bg-red-50 border border-red-200 rounded-[18px] px-5 py-4"
+                      className="mb-6 flex items-center gap-4 border border-neutral-200/80 rounded-2xl px-5 py-4 relative overflow-hidden select-none"
+                      style={{
+                        background:
+                          "repeating-linear-gradient(45deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1.5px, transparent 1.5px, transparent 10px), #FAF9F9",
+                      }}
                       dir="rtl"
                     >
-                      <span className="text-2xl">🚫</span>
-                      <div>
-                        <p className="font-black text-red-700 text-sm">هذا المنتج غير متوفر حالياً</p>
-                        <p className="text-red-500 text-xs font-medium mt-0.5">عذراً، نفذت الكمية من المخزون</p>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        className="w-7 h-7 text-neutral-800 flex-shrink-0"
+                      >
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5">
+                          <path strokeLinejoin="round" d="M12 22c-.818 0-1.6-.33-3.163-.988C4.946 19.373 3 18.554 3 17.175V7.542M12 22c.818 0 1.6-.33 3.163-.988C19.054 19.373 21 18.554 21 17.175V7.542M12 22v-9.97m9-4.488c0 .613-.802 1-2.405 1.773l-2.92 1.41c-1.804.87-2.705 1.304-3.675 1.304m9-4.487c0-.612-.802-.999-2.405-1.772L17 5M3 7.542c0 .613.802 1 2.405 1.773l2.92 1.41c1.804.87 2.705 1.304 3.675 1.304M3 7.542c0-.612.802-.999 2.405-1.772L7 5m-1 8.026l2 .997" />
+                          <path d="m10 2l2 2m0 0l2 2m-2-2l-2 2m2-2l2-2" />
+                        </g>
+                      </svg>
+                      <div className="z-10">
+                        <p className="font-black text-neutral-800 text-sm">
+                          هذا المنتج غير متوفر حالياً
+                        </p>
+                        <p className="text-neutral-500 text-xs font-bold mt-0.5">
+                          عذراً، نفدت الكمية من المخزون
+                        </p>
                       </div>
                     </motion.div>
                   )}
@@ -246,8 +264,18 @@ export default function ProductDrawer({ product, open, onOpenChange }) {
                     </>
                   ) : (
                     /* Out of stock state */
-                    <div className="flex-1 rounded-[20px] py-4.5 font-black text-lg text-center bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed select-none">
-                      😔 غير متوفر حالياً
+                    <div className="flex-1 relative flex items-center justify-center w-full">
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full flex items-center justify-center gap-2 rounded-2xl py-4 px-6 font-bold text-base bg-[#F5F5F5] text-neutral-400 border border-neutral-200/60 cursor-not-allowed select-none relative"
+                      >
+                        <div className="relative flex items-center">
+                          <CartBagIcon className="w-5 h-5 text-neutral-300" />
+                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-0.5 bg-neutral-400 rotate-45" />
+                        </div>
+                        <span>غير متوفر حالياً</span>
+                      </button>
                     </div>
                   )}
                 </motion.div>

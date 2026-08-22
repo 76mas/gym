@@ -98,6 +98,8 @@ const ProductDetailsContent = ({
 
   if (!product) return null;
 
+  const isAvailable = product.isAvailable !== false;
+
   const images = product.images?.length
     ? product.images
     : (product.productImages?.map((i) => i.image) ?? []);
@@ -139,154 +141,40 @@ const ProductDetailsContent = ({
 
   return (
     <div
-      className="flex flex-col  shop-font lg:flex-row gap-8 lg:gap-12 w-full text-black px-1"
+      className="flex flex-col-reverse  shop-font lg:flex-row gap-8 lg:gap-12 w-full text-black px-1"
       dir="rtl"
     >
-      {/* Gallery Section */}
-      <div className="w-full lg:w-1/2 flex flex-col gap-3">
-        {/* Main Image */}
-        <div className="w-full aspect-square rounded-3xl overflow-hidden bg-[#F7F7F7] border border-neutral-200/70 relative group flex items-center justify-center">
-          <AnimatePresence mode="wait">
-            {images.length > 0 ? (
-              <motion.img
-                key={activeImage}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                src={images[activeImage]}
-                alt={product.name}
-                className="w-full h-full object-cover select-none"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-neutral-300">
-                <svg
-                  width="64"
-                  height="64"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <circle cx="9" cy="9" r="2" />
-                  <path d="m21 15-5-5L5 21" />
-                </svg>
-              </div>
-            )}
-          </AnimatePresence>
-
-          {/* Discount Badge */}
-          {(product.discount || (Number(product.price) > displayPrice && product.price)) && (
-            <div className="absolute top-3.5 right-3.5 z-10 bg-black text-white px-3 py-1 rounded-full text-xs font-bold select-none tracking-tight">
-              {product.discount ||
-                `-${Math.round((1 - displayPrice / Number(product.price)) * 100)}%`}
-            </div>
-          )}
-
-          {/* Image Navigation & Counter (if multiple images) */}
-          {images.length > 1 && (
-            <>
-              {/* Prev Button */}
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveImage((prev) =>
-                    prev > 0 ? prev - 1 : images.length - 1
-                  )
-                }
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-neutral-800 border border-neutral-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white hover:border-black transition-all duration-200 z-10 cursor-pointer shadow-xs"
-                aria-label="الصورة السابقة"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-4 h-4"
-                >
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
-              </button>
-
-              {/* Next Button */}
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveImage((prev) =>
-                    prev < images.length - 1 ? prev + 1 : 0
-                  )
-                }
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-neutral-800 border border-neutral-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white hover:border-black transition-all duration-200 z-10 cursor-pointer shadow-xs"
-                aria-label="الصورة التالية"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-4 h-4"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              </button>
-
-              {/* Counter */}
-              <div className="absolute bottom-3.5 left-3.5 z-10 bg-black/80 text-white px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider select-none">
-                {activeImage + 1} / {images.length}
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Thumbnails */}
-        {images.length > 1 && (
-          <div className="w-full flex gap-2.5 overflow-x-auto py-1 scrollbar-hide">
-            {images.map((img, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setActiveImage(idx)}
-                className={`relative flex-shrink-0 w-20 h-20 rounded-2xl overflow-hidden bg-[#F7F7F7] border transition-all duration-200 cursor-pointer ${
-                  activeImage === idx
-                    ? "border-black ring-2 ring-black/10 opacity-100"
-                    : "border-neutral-200/80 opacity-60 hover:opacity-100 hover:border-neutral-400"
-                }`}
-              >
-                <img src={img} alt="" className="w-full h-full object-cover" />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
+      {" "}
       {/* Details Section */}
       <div className="flex flex-col flex-1 lg:py-4">
         <div className="flex justify-between items-start mb-4">
-          <h1 className="text-3xl lg:text-5xl font-black leading-tight tracking-tight uppercase">
+          <h1 className="text-2xl lg:text-3xl font-black leading-tight tracking-tight uppercase">
             {product.name}
           </h1>
         </div>
 
         {/* Price */}
-        <div className="flex items-center gap-4 mb-8">
-          <div className="flex flex-col">
-            <span className="text-3xl lg:text-4xl font-black text-black">
-              {displayPrice.toLocaleString()}{" "}
-              <span className="text-lg">د.ع</span>
+        <div className="flex items-center gap-5 flex-wrap mb-8">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-4xl lg:text-5xl font-black text-black tracking-tight">
+              {displayPrice.toLocaleString()}
             </span>
-            {originalPrice && (
-              <span className="text-lg lg:text-xl text-[#999] line-through font-medium -mt-1">
+            <span className="text-sm font-black text-neutral-400 uppercase tracking-wider">
+              د.ع
+            </span>
+          </div>
+
+          {originalPrice && (
+            <div className="flex items-center gap-3 bg-neutral-50 border border-neutral-200/60 rounded-2xl px-3.5 py-2">
+              <span className="text-neutral-400 line-through decoration-neutral-300 font-bold text-sm lg:text-base">
                 {originalPrice.toLocaleString()} د.ع
               </span>
-            )}
-          </div>
+              <span className="w-1 h-1 rounded-full bg-neutral-300" />
+              <span className="text-xs font-black text-white bg-black px-2.5 py-0.5 rounded-lg select-none">
+                وفر {(originalPrice - displayPrice).toLocaleString()} د.ع
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="h-px bg-gray-100 w-full mb-10" />
@@ -422,9 +310,31 @@ const ProductDetailsContent = ({
         )}
 
         {/* Desktop Actions */}
-        <div className="hidden lg:flex items-center gap-6 mt-4">
-          {product.isAvailable ? (
+        <div className="hidden lg:flex items-center gap-6 mt-4 w-full">
+          {isAvailable ? (
             <>
+              {" "}
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className={`flex-1 flex items-center justify-center gap-3 rounded-2xl py-4.5 px-8 font-black text-lg lg:text-xl transition-all duration-300 active:scale-[0.98] cursor-pointer shadow-lg group ${
+                  added
+                    ? "bg-emerald-600 text-white shadow-emerald-600/30 scale-[1.01]"
+                    : "bg-black text-white hover:bg-neutral-900 shadow-black/20 hover:shadow-black/30 hover:-translate-y-0.5"
+                }`}
+              >
+                {added ? (
+                  <>
+                    <span className="text-2xl">✓</span>
+                    <span>تمت الإضافة للسلة!</span>
+                  </>
+                ) : (
+                  <>
+                    <CartBagIcon className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-300" />
+                    <span>إضافة للسلة</span>
+                  </>
+                )}
+              </button>
               {/* Quantity Stepper */}
               <div className="flex items-center justify-between bg-neutral-100/90 rounded-2xl p-1.5 w-44 border border-neutral-200/80 shadow-inner">
                 <button
@@ -454,35 +364,148 @@ const ProductDetailsContent = ({
                   <PlusIcon className="w-4 h-4" />
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className={`flex-1 flex items-center justify-center gap-3 rounded-2xl py-4.5 px-8 font-black text-lg lg:text-xl transition-all duration-300 active:scale-[0.98] cursor-pointer shadow-lg group ${
-                  added
-                    ? "bg-emerald-600 text-white shadow-emerald-600/30 scale-[1.01]"
-                    : "bg-black text-white hover:bg-neutral-900 shadow-black/20 hover:shadow-black/30 hover:-translate-y-0.5"
-                }`}
-              >
-                {added ? (
-                  <>
-                    <span className="text-2xl">✓</span>
-                    <span>تمت الإضافة للسلة!</span>
-                  </>
-                ) : (
-                  <>
-                    <CartBagIcon className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-300" />
-                    <span>إضافة للسلة</span>
-                  </>
-                )}
-              </button>
             </>
           ) : (
-            <div className="flex-1 rounded-[20px] py-5 font-black text-xl text-center bg-gray-100 text-gray-400 border-2 border-gray-200 cursor-not-allowed select-none">
-              😔 غير متوفر حالياً
+            <div className="flex-1 relative flex items-center justify-center w-full">
+              <button
+                type="button"
+                disabled
+                className="w-full flex items-center justify-center gap-2.5 rounded-2xl py-4.5 px-8 font-bold text-base lg:text-lg bg-[#F5F5F5] text-neutral-400 border border-neutral-200/60 cursor-not-allowed select-none relative"
+              >
+                <div className="relative flex items-center">
+                  <CartBagIcon className="w-5 h-5 text-neutral-300" />
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-0.5 bg-neutral-400 rotate-45" />
+                </div>
+                <span>غير متوفر حالياً</span>
+              </button>
             </div>
           )}
         </div>
+      </div>
+      {/* Gallery Section */}
+      <div className="w-full lg:w-1/2 flex flex-col gap-3">
+        {/* Main Image */}
+        <div className="w-full aspect-square rounded-3xl overflow-hidden bg-[#F7F7F7] border border-neutral-200/70 relative group flex items-center justify-center">
+          <AnimatePresence mode="wait">
+            {images.length > 0 ? (
+              <motion.img
+                key={activeImage}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                src={images[activeImage]}
+                alt={product.name}
+                className="w-full h-full object-cover select-none"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-neutral-300">
+                <svg
+                  width="64"
+                  height="64"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-5-5L5 21" />
+                </svg>
+              </div>
+            )}
+          </AnimatePresence>
+
+          {/* Discount Badge */}
+          {isAvailable &&
+            (product.discount ||
+              (Number(product.price) > displayPrice && product.price)) && (
+              <div className="absolute top-3.5 right-3.5 z-10 bg-black text-white px-3 py-1 rounded-full text-xs font-bold select-none tracking-tight">
+                {product.discount ||
+                  `-${Math.round((1 - displayPrice / Number(product.price)) * 100)}%`}
+              </div>
+            )}
+
+          {/* Image Navigation & Counter (if multiple images) */}
+          {images.length > 1 && (
+            <>
+              {/* Prev Button */}
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveImage((prev) =>
+                    prev > 0 ? prev - 1 : images.length - 1
+                  )
+                }
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-neutral-800 border border-neutral-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white hover:border-black transition-all duration-200 z-10 cursor-pointer shadow-xs"
+                aria-label="الصورة السابقة"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+
+              {/* Next Button */}
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveImage((prev) =>
+                    prev < images.length - 1 ? prev + 1 : 0
+                  )
+                }
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-neutral-800 border border-neutral-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white hover:border-black transition-all duration-200 z-10 cursor-pointer shadow-xs"
+                aria-label="الصورة التالية"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4"
+                >
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+
+              {/* Counter */}
+              <div className="absolute bottom-3.5 left-3.5 z-10 bg-black/80 text-white px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider select-none">
+                {activeImage + 1} / {images.length}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Thumbnails */}
+        {images.length > 1 && (
+          <div className="w-full flex gap-2.5 overflow-x-auto py-1 scrollbar-hide">
+            {images.map((img, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActiveImage(idx)}
+                className={`relative flex-shrink-0 w-20 h-20 rounded-2xl overflow-hidden bg-[#F7F7F7] border transition-all duration-200 cursor-pointer ${
+                  activeImage === idx
+                    ? "border-black ring-2 ring-black/10 opacity-100"
+                    : "border-neutral-200/80 opacity-60 hover:opacity-100 hover:border-neutral-400"
+                }`}
+              >
+                <img src={img} alt="" className="w-full h-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
