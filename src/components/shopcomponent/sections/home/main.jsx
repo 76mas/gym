@@ -149,6 +149,7 @@ const MainSection = ({ name, countUp, shopInfo }) => {
                     background:
                       "linear-gradient(110deg, transparent 0%, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%, transparent 100%)",
                     backgroundSize: "200% 100%",
+                    backgroundRepeat: "no-repeat",
                   }}
                   animate={{
                     backgroundPosition: ["200% 0%", "-200% 0%"],

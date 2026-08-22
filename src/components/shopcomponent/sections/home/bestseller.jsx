@@ -138,7 +138,7 @@ const BestSeller = ({ fetchedProducts = [] }) => {
                     {/* حاوية الصورة */}
                     <div className="relative aspect-square bg-[#f0f0f0] rounded-[24px] overflow-hidden mb-5 select-none">
                       {product.discount && isAvailable && (
-                        <span className="absolute top-4 right-4 bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-bold z-10 select-none">
+                        <span className="absolute top-4 right-4 bg-black text-white px-3.5 py-1 rounded-full text-xs font-bold z-10 select-none">
                           {product.discount}
                         </span>
                       )}
@@ -184,6 +184,7 @@ const BestSeller = ({ fetchedProducts = [] }) => {
                             background:
                               "linear-gradient(110deg, transparent 0%, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%, transparent 100%)",
                             backgroundSize: "200% 100%",
+                            backgroundRepeat: "no-repeat",
                           }}
                           animate={{
                             backgroundPosition: ["200% 0%", "-200% 0%"],
@@ -247,7 +248,7 @@ const BestSeller = ({ fetchedProducts = [] }) => {
             onClick={() => {
               router.push(`/products`);
             }}
-            className="border active:scale-95 active:border-black active:bg-black active:text-white  border-black/10 px-12 py-2 text-black/70 cursor-pointer uppercase rounded-full text-lg font-medium transition-all duration-300"
+            className="border active:scale-95 hover:bg-black/3 hover:border-black active:border-black active:bg-black active:text-white  border-black/10 px-12 py-2 text-black/70 cursor-pointer uppercase rounded-full text-lg font-medium transition-all duration-300"
           >
             مشاهدة الكل
           </button>

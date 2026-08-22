@@ -240,7 +240,7 @@ const NewAdded = ({ fetchedProducts = [] }) => {
                 {/* حاوية الصورة */}
                 <div className="relative aspect-square bg-[#F0EEED] rounded-[24px] overflow-hidden mb-5">
                   {product.discount && isAvailable && (
-                    <span className="absolute top-4 right-4 bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-bold z-10">
+                    <span className="absolute top-4 right-4 bg-black text-white px-3.5 py-1 rounded-full text-xs font-bold z-10">
                       {product.discount}
                     </span>
                   )}
@@ -285,6 +285,7 @@ const NewAdded = ({ fetchedProducts = [] }) => {
                       background:
                         "linear-gradient(110deg, transparent 0%, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%, transparent 100%)",
                       backgroundSize: "200% 100%",
+                      backgroundRepeat: "no-repeat",
                     }}
                     animate={{
                       backgroundPosition: ["200% 0%", "-200% 0%"],

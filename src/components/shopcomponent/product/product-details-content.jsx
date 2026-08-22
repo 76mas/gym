@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/context/cart-context";
 
@@ -66,6 +66,23 @@ const ProductDetailsContent = ({
 }) => {
   const [activeImage, setActiveImage] = useState(0);
   const [isDescExpanded, setIsDescExpanded] = useState(false);
+  const [canExpand, setCanExpand] = useState(false);
+  const descRef = useRef(null);
+
+  useEffect(() => {
+    setIsDescExpanded(false);
+    const checkOverflow = () => {
+      if (descRef.current) {
+        setCanExpand(
+          descRef.current.scrollHeight > descRef.current.clientHeight + 1
+        );
+      }
+    };
+    checkOverflow();
+    window.addEventListener("resize", checkOverflow);
+    return () => window.removeEventListener("resize", checkOverflow);
+  }, [product?.description, product?.id]);
+
   // Use controlled state if provided, else internal
   const [internalFlavor, setInternalFlavor] = useState(0);
   const [internalSize, setInternalSize] = useState(0);
@@ -126,23 +143,23 @@ const ProductDetailsContent = ({
       dir="rtl"
     >
       {/* Gallery Section */}
-      <div className="w-full lg:w-1/2 flex flex-col gap-4">
+      <div className="w-full lg:w-1/2 flex flex-col gap-3">
         {/* Main Image */}
-        <div className="w-full aspect-square rounded-[28px] overflow-hidden bg-[#f0f0f0] relative group shadow-sm">
+        <div className="w-full aspect-square rounded-3xl overflow-hidden bg-[#F7F7F7] border border-neutral-200/70 relative group flex items-center justify-center">
           <AnimatePresence mode="wait">
             {images.length > 0 ? (
               <motion.img
                 key={activeImage}
-                initial={{ opacity: 0, scale: 1.1 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.5 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
                 src={images[activeImage]}
                 alt={product.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover select-none"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-300">
+              <div className="w-full h-full flex items-center justify-center text-neutral-300">
                 <svg
                   width="64"
                   height="64"
@@ -158,29 +175,88 @@ const ProductDetailsContent = ({
               </div>
             )}
           </AnimatePresence>
-          {product.discount && (
-            <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm text-red-600 px-4 py-1.5 rounded-full text-sm font-black shadow-sm">
-              {product.discount}
+
+          {/* Discount Badge */}
+          {(product.discount || (Number(product.price) > displayPrice && product.price)) && (
+            <div className="absolute top-3.5 right-3.5 z-10 bg-black text-white px-3 py-1 rounded-full text-xs font-bold select-none tracking-tight">
+              {product.discount ||
+                `-${Math.round((1 - displayPrice / Number(product.price)) * 100)}%`}
             </div>
           )}
-          {Number(product.price) > displayPrice && (
-            <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm text-red-600 px-4 py-1.5 rounded-full text-sm font-black shadow-sm">
-              -{Math.round((1 - displayPrice / Number(product.price)) * 100)}%
-            </div>
+
+          {/* Image Navigation & Counter (if multiple images) */}
+          {images.length > 1 && (
+            <>
+              {/* Prev Button */}
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveImage((prev) =>
+                    prev > 0 ? prev - 1 : images.length - 1
+                  )
+                }
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-neutral-800 border border-neutral-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white hover:border-black transition-all duration-200 z-10 cursor-pointer shadow-xs"
+                aria-label="الصورة السابقة"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+
+              {/* Next Button */}
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveImage((prev) =>
+                    prev < images.length - 1 ? prev + 1 : 0
+                  )
+                }
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-neutral-800 border border-neutral-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white hover:border-black transition-all duration-200 z-10 cursor-pointer shadow-xs"
+                aria-label="الصورة التالية"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4"
+                >
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+
+              {/* Counter */}
+              <div className="absolute bottom-3.5 left-3.5 z-10 bg-black/80 text-white px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider select-none">
+                {activeImage + 1} / {images.length}
+              </div>
+            </>
           )}
         </div>
 
         {/* Thumbnails */}
         {images.length > 1 && (
-          <div className="w-full flex gap-3 overflow-x-auto py-4 scrollbar-hide px-1">
+          <div className="w-full flex gap-2.5 overflow-x-auto py-1 scrollbar-hide">
             {images.map((img, idx) => (
               <button
                 key={idx}
+                type="button"
                 onClick={() => setActiveImage(idx)}
-                className={`flex-shrink-0 w-20 h-20 lg:w-24 lg:h-24 rounded-[18px] lg:rounded-[22px] overflow-hidden border-2 transition-all duration-300 ${
+                className={`relative flex-shrink-0 w-20 h-20 rounded-2xl overflow-hidden bg-[#F7F7F7] border transition-all duration-200 cursor-pointer ${
                   activeImage === idx
-                    ? "border-black scale-105 shadow-md"
-                    : "border-transparent bg-[#F5F5F5] opacity-50"
+                    ? "border-black ring-2 ring-black/10 opacity-100"
+                    : "border-neutral-200/80 opacity-60 hover:opacity-100 hover:border-neutral-400"
                 }`}
               >
                 <img src={img} alt="" className="w-full h-full object-cover" />
@@ -218,13 +294,14 @@ const ProductDetailsContent = ({
         {product.description && (
           <div className="mb-8 max-w-xl">
             <p
+              ref={descRef}
               className={`text-[#444] leading-relaxed text-base lg:text-lg font-medium transition-all duration-300 ${
                 !isDescExpanded ? "line-clamp-3" : ""
               }`}
             >
               {product.description}
             </p>
-            {product.description.length > 80 && (
+            {(canExpand || isDescExpanded) && (
               <button
                 type="button"
                 onClick={() => setIsDescExpanded((prev) => !prev)}
@@ -266,10 +343,10 @@ const ProductDetailsContent = ({
                 <button
                   key={idx}
                   onClick={() => setSelectedFlavor(idx)}
-                  className={`px-5 py-3 rounded-2xl border-2 transition-all duration-300 flex items-center gap-3 cursor-pointer ${
+                  className={`px-5 py-3 rounded-2xl border transition-all duration-200 flex items-center gap-3 cursor-pointer ${
                     selectedFlavor === idx
-                      ? "border-black bg-black text-white shadow-lg shadow-black/10 scale-[1.02]"
-                      : "border-gray-100 bg-gray-50/50 text-[#555] hover:border-gray-300"
+                      ? "border-black bg-black text-white"
+                      : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50"
                   }`}
                 >
                   {flavor.color && (
@@ -308,10 +385,10 @@ const ProductDetailsContent = ({
                     key={idx}
                     type="button"
                     onClick={() => setSelectedSize(idx)}
-                    className={`px-5 py-3 rounded-2xl border-2 transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer ${
+                    className={`px-5 py-3 rounded-2xl border transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer ${
                       isSelected
-                        ? "border-black bg-black text-white shadow-lg shadow-black/10 scale-[1.02]"
-                        : "border-gray-100 bg-gray-50/50 text-[#555] hover:border-gray-300 hover:bg-gray-100/50"
+                        ? "border-black bg-black text-white"
+                        : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50"
                     }`}
                   >
                     <span className="font-bold text-sm lg:text-base">
