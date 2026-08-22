@@ -462,11 +462,50 @@ export default function ProductsForm({
 
           {/* Column 2: Categories, attributes & controls */}
           <Col xs={24} lg={8}>
+            {/* Action Bar inside Card */}
             <Card
               style={{
                 borderRadius: 16,
                 boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
-                marginBottom: 20,
+                border: "1px solid var(--border-color)",
+                background: "var(--bg-glass)",
+              }}
+            >
+              <Space direction="vertical" style={{ width: "100%" }} size={10}>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  size="large"
+                  loading={isPending}
+                  block
+                  style={{
+                    height: 45,
+                    borderRadius: 12,
+                    fontWeight: 700,
+                  }}
+                >
+                  {editing ? "حفظ التغييرات" : "حفظ ونشر المنتج"}
+                </Button>
+                <Button
+                  size="large"
+                  onClick={handleCancelClick}
+                  block
+                  style={{
+                    height: 45,
+                    borderRadius: 12,
+                  }}
+                >
+                  إلغاء
+                </Button>
+              </Space>
+            </Card>
+
+            {/* Categories */}
+            <Card
+              style={{
+                borderRadius: 16,
+                boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
+                margin: "20px 0",
                 border: "1px solid var(--border-color)",
               }}
               title="تصنيف وحالة المنتج"
@@ -639,44 +678,6 @@ export default function ProductsForm({
                   </>
                 )}
               </Form.List>
-            </Card>
-
-            {/* Action Bar inside Card */}
-            <Card
-              style={{
-                borderRadius: 16,
-                boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
-                border: "1px solid var(--border-color)",
-                background: "var(--bg-glass)",
-              }}
-            >
-              <Space direction="vertical" style={{ width: "100%" }} size={10}>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  size="large"
-                  loading={isPending}
-                  block
-                  style={{
-                    height: 45,
-                    borderRadius: 12,
-                    fontWeight: 700,
-                  }}
-                >
-                  {editing ? "حفظ التغييرات" : "حفظ ونشر المنتج"}
-                </Button>
-                <Button
-                  size="large"
-                  onClick={handleCancelClick}
-                  block
-                  style={{
-                    height: 45,
-                    borderRadius: 12,
-                  }}
-                >
-                  إلغاء
-                </Button>
-              </Space>
             </Card>
           </Col>
         </Row>
