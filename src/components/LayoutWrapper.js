@@ -7,6 +7,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { UnsavedChangesProvider } from "@/context/UnsavedChangesContext";
 import BranchSwitchingOverlay from "@/components/BranchSwitchingOverlay";
+import GradualBlur from "@/components/gradualBlurbuttom";
 
 export default function LayoutWrapper({ children, host }) {
   const { sidebarCollapsed } = useTheme();
@@ -141,14 +142,28 @@ export default function LayoutWrapper({ children, host }) {
             <main className="max-w-7xl mx-auto w-full">{children}</main>
           </div>
 
-          {/* Bottom scroll fog gradient overlay (only for main content, respects sidebar margin) */}
-          <div
-            className={`
-              fixed hidden lg:block bottom-0 left-0 z-20 pointer-events-none h-8 md:h-12 transition-[right] duration-300 ease-in-out
-              bg-gradient-to-t from-[var(--bg-primary)] via-[var(--bg-primary)]/75 to-transparent
-              right-0 ${sidebarCollapsed ? "lg:right-[104px]" : "lg:right-[284px]"}
-              bottom-16 lg:bottom-0
-            `}
+          {/* Bottom gradual blur + tint fog overlay (fixed to viewport bottom, floating above scrolling content) */}
+          <GradualBlur
+            target="page"
+            position="bottom"
+            height="3.2rem"
+            strength={1.5}
+            divCount={8}
+            curve="bezier"
+            exponential={true}
+            tint="var(--bg-primary)"
+            tintOpacity={0.92}
+            tintStop="25%"
+            featherRight={sidebarCollapsed ? 60 : 75}
+            zIndex={35}
+            className="pointer-events-none transition-[right] duration-300 ease-in-out hidden lg:block"
+            style={{
+              position: "fixed",
+              bottom: 0,
+              left: 0,
+              right: sidebarCollapsed ? "104px" : "284px",
+              width: "auto",
+            }}
           />
 
           {/* Mobile fixed items rendered AFTER content container to naturally stack on top! */}
