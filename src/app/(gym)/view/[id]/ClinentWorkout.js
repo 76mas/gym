@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import FlotingTimerModalButton from "./flootingbt";
 import TrainEnd from "./trainEnd";
@@ -206,6 +207,31 @@ const PlayIcon = () => (
   </svg>
 );
 
+const YoutoupIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.6em"
+    height="1.6em"
+    viewBox="0 0 48 48"
+  >
+    <path d="M0 0h48v48H0z" fill="none" />
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M24 5.5C39 5.5 42.5 9 42.5 24S39 42.5 24 42.5S5.5 39 5.5 24S9 5.5 24 5.5"
+    />
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M16.77 24c0-10.376-.264-10.224 8.723-5.036s8.986 4.884 0 10.072S16.77 34.376 16.77 24"
+    />
+  </svg>
+);
+
 const TrainCard = ({
   name,
   sets,
@@ -217,9 +243,38 @@ const TrainCard = ({
   cardNumber,
   elRef,
   videoUrl,
+  gifUrl,
   primaryColor = "#1cf7d0",
 }) => {
   const [completing, setCompleting] = React.useState(false);
+  const [showGifModal, setShowGifModal] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!showGifModal) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setShowGifModal(false);
+    };
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showGifModal]);
+
+  const effectiveGif =
+    gifUrl ||
+    (videoUrl?.includes(".gif") || videoUrl?.includes("exercisedb.dev")
+      ? videoUrl
+      : null);
+  const effectiveVideo = videoUrl && !effectiveGif ? videoUrl : null;
+  const hasMedia = !!effectiveGif || !!effectiveVideo;
 
   const handleCheck = () => {
     if (done) {
@@ -302,14 +357,29 @@ const TrainCard = ({
         <div
           onClick={() => onRestClick && onRestClick(rest)}
           className="flex text-xl cursor-pointer font-bold backdrop-blur-sm active:scale-90 trasation-all duration-300 active:opacity-70 bg-[#202222] h-[50px] rounded-2xl items-center justify-center gap-1 transition-all"
-          style={{ width: videoUrl ? "50%" : "100%", color: primaryColor }}
+          style={{ width: hasMedia ? "50%" : "100%", color: primaryColor }}
         >
           <AlarmClockICon />
           <span>راحة {rest} ثانية</span>
         </div>
-        {videoUrl && (
+        {effectiveGif ? (
+          <button
+            type="button"
+            onClick={() => setShowGifModal(true)}
+            className="flex text-base active:scale-90 trasation-all duration-300 active:opacity-70 border text-[#0e0f0f] h-[50px] rounded-2xl items-center justify-center gap-2 font-bold transition-all select-none cursor-pointer"
+            style={{
+              width: "50%",
+              backgroundColor: primaryColor,
+              borderColor: primaryColor,
+              color: primaryColor === "#ff1cd5" ? "#fff" : "#0e0f0f",
+            }}
+          >
+            <PlayIcon color={primaryColor === "#ff1cd5" ? "#fff" : "#0e0f0f"} />
+            <span>حركة التمرين </span>
+          </button>
+        ) : effectiveVideo ? (
           <a
-            href={videoUrl}
+            href={effectiveVideo}
             target="_blank"
             rel="noopener noreferrer"
             className="flex text-lg active:scale-90 trasation-all duration-300 active:opacity-70 border text-[#0e0f0f] h-[50px] rounded-2xl items-center justify-center gap-2 font-bold transition-all select-none"
@@ -324,8 +394,176 @@ const TrainCard = ({
 
             {primaryColor === "#ff1cd5" ? "شاهدي التمرين" : "شاهد التمرين"}
           </a>
-        )}
+        ) : null}
       </div>
+
+      {/* Floating Animated GIF Preview Modal (Rendered in Body Portal) */}
+      {mounted &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {showGifModal && effectiveGif && (
+              <motion.div
+                key="gif-modal-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setShowGifModal(false)}
+                className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+                dir="rtl"
+              >
+                <motion.div
+                  key="gif-modal-card"
+                  initial={{ opacity: 0, scale: 0.92, y: 15 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.92, y: 15 }}
+                  transition={{ type: "spring", damping: 26, stiffness: 360 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative flex flex-col items-center bg-[#151719] border border-white/10 p-5 rounded-3xl max-w-xs sm:max-w-sm w-full overflow-hidden shadow-2xl"
+                  style={{
+                    boxShadow: `0 20px 50px -10px rgba(0,0,0,0.9), 0 0 30px -10px ${primaryColor}30`,
+                  }}
+                >
+                  {/* Top Bar: Badge & Close Button */}
+                  <div className="flex items-center justify-between w-full mb-3">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="inline-flex items-center justify-center px-2.5 py-1 rounded-xl text-xs font-black"
+                        style={{
+                          backgroundColor: `${primaryColor}20`,
+                          color: primaryColor,
+                          border: `1px solid ${primaryColor}40`,
+                        }}
+                      >
+                        تمرين #{cardNumber}
+                      </span>
+                      <span className="text-xs text-neutral-400 font-semibold flex items-center gap-1.5">
+                        <span>حركة التمرين</span>
+                        <span
+                          className="inline-block w-1.5 h-1.5 rounded-full animate-ping"
+                          style={{ backgroundColor: primaryColor }}
+                        />
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowGifModal(false)}
+                      className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 flex items-center justify-center text-neutral-300 hover:text-white transition-all cursor-pointer"
+                      title="إغلاق"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {/* Exercise Title */}
+                  <h3 className="text-lg font-bold text-white text-center w-full leading-snug mb-2 line-clamp-2 px-1">
+                    {name}
+                  </h3>
+
+                  {/* Exercise Stats Pills */}
+                  <div className="flex items-center justify-center flex-wrap gap-2 mb-3.5">
+                    {sets && (
+                      <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-neutral-300">
+                        <span className="text-neutral-400">سيتات:</span>
+                        <span
+                          className="font-bold"
+                          style={{ color: primaryColor }}
+                        >
+                          {sets}
+                        </span>
+                      </div>
+                    )}
+                    {reps && (
+                      <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-neutral-300">
+                        <span className="text-neutral-400">تكرار:</span>
+                        <span
+                          className="font-bold"
+                          style={{ color: primaryColor }}
+                        >
+                          {reps}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* GIF Display Container */}
+                  <div
+                    className="relative w-full max-w-[260px] mx-auto h-[215px] bg-[#090a0b] rounded-2xl overflow-hidden border flex items-center justify-center p-2.5 shadow-inner"
+                    style={{ borderColor: `${primaryColor}33` }}
+                  >
+                    <img
+                      src={effectiveGif}
+                      alt={name}
+                      className="max-w-[210px] max-h-[195px] rounded-xl w-auto h-auto object-contain select-none pointer-events-none"
+                      style={{
+                        imageRendering: "-webkit-optimize-contrast",
+                        transform: "translateZ(0)",
+                      }}
+                    />
+                    <div className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm border border-white/10 text-[10px] font-bold text-neutral-300">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full"
+                        style={{ backgroundColor: primaryColor }}
+                      />
+                      <span>GIF</span>
+                    </div>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-2.5 w-full mt-4">
+                    {videoUrl &&
+                      !videoUrl.includes(".gif") &&
+                      !videoUrl.includes("exercisedb") && (
+                        <a
+                          href={videoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md"
+                          style={{
+                            backgroundColor: primaryColor,
+                            color:
+                              primaryColor === "#ff1cd5"
+                                ? "#ffffff"
+                                : "#0e0f0f",
+                          }}
+                        >
+                          <YoutoupIcon
+                            color={
+                              primaryColor === "#ff1cd5" ? "#ffffff" : "#0e0f0f"
+                            }
+                          />
+                          <span>فيديو يوتيوب</span>
+                        </a>
+                      )}
+                    <button
+                      type="button"
+                      onClick={() => setShowGifModal(false)}
+                      className="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-white/10 hover:bg-white/15 active:scale-95 text-white transition-all cursor-pointer border border-white/10"
+                    >
+                      إغلاق
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 };
@@ -786,6 +1024,7 @@ export default function ClientWorkoutView({ plan }) {
                     onToggle={() => handleToggleDone(item._key)}
                     cardNumber={item._origIdx + 1}
                     videoUrl={item.videoUrl}
+                    gifUrl={item.gifUrl}
                     primaryColor={primaryColor}
                   />
                 </div>

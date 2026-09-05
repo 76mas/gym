@@ -5,6 +5,7 @@ import { verifyAuth } from "@/lib/auth";
 import { autoExpireMembers } from "../members/action";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { unstable_cache, revalidateTag } from "next/cache";
+import { fetchExercisesFromDb } from "@/lib/exerciseDb";
 
 /**
  * جلب تفاصيل الصالة الرياضية وقائمة جميع اللاعبين لعرضهم في فورم المناهج
@@ -444,6 +445,22 @@ export async function sendWorkoutWhatsApp(phone, memberName, planId, origin) {
   } catch (error) {
     console.error("sendWorkoutWhatsApp error:", error);
     return { success: false, error: error.message || "حدث خطأ أثناء إرسال الرسالة" };
+  }
+}
+
+/**
+ * البحث عن التمارين في مكتبة ExerciseDB OSS مع الترجمة والتخزين المؤقت
+ */
+export async function searchExerciseLibrary(params) {
+  try {
+    return await fetchExercisesFromDb(params);
+  } catch (error) {
+    console.error("searchExerciseLibrary error:", error);
+    return {
+      success: false,
+      error: "حدث خطأ أثناء استعلام مكتبة التمارين",
+      exercises: [],
+    };
   }
 }
 

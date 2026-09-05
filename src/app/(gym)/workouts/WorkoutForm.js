@@ -3,8 +3,10 @@
 import { useEffect, useState, useRef } from "react";
 import { Form, Input, Select, message, Spin } from "antd";
 import ConfirmModal from "@/components/ConfirmModal";
+import ExerciseGifModal from "./ExerciseGifModal";
 import { searchMembers } from "./action";
 import { useUnsavedChanges } from "@/context/UnsavedChangesContext";
+import { useTheme } from "@/components/ThemeProvider";
 
 const BackIcon = () => (
   <svg
@@ -86,6 +88,160 @@ const arabicNumbers = [
   "العاشر",
 ];
 
+const FilmIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <rect width="18" height="18" x="3" y="3" rx="2" />
+    <path d="M7 3v18" />
+    <path d="M3 7.5h4" />
+    <path d="M3 12h18" />
+    <path d="M3 16.5h4" />
+    <path d="M17 3v18" />
+    <path d="M17 7.5h4" />
+    <path d="M17 16.5h4" />
+  </svg>
+);
+
+const ExerciseGifPicker = ({
+  exercise,
+  dayId,
+  onOpenModal,
+  onRemoveGif,
+  primaryColor,
+  isDarkMode,
+}) => {
+  if (exercise.gifUrl) {
+    return (
+      <div
+        className="relative flex items-center justify-between p-2 rounded-xl border transition-all mt-1"
+        style={{
+          background: isDarkMode
+            ? "rgba(255, 255, 255, 0.03)"
+            : "rgba(0, 0, 0, 0.02)",
+          borderColor: `${primaryColor}40`,
+          boxShadow: `0 2px 10px -2px ${primaryColor}15`,
+        }}
+      >
+        <div className="flex items-center gap-2.5 overflow-hidden min-w-0">
+          <div
+            className="relative w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-[#0c0d0e] border flex items-center justify-center"
+            style={{ borderColor: `${primaryColor}35` }}
+          >
+            <img
+              src={exercise.gifUrl}
+              alt="حركة التمرين"
+              className="w-full h-full object-contain pointer-events-none"
+              style={{ imageRendering: "-webkit-optimize-contrast" }}
+            />
+            <span
+              className="absolute bottom-0 right-0 px-1 text-[8px] font-black rounded-tl"
+              style={{
+                backgroundColor: primaryColor,
+                color: isDarkMode ? "#000" : "#fff",
+              }}
+            >
+              GIF
+            </span>
+          </div>
+
+          <div className="flex flex-col min-w-0 text-right">
+            <div className="flex items-center gap-1.5">
+              <span
+                className="text-[11.5px] font-bold flex items-center gap-1"
+                style={{ color: "var(--text-primary)" }}
+              >
+                تم ربط الحركة
+              </span>
+              <span
+                className="w-1.5 h-1.5 rounded-full animate-pulse"
+                style={{ backgroundColor: primaryColor }}
+              />
+            </div>
+            <span className="text-[10px] text-[var(--text-secondary)] truncate">
+              جاهز للعرض للاعب في التطبيق 🎬
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => onOpenModal(dayId, exercise)}
+            className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition-all cursor-pointer select-none active:scale-95"
+            style={{
+              backgroundColor: `${primaryColor}18`,
+              border: `1px solid ${primaryColor}35`,
+              color: primaryColor,
+            }}
+          >
+            تغيير
+          </button>
+          <button
+            type="button"
+            onClick={() => onRemoveGif(dayId, exercise.id)}
+            className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer"
+            title="إزالة الـ GIF"
+          >
+            <TrashIcon />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => onOpenModal(dayId, exercise)}
+      className="group relative flex items-center justify-between w-full p-2 rounded-xl border border-dashed transition-all duration-200 cursor-pointer select-none mt-1 hover:brightness-110 active:scale-[0.99]"
+      style={{
+        background: isDarkMode
+          ? "rgba(255, 255, 255, 0.02)"
+          : "rgba(0, 0, 0, 0.02)",
+        borderColor: `${primaryColor}45`,
+      }}
+    >
+      <div className="flex items-center gap-2">
+        <div
+          className="w-7 h-7 rounded-lg flex items-center justify-center transition-transform group-hover:scale-110"
+          style={{
+            backgroundColor: `${primaryColor}18`,
+            color: primaryColor,
+          }}
+        >
+          <FilmIcon />
+        </div>
+        <div className="flex flex-col text-right">
+          <span
+            className="text-[11.5px] font-bold"
+            style={{ color: primaryColor }}
+          >
+            ربط حركة التمرين (GIF)
+          </span>
+          <span className="text-[9.5px] text-[var(--text-secondary)]">
+            اختر حركة توضيحية من المكتبة للعميل
+          </span>
+        </div>
+      </div>
+      <span
+        className="px-2 py-0.5 rounded-md text-[10.5px] font-bold border transition-all"
+        style={{
+          backgroundColor: `${primaryColor}15`,
+          borderColor: `${primaryColor}35`,
+          color: primaryColor,
+        }}
+      >
+        + اختيار
+      </span>
+    </button>
+  );
+};
+
 export default function WorkoutForm({
   onCancel,
   onSave,
@@ -94,11 +250,19 @@ export default function WorkoutForm({
   initialMemberId,
   selectedBranch,
 }) {
+  const { isDarkMode, colorTheme, themes } = useTheme();
+  const currentTheme = themes?.[colorTheme] || themes?.indigo;
+  const primaryColor = isDarkMode
+    ? currentTheme?.primary?.dark || "#5f55fa"
+    : currentTheme?.primary?.light || "#4f46e5";
+
   const [form] = Form.useForm();
   const isEdit = !!planToEdit;
   const [days, setDays] = useState([]);
   const [dayToDelete, setDayToDelete] = useState(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [gifModalOpen, setGifModalOpen] = useState(false);
+  const [activeExerciseContext, setActiveExerciseContext] = useState(null);
 
   const { isDirty, setIsDirty, confirmNavigation } = useUnsavedChanges();
   const isInitialized = useRef(false);
@@ -154,6 +318,7 @@ export default function WorkoutForm({
           sets: e.sets,
           reps: e.reps,
           videoUrl: e.videoUrl || "",
+          gifUrl: e.gifUrl || "",
         })),
       }));
       setDays(restoredDays);
@@ -173,6 +338,7 @@ export default function WorkoutForm({
               sets: "",
               reps: "",
               videoUrl: "",
+              gifUrl: "",
             },
           ],
         },
@@ -205,6 +371,7 @@ export default function WorkoutForm({
             sets: "",
             reps: "",
             videoUrl: "",
+            gifUrl: "",
           },
         ],
       },
@@ -263,6 +430,7 @@ export default function WorkoutForm({
                   sets: "",
                   reps: "",
                   videoUrl: "",
+                  gifUrl: "",
                 },
               ],
             }
@@ -299,6 +467,46 @@ export default function WorkoutForm({
           : d
       )
     );
+  };
+
+  const handleOpenGifModal = (dayId, exercise) => {
+    setActiveExerciseContext({
+      dayId,
+      exerciseId: exercise.id,
+      currentName: exercise.name,
+    });
+    setGifModalOpen(true);
+  };
+
+  const handleSelectGif = ({ gifUrl, name }) => {
+    if (!activeExerciseContext) return;
+    const { dayId, exerciseId } = activeExerciseContext;
+    markDirty();
+    setDays((prevDays) =>
+      prevDays.map((d) =>
+        d.id === dayId
+          ? {
+              ...d,
+              exercises: d.exercises.map((e) =>
+                e.id === exerciseId
+                  ? {
+                      ...e,
+                      gifUrl: gifUrl || e.gifUrl,
+                      name: !e.name?.trim() ? name : e.name,
+                    }
+                  : e
+              ),
+            }
+          : d
+      )
+    );
+    message.success("تم ربط حركة التمرين (GIF) بنجاح 🎬✨");
+  };
+
+  const handleRemoveGif = (dayId, exerciseId) => {
+    markDirty();
+    updateExercise(dayId, exerciseId, "gifUrl", "");
+    message.info("تمت إزالة حركة الـ GIF من التمرين");
   };
 
   const handleCancelClick = () => {
@@ -344,6 +552,7 @@ export default function WorkoutForm({
                 sets: e.sets,
                 reps: e.reps,
                 videoUrl: e.videoUrl?.trim() || "",
+                gifUrl: e.gifUrl?.trim() || "",
               }))
               .filter((e) => e.name),
           }))
@@ -668,6 +877,16 @@ export default function WorkoutForm({
                                     color: "var(--text-secondary)",
                                   }}
                                 />
+
+                                {/* Exercise GIF Preview / Picker */}
+                                <ExerciseGifPicker
+                                  exercise={exercise}
+                                  dayId={day.id}
+                                  onOpenModal={handleOpenGifModal}
+                                  onRemoveGif={handleRemoveGif}
+                                  primaryColor={primaryColor}
+                                  isDarkMode={isDarkMode}
+                                />
                               </div>
                               <Input
                                 placeholder="مثال: 4"
@@ -799,6 +1018,18 @@ export default function WorkoutForm({
                                 />
                               </div>
 
+                              {/* Mobile Exercise GIF Preview / Picker */}
+                              <div className="flex flex-col gap-1">
+                                <ExerciseGifPicker
+                                  exercise={exercise}
+                                  dayId={day.id}
+                                  onOpenModal={handleOpenGifModal}
+                                  onRemoveGif={handleRemoveGif}
+                                  primaryColor={primaryColor}
+                                  isDarkMode={isDarkMode}
+                                />
+                              </div>
+
                               {/* Sets & Reps */}
                               <div className="grid grid-cols-2 gap-3">
                                 <div className="flex flex-col gap-1.5">
@@ -897,7 +1128,7 @@ export default function WorkoutForm({
             gap: "8px",
             transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
           }}
-          className="hover:scale-105 text-[var(--accent-text-solid)] lg:bottom-[32px] bottom-[92px] active:scale-95 "
+          className="hover:scale-105 text-[var(--accent-text-solid)] lg:bottom-[57px] bottom-[92px] active:scale-95 "
         >
           <PlusIcon />
           <span>إضافة يوم جديد</span>
@@ -916,6 +1147,17 @@ export default function WorkoutForm({
         description="هل أنت متأكد من رغبتك في حذف هذا اليوم بكافة تمارينه؟ لا يمكن التراجع عن هذا الإجراء."
         confirmText="نعم، احذف اليوم"
         cancelText="تراجع"
+      />
+
+      {/* ExerciseDB GIF Search & Select Modal */}
+      <ExerciseGifModal
+        open={gifModalOpen}
+        onClose={() => {
+          setGifModalOpen(false);
+          setActiveExerciseContext(null);
+        }}
+        onSelect={handleSelectGif}
+        initialSearch=""
       />
     </div>
   );
