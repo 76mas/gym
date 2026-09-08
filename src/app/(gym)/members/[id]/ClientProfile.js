@@ -14,6 +14,7 @@ import {
   freezeMember,
   unfreezeMember,
 } from "../action";
+import { getBranches } from "@/app/(gym)/branches/action";
 
 function MemberAvatar({ name, gender = "MALE" }) {
   return (
@@ -106,7 +107,28 @@ const CalendarIcon = () => (
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
-      d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"
+      d="M6.75 3v2.25M17.25 3v2.253M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 9v7.5"
+    />
+  </svg>
+);
+
+const BranchIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    className="w-4 h-4"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+    />
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"
     />
   </svg>
 );
@@ -396,11 +418,18 @@ function StatusPill({ status }) {
   );
 }
 
-export default function ClientProfile({ initialMember, packages }) {
+export default function ClientProfile({
+  initialMember,
+  packages,
+  branches: initialBranches = [],
+  currentUser: initialCurrentUser = null,
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const [member, setMember] = useState(initialMember);
+  const [branches, setBranches] = useState(initialBranches);
+  const [currentUser, setCurrentUser] = useState(initialCurrentUser);
   const [activeTab, setActiveTab] = useState("finance"); // "finance" | "workouts" | "freeze"
   const [loading, setLoading] = useState(false);
 
@@ -413,6 +442,26 @@ export default function ClientProfile({ initialMember, packages }) {
   useEffect(() => {
     setMember(initialMember);
   }, [initialMember]);
+
+  useEffect(() => {
+    if (initialBranches && initialBranches.length > 0) {
+      setBranches(initialBranches);
+    } else {
+      getBranches()
+        .then((res) => {
+          if (res?.success && res.branches) {
+            setBranches(res.branches);
+          }
+        })
+        .catch(console.error);
+    }
+  }, [initialBranches]);
+
+  useEffect(() => {
+    if (initialCurrentUser) {
+      setCurrentUser(initialCurrentUser);
+    }
+  }, [initialCurrentUser]);
 
   const days = daysLeft(member.endDate);
   const currentStatus =
@@ -620,6 +669,14 @@ export default function ClientProfile({ initialMember, packages }) {
                   الاشتراك الحالي: {member.package?.name || "بدون باقة"}
                 </span>
               </span>
+              {(member.branch?.name || branches.find((b) => b.id === member.branchId)?.name) && (
+                <span className="flex items-center justify-center sm:justify-start gap-1.5">
+                  <BranchIcon />
+                  <span>
+                    الفرع: {member.branch?.name || branches.find((b) => b.id === member.branchId)?.name}
+                  </span>
+                </span>
+              )}
               {member.status !== "SUSPENDED" && (
                 <span className="flex items-center justify-center sm:justify-start gap-1.5">
                   <ClockIcon />
@@ -1003,6 +1060,9 @@ export default function ClientProfile({ initialMember, packages }) {
         onSave={handleEditSave}
         memberToEdit={member}
         packages={packages}
+        branches={branches}
+        currentUser={currentUser}
+        loading={loading}
       />
 
       <RenewModal

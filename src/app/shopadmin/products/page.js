@@ -3,12 +3,8 @@ import React, { useState, useEffect, useTransition, useCallback } from "react";
 import {
   Table,
   Button,
-  Modal,
-  Form,
   Input,
-  InputNumber,
   Select,
-  Switch,
   Space,
   Tag,
   Typography,
@@ -16,12 +12,8 @@ import {
   Row,
   Col,
   message,
-  Tooltip,
-  Popconfirm,
   Image,
-  Upload,
-  ColorPicker,
-  Spin,
+  Pagination,
 } from "antd";
 import {
   PlusOutlined,
@@ -104,6 +96,10 @@ const ProductPage = () => {
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [deleteTarget, setDeleteTarget] = useState(null); // { id, name }
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
     handleResize();
@@ -111,17 +107,19 @@ const ProductPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // ─── جلب المنتجات فقط ───────────────────────────────────
+  // ─── جلب المنتجات فقط مع الباجنيشن ───────────────────────
   const fetchProductsData = useCallback(
-    async (search, catId, isInitial = false) => {
+    async (search, catId, page = 1, limit = 10, isInitial = false) => {
       if (isInitial) {
         setInitialLoading(true);
       } else {
         setLoading(true);
       }
-      const res = await getProducts(search, catId);
+      const res = await getProducts(search, catId, page, limit);
       if (res.success) {
         setProducts(res.data.map((p) => ({ ...p, key: p.id })));
+        setTotalCount(res.totalCount ?? 0);
+        setCurrentPage(res.page ?? page);
       } else {
         message.error(res.message || "فشل جلب المنتجات");
       }
@@ -135,10 +133,14 @@ const ProductPage = () => {
   const fetchAll = async () => {
     setInitialLoading(true);
     const [pRes, cRes] = await Promise.all([
-      getProducts("", "ALL"),
+      getProducts("", "ALL", 1, pageSize),
       getCategoriesList(),
     ]);
-    if (pRes.success) setProducts(pRes.data.map((p) => ({ ...p, key: p.id })));
+    if (pRes.success) {
+      setProducts(pRes.data.map((p) => ({ ...p, key: p.id })));
+      setTotalCount(pRes.totalCount ?? 0);
+      setCurrentPage(1);
+    }
     if (cRes.success) setCategories(cRes.data);
     setInitialLoading(false);
     setLoading(false);
@@ -199,7 +201,7 @@ const ProductPage = () => {
       if (res.success) {
         message.success(res.message);
         handleCancel();
-        fetchProductsData(searchText, categoryFilter);
+        fetchProductsData(searchText, categoryFilter, editing ? currentPage : 1, pageSize);
       } else {
         message.error(res.message);
       }
@@ -213,7 +215,9 @@ const ProductPage = () => {
       const res = await deleteProduct(deleteTarget.id);
       if (res.success) {
         message.success(res.message);
-        fetchProductsData(searchText, categoryFilter);
+        const newPage = products.length === 1 && currentPage > 1 ? currentPage - 1 : currentPage;
+        setCurrentPage(newPage);
+        fetchProductsData(searchText, categoryFilter, newPage, pageSize);
       } else message.error(res.message);
       setDeleteTarget(null);
     });
@@ -425,10 +429,14 @@ const ProductPage = () => {
             const val = e.target.value;
             setSearchText(val);
             if (!val) {
-              fetchProductsData("", categoryFilter);
+              setCurrentPage(1);
+              fetchProductsData("", categoryFilter, 1, pageSize);
             }
           }}
-          onPressEnter={() => fetchProductsData(searchText, categoryFilter)}
+          onPressEnter={() => {
+            setCurrentPage(1);
+            fetchProductsData(searchText, categoryFilter, 1, pageSize);
+          }}
           allowClear
           prefix={
             <SearchOutlined
@@ -449,7 +457,8 @@ const ProductPage = () => {
           value={categoryFilter}
           onChange={(val) => {
             setCategoryFilter(val);
-            fetchProductsData(searchText, val);
+            setCurrentPage(1);
+            fetchProductsData(searchText, val, 1, pageSize);
           }}
           style={{ width: isMobile ? "100%" : 180, height: 40 }}
           className="category-filter-select"
@@ -463,7 +472,8 @@ const ProductPage = () => {
       {/* Products List */}
       <div>
         {isMobile ? (
-          <Row gutter={[16, 16]}>
+          <>
+            <Row gutter={[16, 16]}>
             {products.map((r) => (
               <Col xs={24} key={r.id}>
                 <Card
@@ -625,6 +635,30 @@ const ProductPage = () => {
               </Col>
             )}
           </Row>
+
+          {products.length > 0 && (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                marginTop: 20,
+                direction: "rtl",
+              }}
+            >
+              <Pagination
+                current={currentPage}
+                pageSize={pageSize}
+                total={totalCount}
+                showSizeChanger={false}
+                onChange={(page, size) => {
+                  setCurrentPage(page);
+                  setPageSize(size);
+                  fetchProductsData(searchText, categoryFilter, page, size);
+                }}
+              />
+            </div>
+          )}
+        </>
         ) : (
           <Card
             variant="borderless"
@@ -637,7 +671,21 @@ const ProductPage = () => {
               loading={loading}
               columns={columns}
               dataSource={products}
-              pagination={{ pageSize: 10 }}
+              pagination={{
+                current: currentPage,
+                pageSize: pageSize,
+                total: totalCount,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) =>
+                  `عرض ${range[0]}-${range[1]} من أصل ${total} منتج`,
+                onChange: (page, size) => {
+                  const targetPage = size !== pageSize ? 1 : page;
+                  setCurrentPage(targetPage);
+                  setPageSize(size);
+                  fetchProductsData(searchText, categoryFilter, targetPage, size);
+                },
+              }}
               locale={{
                 emptyText: () => (
                   <div

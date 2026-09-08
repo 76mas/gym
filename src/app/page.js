@@ -1,9 +1,9 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { demoWorkoutPlans } from "../lib/demoData";
 import { getDashboard } from "./(gym)/action";
 import { createMember } from "./(gym)/members/action";
+import { getBranches } from "./(gym)/branches/action";
 import { message } from "antd";
 import MemberModal from "./(gym)/members/modal";
 import HomeLoading from "../components/loadingpages/home";
@@ -26,21 +26,7 @@ const UsersGroupIcon = () => (
     />
   </svg>
 );
-const UserCheckIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.6}
-    className="w-6 h-6"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"
-    />
-  </svg>
-);
+
 const SnowflakeIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -58,21 +44,7 @@ const SnowflakeIcon = () => (
     />
   </svg>
 );
-const ExclamationIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.6}
-    className="w-6 h-6"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
-    />
-  </svg>
-);
+
 const PlusIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -391,30 +363,6 @@ function MemberAvatar({ name, gender = "MALE" }) {
   );
 }
 
-// ─── Mini Sparkline (fake) ────────────────────────────────────────────────────
-function MiniBar({ percent, color, theme }) {
-  return (
-    <div
-      style={{
-        backgroundColor: "#f5f5f5",
-        borderRadius: "4px",
-        height: "6px",
-        width: "100%",
-      }}
-    >
-      <div
-        style={{
-          width: `${percent}%`,
-          height: "100%",
-          background: color,
-          borderRadius: "4px",
-          transition: "width 0.6s ease",
-        }}
-      />
-    </div>
-  );
-}
-
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
 export default function Dashboard() {
   const { theme, isDarkMode, colorTheme, themes } = useTheme();
@@ -434,6 +382,8 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [members, setMembers] = useState([]);
   const [packages, setPackages] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [editOpen, setEditOpen] = useState(false);
@@ -476,9 +426,13 @@ export default function Dashboard() {
         branchId !== undefined
           ? branchId
           : typeof window !== "undefined"
-          ? localStorage.getItem("selected-branch-id")
-          : null;
-      const res = await getDashboard(bId === "0" || bId === 0 ? null : bId);
+            ? localStorage.getItem("selected-branch-id")
+            : null;
+      setSelectedBranch(bId === "0" || bId === 0 || !bId ? "ALL" : bId);
+      const [res, resBranches] = await Promise.all([
+        getDashboard(bId === "0" || bId === 0 ? null : bId),
+        getBranches(),
+      ]);
       if (res.success) {
         setGym(res.gym);
         if (res.user) {
@@ -489,6 +443,9 @@ export default function Dashboard() {
         setPackages(res.packages || []);
       } else {
         message.error(res.error || "فشل تحميل البيانات");
+      }
+      if (resBranches?.success && resBranches.branches) {
+        setBranches(resBranches.branches);
       }
     } catch (err) {
       console.error("Dashboard mount fetch error:", err);
@@ -597,7 +554,12 @@ export default function Dashboard() {
                 style={{ color: "var(--hero-text-title)" }}
                 className="text-3xl md:text-5xl font-black leading-tight mb-4"
               >
-                مرحباً، الكابتن {currentUser?.name || gymInfo?.adminName || gym?.managerName || gymInfo?.managerName || "المسؤول"}
+                مرحباً، الكابتن{" "}
+                {currentUser?.name ||
+                  gymInfo?.adminName ||
+                  gym?.managerName ||
+                  gymInfo?.managerName ||
+                  "المسؤول"}
               </h1>
               <p
                 style={{ color: "var(--text-secondary)" }}
@@ -1165,6 +1127,10 @@ export default function Dashboard() {
         onSave={handleCreateMember}
         memberToEdit={editingMember}
         packages={packages}
+        branches={branches}
+        currentUser={currentUser}
+        selectedBranch={selectedBranch}
+        loading={loading}
       />
     </div>
   );

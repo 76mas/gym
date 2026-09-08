@@ -25,6 +25,7 @@ export default async function MemberProfilePage({ params }) {
     where: { id },
     include: {
       package: true,
+      branch: { select: { id: true, name: true } },
       subscriptions: {
         include: { package: true },
         orderBy: { createdAt: "desc" },
@@ -49,12 +50,29 @@ export default async function MemberProfilePage({ params }) {
 
   // Fetch packages for renewal & edit modals
   const packages = await prisma.package.findMany({
-    where: { gymId: admin.id },
+    where: { gymId: admin.id, deletedAt: null },
     orderBy: { price: "asc" },
   });
 
+  // Fetch branches for edit modal
+  const branches = await prisma.branch.findMany({
+    where: { gymId: admin.id },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+
+  const currentUser = {
+    id: admin.id,
+    name: admin.adminName || admin.name,
+    role: admin.role,
+    isSuperAdmin: admin.isSuperAdmin,
+    branchId: admin.branchId,
+    branchName: admin.branchName,
+  };
+
   const safeMember = JSON.parse(JSON.stringify(member));
   const safePackages = JSON.parse(JSON.stringify(packages));
+  const safeBranches = JSON.parse(JSON.stringify(branches));
 
   return (
     <div
@@ -65,7 +83,12 @@ export default async function MemberProfilePage({ params }) {
       }}
       className="p-4 md:p-8"
     >
-      <ClientProfile initialMember={safeMember} packages={safePackages} />
+      <ClientProfile
+        initialMember={safeMember}
+        packages={safePackages}
+        branches={safeBranches}
+        currentUser={currentUser}
+      />
     </div>
   );
 }

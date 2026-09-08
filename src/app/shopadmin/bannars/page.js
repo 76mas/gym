@@ -12,13 +12,8 @@ import {
   Tag,
   Divider,
   Avatar,
-  Spin,
 } from "antd";
-import {
-  SaveOutlined,
-  ShoppingOutlined,
-  AppstoreOutlined,
-} from "@ant-design/icons";
+import { AppstoreOutlined } from "@ant-design/icons";
 import {
   getBanners,
   upsertBanner,

@@ -266,27 +266,6 @@ const DownloadIcon = () => (
   </svg>
 );
 
-const BoxIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="1.4em"
-    height="1.4em"
-    viewBox="0 0 24 24"
-  >
-    <path d="M0 0h24v24H0z" fill="none" />
-    <g
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.6"
-    >
-      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-      <path d="m3.3 7l8.7 5l8.7-5M12 22V12" />
-    </g>
-  </svg>
-);
-
 // ─── Order status helpers ─────────────────────────────────────────────────────
 const statusConfig = {
   PENDING: {

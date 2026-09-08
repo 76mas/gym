@@ -1,31 +1,12 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
+import { Row, Col, Card, Typography, Table, Space, Button, Avatar } from "antd";
 import {
-  Row,
-  Col,
-  Card,
-  Typography,
-  Table,
-  Tag,
-  Space,
-  Button,
-  Spin,
-  Statistic,
-  Avatar,
-  Tooltip,
-} from "antd";
-import {
-  ArrowUpOutlined,
   ShoppingCartOutlined,
   ShoppingOutlined,
   UserOutlined,
-  LoadingOutlined,
   DollarOutlined,
-  AppstoreOutlined,
-  ClockCircleOutlined,
-  CheckCircleOutlined,
   CloseCircleOutlined,
-  ReloadOutlined,
 } from "@ant-design/icons";
 
 const EyeIcon = () => (

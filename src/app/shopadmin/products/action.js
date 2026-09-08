@@ -41,15 +41,15 @@ function serializeProduct(p) {
 }
 
 // ─────────────────────────────────────────────
-//  GET — جلب جميع المنتجات
+//  GET — جلب جميع المنتجات مع باجنيشن
 // ─────────────────────────────────────────────
-export async function getProducts(search, categoryId) {
+export async function getProducts(search = "", categoryId = "ALL", page = null, limit = null) {
   try {
     const admin = await verifyAuth();
     const gymId = admin.id;
 
     const getCachedProducts = unstable_cache(
-      async (gId, searchStr, catId) => {
+      async (gId, searchStr, catId, p, l) => {
         const where = { deleteAt: null, gymId: gId };
 
         if (catId && catId !== 'ALL') {
@@ -64,30 +64,50 @@ export async function getProducts(search, categoryId) {
           ];
         }
 
-        return prisma.product.findMany({
-          where,
-          orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
-          include: {
-            category: { select: { id: true, name: true } },
-            productImages: { select: { id: true, image: true } },
-          },
-        });
+        const isPaginated = p !== null && p !== undefined && l !== null && l !== undefined;
+        const pageNum = isPaginated ? Math.max(1, Number(p)) : 1;
+        const limitNum = isPaginated ? Math.max(1, Number(l)) : undefined;
+        const skip = isPaginated ? (pageNum - 1) * limitNum : undefined;
+        const take = limitNum;
+
+        const [products, totalCount] = await prisma.$transaction([
+          prisma.product.findMany({
+            where,
+            orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
+            include: {
+              category: { select: { id: true, name: true } },
+              productImages: { select: { id: true, image: true } },
+            },
+            ...(skip !== undefined ? { skip } : {}),
+            ...(take !== undefined ? { take } : {}),
+          }),
+          prisma.product.count({ where }),
+        ]);
+
+        return { products, totalCount };
       },
-      [`shop-products-${admin.id}-${search || ''}-${categoryId || 'ALL'}`],
+      [`shop-products-${admin.id}-${search || ''}-${categoryId || 'ALL'}-${page ?? 'ALL'}-${limit ?? 'ALL'}`],
       {
         tags: [`shop-products-${admin.id}`, "shop-products"],
         revalidate: 3600,
       }
     );
 
-    const products = await getCachedProducts(gymId, search, categoryId);
-    return { success: true, data: products.map(serializeProduct) };
+    const { products, totalCount } = await getCachedProducts(gymId, search, categoryId, page, limit);
+    return {
+      success: true,
+      data: products.map(serializeProduct),
+      totalCount,
+      page: page ? Number(page) : 1,
+      limit: limit ? Number(limit) : totalCount,
+      totalPages: limit ? Math.ceil(totalCount / Number(limit)) : 1,
+    };
   } catch (error) {
     if (error.digest?.startsWith("NEXT_REDIRECT")) {
       throw error;
     }
     console.error('[getProducts]', error);
-    return { success: false, message: 'حدث خطأ أثناء جلب المنتجات' };
+    return { success: false, message: 'حدث خطأ أثناء جلب المنتجات', data: [], totalCount: 0 };
   }
 }
 

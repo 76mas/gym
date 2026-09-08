@@ -1,9 +1,5 @@
-import Container from "@/components/shopcomponent/container";
 import MainSection from "@/components/shopcomponent/sections/home/main";
 import BestSeller from "@/components/shopcomponent/sections/home/bestseller";
-import NewAdded from "@/components/shopcomponent/sections/home/newadded";
-import Categories from "@/components/shopcomponent/sections/home/categories";
-import CustomerComments from "@/components/shopcomponent/sections/home/custmorcomints";
 import Pacakges from "@/components/shopcomponent/sections/home/packages";
 import GymBranches from "@/components/shopcomponent/sections/home/gymBranchs";
 import { prisma } from "@/lib/db";

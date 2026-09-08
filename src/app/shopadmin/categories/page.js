@@ -14,7 +14,7 @@ import {
   message,
   Tag,
 } from "antd";
-import { PlusOutlined, AppstoreOutlined } from "@ant-design/icons";
+
 import ConfirmModal from "@/components/ConfirmModal";
 
 const EditIcon = () => (

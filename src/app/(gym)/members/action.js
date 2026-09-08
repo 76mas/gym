@@ -356,6 +356,12 @@ export async function updateMember(memberId, data) {
       gender: data.gender,
     };
 
+    if (admin.role === "BRANCH_ADMIN") {
+      updateData.branchId = admin.branchId;
+    } else if (data.branchId !== undefined) {
+      updateData.branchId = data.branchId || null;
+    }
+
     // If packageId is changing, recalculate dates and log a subscription
     if (packageId && packageId !== currentMember.packageId) {
       const pkg = await prisma.package.findUnique({
@@ -382,7 +388,10 @@ export async function updateMember(memberId, data) {
           const member = await tx.member.update({
             where: { id: memberId },
             data: updateData,
-            include: { package: true },
+            include: {
+              package: true,
+              branch: { select: { id: true, name: true } },
+            },
           });
 
           await tx.subscription.create({
@@ -433,7 +442,10 @@ export async function updateMember(memberId, data) {
         const member = await tx.member.update({
           where: { id: memberId },
           data: updateData,
-          include: { package: true },
+          include: {
+            package: true,
+            branch: { select: { id: true, name: true } },
+          },
         });
 
         const latestSub = await tx.subscription.findFirst({
@@ -460,7 +472,10 @@ export async function updateMember(memberId, data) {
     const updated = await prisma.member.update({
       where: { id: memberId },
       data: updateData,
-      include: { package: true },
+      include: {
+        package: true,
+        branch: { select: { id: true, name: true } },
+      },
     });
 
     revalidateTag(`members-${admin.id}`);

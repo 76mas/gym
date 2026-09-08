@@ -4,30 +4,19 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
   Table,
-  Tag,
   message,
   Tooltip,
   Switch,
   Input,
   Select,
   Button,
-  Space,
-  Avatar,
-  Card,
   Typography,
 } from "antd";
 import {
   PlusOutlined,
   SearchOutlined,
-  UserOutlined,
   SafetyCertificateOutlined,
-  CheckCircleOutlined,
-  EditOutlined,
-  DeleteOutlined,
   PhoneOutlined,
-  LockOutlined,
-  HomeOutlined,
-  SafetyOutlined,
 } from "@ant-design/icons";
 import AdminModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -180,43 +169,6 @@ function formatDate(dateStr) {
     month: "long",
     year: "numeric",
   });
-}
-
-function StatMini({ icon, label, value, accent, showBorder }) {
-  return (
-    <div
-      className={`flex items-center gap-2 sm:gap-3 px-1 sm:px-4 justify-center ${
-        showBorder ? "border-r border-[var(--border-color)]" : ""
-      }`}
-    >
-      <div
-        style={{
-          background: `${accent}15`,
-          color: accent,
-          border: `1px solid ${accent}25`,
-        }}
-        className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0"
-      >
-        <div className="scale-75 sm:scale-100 flex items-center justify-center">
-          {icon}
-        </div>
-      </div>
-      <div className="flex flex-col min-w-0">
-        <span
-          style={{ color: "var(--text-secondary)" }}
-          className="text-[10px] sm:text-xs font-bold leading-tight"
-        >
-          {label}
-        </span>
-        <span
-          style={{ color: "var(--text-primary)" }}
-          className="text-sm sm:text-lg font-black leading-tight mt-0.5 sm:mt-1"
-        >
-          {value}
-        </span>
-      </div>
-    </div>
-  );
 }
 
 function AdminBlockedScreen({ gymInfo }) {
