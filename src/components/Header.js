@@ -2,14 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Select, Tabs, Tooltip } from "antd";
+import { BorderBeam, Select, Tabs, Tooltip } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
 import { gymMenuItems, shopMenuItems } from "./Sidebar";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { getBranches } from "@/app/(gym)/branches/action";
 import { getSessionUser } from "@/app/(gym)/action";
-import { ShopOutlined, CrownOutlined } from "@ant-design/icons";
 
 const BranchIcon = () => (
   <svg
@@ -286,9 +285,108 @@ const MoonIcon = () => (
   </svg>
 );
 
+export const themeBeamGradients = {
+  indigo: {
+    dark: [
+      { color: "#4f46e5", percent: 0 },
+      { color: "#818cf8", percent: 50 },
+      { color: "#c7d2fe", percent: 100 },
+    ],
+    light: [
+      { color: "#4338ca", percent: 0 },
+      { color: "#6366f1", percent: 50 },
+      { color: "#818cf8", percent: 100 },
+    ],
+  },
+  lime: {
+    dark: [
+      { color: "#84cc16", percent: 0 },
+      { color: "#bbff00", percent: 50 },
+      { color: "#f7fee7", percent: 100 },
+    ],
+    light: [
+      { color: "#4d7c0f", percent: 0 },
+      { color: "#65a30d", percent: 50 },
+      { color: "#84cc16", percent: 100 },
+    ],
+  },
+  teal: {
+    dark: [
+      { color: "#0d9488", percent: 0 },
+      { color: "#1cf7d0", percent: 50 },
+      { color: "#ccfbf1", percent: 100 },
+    ],
+    light: [
+      { color: "#0f766e", percent: 0 },
+      { color: "#14b8a6", percent: 50 },
+      { color: "#2dd4bf", percent: 100 },
+    ],
+  },
+  orange: {
+    dark: [
+      { color: "#ea580c", percent: 0 },
+      { color: "#ff7733", percent: 50 },
+      { color: "#fed7aa", percent: 100 },
+    ],
+    light: [
+      { color: "#c2410c", percent: 0 },
+      { color: "#ea580c", percent: 50 },
+      { color: "#fb923c", percent: 100 },
+    ],
+  },
+  "blood-red": {
+    dark: [
+      { color: "#991b1b", percent: 0 },
+      { color: "#e60000", percent: 50 },
+      { color: "#fecaca", percent: 100 },
+    ],
+    light: [
+      { color: "#7f1d1d", percent: 0 },
+      { color: "#b91c1c", percent: 50 },
+      { color: "#ef4444", percent: 100 },
+    ],
+  },
+  mint: {
+    dark: [
+      { color: "#059669", percent: 0 },
+      { color: "#00d6a1", percent: 50 },
+      { color: "#d1fae5", percent: 100 },
+    ],
+    light: [
+      { color: "#047857", percent: 0 },
+      { color: "#059669", percent: 50 },
+      { color: "#34d399", percent: 100 },
+    ],
+  },
+  rose: {
+    dark: [
+      { color: "#be185d", percent: 0 },
+      { color: "#f352d6", percent: 50 },
+      { color: "#fce7f3", percent: 100 },
+    ],
+    light: [
+      { color: "#9d174d", percent: 0 },
+      { color: "#be185d", percent: 50 },
+      { color: "#f43f5e", percent: 100 },
+    ],
+  },
+  cyan: {
+    dark: [
+      { color: "#0284c7", percent: 0 },
+      { color: "#44bff3", percent: 50 },
+      { color: "#e0f2fe", percent: 100 },
+    ],
+    light: [
+      { color: "#0369a1", percent: 0 },
+      { color: "#0284c7", percent: 50 },
+      { color: "#38bdf8", percent: 100 },
+    ],
+  },
+};
+
 const HeaderPattern = ({ isDarkMode }) => (
   <div
-    className="absolute inset-0 z-0 pointer-events-none"
+    className="absolute inset-0 z-0 pointer-events-none rounded-3xl overflow-hidden"
     style={{
       backgroundImage: `url("https://3mh43jqkxu.ucarecd.net/d8cce9b8-2325-4122-8453-55124a6d7d77/-/preview/588x406/")`,
       backgroundRepeat: "repeat",
@@ -308,7 +406,16 @@ export default function Header({ mobileOnly, desktopOnly }) {
     sidebarCollapsed,
     toggleSidebar,
     setColorPickerOpen,
+    colorTheme,
   } = useTheme();
+
+  const beamColor = React.useMemo(() => {
+    const currentThemeGradients =
+      themeBeamGradients[colorTheme] || themeBeamGradients.indigo;
+    return isDarkMode
+      ? currentThemeGradients.dark
+      : currentThemeGradients.light;
+  }, [colorTheme, isDarkMode]);
   const [gymInfo, setGymInfo] = useState({
     name: "الخشن",
     logoUrl: "/images/logo.png",
@@ -431,7 +538,6 @@ export default function Header({ mobileOnly, desktopOnly }) {
   const handleTabChange = (key) => {
     router.push(key);
   };
-
 
   if (mobileOnly) {
     return (
@@ -573,123 +679,124 @@ export default function Header({ mobileOnly, desktopOnly }) {
   if (desktopOnly) {
     // ── Desktop Header ──
     return (
-      <header
-        style={{
-          background: "var(--bg-glass-bright)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          border: "1px solid var(--border-color)",
-          boxShadow: "var(--shadow-main)",
-        }}
-        className="hidden lg:flex sticky top-4 items-center justify-between h-[72px] px-6 rounded-3xl mb-8 z-40 transition-all duration-300 ease-in-out max-w-7xl mx-auto w-full relative overflow-hidden"
-      >
-        <HeaderPattern isDarkMode={isDarkMode} />
+      <BorderBeam color={beamColor} count={2} duration={25}>
+        <header
+          style={{
+            background: "var(--bg-glass-bright)",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+            border: "1px solid var(--border-color)",
+            boxShadow: "var(--shadow-main)",
+          }}
+          className="hidden lg:flex sticky top-4 items-center justify-between h-[72px] px-6 rounded-3xl mb-8 z-40 transition-all duration-300 ease-in-out max-w-7xl mx-auto w-full relative"
+        >
+          <HeaderPattern isDarkMode={isDarkMode} />
 
-        {/* Right Section: Toggle button and Breadcrumb Title */}
-        <div className="flex items-center gap-4 relative z-10">
-          <Tooltip
-            title={
-              sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"
-            }
-            placement="bottom"
-          >
-            <button
-              onClick={toggleSidebar}
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-color)",
-                color: "var(--text-muted)",
-              }}
-              className="w-10 hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]! h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+          {/* Right Section: Toggle button and Breadcrumb Title */}
+          <div className="flex items-center gap-4 relative z-10">
+            <Tooltip
+              title={
+                sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"
+              }
+              placement="bottom"
             >
-              <ToggleIcon collapsed={sidebarCollapsed} />
-            </button>
-          </Tooltip>
-
-          <div className="flex flex-col justify-center min-h-[38px] relative">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={pageTitle}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 10 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col"
+              <button
+                onClick={toggleSidebar}
+                style={{
+                  background: "var(--bg-card)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--text-muted)",
+                }}
+                className="w-10 hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]! h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
               >
-                <span
-                  style={{ color: "var(--accent-violet)" }}
-                  className="text-[11px] font-bold"
+                <ToggleIcon collapsed={sidebarCollapsed} />
+              </button>
+            </Tooltip>
+
+            <div className="flex flex-col justify-center min-h-[38px] relative">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={pageTitle}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 10 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex flex-col"
                 >
-                  لوحة التحكم / {pageTitle}
-                </span>
-                <h1
-                  style={{ color: "var(--text-primary)" }}
-                  className="text-[16px] font-black leading-tight mt-0.5"
+                  <span
+                    style={{ color: "var(--accent-violet)" }}
+                    className="text-[11px] font-bold"
+                  >
+                    لوحة التحكم / {pageTitle}
+                  </span>
+                  <h1
+                    style={{ color: "var(--text-primary)" }}
+                    className="text-[16px] font-black leading-tight mt-0.5"
+                  >
+                    {pageTitle}
+                  </h1>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              transform: "translate(-50%, -50%)",
+            }}
+            className="flex flex-col items-center justify-center z-10 min-w-[120px]"
+          >
+            <AnimatePresence mode="wait">
+              {isShopAdmin ? (
+                <motion.div
+                  key="shop-title"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex flex-col items-center"
                 >
-                  {pageTitle}
-                </h1>
-              </motion.div>
+                  <h1 className="font-bold text-2xl dark:text-[var(--accent-violet)] text-[var(--accent-blue-light)]">
+                    المتجر
+                  </h1>
+                  <span
+                    style={{ color: "var(--text-muted)" }}
+                    className="text-[11px] font-bold"
+                  >
+                    لوحة تحكم المتجر
+                  </span>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="gym-title"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex flex-col items-center"
+                >
+                  <h1 className="font-bold text-2xl dark:text-[var(--accent-violet)] text-[var(--accent-blue-light)]">
+                    النادي
+                  </h1>
+                  <span
+                    style={{ color: "var(--text-muted)" }}
+                    className="text-[11px] font-bold"
+                  >
+                    لوحة تحكم النادي
+                  </span>
+                </motion.div>
+              )}
             </AnimatePresence>
           </div>
-        </div>
 
-        <div
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: "50%",
-            transform: "translate(-50%, -50%)",
-          }}
-          className="flex flex-col items-center justify-center z-10 min-w-[120px]"
-        >
-          <AnimatePresence mode="wait">
-            {isShopAdmin ? (
-              <motion.div
-                key="shop-title"
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col items-center"
-              >
-                <h1 className="font-bold text-2xl dark:text-[var(--accent-violet)] text-[var(--accent-blue-light)]">
-                  المتجر
-                </h1>
-                <span
-                  style={{ color: "var(--text-muted)" }}
-                  className="text-[11px] font-bold"
-                >
-                  لوحة تحكم المتجر
-                </span>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="gym-title"
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col items-center"
-              >
-                <h1 className="font-bold text-2xl dark:text-[var(--accent-violet)] text-[var(--accent-blue-light)]">
-                  النادي
-                </h1>
-                <span
-                  style={{ color: "var(--text-muted)" }}
-                  className="text-[11px] font-bold"
-                >
-                  لوحة تحكم النادي
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Left Section: Gym Info & Status indicator */}
-        <div className="flex items-center gap-4 relative z-10">
-          {/* Gym Name & Badge */}
-          <div className="flex items-center gap-2">
-            {/* <span
+          {/* Left Section: Gym Info & Status indicator */}
+          <div className="flex items-center gap-4 relative z-10">
+            {/* Gym Name & Badge */}
+            <div className="flex items-center gap-2">
+              {/* <span
               className="pulse-dot w-2 h-2 rounded-full flex-shrink-0"
               style={{
                 background: "var(--accent-violet)",
@@ -703,93 +810,95 @@ export default function Header({ mobileOnly, desktopOnly }) {
               {gymInfo.name}
             </span> */}
 
-            {currentUser && !currentUser.isSuperAdmin ? (
+              {currentUser && !currentUser.isSuperAdmin ? (
+                <div
+                  style={{
+                    background: "var(--bg-card)",
+                    border: "1px solid var(--border-color)",
+                    color: "var(--text-secondary)",
+                  }}
+                  className="h-10 px-3.5 rounded-xl flex text-md items-center gap-2 font-bold whitespace-nowrap"
+                >
+                  <span style={{ color: "var(--accent-violet)" }}>
+                    <BranchIcon />
+                  </span>
+                  <span>{currentUser.branchName || "فرع النادي"}</span>
+                </div>
+              ) : branches.length > 1 ? (
+                <Select
+                  value={selectedBranch}
+                  onChange={handleBranchChange}
+                  loading={loadingBranches}
+                  placeholder="اختر الفرع"
+                  style={{
+                    minWidth: "140px",
+                    fontWeight: "600",
+                  }}
+                  className="custom-antd-select h-10"
+                >
+                  <Select.Option
+                    key={0}
+                    value={0}
+                    style={{
+                      color: "var(--text-secondary)",
+                    }}
+                    className="custom-option"
+                  >
+                    <span>كل الأفرع</span>
+                  </Select.Option>
+                  {branches.map((b) => (
+                    <Select.Option
+                      key={b.id}
+                      value={b.id}
+                      className="custom-option"
+                    >
+                      <span>{b.name}</span>
+                    </Select.Option>
+                  ))}
+                </Select>
+              ) : null}
+            </div>
+
+            {((currentUser && !currentUser.isSuperAdmin) ||
+              branches.length > 1) && (
               <div
+                style={{
+                  width: "1px",
+                  height: "20px",
+                  background: "var(--border-color)",
+                }}
+              />
+            )}
+            <Tooltip title="تغيير الألوان" placement="bottom">
+              <button
+                onClick={() => setColorPickerOpen(true)}
                 style={{
                   background: "var(--bg-card)",
                   border: "1px solid var(--border-color)",
-                  color: "var(--text-secondary)",
+                  color: "var(--text-muted)",
                 }}
-                className="h-10 px-3.5 rounded-xl flex text-md items-center gap-2 font-bold whitespace-nowrap"
+                className="w-10 h-10 rounded-xl hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]! flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
               >
-                <span style={{ color: "var(--accent-violet)" }}>
-                  <BranchIcon />
-                </span>
-                <span>{currentUser.branchName || "فرع النادي"}</span>
-              </div>
-            ) : branches.length > 1 ? (
-              <Select
-                value={selectedBranch}
-                onChange={handleBranchChange}
-                loading={loadingBranches}
-                placeholder="اختر الفرع"
+                <ColorIcon />
+              </button>
+            </Tooltip>
+
+            <Tooltip title="تغيير المظهر" placement="bottom">
+              <button
+                onClick={toggleTheme}
                 style={{
-                  minWidth: "140px",
-                  fontWeight: "600",
+                  background: "var(--bg-card)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--text-muted)",
                 }}
-                className="custom-antd-select h-10"
+                className="w-10 h-10 rounded-xl hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]! flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
               >
-                <Select.Option
-                  key={0}
-                  value={0}
-                  style={{
-                    color: "var(--text-secondary)",
-                  }}
-                  className="custom-option"
-                >
-                  <span>كل الأفرع</span>
-                </Select.Option>
-                {branches.map((b) => (
-                  <Select.Option
-                    key={b.id}
-                    value={b.id}
-                    className="custom-option"
-                  >
-                    <span>{b.name}</span>
-                  </Select.Option>
-                ))}
-              </Select>
-            ) : null}
+                {isDarkMode ? <SunIcon /> : <MoonIcon />}
+              </button>
+            </Tooltip>
           </div>
-
-          {((currentUser && !currentUser.isSuperAdmin) || branches.length > 1) && (
-            <div
-              style={{
-                width: "1px",
-                height: "20px",
-                background: "var(--border-color)",
-              }}
-            />
-          )}
-          <Tooltip title="تغيير الألوان" placement="bottom">
-            <button
-              onClick={() => setColorPickerOpen(true)}
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-color)",
-                color: "var(--text-muted)",
-              }}
-              className="w-10 h-10 rounded-xl hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]! flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
-            >
-              <ColorIcon />
-            </button>
-          </Tooltip>
-
-          <Tooltip title="تغيير المظهر" placement="bottom">
-            <button
-              onClick={toggleTheme}
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-color)",
-                color: "var(--text-muted)",
-              }}
-              className="w-10 h-10 rounded-xl hover:border-[var(--accent-violet)]! hover:text-[var(--accent-violet)]! flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
-            >
-              {isDarkMode ? <SunIcon /> : <MoonIcon />}
-            </button>
-          </Tooltip>
-        </div>
-      </header>
+        </header>
+      </BorderBeam>
     );
   }
 
@@ -797,113 +906,115 @@ export default function Header({ mobileOnly, desktopOnly }) {
   return (
     <>
       {/* ── Desktop Header ── */}
-      <header
-        style={{
-          background: "var(--bg-glass-bright)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          border: "1px solid var(--border-color)",
-          boxShadow: "var(--shadow-main)",
-        }}
-        className="hidden lg:flex items-center justify-between h-[72px] px-6 rounded-3xl mb-8 z-40 relative max-w-7xl mx-auto w-full overflow-hidden"
-      >
-        <HeaderPattern isDarkMode={isDarkMode} />
+      <BorderBeam color={beamColor} count={2} duration={20}>
+        <header
+          style={{
+            background: "var(--bg-glass-bright)",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+            border: "1px solid var(--border-color)",
+            boxShadow: "var(--shadow-main)",
+          }}
+          className="hidden lg:flex items-center justify-between h-[72px] px-6 rounded-3xl mb-8 z-40 relative max-w-7xl mx-auto w-full"
+        >
+          <HeaderPattern isDarkMode={isDarkMode} />
 
-        {/* Right Section: Toggle button and Breadcrumb Title */}
-        <div className="flex items-center gap-4 relative z-10">
-          <Tooltip
-            title={
-              sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"
-            }
-            placement="bottom"
-          >
-            <button
-              onClick={toggleSidebar}
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-color)",
-                color: "var(--accent-violet)",
-              }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+          {/* Right Section: Toggle button and Breadcrumb Title */}
+          <div className="flex items-center gap-4 relative z-10">
+            <Tooltip
+              title={
+                sidebarCollapsed ? "توسيع شريط القوائم" : "تقليص شريط القوائم"
+              }
+              placement="bottom"
             >
-              <ToggleIcon collapsed={sidebarCollapsed} />
-            </button>
-          </Tooltip>
+              <button
+                onClick={toggleSidebar}
+                style={{
+                  background: "var(--bg-card)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--accent-violet)",
+                }}
+                className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+              >
+                <ToggleIcon collapsed={sidebarCollapsed} />
+              </button>
+            </Tooltip>
 
-          <div className="flex flex-col">
-            <span
-              style={{ color: "var(--text-muted)" }}
-              className="text-[11px] font-bold"
-            >
-              لوحة التحكم / {pageTitle}
-            </span>
-            <h1
-              style={{ color: "var(--text-primary)" }}
-              className="text-[16px] font-black leading-tight mt-0.5"
-            >
-              {pageTitle}
-            </h1>
+            <div className="flex flex-col">
+              <span
+                style={{ color: "var(--text-muted)" }}
+                className="text-[11px] font-bold"
+              >
+                لوحة التحكم / {pageTitle}
+              </span>
+              <h1
+                style={{ color: "var(--text-primary)" }}
+                className="text-[16px] font-black leading-tight mt-0.5"
+              >
+                {pageTitle}
+              </h1>
+            </div>
           </div>
-        </div>
 
-        {/* Left Section: Gym Info & Status indicator */}
-        <div className="flex items-center gap-4 relative z-10">
-          {/* Gym Name & Badge */}
-          <div className="flex items-center gap-2">
-            <span
-              className="pulse-dot w-2 h-2 rounded-full flex-shrink-0"
+          {/* Left Section: Gym Info & Status indicator */}
+          <div className="flex items-center gap-4 relative z-10">
+            {/* Gym Name & Badge */}
+            <div className="flex items-center gap-2">
+              <span
+                className="pulse-dot w-2 h-2 rounded-full flex-shrink-0"
+                style={{
+                  background: "#10b981",
+                  boxShadow: "0 0 6px rgba(16,185,129,0.6)",
+                }}
+              />
+              <span
+                style={{ color: "var(--text-secondary)" }}
+                className="text-[13px] font-bold"
+              >
+                {gymInfo.name}
+              </span>
+            </div>
+
+            <div
               style={{
-                background: "#10b981",
-                boxShadow: "0 0 6px rgba(16,185,129,0.6)",
+                width: "1px",
+                height: "20px",
+                background: "var(--border-color)",
               }}
             />
-            <span
-              style={{ color: "var(--text-secondary)" }}
-              className="text-[13px] font-bold"
-            >
-              {gymInfo.name}
-            </span>
+
+            {/* Color Theme Selector */}
+            <Tooltip title="تغيير الألوان" placement="bottom">
+              <button
+                onClick={() => setColorPickerOpen(true)}
+                style={{
+                  background: "var(--bg-card)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--accent-violet)",
+                }}
+                className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+              >
+                <ColorIcon />
+              </button>
+            </Tooltip>
+
+            {/* Theme Quick Action Toggle */}
+            <Tooltip title="تغيير المظهر" placement="bottom">
+              <button
+                onClick={toggleTheme}
+                style={{
+                  background: "var(--bg-card)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--text-secondary)",
+                }}
+                className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
+              >
+                {isDarkMode ? <SunIcon /> : <MoonIcon />}
+              </button>
+            </Tooltip>
           </div>
-
-          <div
-            style={{
-              width: "1px",
-              height: "20px",
-              background: "var(--border-color)",
-            }}
-          />
-
-          {/* Color Theme Selector */}
-          <Tooltip title="تغيير الألوان" placement="bottom">
-            <button
-              onClick={() => setColorPickerOpen(true)}
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-color)",
-                color: "var(--accent-violet)",
-              }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
-            >
-              <ColorIcon />
-            </button>
-          </Tooltip>
-
-          {/* Theme Quick Action Toggle */}
-          <Tooltip title="تغيير المظهر" placement="bottom">
-            <button
-              onClick={toggleTheme}
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-color)",
-                color: "var(--text-secondary)",
-              }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/5 active:scale-95 transition-all"
-            >
-              {isDarkMode ? <SunIcon /> : <MoonIcon />}
-            </button>
-          </Tooltip>
-        </div>
-      </header>
+        </header>
+      </BorderBeam>
 
       {/* ── Mobile Sticky Header ── */}
       <header
@@ -972,51 +1083,6 @@ export default function Header({ mobileOnly, desktopOnly }) {
           </button>
         </div>
       </header>
-
-      {/* ── Mobile Floating Bottom Bar ── */}
-      {/* <nav
-        style={{
-          background: isDarkMode ? "rgba(10, 15, 30, 0.1)" : "rgba(255, 255, 255, 0.1)",
-          backdropFilter: "blur(14px)",
-          WebkitBackdropFilter: "blur(14px)",
-          border: isDarkMode ? "0.5px solid rgba(255, 255, 255, 0.08)" : "0.5px solid rgba(15, 23, 42, 0.08)",
-          boxShadow: isDarkMode 
-            ? "0 4px 16px -10px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.05)" 
-            : "0 4px 16px -10px rgba(15, 23, 42, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.8)",
-        }}
-        className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full flex items-center justify-between gap-1.5 w-[52%] max-w-[420px] select-none"
-      >
-        {menuItems.map((item) => {
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              style={{
-                background: isActive
-                  ? "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)"
-                  : isDarkMode
-                    ? "rgba(255, 255, 255, 0.6)"
-                    : "rgba(0, 0, 0, 0.04)",
-                color: isActive
-                  ? "#ffffff"
-                  : "var(--text-secondary)",
-                boxShadow: isActive
-                  ? "0 6px 16px -2px rgba(99, 102, 241, 0.45)"
-                  : "none",
-                border: isActive
-                  ? "1px solid rgba(255, 255, 255, 0.1)"
-                  : isDarkMode
-                    ? "1px solid rgba(255, 255, 255, 0.02)"
-                    : "1px solid rgba(0, 0, 0, 0.01)",
-              }}
-              className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 active:scale-90 hover:scale-105 cursor-pointer relative group"
-            >
-              <span className="scale-110 flex items-center justify-center">{item.icon}</span>
-            </Link>
-          );
-        })}
-      </nav> */}
     </>
   );
 }
