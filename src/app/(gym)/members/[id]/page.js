@@ -81,7 +81,7 @@ export default async function MemberProfilePage({ params }) {
         background: "var(--bg-main)",
         direction: "rtl",
       }}
-      className="p-4 md:p-8"
+      className=""
     >
       <ClientProfile
         initialMember={safeMember}

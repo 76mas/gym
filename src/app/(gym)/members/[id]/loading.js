@@ -3,15 +3,15 @@ import React from "react";
 // ─── Member Profile Details Loading Page ─────────────────────────────────────
 export default function MemberProfileLoading() {
   return (
-    <div 
+    <div
       style={{
         minHeight: "100vh",
         background: "var(--bg-main)",
         direction: "rtl",
       }}
-      className="p-4 md:p-8 select-none"
+      className="select-none"
     >
-      <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto">
+      <div className="flex flex-col gap-6 w-full">
         {/* Back Header */}
         <div className="flex items-center justify-between">
           <div className="h-4 w-40 skeleton-box rounded-md" />
@@ -70,10 +70,22 @@ export default function MemberProfileLoading() {
 
         {/* Action Buttons Toolbar */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="h-9.5 w-32 skeleton-box rounded-xl" style={{ height: "38px" }} />
-          <div className="h-9.5 w-32 skeleton-box rounded-xl" style={{ height: "38px" }} />
-          <div className="h-9.5 w-32 skeleton-box rounded-xl" style={{ height: "38px" }} />
-          <div className="h-9.5 w-32 skeleton-box rounded-xl mr-auto sm:mr-0" style={{ height: "38px" }} />
+          <div
+            className="h-9.5 w-32 skeleton-box rounded-xl"
+            style={{ height: "38px" }}
+          />
+          <div
+            className="h-9.5 w-32 skeleton-box rounded-xl"
+            style={{ height: "38px" }}
+          />
+          <div
+            className="h-9.5 w-32 skeleton-box rounded-xl"
+            style={{ height: "38px" }}
+          />
+          <div
+            className="h-9.5 w-32 skeleton-box rounded-xl mr-auto sm:mr-0"
+            style={{ height: "38px" }}
+          />
         </div>
 
         {/* Tabs Selector */}
@@ -137,7 +149,10 @@ export default function MemberProfileLoading() {
             {/* Table Body */}
             <div className="divide-y divide-[var(--border-color)]">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="grid grid-cols-4 px-5 py-4 gap-4 items-center">
+                <div
+                  key={i}
+                  className="grid grid-cols-4 px-5 py-4 gap-4 items-center"
+                >
                   <div className="h-4.5 w-28 skeleton-box rounded-md" />
                   <div className="h-4.5 w-24 skeleton-box rounded-md" />
                   <div className="h-4 w-36 skeleton-box rounded-md" />

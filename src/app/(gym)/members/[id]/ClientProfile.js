@@ -571,7 +571,7 @@ export default function ClientProfile({
     member.subscriptions?.reduce((sum, sub) => sum + sub.pricePaid, 0) || 0;
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto">
+    <div className="flex flex-col gap-6 w-full">
       {/* Back Header */}
       <div className="flex items-center justify-between">
         <Link
@@ -669,11 +669,14 @@ export default function ClientProfile({
                   الاشتراك الحالي: {member.package?.name || "بدون باقة"}
                 </span>
               </span>
-              {(member.branch?.name || branches.find((b) => b.id === member.branchId)?.name) && (
+              {(member.branch?.name ||
+                branches.find((b) => b.id === member.branchId)?.name) && (
                 <span className="flex items-center justify-center sm:justify-start gap-1.5">
                   <BranchIcon />
                   <span>
-                    الفرع: {member.branch?.name || branches.find((b) => b.id === member.branchId)?.name}
+                    الفرع:{" "}
+                    {member.branch?.name ||
+                      branches.find((b) => b.id === member.branchId)?.name}
                   </span>
                 </span>
               )}
