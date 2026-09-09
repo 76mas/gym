@@ -129,24 +129,17 @@ export default function MagicRings({
     ? currentTheme?.waveColors?.dark?.secondary || themePrimary
     : currentTheme?.waveColors?.light?.secondary || themePrimary;
 
-  const activeColor = color || themePrimary || (isDarkMode ? "#e1e1e1" : "#232323");
+  const activeColor =
+    color || themePrimary || (isDarkMode ? "#e1e1e1" : "#232323");
   const activeColorTwo = colorTwo || themeSecondary || activeColor;
 
   // Soft, balanced opacity so the animation is clearly visible but gentle and not overpowering
   const activeOpacity =
-    opacity !== undefined
-      ? opacity
-      : (isDarkMode ? 0.35 : 0.45);
+    opacity !== undefined ? opacity : isDarkMode ? 0.35 : 0.45;
 
-  const activeThickness =
-    lineThickness !== undefined
-      ? lineThickness
-      : 2.2;
+  const activeThickness = lineThickness !== undefined ? lineThickness : 2.2;
 
-  const activeAttenuation =
-    attenuation !== undefined
-      ? attenuation
-      : 6.0;
+  const activeAttenuation = attenuation !== undefined ? attenuation : 6.0;
 
   const propsRef = useRef(null);
   const mouseRef = useRef([0, 0]);
@@ -394,7 +387,7 @@ export default function MagicRings({
             pointerEvents: "none",
             userSelect: "none",
           }}
-          className="rounded-full border border-[var(--accent-violet)] border-[4px]"
+          className="rounded-full border border-[var(--accent-violet)] border-[2px]"
         />
       )}
     </div>
