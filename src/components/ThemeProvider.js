@@ -346,11 +346,87 @@ export const themesData = {
         "radial-gradient(circle, rgba(68, 191, 243, 0.15) 0%, transparent 70%)",
     },
   },
+
+  "neon-green": {
+    id: "neon-green",
+    name: "النيون الرياضي (Neon Green)",
+    color: "#00ff91",
+    primary: { light: "#00ff91", dark: "#00ff91" },
+    waveColors: {
+      light: { primary: "#00ff91", secondary: "#00b365" },
+      dark: { primary: "#00ff91", secondary: "#52ffac" },
+    },
+    lightVars: {
+      ...defaultLightVars,
+      "--accent-violet": "#00ff91",
+      "--accent-violet-light": "#00cc74",
+      "--border-bright": "rgba(0, 255, 145, 0.35)",
+      "--avatar-bg": "rgba(0, 255, 145, 0.12)",
+      "--avatar-border": "rgba(0, 255, 145, 0.25)",
+      "--avatar-text": "#007a44",
+      "--hero-text-secondary": "#00a85d",
+      "--accent-text-solid": "#051008",
+    },
+    darkVars: {
+      ...defaultDarkVars,
+      "--bg-primary": "#030805",
+      "--accent-violet": "#00ff91",
+      "--accent-violet-light": "#52ffac",
+      "--border-bright": "rgba(0, 255, 145, 0.4)",
+      "--avatar-bg": "rgba(0, 255, 145, 0.2)",
+      "--avatar-border": "rgba(0, 255, 145, 0.35)",
+      "--avatar-text": "#00ff91",
+      "--hero-bg": "#020704",
+      "--hero-border": "rgba(0, 255, 145, 0.25)",
+      "--hero-text-secondary": "#52ffac",
+      "--hero-orb-1":
+        "radial-gradient(circle, rgba(0, 255, 145, 0.15) 0%, transparent 70%)",
+      "--accent-text-solid": "#051008",
+    },
+  },
+
+  monochrome: {
+    id: "monochrome",
+    name: "الأسود والأبيض (Monochrome)",
+    color: "#232323",
+    primary: { light: "#232323", dark: "#e1e1e1" },
+    waveColors: {
+      light: { primary: "#232323", secondary: "#555555" },
+      dark: { primary: "#e1e1e1", secondary: "#8c8c8c" },
+    },
+    lightVars: {
+      ...defaultLightVars,
+      "--accent-violet": "#232323",
+      "--accent-violet-light": "#3f3f3f",
+      "--border-bright": "rgba(35, 35, 35, 0.25)",
+      "--avatar-bg": "rgba(35, 35, 35, 0.08)",
+      "--avatar-border": "rgba(35, 35, 35, 0.15)",
+      "--avatar-text": "#232323",
+      "--hero-text-secondary": "#232323",
+      "--accent-text-solid": "#ffffff",
+    },
+    darkVars: {
+      ...defaultDarkVars,
+      "--bg-primary": "#080808",
+      "--accent-violet": "#e1e1e1",
+      "--accent-violet-light": "#ffffff",
+      "--border-bright": "rgba(225, 225, 225, 0.25)",
+      "--avatar-bg": "rgba(225, 225, 225, 0.12)",
+      "--avatar-border": "rgba(225, 225, 225, 0.2)",
+      "--avatar-text": "#e1e1e1",
+      "--hero-bg": "#080808",
+      "--hero-border": "rgba(225, 225, 225, 0.15)",
+      "--hero-text-secondary": "#e1e1e1",
+      "--hero-orb-1":
+        "radial-gradient(circle, rgba(225, 225, 225, 0.08) 0%, transparent 70%)",
+      "--accent-text-solid": "#171717",
+    },
+  },
 };
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState("dark");
-  const [colorTheme, setColorTheme] = useState("indigo");
+  const [colorTheme, setColorTheme] = useState("monochrome");
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
   const pathname = usePathname();
   const isShopAdmin = pathname && pathname.startsWith("/shopadmin");
@@ -358,7 +434,8 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     const savedTheme = localStorage.getItem("gym-theme") || "dark";
     setTheme(savedTheme);
-    const savedColorTheme = localStorage.getItem("gym-color-theme") || "indigo";
+    const savedColorTheme =
+      localStorage.getItem("gym-color-theme") || "monochrome";
     setColorTheme(savedColorTheme);
   }, []);
 
@@ -381,7 +458,11 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     localStorage.setItem("gym-color-theme", colorTheme);
     const root = window.document.documentElement;
-    const activeThemeData = themesData[colorTheme] || themesData.indigo;
+    const activeThemeData =
+      themesData[colorTheme] ||
+      themesData.monochrome ||
+      themesData["neon-green"] ||
+      themesData.indigo;
     const targetVars = isDarkMode
       ? activeThemeData.darkVars
       : activeThemeData.lightVars;
@@ -395,7 +476,11 @@ export function ThemeProvider({ children }) {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
 
-  const currentThemeData = themesData[colorTheme] || themesData.indigo;
+  const currentThemeData =
+    themesData[colorTheme] ||
+    themesData.monochrome ||
+    themesData["neon-green"] ||
+    themesData.indigo;
   const primaryColor = isDarkMode
     ? currentThemeData.primary.dark
     : currentThemeData.primary.light;
@@ -492,10 +577,16 @@ export function ThemeProvider({ children }) {
               borderRadius: 12,
               controlHeight: 44,
             },
+            Button: {
+              colorTextLightSolid: varsObj["--accent-text-solid"] || "#ffffff",
+              primaryColor: varsObj["--accent-text-solid"] || "#ffffff",
+            },
             Checkbox: {
               colorPrimary: primaryColor,
               colorText: textColor,
               colorPrimaryHover: primaryColor,
+              colorWhite: varsObj["--accent-text-solid"] || "#ffffff",
+              checkColor: varsObj["--accent-text-solid"] || "#ffffff",
             },
             Tooltip: {
               colorTextLightSolid: "#ffffff",

@@ -382,6 +382,30 @@ export const themeBeamGradients = {
       { color: "#38bdf8", percent: 100 },
     ],
   },
+  "neon-green": {
+    dark: [
+      { color: "#059669", percent: 0 },
+      { color: "#00ff91", percent: 50 },
+      { color: "#e6fff4", percent: 100 },
+    ],
+    light: [
+      { color: "#047857", percent: 0 },
+      { color: "#00c872", percent: 50 },
+      { color: "#00ff91", percent: 100 },
+    ],
+  },
+  monochrome: {
+    dark: [
+      { color: "#404040", percent: 0 },
+      { color: "#e1e1e1", percent: 50 },
+      { color: "#ffffff", percent: 100 },
+    ],
+    light: [
+      { color: "#171717", percent: 0 },
+      { color: "#232323", percent: 50 },
+      { color: "#737373", percent: 100 },
+    ],
+  },
 };
 
 const HeaderPattern = ({ isDarkMode }) => (

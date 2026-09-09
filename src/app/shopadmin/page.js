@@ -291,11 +291,11 @@ export default function DashboardPage() {
     dark: { primary: "#5f55fa", secondary: "#818cf8" },
   };
   const accentColor = isDarkMode
-    ? waveColors.dark.primary
-    : waveColors.light.primary;
+    ? currentTheme.primary?.dark || waveColors.dark?.primary
+    : currentTheme.primary?.light || waveColors.light?.primary;
   const secondAccentColor = isDarkMode
-    ? waveColors.dark.secondary
-    : waveColors.light.secondary;
+    ? waveColors.dark?.secondary || accentColor
+    : waveColors.light?.secondary || accentColor;
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
@@ -568,16 +568,16 @@ export default function DashboardPage() {
           <MagicRings
             color={accentColor}
             colorTwo={secondAccentColor}
-            opacity={isDarkMode ? 0.35 : 0.32}
-            speed={0.25}
-            ringCount={7}
-            attenuation={6.0}
-            lineThickness={2.4}
-            baseRadius={0.4}
-            radiusStep={0.16}
-            scaleRate={0.1}
-            fadeIn={0.8}
-            fadeOut={0.8}
+            opacity={isDarkMode ? 0.36 : 0.45}
+            speed={0.45}
+            ringCount={8}
+            attenuation={5.5}
+            lineThickness={2.2}
+            baseRadius={0.38}
+            radiusStep={0.12}
+            scaleRate={0.32}
+            fadeIn={0.35}
+            fadeOut={1.2}
             followMouse={true}
             mouseInfluence={0.06}
             hoverScale={1.06}

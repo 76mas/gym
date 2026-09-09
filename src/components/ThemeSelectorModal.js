@@ -30,12 +30,12 @@ export default function ThemeSelectorModal() {
       open={colorPickerOpen}
       onCancel={() => setColorPickerOpen(false)}
       footer={null}
-      width={400}
+      width={440}
       centered
     >
       <div className="py-3" dir="rtl">
-        {/* Simple responsive grid of color squares */}
-        <div className="grid grid-cols-4 gap-3.5 justify-items-center">
+        {/* Simple responsive grid of color squares (2 rows of 5) */}
+        <div className="grid grid-cols-5 gap-3 justify-items-center">
           {Object.values(themes).map((t) => {
             const isSelected = colorTheme === t.id;
             const checkColor =

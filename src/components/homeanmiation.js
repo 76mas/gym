@@ -1,5 +1,7 @@
+"use client";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { useTheme } from "./ThemeProvider";
 
 const vertexShader = `
 void main() {
@@ -23,17 +25,28 @@ const float HP = 1.5707963;
 const float CYCLE = 3.45;
 
 float fade(float t) {
-  return t < uFadeIn ? smoothstep(0.0, uFadeIn, t) : 1.0 - smoothstep(uFadeOut, CYCLE - 0.2, t);
+  return t < uFadeIn
+    ? smoothstep(0.0, uFadeIn, t)
+    : 1.0 - smoothstep(uFadeOut, CYCLE - 0.2, t);
 }
 
 float ring(vec2 p, float ri, float cut, float t0, float px) {
   float t = mod(uTime + t0, CYCLE);
-  float r = ri + t / CYCLE * uScaleRate;
+  float progress = t / CYCLE;
+
+  // Graceful bloom & dispersion:
+  // Concentrated near center during logo appearance (progress < 0.28),
+  // then smoothly blooms outwards into an expansive ripple as logo fades
+  float bloom = progress < 0.28
+    ? progress * 0.45
+    : 0.126 + pow((progress - 0.28) / 0.72, 1.35) * 1.85;
+
+  float r = ri + bloom * uScaleRate;
   float d = abs(length(p) - r);
   float a = atan(abs(p.y), abs(p.x)) / HP;
   float th = max(1.0 - a, 0.5) * px * uLineThickness;
   float h = (1.0 - smoothstep(th, th * 1.5, d)) + 1.0;
-  d += pow(cut * a, 3.0) * r;
+  d += pow(cut * a, 2.8) * r;
   return h * exp(-uAttenuation * d) * fade(t);
 }
 
@@ -45,47 +58,96 @@ void main() {
   p -= uMouse * uMouseInfluence;
   float sc = mix(1.0, uHoverScale, uHoverAmount) + uBurst * 0.3;
   p /= sc;
+
   vec3 c = vec3(0.0);
+  float maxVal = 0.0;
   float rcf = max(float(uRingCount) - 1.0, 1.0);
+
   for (int i = 0; i < 10; i++) {
     if (i >= uRingCount) break;
     float fi = float(i);
     vec2 pr = p - fi * uParallax * uMouse;
     vec3 rc = mix(uColor, uColorTwo, fi / rcf);
-    c = mix(c, rc, vec3(ring(pr, uBaseRadius + fi * uRadiusStep, pow(uRingGap, fi), i == 0 ? 0.0 : 2.95 * fi, px)));
+    float rVal = ring(pr, uBaseRadius + fi * uRadiusStep, pow(uRingGap, fi), i == 0 ? 0.0 : 2.95 * fi, px);
+    c = mix(c, rc, vec3(rVal));
+    maxVal = max(maxVal, rVal);
   }
+
   c *= 1.0 + uBurst * 2.0;
   float n = fract(sin(dot(gl_FragCoord.xy + uTime * 100.0, vec2(12.9898, 78.233))) * 43758.5453);
   c += (n - 0.5) * uNoiseAmount;
-  gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)) * uOpacity);
+
+  // Balanced alpha: handles both bright neon/white themes and dark charcoal (#232323) in light mode
+  float colorBri = max(c.r, max(c.g, c.b));
+  float alpha = clamp(max(colorBri, maxVal), 0.0, 1.0) * uOpacity;
+  gl_FragColor = vec4(c, alpha);
 }
 `;
 
 export default function MagicRings({
-  color = "#fc42ff",
-  colorTwo = "#42fcff",
-  speed = 1,
-  ringCount = 6,
-  attenuation = 10,
-  lineThickness = 2,
-  baseRadius = 0.35,
-  radiusStep = 0.1,
-  scaleRate = 0.1,
-  opacity = 1,
+  color,
+  colorTwo,
+  speed = 0.45,
+  ringCount = 7,
+  attenuation = 6.0,
+  lineThickness = 2.2,
+  baseRadius = 0.38,
+  radiusStep = 0.12,
+  scaleRate = 0.28,
+  opacity,
   blur = 0,
   noiseAmount = 0.1,
   rotation = 0,
   ringGap = 1.5,
-  fadeIn = 0.7,
-  fadeOut = 0.5,
-  followMouse = false,
-  mouseInfluence = 0.2,
-  hoverScale = 1.2,
+  fadeIn = 0.35,
+  fadeOut = 1.2,
+  followMouse = true,
+  mouseInfluence = 0.05,
+  hoverScale = 1.08,
   parallax = 0.05,
-  clickBurst = false,
+  clickBurst = true,
 }) {
   const mountRef = useRef(null);
-  // const useGym=getGYm
+  let themeContext;
+  try {
+    themeContext = useTheme();
+  } catch {
+    themeContext = null;
+  }
+  const isDarkMode = themeContext?.isDarkMode ?? true;
+  const currentTheme =
+    themeContext?.themes?.[themeContext?.colorTheme] ||
+    themeContext?.themes?.monochrome ||
+    themeContext?.themes?.indigo;
+
+  // Resolve primary theme colors
+  const themePrimary = isDarkMode
+    ? currentTheme?.primary?.dark || currentTheme?.waveColors?.dark?.primary
+    : currentTheme?.primary?.light || currentTheme?.waveColors?.light?.primary;
+
+  const themeSecondary = isDarkMode
+    ? currentTheme?.waveColors?.dark?.secondary || themePrimary
+    : currentTheme?.waveColors?.light?.secondary || themePrimary;
+
+  const activeColor = color || themePrimary || (isDarkMode ? "#e1e1e1" : "#232323");
+  const activeColorTwo = colorTwo || themeSecondary || activeColor;
+
+  // Soft, balanced opacity so the animation is clearly visible but gentle and not overpowering
+  const activeOpacity =
+    opacity !== undefined
+      ? opacity
+      : (isDarkMode ? 0.35 : 0.45);
+
+  const activeThickness =
+    lineThickness !== undefined
+      ? lineThickness
+      : 2.2;
+
+  const activeAttenuation =
+    attenuation !== undefined
+      ? attenuation
+      : 6.0;
+
   const propsRef = useRef(null);
   const mouseRef = useRef([0, 0]);
   const smoothMouseRef = useRef([0, 0]);
@@ -94,16 +156,16 @@ export default function MagicRings({
   const burstRef = useRef(0);
 
   propsRef.current = {
-    color,
-    colorTwo,
+    color: activeColor,
+    colorTwo: activeColorTwo,
     speed,
     ringCount,
-    attenuation,
-    lineThickness,
+    attenuation: activeAttenuation,
+    lineThickness: activeThickness,
     baseRadius,
     radiusStep,
     scaleRate,
-    opacity,
+    opacity: activeOpacity,
     noiseAmount,
     rotation,
     ringGap,
