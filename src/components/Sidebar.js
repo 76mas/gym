@@ -634,7 +634,12 @@ export default function Sidebar() {
   }, [pathname, activeMenuItems]);
 
   return (
-    <BorderBeam color={beamColor} count={2} duration={30} size={200}>
+    <BorderBeam
+      color={beamColor}
+      count={2}
+      duration={30}
+      size={sidebarCollapsed ? 160 : 200}
+    >
       <aside
         style={{
           background: "var(--bg-glass-bright)",
