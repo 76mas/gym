@@ -685,7 +685,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
             backdropFilter: "blur(20px)",
             WebkitBackdropFilter: "blur(20px)",
             border: "1px solid var(--border-color)",
-            boxShadow: "var(--shadow-main)",
+            // boxShadow: "var(--shadow-main)",
           }}
           className="hidden lg:flex sticky top-4 items-center justify-between h-[72px] px-6 rounded-3xl mb-8 z-40 transition-all duration-300 ease-in-out max-w-7xl mx-auto w-full relative"
         >

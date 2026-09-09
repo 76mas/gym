@@ -641,7 +641,6 @@ export default function Sidebar() {
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
           border: "1px solid var(--border-color)",
-          boxShadow: "var(--shadow-main), inset 0 1px 0 rgba(255,255,255,0.03)",
           transform: "translateZ(0)",
           willChange: "transform",
           transition:
