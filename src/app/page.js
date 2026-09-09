@@ -297,7 +297,7 @@ function StatCard({
         src="https://3mh43jqkxu.ucarecd.net/e1ae1713-6883-41f0-91ca-6d906a64d58f/-/preview/731x1000/"
         alt="pattern"
         style={{
-          opacity: "var(--pattern-opacity, 0.09)",
+          opacity: isDarkMode ? "0.06  " : "0.08  ",
         }}
         className="absolute dark:invert inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
       />
@@ -643,9 +643,9 @@ export default function Dashboard() {
                     متصل
                   </span>
 
-                  <span className="inline-block px-1.5 py-0.5 text-[8.5px] font-bold rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                  {/* <span className="inline-block px-1.5 py-0.5 text-[8.5px] font-bold rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                     v1.0.0
-                  </span>
+                  </span> */}
                 </div>
               </div>
             </div>

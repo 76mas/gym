@@ -391,7 +391,7 @@ const HeaderPattern = ({ isDarkMode }) => (
       backgroundImage: `url("https://3mh43jqkxu.ucarecd.net/d8cce9b8-2325-4122-8453-55124a6d7d77/-/preview/588x406/")`,
       backgroundRepeat: "repeat",
       backgroundSize: "220px",
-      opacity: isDarkMode ? 0.02 : 0.03,
+      opacity: isDarkMode ? 0.03 : 0.04,
       filter: isDarkMode ? "invert(1) brightness(1.1)" : "none",
     }}
   />
@@ -560,7 +560,6 @@ export default function Header({ mobileOnly, desktopOnly }) {
               style={{
                 background:
                   "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
-                boxShadow: "0 0 20px rgba(99, 102, 241, 0.4)",
               }}
               className="w-8 h-8 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0"
             >
@@ -906,7 +905,7 @@ export default function Header({ mobileOnly, desktopOnly }) {
   return (
     <>
       {/* ── Desktop Header ── */}
-      <BorderBeam color={beamColor} count={2} duration={20}>
+      <BorderBeam color={beamColor} count={2} duration={25}>
         <header
           style={{
             background: "var(--bg-glass-bright)",
@@ -1034,7 +1033,6 @@ export default function Header({ mobileOnly, desktopOnly }) {
             style={{
               background:
                 "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
-              boxShadow: "0 0 20px rgba(99, 102, 241, 0.4)",
             }}
             className="w-8 h-8 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0"
           >
