@@ -2,9 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { message } from "antd";
+import { message, BorderBeam } from "antd";
 import { useTheme } from "@/components/ThemeProvider";
 import LoginBackground from "@/components/loginbackground";
+
+import { themeBeamGradients } from "@/components/Header";
 import { Login } from "./action";
 
 // === Icons ===
@@ -131,6 +133,14 @@ const DumbbellIcon = () => (
 export default function LoginPage() {
   const router = useRouter();
   const { toggleTheme, isDarkMode, colorTheme, themes } = useTheme();
+
+  const beamColor = React.useMemo(() => {
+    const currentThemeGradients =
+      themeBeamGradients[colorTheme] || themeBeamGradients.indigo;
+    return isDarkMode
+      ? currentThemeGradients.dark
+      : currentThemeGradients.light;
+  }, [colorTheme, isDarkMode]);
 
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -298,170 +308,179 @@ export default function LoginPage() {
       </div>
 
       {/* ── Glassmorphism Login Card ── */}
-      <div
-        style={{
-          background: isDarkMode
-            ? "rgba(15, 17, 23, 0.65)"
-            : "rgba(255, 255, 255, 0.88)",
-          borderColor: isDarkMode
-            ? "rgba(255, 255, 255, 0.1)"
-            : "rgba(226, 232, 240, 0.9)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-        }}
-        className="relative z-10 w-full max-w-[460px] rounded-[62px] border p-8 md:p-10 transition-all duration-300 transform scale-100"
+
+      <BorderBeam
+        color={beamColor}
+        count={2}
+        duration={25}
+        size={250}
+        style={{ zIndex: 20 }}
       >
-        <div className="flex flex-col items-center text-center mb-8">
-          {/* Logo Gym Barbell Wrapper with glow */}
-          <div
-            style={{
-              background:
-                "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
-            }}
-            className="w-16 h-16 rounded-[22px] flex items-center justify-center mb-5 transform hover:rotate-6 hover:scale-105 transition-all duration-300"
-          >
-            {savedCredentials.logoUrl &&
-            !savedCredentials.logoUrl.startsWith("/logo.png") ? (
-              <img
-                src={savedCredentials.logoUrl}
-                alt="Logo"
-                className="w-full h-full object-cover rounded-[22px]"
-              />
-            ) : (
-              <DumbbellIcon />
-            )}
-          </div>
-
-          <h1
-            style={{ color: isDarkMode ? "#f9fafb" : "#0f172a" }}
-            className="text-2xl font-black tracking-tight leading-tight"
-          >
-            بوابة دخول {savedCredentials.gymName || "الخشن"}
-          </h1>
-          <p
-            style={{ color: isDarkMode ? "#9ca3af" : "#475569" }}
-            className="text-[14px] font-semibold mt-2.5 max-w-[280px]"
-          >
-            لوحة إدارة الاشتراكات واللاعبين لنظام{" "}
-            <span className="text-[var(--accent-violet-light)] font-bold">
-              {savedCredentials.gymName || "الخشن"}
-            </span>
-          </p>
-        </div>
-
-        <form onSubmit={handleLogin} className="flex flex-col gap-5">
-          {/* Phone Field */}
-          <div className="flex flex-col gap-2">
-            <label
-              style={{ color: isDarkMode ? "#cbd5e1" : "#334155" }}
-              className="text-[13px] font-bold"
+        <div
+          style={{
+            background: isDarkMode
+              ? "rgba(15, 17, 23, 0.65)"
+              : "rgba(255, 255, 255, 0.88)",
+            border: isDarkMode
+              ? "1px solid rgba(255, 255, 255, 0.1)"
+              : "1px solid rgba(226, 232, 240, 0.9)",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+          }}
+          className="relative z-10 w-full max-w-[460px] rounded-[62px] p-8 md:p-10 transition-all duration-300 transform scale-100"
+        >
+          <div className="flex flex-col items-center text-center mb-8">
+            {/* Logo Gym Barbell Wrapper with glow */}
+            <div
+              style={{
+                background:
+                  "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
+              }}
+              className="w-16 h-16 rounded-[22px] flex items-center justify-center mb-5 transform hover:rotate-6 hover:scale-105 transition-all duration-300"
             >
-              رقم الهاتف
-            </label>
-            <div className="relative">
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="07XXXXXXXXX"
-                style={{
-                  background: isDarkMode
-                    ? "rgba(255, 255, 255, 0.05)"
-                    : "#f8fafc",
-                  borderColor: isDarkMode
-                    ? "rgba(255, 255, 255, 0.1)"
-                    : "#e2e8f0",
-                  color: isDarkMode ? "#f9fafb" : "#0f172a",
-                }}
-                className="w-full h-12 pr-11 pl-4 rounded-2xl border text-[15px] font-semibold outline-none focus:border-[var(--accent-violet-light)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-violet)]/20 transition-all placeholder:text-slate-400"
-                dir="ltr"
-              />
-              <span
-                style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
-                className="absolute right-4 top-1/2 -translate-y-1/2"
-              >
-                <PhoneIcon />
-              </span>
+              {savedCredentials.logoUrl &&
+              !savedCredentials.logoUrl.startsWith("/logo.png") ? (
+                <img
+                  src={savedCredentials.logoUrl}
+                  alt="Logo"
+                  className="w-full h-full object-cover rounded-[22px]"
+                />
+              ) : (
+                <DumbbellIcon />
+              )}
             </div>
+
+            <h1
+              style={{ color: isDarkMode ? "#f9fafb" : "#0f172a" }}
+              className="text-2xl font-black tracking-tight leading-tight"
+            >
+              بوابة دخول {savedCredentials.gymName || "الخشن"}
+            </h1>
+            <p
+              style={{ color: isDarkMode ? "#9ca3af" : "#475569" }}
+              className="text-[14px] font-semibold mt-2.5 max-w-[280px]"
+            >
+              لوحة إدارة الاشتراكات واللاعبين لنظام{" "}
+              <span className="text-[var(--accent-violet-light)] font-bold">
+                {savedCredentials.gymName || "الخشن"}
+              </span>
+            </p>
           </div>
 
-          {/* Password Field */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
+          <form onSubmit={handleLogin} className="flex flex-col gap-5">
+            {/* Phone Field */}
+            <div className="flex flex-col gap-2">
               <label
                 style={{ color: isDarkMode ? "#cbd5e1" : "#334155" }}
                 className="text-[13px] font-bold"
               >
-                كلمة المرور
+                رقم الهاتف
               </label>
+              <div className="relative">
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="07XXXXXXXXX"
+                  style={{
+                    background: isDarkMode
+                      ? "rgba(255, 255, 255, 0.05)"
+                      : "#f8fafc",
+                    borderColor: isDarkMode
+                      ? "rgba(255, 255, 255, 0.1)"
+                      : "#e2e8f0",
+                    color: isDarkMode ? "#f9fafb" : "#0f172a",
+                  }}
+                  className="w-full h-12 pr-11 pl-4 rounded-2xl border text-[15px] font-semibold outline-none focus:border-[var(--accent-violet-light)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-violet)]/20 transition-all placeholder:text-slate-400"
+                  dir="ltr"
+                />
+                <span
+                  style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
+                  className="absolute right-4 top-1/2 -translate-y-1/2"
+                >
+                  <PhoneIcon />
+                </span>
+              </div>
             </div>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                style={{
-                  background: isDarkMode
-                    ? "rgba(255, 255, 255, 0.05)"
-                    : "#f8fafc",
-                  borderColor: isDarkMode
-                    ? "rgba(255, 255, 255, 0.1)"
-                    : "#e2e8f0",
-                  color: isDarkMode ? "#f9fafb" : "#0f172a",
-                }}
-                className="w-full h-12 pr-11 pl-12 rounded-2xl border text-[15px] font-semibold outline-none focus:border-[var(--accent-violet-light)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-violet)]/20 transition-all placeholder:text-slate-400"
-                dir="ltr"
-              />
-              <span
-                style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
-                className="absolute right-4 top-1/2 -translate-y-1/2"
-              >
-                <LockIcon />
-              </span>
 
-              {/* Show/Hide Button */}
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 hover:text-[var(--accent-violet-light)] active:scale-90 transition-all p-1"
-                aria-label={
-                  showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
-                }
-              >
-                {showPassword ? <EyeSlashIcon /> : <EyeIcon />}
-              </button>
+            {/* Password Field */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <label
+                  style={{ color: isDarkMode ? "#cbd5e1" : "#334155" }}
+                  className="text-[13px] font-bold"
+                >
+                  كلمة المرور
+                </label>
+              </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  style={{
+                    background: isDarkMode
+                      ? "rgba(255, 255, 255, 0.05)"
+                      : "#f8fafc",
+                    borderColor: isDarkMode
+                      ? "rgba(255, 255, 255, 0.1)"
+                      : "#e2e8f0",
+                    color: isDarkMode ? "#f9fafb" : "#0f172a",
+                  }}
+                  className="w-full h-12 pr-11 pl-12 rounded-2xl border text-[15px] font-semibold outline-none focus:border-[var(--accent-violet-light)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-violet)]/20 transition-all placeholder:text-slate-400"
+                  dir="ltr"
+                />
+                <span
+                  style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
+                  className="absolute right-4 top-1/2 -translate-y-1/2"
+                >
+                  <LockIcon />
+                </span>
+
+                {/* Show/Hide Button */}
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 hover:text-[var(--accent-violet-light)] active:scale-90 transition-all p-1"
+                  aria-label={
+                    showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
+                  }
+                >
+                  {showPassword ? <EyeSlashIcon /> : <EyeIcon />}
+                </button>
+              </div>
             </div>
+
+            {/* Login Submit Button */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              style={{
+                background:
+                  "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
+              }}
+              className="w-full h-12 rounded-2xl text-[var(--accent-text-solid)] font-extrabold text-[15px] flex items-center justify-center cursor-pointer hover:opacity-95 hover:shadow-lg active:scale-98 disabled:opacity-70 transition-all mt-4"
+            >
+              {isLoading ? (
+                <div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+              ) : (
+                "تسجيل الدخول"
+              )}
+            </button>
+          </form>
+
+          <div className="mt-8 text-center border-t border-slate-200/80 dark:border-white/10 pt-5">
+            <span
+              style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
+              className="text-[12px] font-semibold tracking-wider"
+            >
+              نظام الخشن المتكامل لإدارة الصالات الرياضية © 2026
+            </span>
           </div>
-
-          {/* Login Submit Button */}
-          <button
-            type="submit"
-            disabled={isLoading}
-            style={{
-              background:
-                "linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-violet-light) 100%)",
-            }}
-            className="w-full h-12 rounded-2xl text-[var(--accent-text-solid)] font-extrabold text-[15px] flex items-center justify-center cursor-pointer hover:opacity-95 hover:shadow-lg active:scale-98 disabled:opacity-70 transition-all mt-4"
-          >
-            {isLoading ? (
-              <div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-            ) : (
-              "تسجيل الدخول"
-            )}
-          </button>
-        </form>
-
-        <div className="mt-8 text-center border-t border-slate-200/80 dark:border-white/10 pt-5">
-          <span
-            style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
-            className="text-[12px] font-semibold tracking-wider"
-          >
-            نظام الخشن المتكامل لإدارة الصالات الرياضية © 2026
-          </span>
         </div>
-      </div>
+      </BorderBeam>
     </div>
   );
 }
