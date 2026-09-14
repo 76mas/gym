@@ -331,7 +331,9 @@ export default function WorkoutForm({
       }
 
       if (currentActiveId) {
-        setActiveDayId((prev) => (prev !== currentActiveId ? currentActiveId : prev));
+        setActiveDayId((prev) =>
+          prev !== currentActiveId ? currentActiveId : prev
+        );
       }
     };
 
@@ -1170,7 +1172,24 @@ export default function WorkoutForm({
               className="text-[10px] font-black uppercase tracking-wider text-[var(--text-secondary)] px-1 py-0.5 flex flex-col items-center gap-1 cursor-default select-none"
               title="التنقل السريع بين الأيام"
             >
-              <span className="text-[14px]">⚡</span>
+              <span className="text-[14px]">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="1.5em"
+                  height="1.5em"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M0 0h24v24H0z" fill="none" />
+                  <path
+                    fill="currentColor"
+                    d="M18.436 20.937H5.562a2.5 2.5 0 0 1-2.5-2.5V5.563a2.5 2.5 0 0 1 2.5-2.5h12.874a2.5 2.5 0 0 1 2.5 2.5v12.874a2.5 2.5 0 0 1-2.5 2.5M5.562 4.063a1.5 1.5 0 0 0-1.5 1.5v12.874a1.5 1.5 0 0 0 1.5 1.5h12.874a1.5 1.5 0 0 0 1.5-1.5V5.563a1.5 1.5 0 0 0-1.5-1.5Z"
+                  />
+                  <path
+                    fill="currentColor"
+                    d="M6.544 8.283a.52.52 0 0 1-.353-.147a.5.5 0 0 1 0-.707a.5.5 0 0 1 .353-.146H7.55a.52.52 0 0 1 .353.146a.5.5 0 0 1 .147.354a.5.5 0 0 1-.5.5Zm0 4.217a.52.52 0 0 1-.353-.146a.5.5 0 0 1 0-.708a.52.52 0 0 1 .353-.146H7.55a.52.52 0 0 1 .353.146a.5.5 0 0 1 0 .708a.52.52 0 0 1-.353.146Zm0 4.22a.52.52 0 0 1-.353-.147a.5.5 0 0 1 0-.707a.52.52 0 0 1 .353-.146H7.55a.52.52 0 0 1 .353.146a.5.5 0 0 1 .147.354a.5.5 0 0 1-.5.5Zm4.01-8.439a.5.5 0 0 1 0-1h6.9a.5.5 0 0 1 0 1Zm0 4.219a.5.5 0 0 1 0-1h6.9a.5.5 0 0 1 0 1Zm0 4.218a.5.5 0 0 1 0-1h6.9a.5.5 0 0 1 0 1Z"
+                  />
+                </svg>
+              </span>
               <span className="text-[9px] font-extrabold opacity-70">
                 الأيام
               </span>
