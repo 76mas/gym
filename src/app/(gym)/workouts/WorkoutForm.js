@@ -287,6 +287,70 @@ export default function WorkoutForm({
   const [gifModalOpen, setGifModalOpen] = useState(false);
   const [activeExerciseContext, setActiveExerciseContext] = useState(null);
 
+  const [activeDayId, setActiveDayId] = useState(null);
+
+  // Track active visible day on scroll accurately
+  useEffect(() => {
+    if (!days || days.length === 0) return;
+
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY + 180;
+
+      let currentActiveId = null;
+
+      for (let i = 0; i < days.length; i++) {
+        const day = days[i];
+        const el = document.getElementById(`day-card-${day.id}`);
+        if (el) {
+          const top = el.offsetTop;
+          const height = el.offsetHeight;
+
+          if (scrollPosition >= top && scrollPosition < top + height) {
+            currentActiveId = String(day.id);
+            break;
+          }
+        }
+      }
+
+      if (!currentActiveId && days.length > 0) {
+        const firstEl = document.getElementById(`day-card-${days[0].id}`);
+        if (firstEl && scrollPosition < firstEl.offsetTop) {
+          currentActiveId = String(days[0].id);
+        } else {
+          const lastEl = document.getElementById(
+            `day-card-${days[days.length - 1].id}`
+          );
+          if (
+            lastEl &&
+            window.scrollY + window.innerHeight >=
+              document.body.scrollHeight - 150
+          ) {
+            currentActiveId = String(days[days.length - 1].id);
+          }
+        }
+      }
+
+      if (currentActiveId) {
+        setActiveDayId((prev) => (prev !== currentActiveId ? currentActiveId : prev));
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [days]);
+
+  const scrollToDay = (dayId) => {
+    const el = document.getElementById(`day-card-${dayId}`);
+    if (el) {
+      const yOffset = -90;
+      const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      window.scrollTo({ top: y, behavior: "smooth" });
+      setActiveDayId(String(dayId));
+    }
+  };
+
   const { isDirty, setIsDirty, confirmNavigation } = useUnsavedChanges();
   const isInitialized = useRef(false);
 
@@ -1097,6 +1161,94 @@ export default function WorkoutForm({
           </div>
         </div>
       </div>
+      {/* Floating Day Quick Navigator (Desktop & Mobile) */}
+      {days.length > 1 && (
+        <>
+          {/* Desktop Floating Dock (Left Edge) */}
+          <div className="fixed left-2 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col items-center gap-2 p-2.5 rounded-3xl bg-[var(--bg-card)]/85 backdrop-blur-2xl border border-[var(--border-color)] shadow-[0_20px_50px_rgba(0,0,0,0.3)] transition-all duration-300">
+            <div
+              className="text-[10px] font-black uppercase tracking-wider text-[var(--text-secondary)] px-1 py-0.5 flex flex-col items-center gap-1 cursor-default select-none"
+              title="التنقل السريع بين الأيام"
+            >
+              <span className="text-[14px]">⚡</span>
+              <span className="text-[9px] font-extrabold opacity-70">
+                الأيام
+              </span>
+            </div>
+
+            <div className="w-5 h-[1px] bg-[var(--border-color)]/60 my-0.5" />
+
+            <div className="flex flex-col gap-2">
+              {days.map((day, idx) => {
+                const isActive = String(activeDayId) === String(day.id);
+                const dayLabel = arabicNumbers[idx]
+                  ? `اليوم ${arabicNumbers[idx]}`
+                  : `اليوم ${idx + 1}`;
+
+                return (
+                  <div key={day.id} className="relative group/nav">
+                    <button
+                      type="button"
+                      onClick={() => scrollToDay(day.id)}
+                      className={`w-8 h-8 rounded-xl text-[12px] font-black flex items-center justify-center transition-all duration-300 cursor-pointer ${
+                        isActive
+                          ? "bg-[var(--accent-violet)] text-white scale-110 border border-white/40"
+                          : "bg-white/5 hover:bg-[var(--accent-violet)]/20 text-[var(--text-secondary)] hover:text-[var(--accent-violet)] border border-transparent hover:border-[var(--accent-violet)]/30"
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+
+                    {/* RTL Hover Tooltip Card */}
+                    <div className="absolute left-12 top-1/2 -translate-y-1/2 opacity-0 group-hover/nav:opacity-100 pointer-events-none transition-all duration-200 ease-out translate-x-2 group-hover/nav:translate-x-0 flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-neutral-900/95 dark:bg-zinc-900/95 text-white shadow-2xl border border-white/15 whitespace-nowrap z-50">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-violet)] animate-pulse shrink-0" />
+                      <div className="flex flex-col text-right">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[12px] font-black">
+                            {dayLabel}
+                          </span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white/10 text-gray-300">
+                            {day.exercises?.length || 0} تمارين
+                          </span>
+                        </div>
+                        <span className="text-[10.5px] text-gray-400 max-w-[150px] truncate">
+                          {day.dayName || "لم يحدد العنوان بعد"}
+                        </span>
+                      </div>
+                      <span className="absolute -left-1 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-neutral-900/95 dark:bg-zinc-900/95 rotate-45 border-l border-b border-white/15" />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Mobile Floating Pill Dock (Bottom Screen) */}
+          <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 flex md:hidden items-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-900/90 dark:bg-zinc-900/90 backdrop-blur-xl border border-white/15 shadow-2xl max-w-[90vw] overflow-x-auto no-scrollbar">
+            <span className="text-[11px] font-bold text-gray-400 pl-1 shrink-0">
+              الأيام:
+            </span>
+            {days.map((day, idx) => {
+              const isActive = String(activeDayId) === String(day.id);
+              return (
+                <button
+                  key={day.id}
+                  type="button"
+                  onClick={() => scrollToDay(day.id)}
+                  className={`px-3 py-1 rounded-full text-[11.5px] font-black transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? "bg-[var(--accent-violet)] text-white shadow-md scale-105"
+                      : "bg-white/10 text-gray-300 hover:bg-white/20"
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
       {/* Floating Add Day Button */}
       {days.length < 7 && (
         <button
