@@ -27,6 +27,29 @@ const BackIcon = () => (
   </svg>
 );
 
+const HintIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1.3em"
+    height="1.3em"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.5"
+    >
+      <path d="M14.5 19.5H9.5M14.5 19.5C14.5 18.7865 14.5 18.4297 14.5381 18.193C14.6609 17.4296 14.6824 17.3815 15.1692 16.7807C15.3201 16.5945 15.8805 16.0927 17.0012 15.0892C18.5349 13.7159 19.5 11.7206 19.5 9.5C19.5 8.62341 19.3496 7.78195 19.0732 7M14.5 19.5C14.5 20.4346 14.5 20.9019 14.299 21.25C14.1674 21.478 13.978 21.6674 13.75 21.799C13.4019 22 12.9346 22 12 22C11.0654 22 10.5981 22 10.25 21.799C10.022 21.6674 9.83261 21.478 9.70096 21.25C9.5 20.9019 9.5 20.4346 9.5 19.5M9.5 19.5C9.5 18.7865 9.5 18.4297 9.46192 18.193C9.3391 17.4296 9.31762 17.3815 8.83082 16.7807C8.67987 16.5945 8.11945 16.0927 6.99876 15.0892C5.4651 13.7159 4.5 11.7206 4.5 9.5C4.5 5.35786 7.85786 2 12 2C13.3637 2 14.6423 2.36394 15.7442 3" />
+      <path
+        strokeLinejoin="round"
+        d="M12.7857 8.5L10.6428 11.5H13.6428L11.5 14.5"
+      />
+    </g>
+  </svg>
+);
+
 const TrashIcon = () => (
   <svg
     viewBox="0 0 24 24"
@@ -163,7 +186,7 @@ const ExerciseGifPicker = ({
               />
             </div>
             <span className="text-[10px] text-[var(--text-secondary)] truncate">
-              جاهز للعرض للاعب في التطبيق 🎬
+              جاهز للعرض للاعب في التطبيق
             </span>
           </div>
         </div>
@@ -700,11 +723,15 @@ export default function WorkoutForm({
               name="title"
               rules={[{ required: true, message: "يرجى إدخال عنوان المنهاج" }]}
             >
-              <Input placeholder="مثال: كورس تضخيم عضلات الصدر وباي" />
+              <Input
+                placeholder="مثال: كورس تضخيم عضلات الصدر وباي"
+                className="hover:border-[var(--accent-violet)]/70! focus:border-[var(--accent-violet)]/70!"
+              />
             </Form.Item>
 
             <Form.Item label="ملاحظات وتوصيات الكابتن" name="notes">
               <Input.TextArea
+                className="hover:border-[var(--accent-violet)]/70! focus:border-[var(--accent-violet)]/70!"
                 placeholder="أضف أي توصيات أو ملاحظات عامة حول الكارديو، التغذية أو النوم..."
                 rows={5}
               />
@@ -764,6 +791,7 @@ export default function WorkoutForm({
                       borderRadius: "20px",
                       overflow: "hidden",
                       transition: "all 0.3s ease",
+                      borderColor: "var(--border-bright)",
                     }}
                   >
                     {/* Day Header Section */}
@@ -833,131 +861,78 @@ export default function WorkoutForm({
                         />
                       </div>
 
-                      {/* Exercises Table/Grid */}
-                      <div className="flex flex-col gap-3 mt-4">
-                        <div className="hidden md:grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-start text-[12px] font-bold text-[var(--text-secondary)] px-1">
-                          <span>اسم التمرين / الرابط</span>
-                          <span>الجولات</span>
-                          <span>التكرار / الوزن</span>
-                          <span></span>
-                        </div>
+                      {/* Exercises List / Cards Layout */}
+                      <div className="flex flex-col gap-3.5 mt-2">
+                        {day.exercises.map((exercise, index) => {
+                          const prevSets =
+                            index > 0 ? day.exercises[index - 1]?.sets : null;
+                          const suggestedSets =
+                            prevSets && prevSets.trim() !== "" ? prevSets : "4";
 
-                        {day.exercises.map((exercise) => (
-                          <div key={exercise.id} className="w-full">
-                            {/* Desktop Grid Layout */}
-                            <div className="hidden md:grid grid-cols-[1.5fr_80px_130px_40px] gap-3 items-start">
-                              <div className="flex flex-col gap-2">
-                                <Input
-                                  placeholder="اسم التمرين (مثال: بنش بريس مستوي)"
-                                  value={exercise.name}
-                                  onChange={(e) =>
-                                    updateExercise(
-                                      day.id,
-                                      exercise.id,
-                                      "name",
-                                      e.target.value
-                                    )
-                                  }
-                                />
-                                <Input
-                                  size="medium"
-                                  placeholder="🔗 أضف رابط فيديو توضيحي (اختياري)"
-                                  value={exercise.videoUrl || ""}
-                                  onChange={(e) =>
-                                    updateExercise(
-                                      day.id,
-                                      exercise.id,
-                                      "videoUrl",
-                                      e.target.value
-                                    )
-                                  }
-                                  style={{
-                                    fontSize: "11.5px",
-                                    borderRadius: "14px",
-                                    color: "var(--text-secondary)",
-                                  }}
-                                />
+                          const prevReps =
+                            index > 0 ? day.exercises[index - 1]?.reps : null;
+                          const suggestedReps =
+                            prevReps && prevReps.trim() !== ""
+                              ? prevReps
+                              : "10";
 
-                                {/* Exercise GIF Preview / Picker */}
-                                <ExerciseGifPicker
-                                  exercise={exercise}
-                                  dayId={day.id}
-                                  onOpenModal={handleOpenGifModal}
-                                  onRemoveGif={handleRemoveGif}
-                                  primaryColor={primaryColor}
-                                  isDarkMode={isDarkMode}
-                                />
-                              </div>
-                              <Input
-                                placeholder="مثال: 4"
-                                value={exercise.sets}
-                                onChange={(e) =>
-                                  updateExercise(
-                                    day.id,
-                                    exercise.id,
-                                    "sets",
-                                    e.target.value
-                                  )
-                                }
-                              />
-                              <Input
-                                placeholder="مثال: 12, 10, 8, 6"
-                                value={exercise.reps}
-                                onChange={(e) =>
-                                  updateExercise(
-                                    day.id,
-                                    exercise.id,
-                                    "reps",
-                                    e.target.value
-                                  )
-                                }
-                              />
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  removeExercise(day.id, exercise.id)
-                                }
-                                disabled={day.exercises.length <= 1}
-                                style={{
-                                  background: "transparent",
-                                  border: "none",
-                                  color:
-                                    day.exercises.length <= 1
-                                      ? "var(--text-muted)"
-                                      : "#ef4444",
-                                  cursor:
-                                    day.exercises.length <= 1
-                                      ? "not-allowed"
-                                      : "pointer",
-                                  opacity: day.exercises.length <= 1 ? 0.3 : 1,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  height: "38px",
-                                }}
-                              >
-                                <TrashIcon />
-                              </button>
-                            </div>
-
-                            {/* Mobile Stacked Layout */}
+                          return (
                             <div
+                              key={exercise.id}
+                              className="w-full rounded-2xl p-4 border transition-all flex flex-col gap-3.5 relative group"
                               style={{
-                                background: "rgba(255, 255, 255, 0.015)",
-                                border: "1px solid var(--border-color)",
-                                borderRadius: "14px",
-                                padding: "12px",
+                                background: isDarkMode
+                                  ? "rgba(255, 255, 255, 0.02)"
+                                  : "rgba(0, 0, 0, 0.015)",
+                                borderColor: "var(--border-color)",
                               }}
-                              className="flex md:hidden flex-col gap-3"
                             >
-                              {/* Exercise Name & Trash Icon */}
-                              <div className="flex gap-2 items-end">
-                                <div className="flex-1 flex flex-col gap-1.5">
-                                  <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">
-                                    اسم التمرين
+                              {/* Exercise Card Header */}
+                              <div className="flex items-center justify-between pb-2 border-b border-[var(--border-color)]/60">
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className="w-6 h-6 rounded-lg text-[11px] font-black flex items-center justify-center shrink-0"
+                                    style={{
+                                      backgroundColor: `${primaryColor}18`,
+                                      color: primaryColor,
+                                      border: `1px solid ${primaryColor}35`,
+                                    }}
+                                  >
+                                    {index + 1}
                                   </span>
+                                  <span className="text-[13px] font-extrabold text-[var(--text-primary)]">
+                                    تمرين {index + 1}
+                                  </span>
+                                </div>
+
+                                {day.exercises.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      removeExercise(day.id, exercise.id)
+                                    }
+                                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold text-red-500 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 transition-all cursor-pointer"
+                                    title="حذف التمرين"
+                                  >
+                                    <TrashIcon />
+                                    <span className="hidden sm:inline">
+                                      حذف
+                                    </span>
+                                  </button>
+                                )}
+                              </div>
+
+                              {/* Main Inputs Grid: Exercise Name, Sets, Reps */}
+                              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                                {/* Exercise Name */}
+                                <div className="md:col-span-6 flex flex-col gap-1.5">
+                                  <label className="text-[11.5px] font-bold text-[var(--text-secondary)]">
+                                    اسم التمرين{" "}
+                                    <span className="text-red-500">*</span>
+                                  </label>
                                   <Input
-                                    placeholder="مثال: بنش بريس مستوي"
+                                    placeholder="مثال: بنش بريس مستوي بالبار"
+                                    className="hover:border-[var(--accent-violet)]/70! focus:border-[var(--accent-violet)]/70!"
                                     value={exercise.name}
                                     onChange={(e) =>
                                       updateExercise(
@@ -969,107 +944,127 @@ export default function WorkoutForm({
                                     }
                                   />
                                 </div>
-                                {day.exercises.length > 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      removeExercise(day.id, exercise.id)
-                                    }
-                                    style={{
-                                      background: "rgba(239, 68, 68, 0.08)",
-                                      border:
-                                        "1px solid rgba(239, 68, 68, 0.15)",
-                                      color: "#f87171",
-                                      width: "38px",
-                                      height: "38px",
-                                      borderRadius: "10px",
-                                      cursor: "pointer",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                    }}
-                                  >
-                                    <TrashIcon />
-                                  </button>
-                                )}
+
+                                {/* Sets */}
+                                <div className="md:col-span-2 flex flex-col gap-1.5 relative group/field">
+                                  <label className="text-[11.5px] font-bold text-[var(--text-secondary)]">
+                                    الجولات (Sets)
+                                  </label>
+                                  <div className="relative w-full">
+                                    <Input
+                                      placeholder={`مثال: ${suggestedSets}`}
+                                      className="hover:border-[var(--accent-violet)]/70! focus:border-[var(--accent-violet)]/70!"
+                                      value={exercise.sets}
+                                      onChange={(e) =>
+                                        updateExercise(
+                                          day.id,
+                                          exercise.id,
+                                          "sets",
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                    {!exercise.sets && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          updateExercise(
+                                            day.id,
+                                            exercise.id,
+                                            "sets",
+                                            suggestedSets
+                                          )
+                                        }
+                                        className="absolute -top-9 left-1/2 -translate-x-1/2 z-30 opacity-0 group-hover/field:opacity-100 group-focus-within/field:opacity-100 transition-all duration-200 ease-out pointer-events-none group-hover/field:pointer-events-auto group-focus-within/field:pointer-events-auto scale-90 group-hover/field:scale-100 group-focus-within/field:scale-100 flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold text-neutral-100 bg-neutral-800 dark:bg-zinc-800 shadow-xl border border-neutral-700 dark:border-zinc-700 whitespace-nowrap cursor-pointer hover:bg-neutral-700 dark:hover:bg-zinc-700 active:scale-95 group/btn"
+                                        title="اضغط للتعبئة التلقائية"
+                                      >
+                                        <span className="text-[10px] text-amber-400">
+                                          <HintIcon />
+                                        </span>
+                                        <span>تعبئة {suggestedSets}</span>
+                                        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-neutral-800 dark:bg-zinc-800 group-hover/btn:bg-neutral-700 dark:group-hover/btn:bg-zinc-700 transition-colors duration-200 rotate-45 border-r border-b border-neutral-700 dark:border-zinc-700 -z-10" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Reps / Weight */}
+                                <div className="md:col-span-4 flex flex-col gap-1.5 relative group/field">
+                                  <label className="text-[11.5px] font-bold text-[var(--text-secondary)]">
+                                    التكرار والوزن (Reps / Weight)
+                                  </label>
+                                  <div className="relative w-full">
+                                    <Input
+                                      placeholder={`مثال: ${suggestedReps}`}
+                                      className="hover:border-[var(--accent-violet)]/70! focus:border-[var(--accent-violet)]/70!"
+                                      value={exercise.reps}
+                                      onChange={(e) =>
+                                        updateExercise(
+                                          day.id,
+                                          exercise.id,
+                                          "reps",
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                    {!exercise.reps && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          updateExercise(
+                                            day.id,
+                                            exercise.id,
+                                            "reps",
+                                            suggestedReps
+                                          )
+                                        }
+                                        className="absolute -top-9 left-1/2 -translate-x-1/2 z-30 opacity-0 group-hover/field:opacity-100 group-focus-within/field:opacity-100 transition-all duration-200 ease-out pointer-events-none group-hover/field:pointer-events-auto group-focus-within/field:pointer-events-auto scale-90 group-hover/field:scale-100 group-focus-within/field:scale-100 flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold text-neutral-100 bg-neutral-800 dark:bg-zinc-800 shadow-xl border border-neutral-700 dark:border-zinc-700 whitespace-nowrap cursor-pointer hover:bg-neutral-700 dark:hover:bg-zinc-700 active:scale-95 max-w-[220px] group/btn"
+                                        title="اضغط للتعبئة التلقائية"
+                                      >
+                                        <span className="text-[10px] text-amber-400">
+                                          <HintIcon />
+                                        </span>
+                                        <span className="truncate">
+                                          تعبئة {suggestedReps}
+                                        </span>
+                                        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-neutral-800 dark:bg-zinc-800 group-hover/btn:bg-neutral-700 dark:group-hover/btn:bg-zinc-700 transition-colors duration-200 rotate-45 border-r border-b border-neutral-700 dark:border-zinc-700 -z-10" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
 
-                              {/* Video URL Input under name */}
-                              <div className="flex flex-col gap-1.5">
-                                <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">
-                                  رابط فيديو التوضيحي
-                                </span>
-                                <Input
-                                  placeholder="🔗 مثال: https://youtube.com/watch?v=..."
-                                  value={exercise.videoUrl || ""}
-                                  onChange={(e) =>
-                                    updateExercise(
-                                      day.id,
-                                      exercise.id,
-                                      "videoUrl",
-                                      e.target.value
-                                    )
-                                  }
-                                  style={{
-                                    background: "rgba(255, 255, 255, 0.02)",
-                                    borderColor: "rgba(255, 255, 255, 0.08)",
-                                    borderRadius: "8px",
-                                  }}
-                                />
-                              </div>
-
-                              {/* Mobile Exercise GIF Preview / Picker */}
-                              <div className="flex flex-col gap-1">
-                                <ExerciseGifPicker
-                                  exercise={exercise}
-                                  dayId={day.id}
-                                  onOpenModal={handleOpenGifModal}
-                                  onRemoveGif={handleRemoveGif}
-                                  primaryColor={primaryColor}
-                                  isDarkMode={isDarkMode}
-                                />
-                              </div>
-
-                              {/* Sets & Reps */}
-                              <div className="grid grid-cols-2 gap-3">
-                                <div className="flex flex-col gap-1.5">
-                                  <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">
-                                    الجولات
-                                  </span>
+                              {/* Secondary Row: Video URL & GIF Picker */}
+                              <div className="pt-2.5 border-t border-[var(--border-color)]/40 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                                <div className="md:col-span-7 flex flex-col gap-1">
                                   <Input
-                                    placeholder="مثال: 4"
-                                    value={exercise.sets}
+                                    placeholder=" رابط فيديو توضيحي (YouTube / Drive...) - اختياري"
+                                    value={exercise.videoUrl || ""}
                                     onChange={(e) =>
                                       updateExercise(
                                         day.id,
                                         exercise.id,
-                                        "sets",
+                                        "videoUrl",
                                         e.target.value
                                       )
                                     }
+                                    className="hover:border-[var(--accent-violet)]/70! focus:border-[var(--accent-violet)]/70!"
                                   />
                                 </div>
-                                <div className="flex flex-col gap-1.5">
-                                  <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">
-                                    التكرار والوزن
-                                  </span>
-                                  <Input
-                                    placeholder="مثال: 12, 10, 8, 6"
-                                    value={exercise.reps}
-                                    onChange={(e) =>
-                                      updateExercise(
-                                        day.id,
-                                        exercise.id,
-                                        "reps",
-                                        e.target.value
-                                      )
-                                    }
+                                <div className="md:col-span-5 flex flex-col gap-1">
+                                  <ExerciseGifPicker
+                                    exercise={exercise}
+                                    dayId={day.id}
+                                    onOpenModal={handleOpenGifModal}
+                                    onRemoveGif={handleRemoveGif}
+                                    primaryColor={primaryColor}
+                                    isDarkMode={isDarkMode}
                                   />
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
 
                         <button
                           type="button"

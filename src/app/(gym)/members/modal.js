@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Form, Input, Select, DatePicker, Checkbox, InputNumber, Modal } from "antd";
+import {
+  Form,
+  Input,
+  Select,
+  DatePicker,
+  Checkbox,
+  InputNumber,
+  Modal,
+} from "antd";
 import dayjs from "dayjs";
 
 const MemberIcon = () => (
@@ -35,7 +43,8 @@ export default function MemberModal({
   const isEdit = !!memberToEdit;
   const [customDates, setCustomDates] = useState(false);
 
-  const isBranchAdmin = currentUser?.role === "BRANCH_ADMIN" || !!currentUser?.branchId;
+  const isBranchAdmin =
+    currentUser?.role === "BRANCH_ADMIN" || !!currentUser?.branchId;
   const lockedBranchId = currentUser?.branchId;
   const singleBranch = branches?.length === 1 ? branches[0] : null;
 
@@ -114,8 +123,8 @@ export default function MemberModal({
         branchId: isBranchAdmin
           ? lockedBranchId
           : singleBranch
-          ? singleBranch.id
-          : values.branchId || null,
+            ? singleBranch.id
+            : values.branchId || null,
         package: selectedPkg || null,
         startDate:
           (customDates || isEdit) && values.startDate
@@ -176,7 +185,10 @@ export default function MemberModal({
               },
             ]}
           >
-            <Input placeholder="مثال: محمود عباس الجنابي" />
+            <Input
+              placeholder="مثال: محمود عباس الجنابي"
+              className="hover:border-[var(--accent-violet)]/70! focus:border-[var(--accent-violet)]/70!"
+            />
           </Form.Item>
 
           <Form.Item
@@ -194,7 +206,10 @@ export default function MemberModal({
               },
             ]}
           >
-            <Input placeholder="مثال: 07727488537" />
+            <Input
+              placeholder="مثال: 07727488537"
+              className="hover:border-[var(--accent-violet)]/70! focus:border-[var(--accent-violet)]/70!"
+            />
           </Form.Item>
         </div>
 
@@ -302,6 +317,7 @@ export default function MemberModal({
             >
               <InputNumber
                 style={{ width: "100%" }}
+                className="hover:border-[var(--accent-violet)]/70! focus:border-[var(--accent-violet)]/70! border-[var(--border-color)]/30!"
                 formatter={(value) =>
                   `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                 }

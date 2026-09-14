@@ -233,8 +233,8 @@ export default function WorkoutsPage() {
   }, [search, selectedBranch, branchReady]);
 
   const loadData = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
       const [resGym, resPlans, resBranches] = await Promise.all([
         getGymAndMembers(selectedBranch),
         getWorkoutPlans(search, selectedBranch),
@@ -265,34 +265,35 @@ export default function WorkoutsPage() {
   };
 
   const handleSavePlan = async (data) => {
+    setLoading(true);
     try {
-      setLoading(true);
       if (planToEdit) {
         // Edit mode
         const res = await updateWorkoutPlan(planToEdit.id, data);
         if (res.success) {
           message.success("تم تحديث المنهج التدريبي بنجاح");
           setPlanToEdit(null);
+          await loadData();
           setView("list");
-          loadData();
         } else {
           message.error(res.error || "حدث خطأ أثناء تعديل المنهج");
+          setLoading(false);
         }
       } else {
         // Add mode
         const res = await createWorkoutPlan(data);
         if (res.success) {
           message.success("تم إضافة المنهج التدريبي بنجاح");
+          await loadData();
           setView("list");
-          loadData();
         } else {
           message.error(res.error || "حدث خطأ أثناء إضافة المنهج");
+          setLoading(false);
         }
       }
     } catch (e) {
       console.error(e);
       message.error("حدث خطأ أثناء الحفظ");
-    } finally {
       setLoading(false);
     }
   };
@@ -316,14 +317,14 @@ export default function WorkoutsPage() {
           message.success("تم حذف المنهج التدريبي بنجاح");
           setPlanToDelete(null);
           setDeleteOpen(false);
-          loadData();
+          await loadData();
         } else {
           message.error(res.error || "حدث خطأ أثناء الحذف");
+          setLoading(false);
         }
       } catch (err) {
         console.error(err);
         message.error("حدث خطأ أثناء الحذف");
-      } finally {
         setLoading(false);
       }
     }
@@ -698,25 +699,26 @@ export default function WorkoutsPage() {
                       <span className="text-[10px] uppercase tracking-wider font-extrabold text-[var(--text-secondary)]">
                         هاتف اللاعب: {plan.member?.phone || "غير متوفر"}
                       </span>
-                      {branches.length > 1 && (plan.branch?.name || plan.member?.branch?.name) && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] border border-[var(--accent-violet)]/20 shrink-0">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="11"
-                            height="11"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                            <circle cx="12" cy="10" r="3" />
-                          </svg>
-                          {plan.branch?.name || plan.member?.branch?.name}
-                        </span>
-                      )}
+                      {branches.length > 1 &&
+                        (plan.branch?.name || plan.member?.branch?.name) && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] border border-[var(--accent-violet)]/20 shrink-0">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="11"
+                              height="11"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                              <circle cx="12" cy="10" r="3" />
+                            </svg>
+                            {plan.branch?.name || plan.member?.branch?.name}
+                          </span>
+                        )}
                     </div>
                     <h3 className="text-[20px] font-black tracking-tight text-[var(--text-primary)] mt-0.5 leading-tight">
                       {plan.member?.name}
