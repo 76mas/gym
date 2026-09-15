@@ -9,6 +9,15 @@ export async function getBranches() {
 
     const branches = await prisma.branch.findMany({
       where: { gymId: admin.id },
+      include: {
+        _count: {
+          select: {
+            members: {
+              where: { deletedAt: null },
+            },
+          },
+        },
+      },
       orderBy: { createdAt: "desc" },
     });
 
@@ -22,6 +31,7 @@ export async function getBranches() {
         lng: b.lng,
         link: b.link,
         workTime: b.workTime,
+        memberCount: b._count?.members ?? 0,
         createdAt: b.createdAt.toISOString(),
       })),
     };
@@ -66,6 +76,7 @@ export async function createBranch(data) {
         lng: newBranch.lng,
         link: newBranch.link,
         workTime: newBranch.workTime,
+        memberCount: 0,
         createdAt: newBranch.createdAt.toISOString(),
       },
     };
@@ -102,6 +113,15 @@ export async function updateBranch(id, data) {
         link: link,
         workTime: data.workTime?.trim() || "6:00 ص - 12:00 م",
       },
+      include: {
+        _count: {
+          select: {
+            members: {
+              where: { deletedAt: null },
+            },
+          },
+        },
+      },
     });
 
     return {
@@ -114,6 +134,7 @@ export async function updateBranch(id, data) {
         lng: updated.lng,
         link: updated.link,
         workTime: updated.workTime,
+        memberCount: updated._count?.members ?? 0,
         createdAt: updated.createdAt.toISOString(),
       },
     };
@@ -134,6 +155,20 @@ export async function deleteBranch(id) {
 
     if (!existing) {
       return { success: false, error: "الفرع غير موجود" };
+    }
+
+    const memberCount = await prisma.member.count({
+      where: {
+        branchId: id,
+        deletedAt: null,
+      },
+    });
+
+    if (memberCount > 0) {
+      return {
+        success: false,
+        error: `لا يمكن حذف الفرع لأنه يحتوي على ${memberCount} من اللاعبين. يجب عليك نقل اللاعبين لغير فرع وتفريغه بالبداية`,
+      };
     }
 
     await prisma.branch.delete({

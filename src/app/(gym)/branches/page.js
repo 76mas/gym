@@ -6,6 +6,7 @@ import {
   PlusOutlined,
   EnvironmentOutlined,
   ClockCircleOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 import BranchModal from "./modal";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -260,6 +261,12 @@ export default function BranchesPage() {
 
   // 5. Handler for Delete Modal Confirmation
   const handleDeleteClick = (branch) => {
+    if (branch.memberCount > 0) {
+      message.error(
+        `لا يمكن حذف الفرع لأنه يحتوي على ${branch.memberCount} من اللاعبين. يجب عليك نقل اللاعبين لغير فرع وتفريغه بالبداية`
+      );
+      return;
+    }
     setBranchToDelete(branch);
     setDeleteOpen(true);
   };
@@ -407,6 +414,36 @@ export default function BranchesPage() {
         </span>
       ),
     },
+    {
+      title: "عدد اللاعبين",
+      dataIndex: "memberCount",
+      key: "memberCount",
+      align: "center",
+      render: (count) => (
+        <span
+          style={{
+            backgroundColor:
+              count > 0 ? "var(--accent-violet)" : "rgba(156, 163, 175, 0.1)",
+            color:
+              count > 0 ? "var(--accent-text-solid)" : "var(--text-secondary)",
+            border: `1px solid ${
+              count > 0 ? "var(--accent-violet)" : "rgba(156, 163, 175, 0.2)"
+            }`,
+            padding: "4px 10px",
+            borderRadius: "8px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            fontSize: "12px",
+            fontWeight: "700",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <UserOutlined className="text-xs shrink-0" />
+          <span>{count || 0} لاعب</span>
+        </span>
+      ),
+    },
 
     {
       title: "الإجراءات",
@@ -515,7 +552,7 @@ export default function BranchesPage() {
         loading={loading}
         rowClassName={(record) =>
           record.id === selectedBranchId
-            ? "bg-purple-500/10 font-bold cursor-pointer"
+            ? "bg-[var(--avatar-bg)] font-bold cursor-pointer"
             : "cursor-pointer"
         }
         onRow={(record) => ({

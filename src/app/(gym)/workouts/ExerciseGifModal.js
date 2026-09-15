@@ -59,7 +59,7 @@ const BackIcon = () => (
     viewBox="0 0 24 24"
   >
     <path d="M0 0h24v24H0z" fill="none" />
-    <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <g fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M16 5.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0Z" />
       <path
         strokeLinecap="round"
@@ -328,7 +328,9 @@ function ExerciseGifModalContent({
   onSelect,
 }) {
   // إلغاء البحث التلقائي إذا كان النص عربي
-  const safeInitialSearch = /[\u0600-\u06FF]/.test(initialSearch) ? "" : initialSearch;
+  const safeInitialSearch = /[\u0600-\u06FF]/.test(initialSearch)
+    ? ""
+    : initialSearch;
   const [search, setSearch] = useState(safeInitialSearch);
   const [selectedBodyPart, setSelectedBodyPart] = useState(initialMuscle);
   const [exercises, setExercises] = useState([]);
@@ -393,7 +395,9 @@ function ExerciseGifModalContent({
 
   useEffect(() => {
     let ignore = false;
-    const safeSearch = /[\u0600-\u06FF]/.test(initialSearch) ? "" : initialSearch;
+    const safeSearch = /[\u0600-\u06FF]/.test(initialSearch)
+      ? ""
+      : initialSearch;
     searchExerciseLibrary({
       search: safeSearch,
       bodyPart: initialMuscle,
@@ -519,7 +523,8 @@ function ExerciseGifModalContent({
               </span>
             </div>
             <p className="text-[12px] text-[var(--text-secondary)] m-0">
-              ابحث عن أي تمرين باللغة الإنجليزية، يتم فحص وعرض التمارين التي تعمل حركاتها فقط
+              ابحث عن أي تمرين باللغة الإنجليزية، يتم فحص وعرض التمارين التي
+              تعمل حركاتها فقط
             </p>
           </div>
         </div>
@@ -565,7 +570,10 @@ function ExerciseGifModalContent({
         {hasArabicInput && (
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11.5px] font-bold animate-pulse">
             <span>🚫</span>
-            <span>تم إلغاء البحث بالعربي — يرجى كتابة اسم التمرين باللغة الإنجليزية للحصول على نتائج.</span>
+            <span>
+              تم إلغاء البحث بالعربي — يرجى كتابة اسم التمرين باللغة الإنجليزية
+              للحصول على نتائج.
+            </span>
           </div>
         )}
 
@@ -607,7 +615,8 @@ function ExerciseGifModalContent({
               لم نتمكن من العثور على تمارين بحركات متوفرة
             </h3>
             <p className="text-[12px] text-[var(--text-secondary)] max-w-sm m-0">
-              تأكد من كتابة اسم التمرين باللغة الإنجليزية (مثل bench press أو squat أو dumbbell curl)، أو اختر قسم العضلة من الأقسام بالأعلى.
+              تأكد من كتابة اسم التمرين باللغة الإنجليزية (مثل bench press أو
+              squat أو dumbbell curl)، أو اختر قسم العضلة من الأقسام بالأعلى.
             </p>
           </div>
         ) : (

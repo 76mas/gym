@@ -27,7 +27,7 @@ function WorkoutPlanCardSkeleton() {
           borderTopLeftRadius: "16px",
           borderTopRightRadius: "28px",
           height: "44px",
-          width: "180px",
+          width: "200px",
           position: "absolute",
           top: "-43px",
           right: "-1px",
@@ -40,6 +40,7 @@ function WorkoutPlanCardSkeleton() {
       >
         {/* Skeleton Action buttons */}
         <div className="w-8 h-8 rounded-lg skeleton-box" />
+        <div className="w-8 h-8 rounded-lg skeleton-box" />{" "}
         <div className="w-8 h-8 rounded-lg skeleton-box" />
         <div className="w-8 h-8 rounded-lg skeleton-box" />{" "}
         <div className="w-8 h-8 rounded-lg skeleton-box" />
