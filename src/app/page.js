@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { getDashboard } from "./(gym)/action";
 import { createMember } from "./(gym)/members/action";
+import { useRouter } from "next/navigation";
 import { getBranches } from "./(gym)/branches/action";
 import { message } from "antd";
 import MemberModal from "./(gym)/members/modal";
@@ -366,6 +367,7 @@ function MemberAvatar({ name, gender = "MALE" }) {
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
 export default function Dashboard() {
   const { theme, isDarkMode, colorTheme, themes } = useTheme();
+  const router = useRouter();
   const currentTheme = themes[colorTheme] || themes.indigo;
   const waveColors = currentTheme.waveColors || {
     light: { primary: "#4f46e5", secondary: "#6366f1" },
@@ -771,6 +773,7 @@ export default function Dashboard() {
                 return (
                   <div
                     key={member.id}
+                    onClick={() => router.push(`/members/${member.id}`)}
                     className="table-row-hover grid grid-cols-4 px-5 py-4 items-center cursor-pointer"
                   >
                     {/* Name + Avatar */}
