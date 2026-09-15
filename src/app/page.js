@@ -868,8 +868,8 @@ export default function Dashboard() {
                 <div
                   key={member.id}
                   style={{
-                    background: "var(--bg-glass)",
-                    border: "1px solid var(--border-color)",
+                    background: "var(--avatar-bg)",
+                    border: "1px solid var(--avatar-border-color)",
                     borderRadius: "20px",
                   }}
                   className="p-4 flex flex-col gap-3"

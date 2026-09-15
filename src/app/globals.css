@@ -318,7 +318,7 @@ body {
 }
 
 .table-row-hover:hover {
-  background: rgba(139, 92, 246, 0.05);
+  background: color-mix(in srgb, var(--avatar-bg) 20%, transparent);
 }
 
 /* Ant Design — Gym dark modal */
