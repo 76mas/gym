@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import FlotingTimerModalButton from "./flootingbt";
 import TrainEnd from "./trainEnd";
-import Link from "next/link";
+import gsap from "gsap";
 
 const Musclus = () => (
   <svg
@@ -251,7 +251,7 @@ const TrainCard = ({
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   React.useEffect(() => {
@@ -276,9 +276,35 @@ const TrainCard = ({
   const effectiveVideo = videoUrl && !effectiveGif ? videoUrl : null;
   const hasMedia = !!effectiveGif || !!effectiveVideo;
 
+  const checkBtnRef = React.useRef(null);
+
   const handleCheck = () => {
+    // 3D Flip & Elastic Spring Animation with GSAP
+    if (checkBtnRef.current) {
+      const tl = gsap.timeline();
+      tl.to(checkBtnRef.current, {
+        scale: 0.8,
+        rotateY: 90,
+        duration: 0.12,
+        ease: "power2.in",
+      })
+        .to(checkBtnRef.current, {
+          rotateY: 360,
+          scale: 1.25,
+          duration: 0.28,
+          ease: "back.out(2.2)",
+        })
+        .to(checkBtnRef.current, {
+          scale: 1,
+          rotateY: 0,
+          duration: 0.18,
+          ease: "power2.out",
+          clearProps: "transform",
+        });
+    }
+
     if (done) {
-      // unchecking — instant, no fanfare
+      // unchecking
       onToggle();
       return;
     }
@@ -286,7 +312,7 @@ const TrainCard = ({
     setTimeout(() => {
       setCompleting(false);
       onToggle();
-    }, 480);
+    }, 220);
   };
 
   return (
@@ -336,20 +362,26 @@ const TrainCard = ({
           </div>
         </div>
 
-        {/* Checkbox */}
+        {/* 3D Flipping Elastic Checkbox */}
         <div
+          ref={checkBtnRef}
           onClick={handleCheck}
-          className="cursor-pointer border-2 rounded-xl w-[50px] h-[50px] flex items-center justify-center transition-all duration-300"
+          className="cursor-pointer border-2 rounded-xl w-[50px] h-[50px] flex items-center justify-center select-none"
           style={{
+            perspective: "600px",
+            transformStyle: "preserve-3d",
             background: done || completing ? primaryColor : "#161717",
             borderColor: done || completing ? primaryColor : "#323535",
             color: done || completing ? "#0b0b0b" : "#323535",
-            animation: completing
-              ? "checkPop 0.48s cubic-bezier(0.36,0.07,0.19,0.97) forwards"
-              : "none",
+            boxShadow:
+              done || completing ? `0 0 20px ${primaryColor}66` : "none",
+            transition:
+              "background-color 0.25s, border-color 0.25s, box-shadow 0.25s",
           }}
         >
-          {done || completing ? <DoneIcon /> : <CallToClickIcon />}
+          <div className="flex items-center justify-center pointer-events-none">
+            {done || completing ? <DoneIcon /> : <CallToClickIcon />}
+          </div>
         </div>
       </div>
 
@@ -589,7 +621,7 @@ export default function ClientWorkoutView({ plan }) {
       // إذا كان الرابط فيه subdomain (مثل admin.alkhashin.site)، نأخذ الدومين الأساسي فقط
       const baseDomain =
         hostParts.length > 2 ? hostParts.slice(1).join(".") : host;
-      setDomainname(baseDomain);
+      queueMicrotask(() => setDomainname(baseDomain));
     }
   }, []);
 
@@ -597,15 +629,17 @@ export default function ClientWorkoutView({ plan }) {
     timerRef.current?.openWithDuration(seconds);
   };
 
-  // FLIP animation: record positions → update state → invert → play
+  // GSAP FLIP animation: record positions → update state → animate cards to new slots
   const handleToggleDone = (key) => {
-    // Step 1 — First: snapshot every card's Y position
+    // Step 1: snapshot every card's Y position before state update
     const snapshots = {};
     Object.entries(itemRefs.current).forEach(([k, el]) => {
       if (el) snapshots[k] = el.getBoundingClientRect().top;
     });
 
-    // Step 2 — Last: update state (triggers reorder)
+    const isNowDone = !doneSet.has(key);
+
+    // Step 2: update state (triggers list reorder: undone top, done bottom)
     setDoneSet((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -613,21 +647,68 @@ export default function ClientWorkoutView({ plan }) {
       return next;
     });
 
-    // Steps 3 & 4 — Invert + Play: after React rerenders new order
+    // Step 3: GSAP FLIP glide animation after DOM re-renders
     requestAnimationFrame(() => {
       Object.entries(itemRefs.current).forEach(([k, el]) => {
         if (!el || snapshots[k] === undefined) return;
-        const delta = snapshots[k] - el.getBoundingClientRect().top;
-        if (Math.abs(delta) < 1) return;
-        // Invert: move el back to where it was visually
-        el.style.transition = "none";
-        el.style.transform = `translateY(${delta}px)`;
-        // Play: glide to new position
-        requestAnimationFrame(() => {
-          el.style.transition =
-            "transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
-          el.style.transform = "translateY(0)";
-        });
+        const deltaY = snapshots[k] - el.getBoundingClientRect().top;
+        if (Math.abs(deltaY) < 1) return;
+
+        const isToggledCard = k === key;
+
+        if (isToggledCard) {
+          if (isNowDone) {
+            // Card marked DONE: slide down with glow highlight & soft scale pop
+            gsap.fromTo(
+              el,
+              {
+                y: deltaY,
+                scale: 0.96,
+                borderColor: primaryColor,
+                boxShadow: `0 0 25px ${primaryColor}55`,
+              },
+              {
+                y: 0,
+                scale: 1,
+                borderColor: `${primaryColor}44`,
+                boxShadow: "0 0 0px transparent",
+                duration: 0.55,
+                ease: "power3.out",
+                clearProps: "transform,boxShadow",
+              }
+            );
+          } else {
+            // Card UNCHECKED: slide back up to active list
+            gsap.fromTo(
+              el,
+              {
+                y: deltaY,
+                scale: 0.96,
+                borderColor: primaryColor,
+              },
+              {
+                y: 0,
+                scale: 1,
+                borderColor: "#323535",
+                duration: 0.5,
+                ease: "power3.out",
+                clearProps: "transform",
+              }
+            );
+          }
+        } else {
+          // Other cards shifting up/down to adjust layout
+          gsap.fromTo(
+            el,
+            { y: deltaY },
+            {
+              y: 0,
+              duration: 0.45,
+              ease: "power3.out",
+              clearProps: "transform",
+            }
+          );
+        }
       });
     });
   };
@@ -653,15 +734,17 @@ export default function ClientWorkoutView({ plan }) {
         return () => clearTimeout(t);
       }
     } else {
-      setDismissedDays((prev) => {
-        if (prev.has(selectedDayIndex)) {
-          const next = new Set(prev);
-          next.delete(selectedDayIndex);
-          return next;
-        }
-        return prev;
+      queueMicrotask(() => {
+        setDismissedDays((prev) => {
+          if (prev.has(selectedDayIndex)) {
+            const next = new Set(prev);
+            next.delete(selectedDayIndex);
+            return next;
+          }
+          return prev;
+        });
+        setShowCelebration(false);
       });
-      setShowCelebration(false);
     }
   }, [doneSet, selectedDayIndex, currentDay, dismissedDays]);
 
@@ -921,7 +1004,7 @@ export default function ClientWorkoutView({ plan }) {
                       }
                     }
                   }}
-                  className="relative flex shrink-0 min-w-max h-12 px-5 rounded-2xl items-center justify-center border transition-colors duration-300 select-none"
+                  className="relative flex cursor-pointer shrink-0 min-w-max h-12 px-5 rounded-2xl items-center justify-center border transition-colors duration-300 select-none"
                   style={{
                     borderColor: active ? "transparent" : "#323535",
                     backgroundColor: active ? "transparent" : "#0B0B0B",
