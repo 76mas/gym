@@ -32,7 +32,6 @@ export default function GymBranchesMap({
   onPickLocation = null,
 }) {
   const { isDarkMode } = useTheme();
-  const [tileStyle, setTileStyle] = useState("auto"); // 'auto' | 'dark' | 'light' | 'satellite'
   const [resetTrigger, setResetTrigger] = useState(0);
 
   const validCount = branches.filter(
@@ -43,13 +42,6 @@ export default function GymBranchesMap({
     if (onSelectBranch) onSelectBranch(null);
     setResetTrigger((prev) => prev + 1);
   };
-
-  const tileOptions = [
-    { key: "auto", label: "تلقائي" },
-    { key: "dark", label: "داكن" },
-    { key: "light", label: "فاتح" },
-    { key: "satellite", label: "قمر صناعي" },
-  ];
 
   return (
     <BorderGlow
@@ -133,48 +125,6 @@ export default function GymBranchesMap({
           {/* Map Controls: Dedicated Add Branch Button + Tile Style Switcher */}
           <div className="flex items-center gap-2 flex-wrap">
             {/* Dedicated Location Picking Mode Button */}
-            <div
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-color)",
-                padding: "3px",
-                borderRadius: "14px",
-                display: "flex",
-                alignItems: "center",
-                position: "relative",
-              }}
-              className="select-none text-xs font-bold"
-            >
-              {tileOptions.map((opt) => {
-                const isSelected = tileStyle === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    onClick={() => setTileStyle(opt.key)}
-                    className={`relative px-2.5 py-1 rounded-[10px] cursor-pointer transition-colors duration-300 z-10 ${
-                      isSelected
-                        ? "text-[var(--accent-text-solid)] font-black"
-                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                    }`}
-                    style={{ background: "transparent", border: "none" }}
-                  >
-                    {isSelected && (
-                      <motion.div
-                        layoutId="activeMapTileStyleTab"
-                        style={{ background: "var(--accent-violet)" }}
-                        className="absolute inset-0 rounded-[10px] z-0"
-                        transition={{
-                          type: "spring",
-                          stiffness: 380,
-                          damping: 30,
-                        }}
-                      />
-                    )}
-                    <span className="relative z-10">{opt.label}</span>
-                  </button>
-                );
-              })}
-            </div>
 
             {onTogglePickMode && (
               <button
@@ -378,7 +328,7 @@ export default function GymBranchesMap({
             selectedBranchId={selectedBranchId}
             onSelectBranch={onSelectBranch}
             isDarkMode={isDarkMode}
-            tileStyle={tileStyle}
+            tileStyle={"satellite"}
             resetTrigger={resetTrigger}
             isPickingLocation={isPickingLocation}
             pickedCoords={pickedCoords}
